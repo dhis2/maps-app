@@ -3,7 +3,7 @@ import { Tooltip, IconEdit24, IconView24, IconViewOff24 } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React from 'react'
-import { IconButton } from '../../core/index.js'
+import { FilterActiveIcon, IconButton } from '../../core/index.js'
 import DataTableToggleButton from './DataTableToggleButton.jsx'
 import LayerToolbarMoreMenu from './LayerToolbarMoreMenu.jsx'
 import OpacitySlider from './OpacitySlider.jsx'
@@ -17,6 +17,7 @@ const LayerToolbar = ({
     toggleLayerVisibility,
     hasError,
     toggleDataTable,
+    onClearDataFilters,
     ...expansionMenuProps
 }) => {
     const onEdit = expansionMenuProps.onEdit
@@ -71,6 +72,17 @@ const LayerToolbar = ({
                     />
                 </div>
             )}
+            {onClearDataFilters && (
+                <IconButton
+                    tooltip={i18n.t('Clear the filters of this layer’s table')}
+                    ariaLabel={i18n.t('Clear filters')}
+                    onClick={onClearDataFilters}
+                    className={styles.clearDataFiltersButton}
+                    dataTest="layer-clear-data-filters-button"
+                >
+                    <FilterActiveIcon />
+                </IconButton>
+            )}
             <div className={styles.menuButton}>
                 <LayerToolbarMoreMenu
                     hasError={hasError}
@@ -89,6 +101,7 @@ LayerToolbar.propTypes = {
     isVisible: PropTypes.bool,
     opacity: PropTypes.number,
     toggleDataTable: PropTypes.func,
+    onClearDataFilters: PropTypes.func,
     onEdit: PropTypes.func,
 }
 

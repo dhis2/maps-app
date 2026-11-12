@@ -20,6 +20,18 @@
     margin-left: var(--spacers-dp8);
 }
 
+.clearDataFiltersButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: var(--spacers-dp4);
+}
+
+.clearDataFiltersButton > span {
+    display: flex;
+    line-height: 0;
+}
+
 .menuButton {
     margin-left: auto;
 }

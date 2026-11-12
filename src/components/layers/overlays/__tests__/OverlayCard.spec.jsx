@@ -28,18 +28,17 @@ jest.mock('@dhis2/app-service-alerts', () => ({
 const mockStore = configureMockStore()
 
 describe('OverlayCard', () => {
-    const renderCard = (name) =>
+    const renderCard = (name, layerProps = {}) => {
+        const store = mockStore({
+            dataTable: {
+                openIds: [],
+                activeLayerId: null,
+                isPanelVisible: false,
+            },
+            aggregations: {},
+        })
         render(
-            <Provider
-                store={mockStore({
-                    dataTable: {
-                        openIds: [],
-                        activeLayerId: null,
-                        isPanelVisible: false,
-                    },
-                    aggregations: {},
-                })}
-            >
+            <Provider store={store}>
                 <OverlayCard
                     layer={{
                         id: 'layer1',
@@ -49,10 +48,34 @@ describe('OverlayCard', () => {
                         isExpanded: true,
                         isVisible: true,
                         opacity: 1,
+                        ...layerProps,
                     }}
                 />
             </Provider>
         )
+        return store
+    }
+
+    test('clears the filters of the layer’s table from the card', () => {
+        const store = renderCard('ANC', {
+            dataFilters: { name: { type: 'text', value: 'bo' } },
+        })
+
+        fireEvent.click(screen.getByTestId('layer-clear-data-filters-button'))
+
+        expect(store.getActions()).toContainEqual({
+            type: 'DATA_FILTERS_CLEAR_ALL',
+            layerId: 'layer1',
+        })
+    })
+
+    test('shows no clear filters button while the layer’s table has no filters', () => {
+        renderCard('ANC', { dataFilters: {} })
+
+        expect(
+            screen.queryByTestId('layer-clear-data-filters-button')
+        ).not.toBeInTheDocument()
+    })
 
     // Regression test for DHIS2-19998: special characters in the layer name
     // must not be HTML-escaped in the "deleted" alert (default i18next
