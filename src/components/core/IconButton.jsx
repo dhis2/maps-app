@@ -13,6 +13,7 @@ const IconButton = forwardRef(
             children,
             dataTest,
             disabled,
+            active,
             ariaLabel,
         },
         ref
@@ -24,10 +25,12 @@ const IconButton = forwardRef(
                 onClick={onClick}
                 className={cx(styles.iconButton, className, {
                     [styles.disabled]: !!disabled,
+                    [styles.active]: !!active,
                 })}
                 data-test={dataTest}
                 disabled={disabled}
                 aria-label={ariaLabel}
+                aria-pressed={active}
             >
                 {tooltip ? (
                     <Tooltip content={tooltip}>{children}</Tooltip>
@@ -42,6 +45,7 @@ const IconButton = forwardRef(
 IconButton.displayName = 'IconButton'
 
 IconButton.propTypes = {
+    active: PropTypes.bool,
     ariaLabel: PropTypes.string,
     children: PropTypes.node,
     className: PropTypes.string,
