@@ -186,21 +186,13 @@ Click an org unit or facility on the map to see the aggregation result.
 
 ### Filter values in an Earth Engine layer
 
-Earth Engine layers have a **Show/hide data table** option that can be toggled on or off from the
-layer card.
+Earth Engine layers have a data table: click the table button on the layer card to show it.
 
 ![](../resources/images/maps_ee_layer_data_table.png)
 
-The data table displays all the aggregated values for the selected org units. Click the arrow
-buttons in a column header to sort by that column. Type in the filter fields below each column
-header to filter the displayed rows.
-
-There is one column for each selected aggregation type. These numeric columns support comparison
-operators: `>`, `<`, `>=`, and `<=`, with `,` for OR and `&` for AND logic — for example: `2,>3&<8`.
-
-> **Note**
->
-> Data table filters are temporary and are not saved with the map.
+The data table lists the aggregated values for the selected org units, with one column for each
+selected aggregation type. See [Data table](#using_maps_data_table) to sort and filter the rows and
+to choose the columns.
 
 ### Open org unit profile
 
@@ -210,7 +202,7 @@ You can open the [org unit profile](#using_maps_org_unit_profile) in three ways:
 
 2. Right-click one of the org units on the map, and select **View profile** from the menu.
 
-3. Click an org unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an org unit row.
 
 ### Remove an Earth Engine layer
 
