@@ -13,7 +13,7 @@ import { formatWithSeparator } from './numbers.js'
 import {
     formatOrgUnitOwnName,
     formatOrgUnitPathBreadcrumb,
-} from './orgUnitGroups.js'
+} from './orgUnitPaths.js'
 
 export const formatCellText = (
     value,
