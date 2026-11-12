@@ -1,14 +1,12 @@
 import { SENTINEL_NO_VALUE, TYPE_NUMBER } from '../../constants/dataTable.js'
 import {
     buildRowCells,
-    filterHeadersByName,
+    getColumnConfig,
     getColumnDistinctValues,
     getDefaultVisibleKeys,
     getOrderedHeaders,
+    getSelectedColumnKeys,
     getVisibleHeaders,
-    reorderHeaderKeys,
-    reverseVisibleKeys,
-    toggleVisibleKey,
 } from '../tableColumns.js'
 
 const headers = [
@@ -170,28 +168,6 @@ describe('getVisibleHeaders', () => {
     })
 })
 
-describe('toggleVisibleKey', () => {
-    it('adds a key when checking it', () => {
-        expect(toggleVisibleKey(['name'], 'id', true)).toEqual(['name', 'id'])
-    })
-
-    it('removes a key when unchecking it', () => {
-        expect(toggleVisibleKey(['name', 'id'], 'name', false)).toEqual(['id'])
-    })
-})
-
-describe('reverseVisibleKeys', () => {
-    it('returns the dataKeys not currently in visibleKeys', () => {
-        const result = reverseVisibleKeys(headers, ['name', 'legend'])
-        expect(result).toEqual(['id', 'rawValue'])
-    })
-
-    it('returns every dataKey when nothing is currently visible', () => {
-        const result = reverseVisibleKeys(headers, [])
-        expect(result).toEqual(['name', 'id', 'rawValue', 'legend'])
-    })
-})
-
 describe('getDefaultVisibleKeys', () => {
     it('includes every header dataKey when none are marked defaultHidden', () => {
         expect(getDefaultVisibleKeys(headers)).toEqual([
@@ -281,33 +257,38 @@ describe('buildRowCells', () => {
     })
 })
 
-describe('filterHeadersByName', () => {
-    it('keeps headers whose name contains the search text, case-insensitively', () => {
-        const result = filterHeadersByName(headers, 'AME')
-        expect(result.map((h) => h.dataKey)).toEqual(['name'])
+describe('columns modal settings', () => {
+    const columns = [
+        { name: 'Org unit', dataKey: 'orgUnitOwn' },
+        { name: 'Value', dataKey: 'rawValue' },
+        { name: 'ID', dataKey: 'id', defaultHidden: true },
+        { name: 'Legend', dataKey: 'legend' },
+    ]
+
+    test('lists the shown columns in their order, the default ones without settings', () => {
+        expect(getSelectedColumnKeys(columns)).toEqual([
+            'orgUnitOwn',
+            'rawValue',
+            'legend',
+        ])
+        expect(
+            getSelectedColumnKeys(columns, {
+                visibleKeys: ['legend', 'id'],
+                orderedKeys: ['legend', 'id', 'orgUnitOwn', 'rawValue'],
+            })
+        ).toEqual(['legend', 'id'])
     })
 
-    it('trims the search text before matching', () => {
-        const result = filterHeadersByName(headers, '  id  ')
-        expect(result.map((h) => h.dataKey)).toEqual(['id'])
+    test('stores the chosen columns in their order, the hidden ones after them', () => {
+        expect(getColumnConfig(columns, ['legend', 'id'])).toEqual({
+            visibleKeys: ['legend', 'id'],
+            orderedKeys: ['legend', 'id', 'orgUnitOwn', 'rawValue'],
+        })
     })
 
-    it('returns every header when the search text is empty', () => {
-        expect(filterHeadersByName(headers, '')).toEqual(headers)
-    })
-})
-
-describe('reorderHeaderKeys', () => {
-    it('moves the active header to the dropped-on header’s position', () => {
-        const result = reorderHeaderKeys(headers, 'name', 'legend')
-        expect(result).toEqual(['id', 'rawValue', 'legend', 'name'])
-    })
-
-    it('returns null when the active header can no longer be found', () => {
-        expect(reorderHeaderKeys(headers, 'deletedColumn', 'legend')).toBe(null)
-    })
-
-    it('returns null when the drop-target header can no longer be found', () => {
-        expect(reorderHeaderKeys(headers, 'name', 'deletedColumn')).toBe(null)
+    test('stores no settings for the default columns, so new default columns show up', () => {
+        expect(
+            getColumnConfig(columns, ['orgUnitOwn', 'rawValue', 'legend'])
+        ).toBeUndefined()
     })
 })

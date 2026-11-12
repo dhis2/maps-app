@@ -1,4 +1,3 @@
-import { arrayMoveImmutable } from 'array-move'
 import { SENTINEL_NO_VALUE, TYPE_NUMBER } from '../constants/dataTable.js'
 
 export const getDefaultVisibleKeys = (headers) =>
@@ -37,15 +36,33 @@ export const getVisibleHeaders = (headers, columnConfig) => {
     )
 }
 
-export const toggleVisibleKey = (visibleKeys, dataKey, checked) =>
-    checked
-        ? [...visibleKeys, dataKey]
-        : visibleKeys.filter((k) => k !== dataKey)
+// The shown columns, in their order, as the columns modal lists them
+export const getSelectedColumnKeys = (headers, columnConfig) =>
+    getVisibleHeaders(headers, columnConfig).map((h) => h.dataKey)
 
-export const reverseVisibleKeys = (headers, visibleKeys) =>
-    headers
-        .filter((h) => !visibleKeys.includes(h.dataKey))
-        .map((h) => h.dataKey)
+// Hidden columns keep their place after the shown ones; the default
+// selection is stored as no settings, so new default columns appear
+export const getColumnConfig = (headers, selectedKeys) => {
+    const defaultKeys = getDefaultVisibleKeys(headers)
+    const isDefault =
+        selectedKeys.length === defaultKeys.length &&
+        selectedKeys.every((key, index) => key === defaultKeys[index])
+
+    if (isDefault) {
+        return undefined
+    }
+
+    const selected = new Set(selectedKeys)
+    return {
+        visibleKeys: selectedKeys,
+        orderedKeys: [
+            ...selectedKeys,
+            ...headers
+                .map((h) => h.dataKey)
+                .filter((key) => !selected.has(key)),
+        ],
+    }
+}
 
 // Expensive: scans every row once per column
 export const getColumnDistinctValues = (headers, data) => {
@@ -86,29 +103,3 @@ export const buildRowCells = (item, headers) =>
             itemId: item.id,
         }
     })
-
-export const filterHeadersByName = (headers, search) => {
-    const normalizedSearch = search.trim().toLowerCase()
-    return headers.filter((h) =>
-        h.name.toLowerCase().includes(normalizedSearch)
-    )
-}
-
-export const reorderHeaderKeys = (
-    orderedHeaders,
-    activeDataKey,
-    overDataKey
-) => {
-    const oldIndex = orderedHeaders.findIndex(
-        (h) => h.dataKey === activeDataKey
-    )
-    const newIndex = orderedHeaders.findIndex((h) => h.dataKey === overDataKey)
-
-    if (oldIndex === -1 || newIndex === -1) {
-        return null
-    }
-
-    return arrayMoveImmutable(orderedHeaders, oldIndex, newIndex).map(
-        (h) => h.dataKey
-    )
-}

@@ -411,3 +411,19 @@ describe('getHeadersForLayer - unknown layer type', () => {
         })
     })
 })
+
+describe('getHeadersForLayer - columns hidden by default', () => {
+    test('ids, org unit level and geometry type are hidden until chosen in the columns modal', () => {
+        const hidden = (result) =>
+            result.headers.filter((h) => h.defaultHidden).map((h) => h.dataKey)
+
+        expect(hidden(getHeadersForLayer(THEMATIC_LAYER, {}))).toEqual([
+            'id',
+            'level',
+            'type',
+        ])
+        expect(
+            hidden(getHeadersForLayer(EVENT_LAYER, { layerHeaders: [] }))
+        ).toEqual(['id', 'orgUnitId', 'level', 'type'])
+    })
+})

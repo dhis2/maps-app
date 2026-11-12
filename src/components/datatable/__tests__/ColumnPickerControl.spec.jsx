@@ -11,6 +11,7 @@ const headers = [
     { name: 'Name', dataKey: 'name' },
     { name: 'Value', dataKey: 'rawValue' },
     { name: 'Legend', dataKey: 'legend' },
+    { name: 'ID', dataKey: 'id', defaultHidden: true },
 ]
 
 const renderColumnPicker = (props) => {
@@ -30,7 +31,7 @@ const renderColumnPicker = (props) => {
 const openPicker = () =>
     fireEvent.click(screen.getByTestId('data-table-column-picker-button'))
 
-describe('ColumnPicker trigger', () => {
+describe('ColumnPickerControl', () => {
     test('is disabled when there are no headers yet', () => {
         renderColumnPicker({ allHeaders: null })
         expect(
@@ -57,288 +58,74 @@ describe('ColumnPicker trigger', () => {
         openPicker()
         expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
     })
+})
 
-    test('opens a popover listing every column, checked by default', () => {
+const pickedLabels = () =>
+    Array.from(
+        screen
+            .getByTestId('dhis2-uicore-transfer-pickedoptions')
+            .querySelectorAll('[data-test="dhis2-uicore-transferoption"]')
+    ).map((option) => option.textContent)
+
+describe('Columns modal', () => {
+    test('lists the shown columns as selected, the hidden ones as available', () => {
         renderColumnPicker()
         openPicker()
-        expect(screen.getByLabelText('Name')).toBeChecked()
-        expect(screen.getByLabelText('Value')).toBeChecked()
-        expect(screen.getByLabelText('Legend')).toBeChecked()
+
+        expect(pickedLabels()).toEqual(['Name', 'Value', 'Legend'])
+        expect(
+            screen.getByTestId('dhis2-uicore-transfer-sourceoptions')
+        ).toHaveTextContent('ID')
     })
 
     test('closes on Escape', () => {
         renderColumnPicker()
         openPicker()
-        fireEvent.keyDown(window, { key: 'Escape' })
-        expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
-    })
-})
 
-describe('ColumnPicker visibility toggling', () => {
-    test('unchecking a column dispatches visibleKeys without that column, leaving order untouched', () => {
+        fireEvent.keyDown(document, { key: 'Escape' })
+
+        expect(screen.queryByTestId('columns-modal')).not.toBeInTheDocument()
+    })
+
+    test('updates the columns with the selection in its order', () => {
         const { store } = renderColumnPicker()
         openPicker()
-        fireEvent.click(screen.getByLabelText('Value'))
-        expect(store.getActions()).toContainEqual({
-            type: DATA_TABLE_COLUMN_CONFIG_SET,
-            layerId: 'layer1',
-            config: {
-                visibleKeys: ['name', 'legend'],
-                orderedKeys: ['name', 'rawValue', 'legend'],
-            },
-        })
-    })
 
-    test('rechecking a hidden column dispatches visibleKeys with it added back, leaving order untouched', () => {
-        const { store } = renderColumnPicker({
-            columnConfig: { visibleKeys: ['name', 'legend'] },
-        })
-        openPicker()
-        expect(screen.getByLabelText('Value')).not.toBeChecked()
-        fireEvent.click(screen.getByLabelText('Value'))
-        expect(store.getActions()).toContainEqual({
-            type: DATA_TABLE_COLUMN_CONFIG_SET,
-            layerId: 'layer1',
-            config: {
-                visibleKeys: ['name', 'legend', 'rawValue'],
-                orderedKeys: ['name', 'rawValue', 'legend'],
-            },
-        })
-    })
-})
-
-describe('ColumnPicker bulk actions', () => {
-    test('the select-all checkbox is checked when every column is already visible', () => {
-        renderColumnPicker()
-        openPicker()
-        expect(
-            screen.getByTestId('data-table-column-picker-select-all')
-        ).toBeChecked()
-    })
-
-    test('the select-all checkbox is unchecked when some columns are hidden', () => {
-        renderColumnPicker({ columnConfig: { visibleKeys: ['name'] } })
-        openPicker()
-        expect(
-            screen.getByTestId('data-table-column-picker-select-all')
-        ).not.toBeChecked()
-    })
-
-    test('checking it when some columns are hidden shows every column, leaving order untouched', () => {
-        const { store } = renderColumnPicker({
-            columnConfig: { visibleKeys: ['name'] },
-        })
-        openPicker()
+        fireEvent.click(screen.getByText('Value'))
         fireEvent.click(
-            screen.getByTestId('data-table-column-picker-select-all')
+            screen.getByTestId('dhis2-uicore-transfer-actions-removeindividual')
         )
-        expect(store.getActions()).toContainEqual({
-            type: DATA_TABLE_COLUMN_CONFIG_SET,
-            layerId: 'layer1',
-            config: {
-                visibleKeys: ['name', 'rawValue', 'legend'],
-                orderedKeys: ['name', 'rawValue', 'legend'],
+        fireEvent.click(screen.getByTestId('columns-modal-apply'))
+
+        expect(store.getActions()).toEqual([
+            {
+                type: DATA_TABLE_COLUMN_CONFIG_SET,
+                layerId: 'layer1',
+                config: {
+                    visibleKeys: ['name', 'legend'],
+                    orderedKeys: ['name', 'legend', 'rawValue', 'id'],
+                },
             },
-        })
+        ])
     })
 
-    test('unchecking it when every column is visible hides them all, leaving order untouched', () => {
-        const { store } = renderColumnPicker()
-        openPicker()
-        fireEvent.click(
-            screen.getByTestId('data-table-column-picker-select-all')
-        )
-        expect(store.getActions()).toContainEqual({
-            type: DATA_TABLE_COLUMN_CONFIG_SET,
-            layerId: 'layer1',
-            config: {
-                visibleKeys: [],
-                orderedKeys: ['name', 'rawValue', 'legend'],
-            },
-        })
-    })
-
-    test("reverse selection swaps every column's visibility, leaving order untouched", () => {
+    test('reset to default goes back to the default columns, stored as no settings', () => {
         const { store } = renderColumnPicker({
-            columnConfig: { visibleKeys: ['name'] },
+            columnConfig: { visibleKeys: ['id'], orderedKeys: ['id'] },
         })
         openPicker()
-        fireEvent.click(screen.getByTestId('data-table-column-picker-reverse'))
-        expect(store.getActions()).toContainEqual({
-            type: DATA_TABLE_COLUMN_CONFIG_SET,
-            layerId: 'layer1',
-            config: {
-                visibleKeys: ['rawValue', 'legend'],
-                orderedKeys: ['name', 'rawValue', 'legend'],
+        expect(pickedLabels()).toEqual(['ID'])
+
+        fireEvent.click(screen.getByTestId('columns-modal-reset'))
+        expect(pickedLabels()).toEqual(['Name', 'Value', 'Legend'])
+        fireEvent.click(screen.getByTestId('columns-modal-apply'))
+
+        expect(store.getActions()).toEqual([
+            {
+                type: DATA_TABLE_COLUMN_CONFIG_SET,
+                layerId: 'layer1',
+                config: undefined,
             },
-        })
-    })
-
-    test('reset to defaults is disabled when there is no columnConfig yet', () => {
-        renderColumnPicker()
-        openPicker()
-        expect(
-            screen.getByTestId('data-table-column-picker-reset')
-        ).toBeDisabled()
-    })
-
-    test('reset to defaults dispatches an undefined config', () => {
-        const { store } = renderColumnPicker({
-            columnConfig: { visibleKeys: ['name'] },
-        })
-        openPicker()
-        fireEvent.click(screen.getByTestId('data-table-column-picker-reset'))
-        expect(store.getActions()).toContainEqual({
-            type: DATA_TABLE_COLUMN_CONFIG_SET,
-            layerId: 'layer1',
-            config: undefined,
-        })
-    })
-})
-
-describe('ColumnPicker search box visibility', () => {
-    test('is hidden when the column list is short enough to fit without scrolling', () => {
-        renderColumnPicker()
-        openPicker()
-        expect(
-            screen.queryByTestId('data-table-column-picker-search')
-        ).not.toBeInTheDocument()
-    })
-
-    test('is shown when the column list overflows its max-height', () => {
-        const scrollHeightSpy = jest
-            .spyOn(Element.prototype, 'scrollHeight', 'get')
-            .mockReturnValue(500)
-        const clientHeightSpy = jest
-            .spyOn(Element.prototype, 'clientHeight', 'get')
-            .mockReturnValue(260)
-        renderColumnPicker()
-        openPicker()
-        expect(
-            screen.getByTestId('data-table-column-picker-search')
-        ).toBeInTheDocument()
-        scrollHeightSpy.mockRestore()
-        clientHeightSpy.mockRestore()
-    })
-})
-
-describe('ColumnPicker search', () => {
-    let scrollHeightSpy
-    let clientHeightSpy
-
-    beforeEach(() => {
-        scrollHeightSpy = jest
-            .spyOn(Element.prototype, 'scrollHeight', 'get')
-            .mockReturnValue(500)
-        clientHeightSpy = jest
-            .spyOn(Element.prototype, 'clientHeight', 'get')
-            .mockReturnValue(260)
-    })
-
-    afterEach(() => {
-        scrollHeightSpy.mockRestore()
-        clientHeightSpy.mockRestore()
-    })
-
-    const search = (value) =>
-        fireEvent.change(
-            screen.getByTestId('data-table-column-picker-search'),
-            { target: { value } }
-        )
-
-    test('filters which columns are shown by name', () => {
-        renderColumnPicker()
-        openPicker()
-        search('val')
-        expect(screen.getByLabelText('Value')).toBeInTheDocument()
-        expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
-        expect(screen.queryByLabelText('Legend')).not.toBeInTheDocument()
-    })
-
-    test('matches case-insensitively', () => {
-        renderColumnPicker()
-        openPicker()
-        search('NAME')
-        expect(screen.getByLabelText('Name')).toBeInTheDocument()
-        expect(screen.queryByLabelText('Value')).not.toBeInTheDocument()
-    })
-
-    test('placeholder text is just "Search"', () => {
-        renderColumnPicker()
-        openPicker()
-        expect(screen.getByPlaceholderText('Search')).toBeInTheDocument()
-    })
-
-    test('resets when the popover is closed and reopened', () => {
-        renderColumnPicker()
-        openPicker()
-        search('val')
-        openPicker() // closes
-        openPicker() // reopens
-        expect(
-            screen.getByTestId('data-table-column-picker-search')
-        ).toHaveValue('')
-    })
-
-    test('the select-all checkbox still targets every column, not just the filtered ones', () => {
-        const { store } = renderColumnPicker({
-            columnConfig: { visibleKeys: ['name'] },
-        })
-        openPicker()
-        search('val')
-        fireEvent.click(
-            screen.getByTestId('data-table-column-picker-select-all')
-        )
-        expect(store.getActions()).toContainEqual({
-            type: DATA_TABLE_COLUMN_CONFIG_SET,
-            layerId: 'layer1',
-            config: {
-                visibleKeys: ['name', 'rawValue', 'legend'],
-                orderedKeys: ['name', 'rawValue', 'legend'],
-            },
-        })
-    })
-})
-
-describe('ColumnPicker defaultHidden headers (e.g. period columns)', () => {
-    const headersWithHiddenColumn = [
-        ...headers,
-        {
-            name: 'Value (Jan 2023)',
-            dataKey: 'period_202301_rawValue',
-            defaultHidden: true,
-        },
-    ]
-
-    test('appears in the main list, unchecked, when there are no column settings yet', () => {
-        renderColumnPicker({ allHeaders: headersWithHiddenColumn })
-        openPicker()
-        expect(screen.getByLabelText('Value (Jan 2023)')).not.toBeChecked()
-    })
-
-    test('checking it dispatches visibleKeys with its dataKey added, alongside the other default-visible columns', () => {
-        const { store } = renderColumnPicker({
-            allHeaders: headersWithHiddenColumn,
-        })
-        openPicker()
-        fireEvent.click(screen.getByLabelText('Value (Jan 2023)'))
-        expect(store.getActions()).toContainEqual({
-            type: DATA_TABLE_COLUMN_CONFIG_SET,
-            layerId: 'layer1',
-            config: {
-                visibleKeys: [
-                    'name',
-                    'rawValue',
-                    'legend',
-                    'period_202301_rawValue',
-                ],
-                orderedKeys: [
-                    'name',
-                    'rawValue',
-                    'legend',
-                    'period_202301_rawValue',
-                ],
-            },
-        })
+        ])
     })
 })
