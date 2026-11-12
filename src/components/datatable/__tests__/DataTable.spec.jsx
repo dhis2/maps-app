@@ -37,7 +37,11 @@ const HEADERS = [
 const renderTable = (layerType = 'thematic') => {
     const store = mockStore({
         map: { mapViews: [{ id: 'layer1', layer: layerType }] },
-        dataTable: 'layer1',
+        dataTable: {
+            openIds: ['layer1'],
+            activeLayerId: 'layer1',
+            isPanelVisible: true,
+        },
         feature: null,
     })
     render(

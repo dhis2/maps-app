@@ -30,7 +30,16 @@ const mockStore = configureMockStore()
 describe('OverlayCard', () => {
     const renderCard = (name) =>
         render(
-            <Provider store={mockStore({ dataTable: null, aggregations: {} })}>
+            <Provider
+                store={mockStore({
+                    dataTable: {
+                        openIds: [],
+                        activeLayerId: null,
+                        isPanelVisible: false,
+                    },
+                    aggregations: {},
+                })}
+            >
                 <OverlayCard
                     layer={{
                         id: 'layer1',

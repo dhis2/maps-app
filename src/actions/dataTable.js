@@ -24,3 +24,8 @@ export const setActiveTimelinePeriod = (period) => ({
     type: types.ACTIVE_TIMELINE_PERIOD_SET,
     period,
 })
+
+export const setActiveDataTableLayer = (id) => ({
+    type: types.DATA_TABLE_ACTIVE_LAYER_SET,
+    id,
+})

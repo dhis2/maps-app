@@ -79,7 +79,11 @@ describe('useLayersLoader - data table reload trigger', () => {
                     { ...baseLayer, serverCluster: true, isExtended: false },
                 ],
             },
-            dataTable: 'a',
+            dataTable: {
+                openIds: ['a'],
+                activeLayerId: 'a',
+                isPanelVisible: true,
+            },
         })
 
         expect(store.getActions()).toEqual([])
@@ -97,7 +101,11 @@ describe('useLayersLoader - data table reload trigger', () => {
                     },
                 ],
             },
-            dataTable: 'a',
+            dataTable: {
+                openIds: ['a'],
+                activeLayerId: 'a',
+                isPanelVisible: true,
+            },
         })
 
         expect(store.getActions()).toEqual([
@@ -117,7 +125,11 @@ describe('useLayersLoader - data table reload trigger', () => {
                     },
                 ],
             },
-            dataTable: 'a',
+            dataTable: {
+                openIds: ['a'],
+                activeLayerId: 'a',
+                isPanelVisible: true,
+            },
         })
 
         expect(store.getActions()).toEqual([])
@@ -130,7 +142,11 @@ describe('useLayersLoader - data table reload trigger', () => {
                     { ...baseLayer, serverCluster: false, isExtended: false },
                 ],
             },
-            dataTable: 'a',
+            dataTable: {
+                openIds: ['a'],
+                activeLayerId: 'a',
+                isPanelVisible: true,
+            },
         })
 
         expect(store.getActions()).toEqual([
@@ -147,7 +163,11 @@ describe('useLayersLoader - spatialSupport plumbing', () => {
             map: {
                 mapViews: [{ ...baseLayer, isLoaded: false }],
             },
-            dataTable: null,
+            dataTable: {
+                openIds: [],
+                activeLayerId: null,
+                isPanelVisible: false,
+            },
         })
 
         expect(eventLoader).toHaveBeenCalledWith(
@@ -162,7 +182,11 @@ describe('useLayersLoader - spatialSupport plumbing', () => {
             map: {
                 mapViews: [{ ...baseLayer, isLoaded: false }],
             },
-            dataTable: null,
+            dataTable: {
+                openIds: [],
+                activeLayerId: null,
+                isPanelVisible: false,
+            },
         })
 
         expect(eventLoader).toHaveBeenCalledWith(

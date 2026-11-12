@@ -4,7 +4,13 @@ import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
 import LayerToolbarMoreMenu from '../LayerToolbarMoreMenu.jsx'
 
-const mockStore = configureMockStore()
+const createStore = configureMockStore()
+const mockStore = (state) =>
+    createStore({
+        dataTable: { openIds: [], activeLayerId: null, isPanelVisible: false },
+        aggregations: {},
+        ...state,
+    })
 
 describe('LayerToolbarMoreMenu', () => {
     test('does not render if no props passed', () => {
@@ -20,7 +26,11 @@ describe('LayerToolbarMoreMenu', () => {
 
     test('renders menu with Remove layer only', async () => {
         const store = {
-            dataTable: null,
+            dataTable: {
+                openIds: [],
+                activeLayerId: null,
+                isPanelVisible: false,
+            },
             aggregations: {},
         }
 
@@ -51,7 +61,11 @@ describe('LayerToolbarMoreMenu', () => {
 
     test('renders menu with Remove layer and Edit layer options', async () => {
         const store = {
-            dataTable: null,
+            dataTable: {
+                openIds: [],
+                activeLayerId: null,
+                isPanelVisible: false,
+            },
             aggregations: {},
         }
 

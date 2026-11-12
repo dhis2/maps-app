@@ -20,11 +20,14 @@ import {
 } from '../../constants/dataTable.js'
 import {
     buildFeatureIndex,
+    getActiveDataTableLayerId,
+    getDataTableLayers,
     getFilterType,
     getNextSorting,
     getPanelHeights,
     getRowId,
     hasActiveDataTableFilters,
+    isDataTableOpen,
     isFilterable,
     isMonospaceColumn,
     isNamedValueColumn,
@@ -215,5 +218,38 @@ describe('isMonospaceColumn', () => {
         [{ dataKey: 'name' }, false],
     ])('%j is %s', (header, isMonospace) => {
         expect(isMonospaceColumn(header)).toBe(isMonospace)
+    })
+})
+
+describe('data table state', () => {
+    const state = (openIds, activeLayerId, isPanelVisible = true) => ({
+        openIds,
+        activeLayerId,
+        isPanelVisible,
+    })
+
+    test('the panel is open while it is visible with a table in it', () => {
+        expect(isDataTableOpen(state(['a'], 'a'))).toBe(true)
+        expect(isDataTableOpen(state(['a'], 'a', false))).toBe(false)
+        expect(isDataTableOpen(state([], null))).toBe(false)
+    })
+
+    test('the table on screen is the one chosen, else the last opened', () => {
+        expect(getActiveDataTableLayerId(state(['a', 'b'], 'a'))).toBe('a')
+        expect(getActiveDataTableLayerId(state(['a', 'b'], 'c'))).toBe('b')
+        expect(getActiveDataTableLayerId(state([], 'c'))).toBe(null)
+    })
+
+    test('lists the loaded layers that can have a table', () => {
+        const mapViews = [
+            { id: 'a', layer: 'thematic', isLoaded: true },
+            { id: 'b', layer: 'thematic', isLoaded: false },
+            { id: 'c', layer: 'trackedEntity', isLoaded: true },
+            { id: 'd', layer: 'event', isLoaded: true },
+        ]
+        expect(getDataTableLayers(mapViews).map((l) => l.id)).toEqual([
+            'a',
+            'd',
+        ])
     })
 })

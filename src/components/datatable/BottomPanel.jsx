@@ -4,16 +4,22 @@ import React, {
     useState,
     useEffect,
     useLayoutEffect,
+    useMemo,
 } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { clearDataFilters } from '../../actions/dataFilters.js'
 import { closeDataTable, resizeDataTable } from '../../actions/dataTable.js'
 import useKeyDown from '../../hooks/useKeyDown.js'
+import {
+    getActiveDataTableLayerId,
+    getDataTableLayers,
+} from '../../util/dataTable.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
 import ActiveLayerControl from './controls/ActiveLayerControl.jsx'
 import CloseControl from './controls/CloseControl.jsx'
 import CollapseControl from './controls/CollapseControl.jsx'
 import ColumnPickerControl from './controls/ColumnPickerControl.jsx'
+import LayerSelectorControl from './controls/LayerSelectorControl.jsx'
 import ResizeHandleControl from './controls/ResizeHandleControl.jsx'
 import RowCountControl from './controls/RowCountControl.jsx'
 import DataTable from './DataTable.jsx'
@@ -24,10 +30,12 @@ import { usePanelHeights } from './usePanelHeights.js'
 const MIN_HEIGHT = 50
 
 const BottomPanel = () => {
-    const activeLayerId = useSelector((state) => state.dataTable)
-    const activeLayer = useSelector((state) =>
-        state.map.mapViews.find((l) => l.id === activeLayerId)
+    const activeLayerId = useSelector((state) =>
+        getActiveDataTableLayerId(state.dataTable)
     )
+    const mapViews = useSelector((state) => state.map.mapViews)
+    const activeLayer = mapViews.find((l) => l.id === activeLayerId)
+    const tableLayers = useMemo(() => getDataTableLayers(mapViews), [mapViews])
     const {
         systemSettings: { keyAnalysisDigitGroupSeparator },
     } = useCachedData()
@@ -149,7 +157,14 @@ const BottomPanel = () => {
             data-test="bottom-panel"
         >
             <div className={styles.dataTableControls}>
-                <ActiveLayerControl name={activeLayer?.name} />
+                {tableLayers.length > 1 ? (
+                    <LayerSelectorControl
+                        layers={tableLayers}
+                        activeLayerId={activeLayerId}
+                    />
+                ) : (
+                    <ActiveLayerControl name={activeLayer?.name} />
+                )}
                 <ResizeHandleControl
                     maxHeight={maxHeight}
                     minHeight={MIN_HEIGHT}
