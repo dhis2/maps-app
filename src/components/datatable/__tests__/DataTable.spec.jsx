@@ -2,6 +2,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
+import MapObjectProvider from '../../MapObjectProvider.jsx'
 import DataTable from '../DataTable.jsx'
 import { useTableData } from '../useTableData.js'
 
@@ -46,7 +47,9 @@ const renderTable = (layerType = 'thematic') => {
     })
     render(
         <Provider store={store}>
-            <DataTable availableWidth={800} />
+            <MapObjectProvider>
+                <DataTable availableWidth={800} />
+            </MapObjectProvider>
         </Provider>
     )
     return store

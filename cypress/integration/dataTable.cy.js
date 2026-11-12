@@ -146,7 +146,7 @@ describe('data table', () => {
         // Check number of columns
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
-            .should('have.length', 6)
+            .should('have.length', 7)
 
         // Filter by Org unit
         filterContaining('Org unit', 'bar')
@@ -253,7 +253,7 @@ describe('data table', () => {
         // Check number of columns
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
-            .should('have.length', 8)
+            .should('have.length', 9)
 
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
