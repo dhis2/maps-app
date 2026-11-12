@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-05T14:44:13.293Z\n"
-"PO-Revision-Date: 2026-12-05T14:44:13.294Z\n"
+"POT-Creation-Date: 2026-12-05T14:48:12.765Z\n"
+"PO-Revision-Date: 2026-12-05T14:48:12.766Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -193,6 +193,9 @@ msgstr "Edit layer"
 
 msgid "Something went wrong"
 msgstr "Something went wrong"
+
+msgid "Show in data table"
+msgstr "Show in data table"
 
 msgid "Event details are not available"
 msgstr "Event details are not available"
