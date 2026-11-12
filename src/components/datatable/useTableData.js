@@ -91,6 +91,8 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         renderingStrategy,
         valuesByPeriod,
         periods,
+        band,
+        bands,
     } = layer
 
     const isMultiPeriodThematic =
@@ -158,6 +160,8 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
                 countEventsOutsideOrgUnits,
                 aggregationType,
                 legend,
+                band,
+                bands,
                 data: dataWithAggregations,
                 rawData: data,
             }
@@ -187,6 +191,8 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         isMultiPeriodThematic,
         isTimelineThematic,
         periodsDependency,
+        band,
+        bands,
     ])
 
     // Expensive: scans every row once per column
