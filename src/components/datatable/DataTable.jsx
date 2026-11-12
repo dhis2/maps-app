@@ -242,7 +242,7 @@ const Table = ({
                             onSort={sortData}
                             disabled={areControlsDisabled}
                             filterButton={
-                                isFilterable(dataKey, type) && (
+                                isFilterable(type) && (
                                     <FilterButton
                                         layerId={layerId}
                                         header={header}

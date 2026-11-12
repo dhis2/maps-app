@@ -18,7 +18,7 @@ import {
     ORG_UNIT_ID_DATA_KEY,
 } from '../constants/dataTable.js'
 
-export const isFilterable = (dataKey, type) => !!type
+export const isFilterable = (type) => !!type
 
 const FILTER_TYPE_BY_COLUMN_TYPE = {
     [TYPE_NUMBER]: FILTER_NUMBER,

@@ -147,12 +147,12 @@ describe('getNextSorting', () => {
 
 describe('isFilterable', () => {
     test('allows numeric and string columns', () => {
-        expect(isFilterable('rawValue', 'number')).toBe(true)
-        expect(isFilterable('name', 'string')).toBe(true)
+        expect(isFilterable('number')).toBe(true)
+        expect(isFilterable('string')).toBe(true)
     })
 
     test('excludes columns with no type (no known filter UI for them)', () => {
-        expect(isFilterable('someKey', undefined)).toBe(false)
+        expect(isFilterable(undefined)).toBe(false)
     })
 })
 
