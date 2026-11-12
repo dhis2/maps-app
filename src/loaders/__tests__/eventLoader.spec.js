@@ -1088,4 +1088,17 @@ describe('eventLoader - data table columns', () => {
         expect(result.headers).toEqual(response.headers)
         expect(result.data[0].properties[AGE]).toBe(12)
     })
+
+    test('also turns number values into numbers for events without coordinates', async () => {
+        const { args } = makeArgs({ loadExtended: true })
+        args.config.countFeaturesWithoutCoordinates = true
+        args.analyticsEngine.events.getQuery.mockResolvedValue({
+            ...response,
+            rows: [['ev2', '', 'ou1', '7']],
+        })
+
+        const result = await eventLoader(args)
+
+        expect(result.dataWithoutCoords[0].properties[AGE]).toBe(7)
+    })
 })

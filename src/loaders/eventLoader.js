@@ -162,6 +162,35 @@ const eventLoader = async ({
     return config
 }
 
+const parseNumericFeatures = (features, numericHeaders) =>
+    features.map((feature) => {
+        const properties = { ...feature.properties }
+        numericHeaders.forEach(({ name }) => {
+            properties[name] = parseWithSeparator(feature.properties[name])
+        })
+        return { ...feature, properties }
+    })
+
+// Number data element values, with or without coordinates
+const parseNumericValues = (config, headers) => {
+    const numericHeaders = headers.filter(
+        (header) =>
+            isValidUid(header.name) &&
+            numberValueTypes.includes(header.valueType) &&
+            !header.optionSet
+    )
+    if (!numericHeaders.length) {
+        return
+    }
+    config.data = parseNumericFeatures(config.data, numericHeaders)
+    if (config.dataWithoutCoords?.length) {
+        config.dataWithoutCoords = parseNumericFeatures(
+            config.dataWithoutCoords,
+            numericHeaders
+        )
+    }
+}
+
 const loadEventLayer = async ({
     config,
     engine,
@@ -394,27 +423,7 @@ const loadEventLayer = async ({
         // -----
 
         config.headers = response.headers
-
-        const numericDataItemHeaders = config.headers.filter(
-            (header) =>
-                isValidUid(header.name) &&
-                numberValueTypes.includes(header.valueType) &&
-                !header.optionSet
-        )
-
-        if (numericDataItemHeaders.length) {
-            config.data = config.data.map((d) => {
-                const newD = { ...d }
-
-                numericDataItemHeaders.forEach((header) => {
-                    newD.properties[header.name] = parseWithSeparator(
-                        d.properties[header.name]
-                    )
-                })
-
-                return newD
-            })
-        }
+        parseNumericValues(config, config.headers)
     }
 
     // Legend filters
