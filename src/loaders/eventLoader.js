@@ -24,7 +24,11 @@ import {
 import { cssColor, getContrastColor } from '../util/colors.js'
 import { parseJsonConfig } from '../util/config.js'
 import { loadEventCoordinateFieldName } from '../util/coordinatesName.js'
-import { getAnalyticsRequest, loadData } from '../util/event.js'
+import {
+    getAnalyticsRequest,
+    getEventColumns,
+    loadData,
+} from '../util/event.js'
 import {
     getBounds,
     getContainingOrgUnit,
@@ -128,18 +132,35 @@ const eventLoader = async ({
             ? 'displayName'
             : 'displayShortName'
 
+    // A loaded layer only needs the columns its data table adds
+    const isColumnsLoad =
+        loadExtended &&
+        config.isLoaded &&
+        !config.isExtended &&
+        !config.serverCluster &&
+        Array.isArray(config.headers)
+
     try {
-        await loadEventLayer({
-            config,
-            engine,
-            displayNameProp,
-            keyAnalysisDisplayProperty,
-            userOrgUnitIdsByKeyword,
-            analyticsEngine,
-            periodTypeData,
-            loadExtended,
-            spatialSupport,
-        })
+        if (isColumnsLoad) {
+            await loadDataTableColumns({
+                config,
+                engine,
+                displayNameProp,
+                analyticsEngine,
+            })
+        } else {
+            await loadEventLayer({
+                config,
+                engine,
+                displayNameProp,
+                keyAnalysisDisplayProperty,
+                userOrgUnitIdsByKeyword,
+                analyticsEngine,
+                periodTypeData,
+                loadExtended,
+                spatialSupport,
+            })
+        }
     } catch (e) {
         if (
             e.details?.httpStatusCode === 403 ||
@@ -189,6 +210,72 @@ const parseNumericValues = (config, headers) => {
             numericHeaders
         )
     }
+}
+
+// Adds the "display in reports" data elements the layer doesn't have yet
+const loadDataTableColumns = async ({
+    config,
+    engine,
+    displayNameProp,
+    analyticsEngine,
+}) => {
+    const displayColumns = await getEventColumns(
+        { programStage: config.programStage },
+        { engine, nameProperty: displayNameProp }
+    )
+    const newColumns = displayColumns.filter(
+        (column) =>
+            !config.headers.some((header) => header.name === column.dimension)
+    )
+
+    if (newColumns.length) {
+        const request = await getAnalyticsRequest(
+            {
+                ...config,
+                columns: newColumns,
+                styleDataItem: undefined,
+                labelDataItem: undefined,
+                isExtended: false,
+            },
+            { analyticsEngine, nameProperty: displayNameProp, engine }
+        )
+        const { data, dataWithoutCoords, response } = await loadData({
+            request,
+            config: { ...config, outputIdScheme: 'ID' },
+            analyticsEngine,
+        })
+
+        const newHeaders = response.headers.filter((header) =>
+            newColumns.some((column) => column.dimension === header.name)
+        )
+        const valuesById = new Map(
+            [...data, ...(dataWithoutCoords ?? [])].map(
+                ({ id, properties }) => [
+                    id,
+                    Object.fromEntries(
+                        newHeaders.map(({ name }) => [name, properties[name]])
+                    ),
+                ]
+            )
+        )
+        const addColumns = (features) =>
+            features.map((feature) => ({
+                ...feature,
+                properties: {
+                    ...feature.properties,
+                    ...valuesById.get(feature.id),
+                },
+            }))
+
+        config.data = addColumns(config.data)
+        if (config.dataWithoutCoords?.length) {
+            config.dataWithoutCoords = addColumns(config.dataWithoutCoords)
+        }
+        config.headers = [...config.headers, ...newHeaders]
+        parseNumericValues(config, newHeaders)
+    }
+
+    config.isExtended = true
 }
 
 const loadEventLayer = async ({
