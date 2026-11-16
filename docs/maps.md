@@ -1262,7 +1262,7 @@ Engine layers, the areas filtered out are covered.
 
 ### Choose the columns
 
-Click **Configure columns** in the table toolbar to choose which columns to show and in which order.
+Click **Columns** in the table toolbar to choose which columns to show and in which order.
 Click **Reset to default** to go back to the default columns. The ID, org unit ID, org unit level
 and geometry type columns are hidden by default, as are the extra columns of timeline and split
 layers (one per period) and the band columns of Earth Engine layers.
