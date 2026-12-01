@@ -1,4 +1,8 @@
 import {
+    ORG_UNIT_ID_DATA_KEY,
+    RENDERER_COLOR,
+} from '../../constants/dataTable.js'
+import {
     buildFeatureIndex,
     getNextSorting,
     getPanelHeights,
@@ -6,6 +10,7 @@ import {
     getRowId,
     hasActiveDataTableFilters,
     isFilterable,
+    isMonospaceColumn,
     shouldClearFeatureHighlight,
 } from '../dataTable.js'
 
@@ -208,5 +213,16 @@ describe('getPanelHeights', () => {
             controlsHeight: 32,
         })
         expect(result.displayHeight).toBe(32)
+    })
+})
+
+describe('isMonospaceColumn', () => {
+    test.each([
+        [{ dataKey: 'id' }, true],
+        [{ dataKey: ORG_UNIT_ID_DATA_KEY }, true],
+        [{ dataKey: 'color', renderer: RENDERER_COLOR }, true],
+        [{ dataKey: 'name' }, false],
+    ])('%j is %s', (header, isMonospace) => {
+        expect(isMonospaceColumn(header)).toBe(isMonospace)
     })
 })
