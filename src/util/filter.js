@@ -21,6 +21,7 @@ import {
     OPERATOR_BEFORE,
     OPERATOR_AFTER,
 } from '../constants/dataTable.js'
+import { getRoundToPrecisionFn } from './numbers.js'
 
 // A column filter is { type, operator, value, value2, excluded, excludedByCondition }:
 // a condition on the column's values, and the values unchecked in its list.
@@ -37,6 +38,15 @@ export const isEmptyValue = (value) => {
         return Number.isNaN(value)
     }
     return String(value).trim() === ''
+}
+
+// Columns whose cells round their numbers (Earth Engine) are filtered on the rounded number
+export const getShownValueFn = (decimals) => {
+    if (decimals === undefined) {
+        return (value) => value
+    }
+    const round = getRoundToPrecisionFn(decimals)
+    return (value) => (isEmptyValue(value) ? value : round(Number(value)))
 }
 
 // A value's key in a filter's list of values, the same for every missing value
@@ -129,8 +139,10 @@ const prepareColumnFilter = (filter) => {
     const condition = filter.excludedByCondition
         ? null
         : getConditionTest(filter)
+    const toShownValue = getShownValueFn(filter.decimals)
 
-    return (value) => {
+    return (rawValue) => {
+        const value = toShownValue(rawValue)
         const key = toFilterKey(value)
         if (excluded.has(key)) {
             return false
@@ -311,6 +323,9 @@ export const normalizeFilter = (filter) => {
     }
     if (filter.excludedByCondition) {
         normalized.excludedByCondition = sortedKeys(filter.excludedByCondition)
+    }
+    if (filter.decimals !== undefined) {
+        normalized.decimals = filter.decimals
     }
     return normalized
 }

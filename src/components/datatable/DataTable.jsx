@@ -231,6 +231,7 @@ const Table = ({
                                         name={name}
                                         dataKey={dataKey}
                                         filterType={getFilterType(header)}
+                                        decimals={header.decimals}
                                         filter={dataFilters?.[dataKey]}
                                     />
                                 )

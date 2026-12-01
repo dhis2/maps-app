@@ -341,19 +341,22 @@ const getEarthEngineHeaders = ({ aggregationType, legend, data }) => {
             name,
             dataKey: String(value),
             roundFn: getRoundToPrecisionFn(2),
+            decimals: 2,
             type: TYPE_NUMBER,
         }))
     } else if (Array.isArray(aggregationType) && aggregationType.length) {
         customFields = aggregationType.map((type) => {
             let roundFn = null
+            let decimals
             if (data?.length) {
-                const precision = getPrecision(data.map((d) => d[type]))
-                roundFn = getRoundToPrecisionFn(precision)
+                decimals = getPrecision(data.map((d) => d[type]))
+                roundFn = getRoundToPrecisionFn(decimals)
             }
             return {
                 name: toTitleCase(`${type} ${title}`),
                 dataKey: type,
                 roundFn,
+                decimals,
                 type: TYPE_NUMBER,
             }
         })
