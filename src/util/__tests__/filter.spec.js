@@ -5,6 +5,7 @@ import {
     getFilterError,
     isEmptyFilter,
     isSameFilter,
+    normalizeFilter,
     toFilterKey,
     updateNoValueForCondition,
 } from '../filter.js'
@@ -256,6 +257,43 @@ describe('filterData with column filters', () => {
         expect(
             filterData(features, { value: condition('number', 'lt', [5]) })
         ).toEqual([features[1]])
+    })
+})
+
+describe('filterData on a column whose cells round their numbers', () => {
+    const rows = [{ mean: 0.1601 }, { mean: 0.1449 }, { mean: null }]
+    const keep = (filter) => filterData(rows, { mean: filter })
+
+    test('a condition compares the number as the cell shows it', () => {
+        const equal = { type: 'number', operator: 'eq', value: '0.16' }
+        expect(keep({ ...equal, excluded: [''] })).toEqual([])
+        expect(keep({ ...equal, excluded: [''], decimals: 2 })).toEqual([
+            rows[0],
+        ])
+    })
+
+    test('an unchecked value leaves out the numbers that show as it', () => {
+        expect(
+            keep({ type: 'number', excluded: ['0.16'], decimals: 2 })
+        ).toEqual([rows[1], rows[2]])
+    })
+
+    test('the stored filter keeps the number of decimals', () => {
+        expect(
+            normalizeFilter({
+                type: 'number',
+                operator: 'gt',
+                value: '0.1',
+                excluded: [''],
+                decimals: 2,
+            })
+        ).toEqual({
+            type: 'number',
+            operator: 'gt',
+            value: '0.1',
+            excluded: [''],
+            decimals: 2,
+        })
     })
 })
 

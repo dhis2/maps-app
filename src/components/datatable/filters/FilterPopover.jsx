@@ -28,13 +28,16 @@ const FilterPopover = ({
     name,
     dataKey,
     filterType,
+    decimals,
     filter,
     onClose,
 }) => {
     const dispatch = useDispatch()
+    // The filter keeps the column's rounding, so the map filters on the numbers the cells show
     const [draft, setDraft] = useState(() => ({
         ...getEmptyFilter(filterType),
         ...filter,
+        ...(decimals === undefined ? {} : { decimals }),
     }))
     const canApply = !isSameFilter(draft, filter) && !getFilterError(draft)
 
@@ -131,6 +134,7 @@ FilterPopover.propTypes = {
     layerId: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,
     onClose: PropTypes.func.isRequired,
+    decimals: PropTypes.number,
     filter: PropTypes.object,
 }
 

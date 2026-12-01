@@ -113,6 +113,29 @@ describe('FilterButton on a number column', () => {
         excluded: [''],
     })
 
+    test('a column whose cells round its numbers stores their decimals with the filter, for the map', async () => {
+        const store = mockStore({})
+        render(
+            <Provider store={store}>
+                <FilterButton
+                    layerId="layer1"
+                    name="Mean"
+                    dataKey="mean"
+                    filterType="number"
+                    decimals={2}
+                />
+            </Provider>
+        )
+        fireEvent.click(screen.getByTestId('data-table-filter-button-mean'))
+        await screen.findByTestId('data-table-filter-popover')
+
+        typeInto('data-table-filter-value', '0.1')
+        typeInto('data-table-filter-value2', '0.2')
+        fireEvent.click(applyButton())
+
+        expect(store.getActions()[0].filter).toMatchObject({ decimals: 2 })
+    })
+
     test('applies the two typed numbers as a "Between" condition', async () => {
         const store = await renderButton(undefined, 'number')
 
