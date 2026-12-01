@@ -1,5 +1,11 @@
 import { SENTINEL_ANY_VALUE } from '../../constants/dataTable.js'
-import { filterData } from '../filter.js'
+import {
+    filterData,
+    getConditionTest,
+    isEmptyFilter,
+    isSameFilter,
+    toFilterKey,
+} from '../filter.js'
 
 describe('filterData', () => {
     it('should return the original data if no filters are provided', () => {
@@ -124,5 +130,176 @@ describe('filterData', () => {
             const filters = { a: { values: [], searchDerived: true } }
             expect(filterData(data, filters)).toEqual([])
         })
+    })
+})
+
+describe('filterData with column filters', () => {
+    const rows = [
+        { name: 'Bo', value: 12, date: '2024-03-01 09:15:00.0', time: '08:10' },
+        { name: 'Kénéma', value: 4, date: '2024-05-20', time: '13:30' },
+        { name: 'Bombali', value: null, date: null, time: '' },
+        { name: 'Kono', value: '  ', date: '', time: null },
+    ]
+    const keep = (field, filter) =>
+        filterData(rows, { [field]: filter }).map((row) => row.name)
+    // The rows without a value are left out, as when a condition is set in the popover
+    const condition = (type, operator, [value, value2] = []) => ({
+        type,
+        operator,
+        value,
+        value2,
+        excluded: [''],
+    })
+
+    test.each([
+        ['contains', ['BO'], ['Bo', 'Bombali']],
+        ['notContains', ['bo'], ['Kénéma', 'Kono']],
+        ['is', [' bo '], ['Bo']],
+        ['startsWith', ['k'], ['Kénéma', 'Kono']],
+        ['contains', ['kenema'], ['Kénéma']],
+    ])('text %s %j: ignores case, accents and spaces', (op, values, names) => {
+        expect(keep('name', condition('text', op, values))).toEqual(names)
+    })
+
+    test.each([
+        ['eq', [12], ['Bo']],
+        ['neq', [12], ['Kénéma']],
+        ['gt', [4], ['Bo']],
+        ['gte', [4], ['Bo', 'Kénéma']],
+        ['lt', [12], ['Kénéma']],
+        ['lte', [12], ['Bo', 'Kénéma']],
+        ['between', [4, 12], ['Bo', 'Kénéma']],
+    ])('number %s %j', (op, values, names) => {
+        expect(keep('value', condition('number', op, values))).toEqual(names)
+    })
+
+    test('missing, empty and blank values are "No value": kept unless "No value" is unchecked, whatever the condition', () => {
+        const contains = { type: 'text', operator: 'contains', value: 'zzz' }
+        expect(keep('name', { ...contains, excluded: [] })).toEqual([])
+        expect(
+            keep('value', { type: 'number', operator: 'eq', value: '12' })
+        ).toEqual(['Bo', 'Bombali', 'Kono'])
+        expect(keep('value', { type: 'number', excluded: [''] })).toEqual([
+            'Bo',
+            'Kénéma',
+        ])
+    })
+
+    test('a number that isn’t one counts as no value', () => {
+        expect(
+            filterData([{ value: Number.NaN }, { value: 3 }], {
+                value: { type: 'number', excluded: [''] },
+            })
+        ).toEqual([{ value: 3 }])
+    })
+
+    test('leaves out the unchecked values, on top of the condition', () => {
+        expect(
+            keep('name', {
+                ...condition('text', 'contains', ['bo']),
+                excluded: ['', 'Bombali'],
+            })
+        ).toEqual(['Bo'])
+        expect(keep('value', { type: 'number', excluded: ['12'] })).toEqual([
+            'Kénéma',
+            'Bombali',
+            'Kono',
+        ])
+    })
+
+    test('a condition matched on names is applied through the values it leaves out, so the map needs no names', () => {
+        const filter = {
+            ...condition('text', 'contains', ['Bo District']),
+            excludedByCondition: ['Kénéma', 'Kono'],
+        }
+        expect(keep('name', filter)).toEqual(['Bo', 'Bombali'])
+    })
+
+    test.each([
+        ['an incomplete Between', condition('number', 'between', [4, ''])],
+        ['an unknown operator', condition('text', 'gt', ['bo'])],
+    ])('%s is no condition', (_, filter) => {
+        expect(keep('value', { ...filter, excluded: [] })).toHaveLength(4)
+    })
+
+    test('combines the filters of several columns', () => {
+        expect(
+            filterData(rows, {
+                name: condition('text', 'contains', ['bo']),
+                value: condition('number', 'gt', [1]),
+            }).map((row) => row.name)
+        ).toEqual(['Bo'])
+    })
+
+    test('filters GeoJSON features on their properties', () => {
+        const features = rows.map((properties) => ({ properties }))
+        expect(
+            filterData(features, { value: condition('number', 'lt', [5]) })
+        ).toEqual([features[1]])
+    })
+})
+
+describe('column filter helpers', () => {
+    test.each([
+        [null, ''],
+        [undefined, ''],
+        ['  ', ''],
+        [Number.NaN, ''],
+        [0, '0'],
+        ['Bo', 'Bo'],
+    ])('toFilterKey(%j) is %j', (value, key) => {
+        expect(toFilterKey(value)).toBe(key)
+    })
+
+    test.each([
+        [undefined, true],
+        [{ type: 'text', operator: 'contains', value: ' ' }, true],
+        [{ type: 'text', operator: 'contains', value: 'bo' }, false],
+        [{ type: 'number', operator: 'between', value: 1, value2: '' }, true],
+        [{ type: 'number', excluded: [] }, true],
+        [{ type: 'number', excluded: [''] }, false],
+        [{ type: 'text', excludedByCondition: ['Bo'] }, false],
+    ])('isEmptyFilter(%j) is %s', (filter, isEmpty) => {
+        expect(isEmptyFilter(filter)).toBe(isEmpty)
+    })
+
+    test('getConditionTest tests one value, or is null without a condition', () => {
+        const test = getConditionTest({
+            type: 'text',
+            operator: 'startsWith',
+            value: 'kén',
+        })
+        expect(test('Kenema')).toBe(true)
+        expect(test('Bo')).toBe(false)
+        expect(
+            getConditionTest({ type: 'text', operator: 'contains' })
+        ).toBeNull()
+    })
+
+    test('drafts that filter the same rows are the same filter', () => {
+        expect(
+            isSameFilter(
+                { type: 'text', excluded: ['b', 'a'] },
+                { type: 'text', excluded: ['a', 'b'] }
+            )
+        ).toBe(true)
+        expect(
+            isSameFilter(
+                { type: 'number', operator: 'gt', value: 5, excluded: [] },
+                { type: 'number', operator: 'gt', value: '5' }
+            )
+        ).toBe(true)
+        expect(
+            isSameFilter(
+                { type: 'text', operator: 'contains', value: '' },
+                undefined
+            )
+        ).toBe(true)
+        expect(
+            isSameFilter(
+                { type: 'number', operator: 'gt', value: 5 },
+                { type: 'number', operator: 'lt', value: 5 }
+            )
+        ).toBe(false)
     })
 })
