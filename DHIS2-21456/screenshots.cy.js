@@ -386,7 +386,7 @@ const popoverShot = (name) => {
     })
 }
 
-const oldSearchShot = (mapId, column, text, name) => {
+const oldSearchShot = (mapId, column, text, name, { help = true } = {}) => {
     openTable(mapId)
     oldSearch(column).click()
     if (text) {
@@ -395,6 +395,14 @@ const oldSearchShot = (mapId, column, text, name) => {
     }
     oldSearch(column).as('search')
     cy.wait(2500)
+    if (!help) {
+        // The help tooltip of the first column would be cut off at the left
+        cy.get('@search')
+            .closest('[data-test="data-table-filter-help-reference"]')
+            .trigger('mouseout')
+        cy.get('@search').blur()
+        cy.wait(500)
+    }
     mark(cy.get('@search'))
     shoot(name, { context: tableAndMap(), margin: { x: 0, y: 0 } })
     cy.get('body').type('{esc}')
@@ -403,7 +411,9 @@ const oldSearchShot = (mapId, column, text, name) => {
 const textShots = (prefix) => {
     openTable()
     openFilter('id')
-    cy.getByDataTest('data-table-filter-value').find('input').type('O6uvpzGd5pu')
+    cy.getByDataTest('data-table-filter-value')
+        .find('input')
+        .type('O6uvpzGd5pu')
     popoverShot(`${prefix}-popover`)
     applyFilter()
     mark(panel().find('[data-test="data-table-filter-button-id"]'))
@@ -413,9 +423,27 @@ const textShots = (prefix) => {
     })
 }
 
+// Columns with 10 values or fewer open on their list, from #3850 on
+const addConditionIfListed = () =>
+    cy.get('body').then(($b) => {
+        const add = $b.find('[data-test="data-table-filter-add-condition"]')
+        if (add.length) {
+            cy.wrap(add).click()
+        }
+    })
+
+// The Group column before its value list: a text condition
+const groupConditionShot = (name) => {
+    openTable(FACILITY_TYPE)
+    openFilter('group')
+    popoverShot(name)
+    cy.get('body').type('{esc}')
+}
+
 // Between is the default condition for numbers
 const setNumberBetween = (dataKey, min, max) => {
     openFilter(dataKey)
+    addConditionIfListed()
     cy.getByDataTest('data-table-filter-value').find('input').type(min)
     cy.getByDataTest('data-table-filter-value2').find('input').type(max)
 }
@@ -459,8 +487,9 @@ const optionsShots = (prefix) => {
 const dateShots = (prefix) => {
     openTable(APGAR_EVENTS)
     openFilter('eventdate')
-    cy.getByDataTest('data-table-filter-value').find('input').type('2025-01-01')
-    cy.getByDataTest('data-table-filter-value2').find('input').type('2025-03-31')
+    // Typed as digits: the field adds the hyphens
+    cy.getByDataTest('data-table-filter-value').find('input').type('20250101')
+    cy.getByDataTest('data-table-filter-value2').find('input').type('20250331')
     popoverShot(`${prefix}-popover`)
     applyFilter()
     mark(panel().find('[data-test="data-table-filter-button-eventdate"]'))
@@ -470,14 +499,62 @@ const dateShots = (prefix) => {
     })
 }
 
-// Two filters: Value between 2000 and 4000, and three org units by name
+// Two filters: Value between 1000 and 2000, and Bombali unchecked
 const twoFilters = () => {
     openTable()
-    setNumberBetween('rawValue', '2000', '4000')
+    setNumberBetween('rawValue', '1000', '2000')
     applyFilter()
     openFilter('orgUnitOwn')
-    keepOnlyValues(['Bombali', 'Kambia', 'Kenema'])
+    // 7 org units are left, so their list opens at once
+    cy.getByDataTest('data-table-filter-values-list')
+        .contains('label', 'Bombali')
+        .click()
     applyFilter()
+}
+
+// The header and the cells of the named columns
+const columnCells = (...names) =>
+    panel().then(($p) => {
+        const heads = [
+            ...$p[0].querySelectorAll(
+                '[data-test="dhis2-uicore-datatablecellhead"]'
+            ),
+        ]
+        const cells = names.flatMap((name) => {
+            const index = heads.findIndex(
+                (h) => h.textContent.trim().split('\n')[0].trim() === name
+            )
+            return [
+                heads[index],
+                ...$p[0].querySelectorAll(
+                    `[data-test="dhis2-uicore-tablebody"] tr td:nth-child(${
+                        index + 1
+                    })`
+                ),
+            ]
+        })
+        return cy.wrap(cells.filter(Boolean))
+    })
+
+const legendCellsShot = (name) => {
+    openTable()
+    mark(columnCells('Legend'))
+    mark(columnCells('Color'))
+    shoot(name, { context: panel(), margin: { x: 0, y: 0 } })
+}
+
+// No row matches: the message in the table body
+const noMatchShot = (name) => {
+    openTable()
+    oldSearch('Org unit').type('zzz{enter}', { force: true })
+    cy.get('body').type('{esc}')
+    cy.wait(1500)
+    mark(
+        panel()
+            .contains(/No features match|No results found|No matching rows/)
+            .parent()
+    )
+    shoot(name, { context: panel(), margin: { x: 0, y: 0 } })
 }
 
 // A condition on the org unit names, in the column that had no filter before
@@ -522,14 +599,24 @@ const shots = {
     3842: () => rowCountShot('3842-after'),
     3844: () => eeMaskShot('3845-before'),
     3845: () => eeMaskShot('3845-after'),
+    3853: () => legendCellsShot('3860-before'),
+    3860: () => {
+        legendCellsShot('3860-after')
+        noMatchShot('3861-before')
+    },
+    3861: () => noMatchShot('3861-after'),
     3846: () =>
-        oldSearchShot(THEMATIC, 'Org unit ID', 'O6uvpzGd5pu', '3847-before'),
+        oldSearchShot(THEMATIC, 'Org unit ID', 'O6uvpzGd5pu', '3847-before', {
+            help: false,
+        }),
     3847: () => {
         textShots('3847-after')
         oldSearchShot(THEMATIC, 'Value', '>= 2000 & <= 4000', '3848-before')
     },
-    3848: () => numberShots('3848-after'),
-    3849: () => oldSearchShot(FACILITY_TYPE, 'Group', null, '3850-before'),
+    3848: () => {
+        numberShots('3848-after')
+        groupConditionShot('3850-before')
+    },
     3850: () => {
         optionsShots('3850-after')
         hierarchyShot('3850-after-hierarchy')
@@ -665,7 +752,7 @@ const shots = {
     },
 }
 
-describe(`DHIS2-21456 screenshots from pr-${preview}`, () => {
+describe(`DHIS2-21456 screenshots from pr-${preview}`, { retries: 0 }, () => {
     it('takes the screenshots', () => {
         // Matches the browser window, so screenshots don't scroll the app under the highlights
         cy.viewport(1280, 720)
