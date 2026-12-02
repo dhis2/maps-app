@@ -15,15 +15,6 @@ jest.mock('../useColumnWidths.js', () => ({
 jest.mock('../../cachedDataProvider/CachedDataProvider.jsx', () => ({
     useCachedData: () => ({ systemSettings: {} }),
 }))
-jest.mock('../FilterInput.jsx', () => {
-    const PropTypes = require('prop-types')
-    const FilterInputMock = ({ dataKey }) => (
-        <span data-test={`filter-${dataKey}`} />
-    )
-    FilterInputMock.displayName = 'FilterInputMock'
-    FilterInputMock.propTypes = { dataKey: PropTypes.string }
-    return FilterInputMock
-})
 
 const mockStore = configureMockStore()
 
@@ -32,6 +23,14 @@ const ACTIVE_FILL = 'var(--colors-blue700)'
 const HEADERS = [
     { name: 'Org unit', dataKey: 'orgUnitOwn', type: 'string' },
     { name: 'Value', dataKey: 'rawValue', type: 'number' },
+    { name: 'Legend', dataKey: 'legend', type: 'string' },
+    { name: 'Event date', dataKey: 'eventdate', type: 'date' },
+    {
+        name: 'Org unit hierarchy',
+        dataKey: 'orgUnitPath',
+        type: 'orgUnit',
+        renderer: 'renderorgunit',
+    },
     { name: 'Untyped', dataKey: 'untyped' },
 ]
 
@@ -72,7 +71,6 @@ const TABLE_DATA = {
     error: null,
     totalCount: 3,
     filteredCount: 0,
-    columnOptions: {},
     orgUnitIdToName: new Map(),
     filterRows: [],
 }
@@ -117,18 +115,21 @@ describe('DataTable column headers', () => {
         })
     })
 
-    test('text and number columns get a filter button; untyped columns get no filter', () => {
+    test('every typed column gets a filter button, the org unit hierarchy included; untyped columns get none', () => {
         renderTable()
-        expect(
-            screen.getByTestId('data-table-filter-button-orgUnitOwn')
-        ).toBeEnabled()
-        expect(
-            screen.getByTestId('data-table-filter-button-rawValue')
-        ).toBeEnabled()
-        expect(
-            screen.queryByTestId('data-table-filter-button-untyped')
-        ).not.toBeInTheDocument()
-        expect(screen.queryByTestId('filter-untyped')).not.toBeInTheDocument()
+        const filterButton = (dataKey) =>
+            screen.queryByTestId(`data-table-filter-button-${dataKey}`)
+
+        for (const dataKey of [
+            'orgUnitOwn',
+            'rawValue',
+            'legend',
+            'eventdate',
+            'orgUnitPath',
+        ]) {
+            expect(filterButton(dataKey)).toBeEnabled()
+        }
+        expect(filterButton('untyped')).not.toBeInTheDocument()
     })
 
     test('put the filter button between the column name and the sort button', () => {
@@ -203,8 +204,8 @@ describe('DataTable message instead of the table', () => {
             error: NO_DATA,
             totalCount: 0,
             filteredCount: 0,
-            columnOptions: {},
             orgUnitIdToName: new Map(),
+            filterRows: [],
         })
     })
 

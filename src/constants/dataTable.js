@@ -1,5 +1,4 @@
 export const SENTINEL_NO_VALUE = '' // Matches filterData's existing null/undefined -> empty-string coercion (src/util/filter.js)
-export const SENTINEL_ANY_VALUE = '__any_value__'
 
 export const SORT_ASCENDING = 'asc'
 export const SORT_DESCENDING = 'desc'
@@ -45,5 +44,8 @@ export const OPERATOR_GREATER_OR_EQUAL = 'gte'
 export const OPERATOR_LESS = 'lt'
 export const OPERATOR_LESS_OR_EQUAL = 'lte'
 export const OPERATOR_BETWEEN = 'between'
+export const OPERATOR_ON = 'on'
+export const OPERATOR_BEFORE = 'before'
+export const OPERATOR_AFTER = 'after'
 // "Find in list": the text only searches the list of values, it is never saved
 export const OPERATOR_FIND = 'find'
