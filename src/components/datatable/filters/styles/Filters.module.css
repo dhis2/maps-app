@@ -140,3 +140,14 @@
     flex: 1;
     min-width: 0;
 }
+
+.conditionInputs > .and {
+    flex: 0 0 auto;
+    font-size: 14px;
+    color: var(--colors-grey700);
+}
+
+/* Sits right under the inputs rather than a full stack gap away */
+.stack > .conditionError {
+    margin-top: calc(-1 * var(--spacers-dp8));
+}

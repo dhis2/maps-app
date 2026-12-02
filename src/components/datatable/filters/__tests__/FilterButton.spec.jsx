@@ -111,6 +111,105 @@ describe('FilterButton', () => {
     })
 })
 
+describe('FilterButton on a number column', () => {
+    const NUMBER_COLUMN = {
+        filterType: 'number',
+        header: { name: 'Event ID', dataKey: 'id', type: 'number' },
+    }
+    const range = (value, value2) => ({
+        type: 'number',
+        operator: 'between',
+        value,
+        value2,
+        excluded: [''],
+    })
+
+    test('a column whose cells round its numbers stores their decimals with the filter, for the map', async () => {
+        const store = await renderButton(undefined, {
+            filterType: 'number',
+            header: {
+                name: 'Mean',
+                dataKey: 'id',
+                type: 'number',
+                decimals: 2,
+            },
+        })
+
+        typeInto('data-table-filter-value', '0.1')
+        typeInto('data-table-filter-value2', '0.2')
+        fireEvent.click(applyButton())
+
+        expect(store.getActions()[0].filter).toMatchObject({ decimals: 2 })
+    })
+
+    test('applies the two typed numbers as a "Between" condition', async () => {
+        const store = await renderButton(undefined, NUMBER_COLUMN)
+
+        typeInto('data-table-filter-value', '1')
+        typeInto('data-table-filter-value2', '5')
+        fireEvent.click(applyButton())
+
+        expect(store.getActions()).toEqual([
+            {
+                type: DATA_FILTER_SET,
+                layerId: 'layer1',
+                fieldId: 'id',
+                filter: range('1', '5'),
+            },
+        ])
+    })
+
+    const value2Input = () =>
+        screen.getByTestId('data-table-filter-value2').querySelector('input')
+    const REVERSED = 'The second number must be greater than the first'
+
+    test('"Between" needs both numbers before it can be applied, said as a hint while typing', async () => {
+        await renderButton(range('1', '5'), NUMBER_COLUMN)
+
+        typeInto('data-table-filter-value2', '')
+
+        expect(applyButton()).toBeDisabled()
+        expect(screen.getByText('Fill in both values')).not.toHaveClass('error')
+        expect(value2Input()).not.toHaveClass('error')
+    })
+
+    test('numbers in reverse order show why they cannot be applied once the user leaves the field', async () => {
+        await renderButton(range('1', '5'), NUMBER_COLUMN)
+
+        typeInto('data-table-filter-value2', '0')
+        expect(applyButton()).toBeDisabled()
+        expect(screen.queryByText(REVERSED)).not.toBeInTheDocument()
+
+        fireEvent.blur(value2Input())
+        expect(screen.getByText(REVERSED)).toHaveClass('error')
+        expect(value2Input()).toHaveClass('error')
+    })
+
+    test('the error hides while the user types again, and stays away once fixed', async () => {
+        await renderButton(range('1', '5'), NUMBER_COLUMN)
+
+        typeInto('data-table-filter-value2', '0')
+        fireEvent.blur(value2Input())
+        typeInto('data-table-filter-value2', '')
+        typeInto('data-table-filter-value2', '3')
+        expect(screen.queryByText(REVERSED)).not.toBeInTheDocument()
+
+        typeInto('data-table-filter-value2', '6')
+        fireEvent.blur(value2Input())
+        expect(screen.queryByText(REVERSED)).not.toBeInTheDocument()
+        expect(applyButton()).toBeEnabled()
+    })
+
+    test('Enter shows the error without leaving the field', async () => {
+        await renderButton(range('1', '5'), NUMBER_COLUMN)
+
+        typeInto('data-table-filter-value2', '0')
+        fireEvent.keyDown(value2Input(), { key: 'Enter' })
+
+        expect(screen.getByText(REVERSED)).toBeInTheDocument()
+    })
+})
+
 describe('FilterButton popover', () => {
     test('one Escape closes the filter once', async () => {
         const onClose = jest.fn()

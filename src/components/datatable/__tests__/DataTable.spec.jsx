@@ -116,12 +116,17 @@ describe('DataTable column headers', () => {
         })
     })
 
-    test('a text column gets a filter button; the other typed columns keep their search field', () => {
+    test('text and number columns get a filter button; untyped columns get no filter', () => {
         renderTable()
         expect(
             screen.getByTestId('data-table-filter-button-orgUnitOwn')
         ).toBeEnabled()
-        expect(screen.getByTestId('filter-rawValue')).toBeInTheDocument()
+        expect(
+            screen.getByTestId('data-table-filter-button-rawValue')
+        ).toBeEnabled()
+        expect(
+            screen.queryByTestId('data-table-filter-button-untyped')
+        ).not.toBeInTheDocument()
         expect(screen.queryByTestId('filter-untyped')).not.toBeInTheDocument()
     })
 
