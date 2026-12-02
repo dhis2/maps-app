@@ -290,8 +290,8 @@ const columnShots = (prefix) => {
     toggleColumn('period_202512_rawValue')
     cy.get('body').click(1100, 150)
     cy.wait(800)
-    // November 2025, then December 2025, the last month with data
-    cy.get('.dhis2-map-timeline rect').eq(1).click({ force: true })
+    // December 2025, the last of the map's 12 months
+    cy.get('.dhis2-map-timeline rect').eq(11).click({ force: true })
     cy.wait(2500)
     mark(
         headerCells().filter(
