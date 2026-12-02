@@ -29,7 +29,6 @@ import {
     getRowId,
     hasActiveDataTableFilters,
     isFilterable,
-    isNamedValueColumn,
     shouldClearFeatureHighlight,
 } from '../../util/dataTable.js'
 import { getVisibleHeaders } from '../../util/tableColumns.js'
@@ -44,13 +43,11 @@ import TableComponents from './TableVirtuosoComponents.jsx'
 import { useColumnWidths } from './useColumnWidths.js'
 import { useTableData } from './useTableData.js'
 
-// Conditions the popover offers so far; the other columns keep FilterInput.
-// Columns that show names for their values keep it too, until they list their values
+// Conditions the popover offers so far; the other columns keep FilterInput
 const POPOVER_FILTER_TYPES = new Set([FILTER_TEXT, FILTER_NUMBER])
 
 const hasFilterPopover = (header) =>
-    POPOVER_FILTER_TYPES.has(getFilterType(header)) &&
-    !isNamedValueColumn(header)
+    POPOVER_FILTER_TYPES.has(getFilterType(header))
 
 const TABLE_STYLE = { height: '100%', width: '100%' }
 const VIEWPORT_OVERSCAN = { top: 400, bottom: 400 }
@@ -134,6 +131,7 @@ const Table = ({
         filteredCount,
         columnOptions,
         orgUnitIdToName,
+        filterRows,
     } = useTableData({ layer, sortField, sortDirection })
 
     useEffect(() => {
@@ -155,6 +153,28 @@ const Table = ({
     const typeByDataKey = useMemo(
         () => new Map(visibleHeaders.map((h) => [h.dataKey, h.type])),
         [visibleHeaders]
+    )
+
+    // What a column's filter popover counts its values from
+    const filterColumn = useMemo(
+        () => ({
+            rows: filterRows ?? [],
+            filters: dataFilters,
+            orgUnitIdToName,
+            keyAnalysisDigitGroupSeparator,
+            sortField,
+            sortDirection,
+            legendItems: layer.legend?.items,
+        }),
+        [
+            filterRows,
+            dataFilters,
+            orgUnitIdToName,
+            keyAnalysisDigitGroupSeparator,
+            sortField,
+            sortDirection,
+            layer.legend?.items,
+        ]
     )
 
     const { headerRowRef, columnWidths } = useColumnWidths({
@@ -241,6 +261,7 @@ const Table = ({
                                         layerId={layerId}
                                         header={header}
                                         filterType={getFilterType(header)}
+                                        column={filterColumn}
                                         filter={dataFilters?.[dataKey]}
                                         disabled={areControlsDisabled}
                                     />
@@ -284,6 +305,7 @@ const Table = ({
             orgUnitIdToName,
             layerId,
             dataFilters,
+            filterColumn,
             areControlsDisabled,
         ]
     )
