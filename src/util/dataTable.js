@@ -9,7 +9,12 @@ import {
     FILTER_NUMBER,
     FILTER_DATE,
     FILTER_TIME,
+    RENDERER_BOOLEAN,
     RENDERER_COLOR,
+    RENDERER_EVENT_STATUS,
+    RENDERER_ICON,
+    RENDERER_ORG_UNIT,
+    RENDERER_ORG_UNIT_NAME,
     ORG_UNIT_ID_DATA_KEY,
 } from '../constants/dataTable.js'
 
@@ -21,6 +26,18 @@ const FILTER_TYPE_BY_COLUMN_TYPE = {
     [TYPE_DATETIME]: FILTER_DATE,
     [TYPE_TIME]: FILTER_TIME,
 }
+
+const NAMED_VALUE_RENDERERS = new Set([
+    RENDERER_ORG_UNIT,
+    RENDERER_ORG_UNIT_NAME,
+    RENDERER_BOOLEAN,
+    RENDERER_EVENT_STATUS,
+    RENDERER_ICON,
+])
+
+// Columns whose cells show a name for the stored value: org units, option sets, Yes/no, event status, icons
+export const isNamedValueColumn = ({ renderer, optionSet }) =>
+    NAMED_VALUE_RENDERERS.has(renderer) || !!optionSet
 
 // Ids and color codes, shown in a monospace font in cells and value lists
 export const isMonospaceColumn = ({ dataKey, renderer }) =>
