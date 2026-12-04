@@ -221,7 +221,9 @@ const thematicLoader = async ({
             }
         }
     }
-    const valuesByPeriod = isSingleMap ? null : getValuesByPeriod(data) // [PATH] null → Single; populated → Timeline / Split (do not creates OrgUnits with no data)
+    const valuesByPeriod = isSingleMap
+        ? null
+        : getValuesByPeriod(data, keyAnalysisDigitGroupSeparator) // [PATH] null → Single; populated → Timeline / Split (do not creates OrgUnits with no data)
 
     const names = getApiResponseNames(
         periodTypeData?.enabledPeriodTypesData?.metaData
@@ -525,9 +527,9 @@ const thematicLoader = async ({
             const orgUnits = Object.keys(valuesByPeriod[period])
             orgUnits.forEach((orgunit) => {
                 const item = valuesByPeriod[period][orgunit]
-                const value = Number(item.value)
+                const value = item.rawValue
                 const legendItem = getLegendItem(value)
-                const isNoData = !hasValue(item.value)
+                const isNoData = !hasValue(value)
                 const isUnclassified =
                     !isSingleColor && !legendItem && !isNoData
 
@@ -604,7 +606,8 @@ const getPeriodsFromMetaData = ({ dimensions, items }) =>
         }
     })
 
-export const getValuesByPeriod = (data) => {
+// Each period's values in the same form as a single-period map's features
+export const getValuesByPeriod = (data, keyAnalysisDigitGroupSeparator) => {
     const { headers, rows } = data
     const periodIndex = findIndex(['name', 'pe'], headers)
     const ouIndex = findIndex(['name', 'ou'], headers)
@@ -614,8 +617,12 @@ export const getValuesByPeriod = (data) => {
         const period = row[periodIndex]
         const periodObj = (obj[period] = obj[period] || {})
         const value = Number.parseFloat(row[valueIndex])
-        // rawValue is what the table's Value column and its filter read, on the map too
-        periodObj[row[ouIndex]] = { value, rawValue: value }
+        periodObj[row[ouIndex]] = {
+            value: Number.isFinite(value)
+                ? formatWithSeparator(value, keyAnalysisDigitGroupSeparator)
+                : row[valueIndex], // Shown in tooltip, label, pop-up
+            rawValue: value, // Read by the data table and its filters, on the map too
+        }
         return obj
     }, {})
 }

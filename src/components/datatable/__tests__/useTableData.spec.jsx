@@ -331,7 +331,7 @@ describe('useTableData headers', () => {
             valuesByPeriod: {
                 202301: {
                     'ou-1': {
-                        value: 100,
+                        value: '100',
                         rawValue: 100,
                         color: '#aaaaaa',
                         legend: 'Low',
@@ -410,8 +410,8 @@ describe('useTableData headers', () => {
                 { id: '202302', name: 'February 2023' },
             ],
             valuesByPeriod: {
-                202301: { 'ou-1': { value: 100 } },
-                202302: { 'ou-1': { value: 200 } },
+                202301: { 'ou-1': { value: '100', rawValue: 100 } },
+                202302: { 'ou-1': { value: '200', rawValue: 200 } },
             },
             dataFilters: null,
             data: [
@@ -471,7 +471,7 @@ describe('useTableData headers', () => {
             renderingStrategy: 'SPLIT_BY_PERIOD',
             periods: [{ id: '202301', name: 'January 2023' }],
             valuesByPeriod: {
-                202301: { 'ou-1': { value: 100 } },
+                202301: { 'ou-1': { value: '100', rawValue: 100 } },
             },
             dataFilters: null,
             data: [
