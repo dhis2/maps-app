@@ -17,6 +17,7 @@ import {
 } from '../../../util/filter.js'
 import {
     countKeptRows,
+    countValuesHiddenByOtherFilters,
     getListedValues,
     getOpenParts,
     isNoValueEntry,
@@ -94,6 +95,11 @@ const FilterPopover = ({
     const keptCount = countKeptRows(values, countedDraft, options)
     const totalCount = countKeptRows(values, { excluded: [] }, options)
     const valueCount = values.filter((entry) => !isNoValueEntry(entry)).length
+    const hiddenValueCount = countValuesHiddenByOtherFilters(
+        allValues,
+        values,
+        draft.excluded
+    )
     const formatCount = (count) =>
         formatWithSeparator(count, column.keyAnalysisDigitGroupSeparator)
 
@@ -187,6 +193,7 @@ const FilterPopover = ({
                         <ValueList
                             listed={listed}
                             valueCount={valueCount}
+                            hiddenValueCount={hiddenValueCount}
                             isNarrowed={isNarrowed}
                             formatCount={formatCount}
                             excluded={draft.excluded}

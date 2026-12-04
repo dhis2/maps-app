@@ -2,6 +2,7 @@ import { RENDERER_ICON } from '../../constants/dataTable.js'
 import {
     countColumnValues,
     countKeptRows,
+    countValuesHiddenByOtherFilters,
     getListedValues,
     getOpenParts,
     getRowsForColumn,
@@ -323,6 +324,25 @@ describe('getRowsForColumn', () => {
             ROWS[2],
             ROWS[3],
         ])
+    })
+})
+
+describe('countValuesHiddenByOtherFilters', () => {
+    const otherFilters = { gender: { type: 'text', excluded: ['F'] } }
+    const shownRows = getRowsForColumn(ROWS, otherFilters, 'ou')
+
+    test('counts the values only rows left out by the other filters have, not "No value"', () => {
+        expect(
+            countValuesHiddenByOtherFilters(orgUnits(), orgUnits(shownRows))
+        ).toBe(1)
+    })
+
+    test('leaves out the unchecked values, which stay listed', () => {
+        expect(
+            countValuesHiddenByOtherFilters(orgUnits(), orgUnits(shownRows), [
+                'ou1',
+            ])
+        ).toBe(0)
     })
 })
 
