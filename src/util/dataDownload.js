@@ -74,7 +74,7 @@ const includeValuesByPeriod = ({ data, valuesByPeriod }) => {
                 const periodValue = valuesByPeriod[periodId][feature.id]
 
                 values[`period_${periodId}`] = periodValue
-                    ? Number(periodValue.value)
+                    ? periodValue.rawValue
                     : null
 
                 return values
