@@ -351,7 +351,9 @@ const loadEventLayer = async ({
         await attachOrgUnitPaths({ config, engine })
 
         if (styleDataItem) {
-            await styleByDataItem(config, engine)
+            await styleByDataItem(config, engine, {
+                keyAnalysisDigitGroupSeparator,
+            })
         }
 
         // Result alert
