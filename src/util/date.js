@@ -7,7 +7,9 @@ import {
 
 export const DEFAULT_CALENDAR = 'iso8601'
 export const DEFAULT_PLACEHOLDER = 'yyyy-mm-dd'
-export const TIME_PLACEHOLDER = 'hh:mm'
+
+// Calendars
+// -----
 
 const JULIAN_CALENDAR_NAME = 'julian'
 const NEPALI_CALENDAR_NAME = 'nepali'
@@ -73,6 +75,9 @@ export const getCurrentYearInCalendar = (calendar) => {
     // eraYear is undefined for calendars without eras (e.g. islamic)
     return today.eraYear ?? today.year
 }
+
+// Typing a date (yyyy-mm-dd)
+// -----
 
 export function replaceAt(str, index, replacement) {
     const cleanReplacement = replacement.replaceAll(/\D/g, '')
@@ -193,6 +198,58 @@ export const formatDateOnBlur = (date) => {
     }
 }
 
+export const nextCharIsAutoHyphen = ({ date, prevDate, caret }) => {
+    if (!date || !prevDate || !caret) {
+        return false
+    }
+    const isInsertingNewChar = date.length === prevDate.length + 1
+    const insertedCharIsDigit = /\d/.test(date[caret - 1] || '')
+    const insertedCharIsHyphen = date[caret - 1] === '-'
+    const atHyphenPosition = caret === 5 || caret === 8
+    const atEarlyHyphenPosition = caret === 7 && date.length === 7
+
+    return (
+        isInsertingNewChar &&
+        ((insertedCharIsDigit && atHyphenPosition) ||
+            (insertedCharIsHyphen && atEarlyHyphenPosition))
+    )
+}
+
+export const nextCharIsManualHyphen = ({ date, prevDate, caret }) => {
+    if (!date || !prevDate || !caret) {
+        return false
+    }
+    const atHyphenPosition = caret === 5 || caret === 8
+    const insertedCharIsHyphen = date[caret - 1] === '-'
+
+    return atHyphenPosition && insertedCharIsHyphen
+}
+
+const getCaretAfterTyping = (dateInfo) => {
+    const { date, caret } = dateInfo
+    if (nextCharIsAutoHyphen(dateInfo)) {
+        return caret + 1
+    }
+    if (nextCharIsManualHyphen(dateInfo)) {
+        return caret
+    }
+    return /\D/.test(date?.[caret - 1] || '') ? caret - 1 : caret
+}
+
+// A typed date formatted as yyyy-mm-dd, and where the caret goes in it
+export const typeDate = ({ date, prevDate, caret }) => {
+    const dateInfo = { date, prevDate, caret }
+    return {
+        date: formatDateInput(dateInfo),
+        caret: getCaretAfterTyping(dateInfo),
+    }
+}
+
+// Typing a time (hh:mm, 24-hour)
+// -----
+
+export const TIME_PLACEHOLDER = 'hh:mm'
+
 const capTimePart = (digits, max) =>
     digits.length === 2
         ? String(Math.min(Number(digits), max)).padStart(2, '0')
@@ -272,51 +329,4 @@ export const formatTimeOnBlur = (time) => {
         return ''
     }
     return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`
-}
-
-export const nextCharIsAutoHyphen = ({ date, prevDate, caret }) => {
-    if (!date || !prevDate || !caret) {
-        return false
-    }
-    const isInsertingNewChar = date.length === prevDate.length + 1
-    const insertedCharIsDigit = /\d/.test(date[caret - 1] || '')
-    const insertedCharIsHyphen = date[caret - 1] === '-'
-    const atHyphenPosition = caret === 5 || caret === 8
-    const atEarlyHyphenPosition = caret === 7 && date.length === 7
-
-    return (
-        isInsertingNewChar &&
-        ((insertedCharIsDigit && atHyphenPosition) ||
-            (insertedCharIsHyphen && atEarlyHyphenPosition))
-    )
-}
-
-export const nextCharIsManualHyphen = ({ date, prevDate, caret }) => {
-    if (!date || !prevDate || !caret) {
-        return false
-    }
-    const atHyphenPosition = caret === 5 || caret === 8
-    const insertedCharIsHyphen = date[caret - 1] === '-'
-
-    return atHyphenPosition && insertedCharIsHyphen
-}
-
-const getCaretAfterTyping = (dateInfo) => {
-    const { date, caret } = dateInfo
-    if (nextCharIsAutoHyphen(dateInfo)) {
-        return caret + 1
-    }
-    if (nextCharIsManualHyphen(dateInfo)) {
-        return caret
-    }
-    return /\D/.test(date?.[caret - 1] || '') ? caret - 1 : caret
-}
-
-// A typed date formatted as yyyy-mm-dd, and where the caret goes in it
-export const typeDate = ({ date, prevDate, caret }) => {
-    const dateInfo = { date, prevDate, caret }
-    return {
-        date: formatDateInput(dateInfo),
-        caret: getCaretAfterTyping(dateInfo),
-    }
 }
