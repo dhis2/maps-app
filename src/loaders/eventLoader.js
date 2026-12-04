@@ -39,10 +39,7 @@ import {
     getUserOrgUnitIdsByKeyword,
 } from '../util/orgUnits.js'
 import { OPTION_SET_QUERY } from '../util/requests.js'
-import {
-    addLegendProperties,
-    styleByDataItem,
-} from '../util/styleByDataItem.js'
+import { styleByDataItem } from '../util/styleByDataItem.js'
 import { formatStartEndDate, getDateArray } from '../util/time.js'
 import { isValidUid } from '../util/uid.js'
 
@@ -354,10 +351,8 @@ const loadEventLayer = async ({
         await attachOrgUnitPaths({ config, engine })
 
         if (styleDataItem) {
-            await styleByDataItem(config, engine)
-            config.data = addLegendProperties(config.data, config.legend, {
+            await styleByDataItem(config, engine, {
                 keyAnalysisDigitGroupSeparator,
-                legendDecimalPlaces: config.legendDecimalPlaces,
             })
         }
 
