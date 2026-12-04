@@ -1,134 +1,22 @@
 import i18n from '@dhis2/d2-i18n'
 import { Help, Input, SingleSelectField, SingleSelectOption } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import {
     FILTER_DATE,
     FILTER_NUMBER,
     FILTER_TIME,
 } from '../../../constants/dataTable.js'
-import {
-    DEFAULT_CALENDAR,
-    DEFAULT_PLACEHOLDER,
-    TIME_PLACEHOLDER,
-    formatDateOnBlur,
-    formatTimeOnBlur,
-    typeDate,
-    typeTime,
-} from '../../../util/date.js'
+import { DEFAULT_CALENDAR } from '../../../util/date.js'
 import { getFilterMessage, needsSecondValue } from '../../../util/filter.js'
 import { useCachedData } from '../../cachedDataProvider/CachedDataProvider.jsx'
-import { CalendarInput } from '../../periods/CalendarInput.jsx'
+import DateInput from './DateInput.jsx'
 import { getOperators } from './filterOperators.js'
 import styles from './styles/Filters.module.css'
+import TimeInput from './TimeInput.jsx'
 
 const INPUT_TYPES = {
     [FILTER_NUMBER]: 'number',
-}
-
-// Dates are picked as in the layer dialogs, and compared as YYYY-MM-DD
-// Puts the caret back where the typing mask leaves it, in the input inside `ref`
-const useMaskCaret = () => {
-    const ref = useRef()
-    // A new object on every keystroke, so the caret is set again after each mask
-    const [caret, setCaret] = useState(null)
-
-    useEffect(() => {
-        if (caret) {
-            ref.current
-                ?.querySelector('input')
-                ?.setSelectionRange(caret.position, caret.position)
-        }
-    }, [caret])
-
-    return {
-        ref,
-        getCaret: () => ref.current?.querySelector('input')?.selectionStart,
-        setCaret: (position) => setCaret({ position }),
-    }
-}
-
-const DateInput = ({ value, error, onChange, onBlur, onKeyDown, dataTest }) => {
-    const { periodsSettings } = useCachedData()
-    const { ref, getCaret, setCaret } = useMaskCaret()
-
-    const onType = (date = '') => {
-        if (date === value) {
-            return
-        }
-        const typed = typeDate({ date, prevDate: value, caret: getCaret() })
-        setCaret(typed.caret)
-        onChange(typed.date)
-    }
-
-    return (
-        <div ref={ref}>
-            <CalendarInput
-                dense
-                calendar={DEFAULT_CALENDAR}
-                locale={periodsSettings?.locale}
-                date={value}
-                error={error}
-                placeholder={DEFAULT_PLACEHOLDER}
-                onDateSelect={(date) => {
-                    onChange(date?.calendarDateString ?? '')
-                    onBlur?.()
-                }}
-                onChange={(e) => onType(e?.value)}
-                onBlur={(e) => {
-                    onChange(formatDateOnBlur(e?.value ?? ''))
-                    onBlur?.()
-                }}
-                onKeyDown={onKeyDown}
-                dataTest={dataTest}
-            />
-        </div>
-    )
-}
-
-DateInput.propTypes = {
-    dataTest: PropTypes.string.isRequired,
-    value: PropTypes.string.isRequired,
-    onChange: PropTypes.func.isRequired,
-    error: PropTypes.bool,
-    onBlur: PropTypes.func,
-    onKeyDown: PropTypes.func,
-}
-
-// Times are typed in 24-hour format, and compared as HH:MM
-const TimeInput = ({ value, onChange, onBlur, ...props }) => {
-    const { ref, getCaret, setCaret } = useMaskCaret()
-
-    const onType = (time = '') => {
-        if (time === value) {
-            return
-        }
-        const typed = typeTime({ time, prevTime: value, caret: getCaret() })
-        setCaret(typed.caret)
-        onChange(typed.time)
-    }
-
-    return (
-        <div ref={ref}>
-            <Input
-                dense
-                {...props}
-                value={value}
-                placeholder={TIME_PLACEHOLDER}
-                onChange={(e) => onType(e.value)}
-                onBlur={(e) => {
-                    onChange(formatTimeOnBlur(e.value))
-                    onBlur?.()
-                }}
-            />
-        </div>
-    )
-}
-
-TimeInput.propTypes = {
-    value: PropTypes.string.isRequired,
-    onChange: PropTypes.func.isRequired,
-    onBlur: PropTypes.func,
 }
 
 // A condition value: the app's date picker for dates, a masked text input for times
