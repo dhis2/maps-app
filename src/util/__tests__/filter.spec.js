@@ -74,6 +74,8 @@ describe('filterData with column filters', () => {
         ['after', ['08:10'], ['Kénéma']],
         ['between', ['12:00', '14:00'], ['Kénéma']],
         ['between', ['08:10', '13:30'], ['Bo', 'Kénéma']],
+        ['betweenAcrossMidnight', ['14:00', '08:10'], ['Bo']],
+        ['betweenAcrossMidnight', ['13:30', '06:00'], ['Kénéma']],
     ])(
         'time %s %j: compares hours and minutes, Before and After without the time typed',
         (op, values, names) => {
@@ -255,6 +257,12 @@ describe('column filter helpers', () => {
         value,
         value2,
     })
+    const acrossMidnight = (value, value2) => ({
+        type: 'time',
+        operator: 'betweenAcrossMidnight',
+        value,
+        value2,
+    })
 
     test.each([
         [{ type: 'number', operator: 'gt', value: 'abc' }, 'Enter a number'],
@@ -274,6 +282,16 @@ describe('column filter helpers', () => {
         ],
         [between('time', '', '12:00'), 'Fill in both values'],
         [between('time', '12:00', '12:00'), null],
+        [acrossMidnight('22:00', '06:00'), null],
+        [
+            acrossMidnight('06:00', '22:00'),
+            'The end time must be before the start time',
+        ],
+        [
+            acrossMidnight('10:00', '10:00'),
+            'The end time must be before the start time',
+        ],
+        [acrossMidnight('22:00', ''), 'Fill in both values'],
         [{ type: 'time', operator: 'before', value: '12:00' }, null],
         [between('number', 5, 5), null],
         [{ type: 'text', operator: 'contains', value: '' }, null],

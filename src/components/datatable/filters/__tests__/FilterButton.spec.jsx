@@ -519,7 +519,7 @@ describe('FilterButton on date and time columns', () => {
         header: { name: 'Time', dataKey: 'id', type: 'time' },
     }
 
-    test('a time column offers Between, At, Before and After, At taking one time', async () => {
+    test('a time column offers Between, Between across midnight, At, Before and After, At taking one time', async () => {
         const store = await renderButton(
             { type: 'time', operator: 'on', value: '08:10', excluded: [''] },
             TIME_COLUMN
@@ -541,11 +541,12 @@ describe('FilterButton on date and time columns', () => {
         )
         expect(options.map((option) => option.textContent)).toEqual([
             'Between',
+            'Between, across midnight',
             'At',
             'Before',
             'After',
         ])
-        fireEvent.click(options[1])
+        fireEvent.click(options[2])
 
         typeInto('data-table-filter-value', '930')
         fireEvent.blur(input)
@@ -555,6 +556,39 @@ describe('FilterButton on date and time columns', () => {
             type: 'time',
             operator: 'on',
             value: '09:30',
+        })
+    })
+
+    test('Between, across midnight takes a start time after the end time', async () => {
+        const store = await renderButton(
+            {
+                type: 'time',
+                operator: 'betweenAcrossMidnight',
+                value: '06:00',
+                value2: '22:00',
+                excluded: [''],
+            },
+            TIME_COLUMN
+        )
+        const input = screen
+            .getByTestId('data-table-filter-value2')
+            .querySelector('input')
+        fireEvent.blur(input)
+
+        expect(applyButton()).toBeDisabled()
+        expect(
+            screen.getByText('The end time must be before the start time')
+        ).toBeInTheDocument()
+
+        typeInto('data-table-filter-value', '2200')
+        typeInto('data-table-filter-value2', '0600')
+        fireEvent.click(applyButton())
+
+        expect(store.getActions()[0].filter).toMatchObject({
+            type: 'time',
+            operator: 'betweenAcrossMidnight',
+            value: '22:00',
+            value2: '06:00',
         })
     })
 
