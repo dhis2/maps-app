@@ -59,7 +59,7 @@ export const buildTableData = (
             const periodValues = {}
             ;(periods ?? []).forEach((period) => {
                 periodValues[`period_${period.id}_rawValue`] =
-                    valuesByPeriod?.[period.id]?.[orgUnitId]?.value ?? null
+                    valuesByPeriod?.[period.id]?.[orgUnitId]?.rawValue ?? null
             })
 
             return {
