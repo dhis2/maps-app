@@ -233,6 +233,34 @@ describe('styleByDataItem', () => {
         expect(result.legend.unit).toEqual(LEGEND_SET_NAME)
     })
 
+    it('gives each styled event its class name and range, for the data table and its filters', async () => {
+        const config = {
+            styleDataItem: {
+                id: STYLE_DATA_ITEM_ID,
+                valueType: numberValueTypes[3],
+            },
+            data: [
+                { properties: { [STYLE_DATA_ITEM_ID]: 1.5 } },
+                { properties: {} },
+            ],
+            method: 1,
+            legendSet: { id: LEGEND_SET_ID },
+            legend: { items: [] },
+            noDataLegend: { color: '#aaaaaa' },
+        }
+
+        const result = await styleByDataItem(config, mockEngine, {
+            keyAnalysisDigitGroupSeparator: 'SPACE',
+        })
+
+        expect(result.data[0].properties).toMatchObject({
+            legend: 'Medium',
+            range: '1 – 2',
+        })
+        expect(result.data[1].properties).toMatchObject({ legend: 'No data' })
+        expect(result.data[1].properties.range).toBeUndefined()
+    })
+
     it('should include outside and no-data features when unclassifiedLegend and noDataLegend are configured (predefined)', async () => {
         const config = {
             styleDataItem: {
