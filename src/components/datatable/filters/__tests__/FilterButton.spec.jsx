@@ -305,6 +305,22 @@ describe('FilterButton value list', () => {
         expect(count()).toMatch(/^1 of 2 values?$/)
     })
 
+    test('says how many values only rows hidden by other filters have, so a short list isn’t read as all there is', async () => {
+        await renderButton(undefined, {
+            header: GENDER_HEADER,
+            column: {
+                ...COLUMN,
+                filters: { ou: { type: 'text', excluded: ['ou2'] } },
+            },
+        })
+
+        expect(listItems().map((li) => li.textContent)).not.toContain('Male1')
+        // Tests load no translations: plurals read singular
+        expect(
+            screen.getByTestId('data-table-filter-values-hidden')
+        ).toHaveTextContent('1 value hidden by other filters')
+    })
+
     test('a long list shows its first 100 values, its counts grouped as the instance groups digits', async () => {
         await renderButton(undefined, {
             column: {

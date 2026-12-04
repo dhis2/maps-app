@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-02T09:58:48.413Z\n"
-"PO-Revision-Date: 2026-12-02T09:58:48.413Z\n"
+"POT-Creation-Date: 2026-12-04T22:55:27.203Z\n"
+"PO-Revision-Date: 2026-12-04T22:55:27.203Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -317,6 +317,11 @@ msgstr "No value matches"
 
 msgid "Set a condition to reach the other values."
 msgstr "Set a condition to reach the other values."
+
+msgid "{{count}} value hidden by other filters"
+msgid_plural "{{count}} value hidden by other filters"
+msgstr[0] "{{count}} value hidden by other filters"
+msgstr[1] "{{count}} values hidden by other filters"
 
 msgid "Does not contain"
 msgstr "Does not contain"
