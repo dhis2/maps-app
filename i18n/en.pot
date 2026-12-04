@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-02T10:04:20.861Z\n"
-"PO-Revision-Date: 2026-12-02T10:04:20.861Z\n"
+"POT-Creation-Date: 2026-12-04T22:27:51.883Z\n"
+"PO-Revision-Date: 2026-12-04T22:27:51.884Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -323,6 +323,9 @@ msgstr "Before"
 
 msgid "After"
 msgstr "After"
+
+msgid "Between, across midnight"
+msgstr "Between, across midnight"
 
 msgid "At"
 msgstr "At"
@@ -2116,6 +2119,9 @@ msgstr "The end date must be after the start date"
 
 msgid "The end time must be after the start time"
 msgstr "The end time must be after the start time"
+
+msgid "The end time must be before the start time"
+msgstr "The end time must be before the start time"
 
 msgid "Enter a full date, {{format}}"
 msgstr "Enter a full date, {{format}}"

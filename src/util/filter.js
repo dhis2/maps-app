@@ -16,6 +16,7 @@ import {
     OPERATOR_LESS,
     OPERATOR_LESS_OR_EQUAL,
     OPERATOR_BETWEEN,
+    OPERATOR_BETWEEN_ACROSS_MIDNIGHT,
     OPERATOR_ON,
     OPERATOR_BEFORE,
     OPERATOR_AFTER,
@@ -91,18 +92,29 @@ const orderedOperators = {
     [OPERATOR_BETWEEN]: (text, a, b) => text >= a && text <= b,
 }
 
+const timeOperators = {
+    ...orderedOperators,
+    [OPERATOR_BETWEEN_ACROSS_MIDNIGHT]: (text, a, b) => text >= a || text <= b,
+}
+
 const operatorsByType = {
     [FILTER_TEXT]: textOperators,
     [FILTER_NUMBER]: numberOperators,
     [FILTER_DATE]: orderedOperators,
-    [FILTER_TIME]: orderedOperators,
+    [FILTER_TIME]: timeOperators,
 }
 
 const COMPARED_LENGTH = { [FILTER_DATE]: 10, [FILTER_TIME]: 5 }
 
 const isBlank = (text) => text == null || String(text).trim() === ''
 
-const needsSecondValue = (filter) => filter.operator === OPERATOR_BETWEEN
+const TWO_VALUE_OPERATORS = new Set([
+    OPERATOR_BETWEEN,
+    OPERATOR_BETWEEN_ACROSS_MIDNIGHT,
+])
+
+export const needsSecondValue = (filter) =>
+    TWO_VALUE_OPERATORS.has(filter.operator)
 
 // Whether the filter has a complete condition (Between needs both values)
 export const hasCondition = (filter) =>
@@ -213,14 +225,21 @@ const BOUNDS_ERRORS = {
 
 const isNotNumber = (text) => !isBlank(text) && Number.isNaN(Number(text))
 
-const areBoundsReversed = ({ type, value, value2 }) => {
+// Across midnight, the end time comes before the start time
+const getBoundsError = (filter) =>
+    filter.operator === OPERATOR_BETWEEN_ACROSS_MIDNIGHT
+        ? i18n.t('The end time must be before the start time')
+        : BOUNDS_ERRORS[filter.type]?.()
+
+const areBoundsReversed = ({ type, operator, value, value2 }) => {
     if (type === FILTER_NUMBER) {
         return Number(value) > Number(value2)
     }
-    return (
-        toComparedText(toTypedValue(value, type), type) >
-        toComparedText(toTypedValue(value2, type), type)
-    )
+    const start = toComparedText(toTypedValue(value, type), type)
+    const end = toComparedText(toTypedValue(value2, type), type)
+    return operator === OPERATOR_BETWEEN_ACROSS_MIDNIGHT
+        ? start <= end
+        : start > end
 }
 
 const COMPLETE_VALUE_PATTERNS = {
@@ -268,7 +287,7 @@ export const getFilterMessage = (filter) => {
         return { text: i18n.t('Fill in both values'), isError: false }
     }
     if (!isBlank(filter.value) && areBoundsReversed(filter)) {
-        const text = BOUNDS_ERRORS[filter.type]?.()
+        const text = getBoundsError(filter)
         return text ? { text, isError: true } : null
     }
     return null

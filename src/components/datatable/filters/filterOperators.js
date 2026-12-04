@@ -7,6 +7,7 @@ import {
     OPERATOR_AFTER,
     OPERATOR_BEFORE,
     OPERATOR_BETWEEN,
+    OPERATOR_BETWEEN_ACROSS_MIDNIGHT,
     OPERATOR_ON,
     OPERATOR_CONTAINS,
     OPERATOR_EQUAL,
@@ -54,6 +55,10 @@ const getDateOperators = () => [
 
 const getTimeOperators = () => [
     { value: OPERATOR_BETWEEN, label: i18n.t('Between') },
+    {
+        value: OPERATOR_BETWEEN_ACROSS_MIDNIGHT,
+        label: i18n.t('Between, across midnight'),
+    },
     { value: OPERATOR_ON, label: i18n.t('At') },
     { value: OPERATOR_BEFORE, label: i18n.t('Before') },
     { value: OPERATOR_AFTER, label: i18n.t('After') },

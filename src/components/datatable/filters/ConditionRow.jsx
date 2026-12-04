@@ -6,7 +6,6 @@ import {
     FILTER_DATE,
     FILTER_NUMBER,
     FILTER_TIME,
-    OPERATOR_BETWEEN,
 } from '../../../constants/dataTable.js'
 import {
     DEFAULT_CALENDAR,
@@ -17,7 +16,7 @@ import {
     typeDate,
     typeTime,
 } from '../../../util/date.js'
-import { getFilterMessage } from '../../../util/filter.js'
+import { getFilterMessage, needsSecondValue } from '../../../util/filter.js'
 import { useCachedData } from '../../cachedDataProvider/CachedDataProvider.jsx'
 import { CalendarInput } from '../../periods/CalendarInput.jsx'
 import { getOperators } from './filterOperators.js'
@@ -164,7 +163,7 @@ const getPlaceholders = (filterType) =>
 // The condition of a column filter: an operator for the column's kind of values, and its value
 const ConditionRow = ({ filterType, draft, onChange }) => {
     const { periodsSettings } = useCachedData()
-    const isBetween = draft.operator === OPERATOR_BETWEEN
+    const isBetween = needsSecondValue(draft)
     // As in the layer dialogs, where the instance uses another calendar
     const showsIsoDateNote =
         filterType === FILTER_DATE &&
