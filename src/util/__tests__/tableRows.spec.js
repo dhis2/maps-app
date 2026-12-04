@@ -71,14 +71,14 @@ describe('buildTableData - multi-period thematic layer', () => {
     const valuesByPeriod = {
         p1: {
             a: {
-                value: 1,
-                rawValue: 1,
+                value: '1,001',
+                rawValue: 1001,
                 color: '#f00',
                 legend: 'Low',
                 range: '0-1',
             },
         },
-        p2: { a: { value: 2 } },
+        p2: { a: { value: '2,002', rawValue: 2002 } },
     }
 
     test('timeline: overlays the external period’s value/color/legend/range and adds one column per period, the current one included', () => {
@@ -94,12 +94,12 @@ describe('buildTableData - multi-period thematic layer', () => {
         })
         expect(result.data[0]).toMatchObject({
             id: 'a',
-            rawValue: 1,
+            rawValue: 1001,
             color: '#f00',
             legend: 'Low',
             range: '0-1',
-            period_p1_rawValue: 1,
-            period_p2_rawValue: 2,
+            period_p1_rawValue: 1001,
+            period_p2_rawValue: 2002,
         })
     })
 
@@ -115,8 +115,8 @@ describe('buildTableData - multi-period thematic layer', () => {
         })
         expect(result.data[0]).toMatchObject({
             id: 'a',
-            period_p1_rawValue: 1,
-            period_p2_rawValue: 2,
+            period_p1_rawValue: 1001,
+            period_p2_rawValue: 2002,
         })
         expect(result.data[0].rawValue).toBeUndefined()
     })

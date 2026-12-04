@@ -83,23 +83,30 @@ describe('table filters on the map layers', () => {
         expect(drawnIds(configs)).toEqual(['bo'])
     })
 
-    test('a timeline thematic layer filters on the values of the current period', () => {
+    test('a timeline thematic layer filters on the values of the period shown, not the others', () => {
+        const valuesByPeriod = getValuesByPeriod({
+            headers: [{ name: 'pe' }, { name: 'ou' }, { name: 'value' }],
+            rows: [
+                ['2024', 'bo', '1'],
+                ['2024', 'kono', '8'],
+                ['2025', 'bo', '9'],
+                ['2025', 'kono', '2'],
+            ],
+        })
         const { instance } = createComponent(ThematicLayer, {
             renderingStrategy: 'TIMELINE',
-            externalPeriod: { id: '2024' },
-            valuesByPeriod: {
-                2024: { bo: { value: 1 }, kono: { value: 8 } },
-            },
+            externalPeriod: { id: '2025' },
+            valuesByPeriod,
             noDataLegend: {},
             unclassifiedLegend: {},
             dataFilters: {
-                value: { type: 'number', operator: 'gt', value: 5 },
+                rawValue: { type: 'number', operator: 'gt', value: '5' },
             },
         })
 
         const periodData = instance.buildPeriodData()
 
-        expect(periodData.map((feature) => feature.id)).toEqual(['kono'])
+        expect(periodData.map((feature) => feature.id)).toEqual(['bo'])
     })
 
     test('a timeline thematic layer filters the Value column on the current period, as the table does', () => {
@@ -126,7 +133,7 @@ describe('table filters on the map layers', () => {
         expect(periodData.map((feature) => feature.id)).toEqual(['kono'])
     })
 
-    test('a styled event layer filters the Legend column, as the table does', () => {
+    test("a styled event layer draws only the events whose Legend matches the table's filter", () => {
         const legend = { items: [{ name: 'Low' }, { name: 'High' }] }
         const data = addLegendProperties(
             [
