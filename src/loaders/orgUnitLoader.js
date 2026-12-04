@@ -11,6 +11,7 @@ import { parseJsonConfig } from '../util/config.js'
 import { toGeoJson } from '../util/map.js'
 import {
     addAssociatedGeometries,
+    attachGroupSetGroups,
     attachOrgUnitPaths,
     getStyledOrgUnits,
     getCoordinateField,
@@ -25,7 +26,7 @@ import { GEOFEATURES_QUERY } from '../util/requests.js'
 
 export const applyMissingCoordsCount = async (
     config,
-    { engine, orgUnitIds, userId, features, legend, alerts }
+    { engine, orgUnitIds, userId, features, groupSet, legend, alerts }
 ) => {
     const result = await getOrgUnitsWithoutCoordsCount({
         engine,
@@ -43,11 +44,18 @@ export const applyMissingCoordsCount = async (
     }
     legend.orgUnitsWithoutCoordinatesCount = result.count
     if (result.count > 0) {
-        config.dataWithoutCoords = await attachOrgUnitPaths(
-            result.missingOrgUnits,
+        let orgUnitsWithoutCoords = result.missingOrgUnits
+        orgUnitsWithoutCoords = await attachOrgUnitPaths(
+            orgUnitsWithoutCoords,
             engine,
             getMissingOrgUnitId
         )
+        orgUnitsWithoutCoords = await attachGroupSetGroups(
+            orgUnitsWithoutCoords,
+            engine,
+            groupSet
+        )
+        config.dataWithoutCoords = orgUnitsWithoutCoords
     }
 }
 
@@ -163,6 +171,7 @@ const orgUnitLoader = async ({
             orgUnitIds,
             userId,
             features: mainFeatures,
+            groupSet,
             legend,
             alerts,
         })

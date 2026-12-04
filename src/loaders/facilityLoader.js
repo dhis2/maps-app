@@ -12,6 +12,7 @@ import {
     getPolygonItems,
     getStyledOrgUnits,
     getCoordinateField,
+    attachGroupSetGroups,
     attachOrgUnitPaths,
     getMissingOrgUnitId,
     getOrgUnitsWithoutCoordsCount,
@@ -23,7 +24,7 @@ import { GEOFEATURES_QUERY } from '../util/requests.js'
 
 export const applyMissingCoordsCount = async (
     config,
-    { engine, orgUnitIds, userId, features, legend, alerts }
+    { engine, orgUnitIds, userId, features, groupSet, legend, alerts }
 ) => {
     const result = await getOrgUnitsWithoutCoordsCount({
         engine,
@@ -44,11 +45,18 @@ export const applyMissingCoordsCount = async (
     legend.orgUnitsWithoutCoordinatesCount = result.count
     legend.orgUnitsPointOnly = true
     if (result.count > 0) {
-        config.dataWithoutCoords = await attachOrgUnitPaths(
-            result.missingOrgUnits,
+        let orgUnitsWithoutCoords = result.missingOrgUnits
+        orgUnitsWithoutCoords = await attachOrgUnitPaths(
+            orgUnitsWithoutCoords,
             engine,
             getMissingOrgUnitId
         )
+        orgUnitsWithoutCoords = await attachGroupSetGroups(
+            orgUnitsWithoutCoords,
+            engine,
+            groupSet
+        )
+        config.dataWithoutCoords = orgUnitsWithoutCoords
     }
 }
 
@@ -154,6 +162,7 @@ const facilityLoader = async ({
             orgUnitIds,
             userId,
             features,
+            groupSet,
             legend,
             alerts,
         })
