@@ -582,6 +582,107 @@ const barShot = (name) => {
     shoot(name, { context: tableAndMap(), margin: { x: 0, y: 0 } })
 }
 
+// The part of the map above the data table
+const visibleMap = () =>
+    cy.document().then((doc) => {
+        const map = doc.querySelector('.dhis2-map').getBoundingClientRect()
+        const table = doc
+            .querySelector('[data-test="bottom-panel"]')
+            .getBoundingClientRect()
+        const area = doc.createElement('div')
+        Object.assign(area.style, {
+            position: 'fixed',
+            left: `${map.left + 8}px`,
+            top: `${map.top + 8}px`,
+            width: `${map.width - 16}px`,
+            height: `${table.top - map.top - 16}px`,
+            pointerEvents: 'none',
+        })
+        doc.body.appendChild(area)
+        return cy.wrap([area])
+    })
+
+// The timeline opens on January 2025: Value (current period) above 2000
+const timelineFilterShot = (name) => {
+    openTable(TIMELINE)
+    oldSearch('Value (current period)').click()
+    // The field re-renders when its dropdown opens
+    oldSearch('Value (current period)').type('>2000{enter}', { force: true })
+    cy.get('body').type('{esc}')
+    // The help tooltip would cover the rows
+    oldSearch('Value (current period)')
+        .blur()
+        .closest('[data-test="data-table-filter-help-reference"]')
+        .trigger('mouseout')
+    cy.wait(4000)
+    // Closing an alert resizes the map, so before drawing the boxes
+    closeAlerts()
+    mark(panel().find('[data-test="dhis2-uicore-tablebody"]'))
+    mark(visibleMap())
+    shoot(name, { context: tableAndMap(), margin: { x: 0, y: 0 } })
+}
+
+// Kailahun is in the middle of the map
+const timelinePopupShot = (name) => {
+    openMap(TIMELINE)
+    closeAlerts()
+    cy.get('canvas').first().click('center')
+    cy.get('.dhis2-map-popup', EXTENDED_TIMEOUT).should('be.visible')
+    // The map pans to fit the pop-up
+    cy.wait(2500)
+    mark(
+        cy
+            .get('.dhis2-map-popup div')
+            .filter((_, el) => /^Value:/.test(el.textContent))
+            .last()
+    )
+    mark(cy.get('.dhis2-map-label .maplibregl-popup-content'))
+    shoot(name, { margin: { x: 160, y: 120 } })
+}
+
+// The columns after Org unit hierarchy, where the style columns go
+const styleColumns = (names) =>
+    panel().then(($p) => {
+        const heads = [
+            ...$p[0].querySelectorAll(
+                '[data-test="dhis2-uicore-datatablecellhead"]'
+            ),
+        ].map((h) => h.textContent.trim().split('\n')[0].trim())
+        return cy.wrap(names.filter((n) => heads.includes(n)))
+    })
+
+// Sorted by name, the first rows mix facilities with and without a point location
+const facilityShot = (name) => {
+    openTable(FACILITY_TYPE)
+    closeAlerts()
+    cy.window()
+        .its('store')
+        .invoke('dispatch', { type: 'DATA_TABLE_RESIZE', height: 440 })
+    panel()
+        .find('[data-test="data-table-column-sort-button-Org unit"]')
+        .click()
+        .trigger('mouseout')
+        .trigger('mouseleave')
+    cy.wait(2000)
+    styleColumns(['Legend', 'Group', 'Icon']).then((names) =>
+        mark(columnCells(...names))
+    )
+    shoot(name, { context: panel(), margin: { x: 0, y: 0 } })
+}
+
+const rangeShot = (name) => {
+    openTable(APGAR_EVENTS)
+    closeAlerts()
+    // Legend and Range are past the right edge of the table
+    headerCells()
+        .filter(':contains("Range")')
+        .first()
+        .then(($h) => $h[0].scrollIntoView({ inline: 'end', block: 'nearest' }))
+    cy.wait(800)
+    mark(columnCells('Legend', 'Range'))
+    shoot(name, { context: panel(), margin: { x: 0, y: 0 } })
+}
+
 const shots = {
     3832: () => drillShots('3838-before'),
     3838: () => {
@@ -598,10 +699,22 @@ const shots = {
     },
     3842: () => rowCountShot('3842-after'),
     3844: () => eeMaskShot('3845-before'),
-    3845: () => eeMaskShot('3845-after'),
-    3853: () => legendCellsShot('3860-before'),
+    3845: () => {
+        eeMaskShot('3845-after')
+        timelineFilterShot('3853-before-filter')
+        timelinePopupShot('3853-before-popup')
+    },
+    3853: () => {
+        timelineFilterShot('3853-after-filter')
+        timelinePopupShot('3853-after-popup')
+        legendCellsShot('3860-before')
+        facilityShot('3860-before-facility')
+        rangeShot('3860-before-range')
+    },
     3860: () => {
         legendCellsShot('3860-after')
+        facilityShot('3860-after-facility')
+        rangeShot('3860-after-range')
         noMatchShot('3861-before')
     },
     3861: () => noMatchShot('3861-after'),
@@ -755,7 +868,7 @@ const shots = {
 describe(`DHIS2-21456 screenshots from pr-${preview}`, { retries: 0 }, () => {
     it('takes the screenshots', () => {
         // Matches the browser window, so screenshots don't scroll the app under the highlights
-        cy.viewport(1280, 720)
+        cy.viewport(1280, 630)
         shots[preview]()
     })
 })
