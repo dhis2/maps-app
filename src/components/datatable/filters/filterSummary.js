@@ -6,7 +6,6 @@ import {
     FILTER_TIME,
     OPERATOR_AFTER,
     OPERATOR_BEFORE,
-    OPERATOR_BETWEEN,
     OPERATOR_CONTAINS,
     OPERATOR_EQUAL,
     OPERATOR_GREATER,
@@ -20,7 +19,7 @@ import {
     OPERATOR_STARTS_WITH,
     SENTINEL_NO_VALUE,
 } from '../../../constants/dataTable.js'
-import { hasCondition } from '../../../util/filter.js'
+import { hasCondition, needsSecondValue } from '../../../util/filter.js'
 import { formatDate } from '../../../util/helpers.js'
 
 const TEXT_SUMMARIES = {
@@ -61,7 +60,7 @@ const getConditionSummary = (filter) => {
     if (type === FILTER_TEXT) {
         return TEXT_SUMMARIES[operator](value)
     }
-    if (operator === OPERATOR_BETWEEN) {
+    if (needsSecondValue(filter)) {
         return `${formatBound(value, type)} – ${formatBound(value2, type)}`
     }
     if (type === FILTER_NUMBER) {

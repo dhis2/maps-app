@@ -99,6 +99,19 @@ describe('ActiveFiltersBar', () => {
         expect(chipText('name')).toBe('Name contains "bo", not Bombali')
     })
 
+    test('a time range across midnight reads as its start and end, like Between', () => {
+        renderBar({
+            time: {
+                type: 'time',
+                operator: 'betweenAcrossMidnight',
+                value: '22:00',
+                value2: '06:00',
+                excluded: [''],
+            },
+        })
+        expect(chipText('time')).toBe('Time 22:00 – 06:00')
+    })
+
     test('a filter on "No value" alone reads "with a value"', () => {
         renderBar({ name: { type: 'text', excluded: [''] } })
         expect(chipText('name')).toBe('Name with a value')
