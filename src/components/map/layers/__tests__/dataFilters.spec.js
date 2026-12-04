@@ -127,7 +127,7 @@ describe('table filters on the map layers', () => {
         expect(periodData.map((feature) => feature.id)).toEqual(['kono'])
     })
 
-    test('a styled event layer filters the Legend column, as the table does', () => {
+    test("a styled event layer draws only the events whose Legend matches the table's filter", () => {
         const legend = { items: [{ name: 'Low' }, { name: 'High' }] }
         const data = addLegendProperties(
             [
