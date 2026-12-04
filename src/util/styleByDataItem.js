@@ -95,7 +95,11 @@ export const addLegendProperties = (
 // "Style by data item" handling for event layer
 // Can be reused for TEI layer when the Web API is improved
 // This function is modifiyng the config object before it's added to the redux store
-export const styleByDataItem = async (config, engine) => {
+export const styleByDataItem = async (
+    config,
+    engine,
+    { keyAnalysisDigitGroupSeparator } = {}
+) => {
     const { styleDataItem } = config
     if (styleDataItem.optionSet) {
         await styleByOptionSet(config, engine)
@@ -106,6 +110,11 @@ export const styleByDataItem = async (config, engine) => {
     } else {
         await styleByDefault(config, engine)
     }
+
+    config.data = addLegendProperties(config.data, config.legend, {
+        keyAnalysisDigitGroupSeparator,
+        legendDecimalPlaces: config.legendDecimalPlaces,
+    })
 
     return config
 }
