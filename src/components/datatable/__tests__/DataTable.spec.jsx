@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
@@ -80,21 +80,27 @@ beforeEach(() => {
     useTableData.mockReturnValue(TABLE_DATA)
 })
 
-describe('DataTable sorting', () => {
+describe('DataTable sorting and filtering', () => {
     test.each([
         ['the layer has no rows', { totalCount: 0 }],
         ['the table is loading', { isLoading: true }],
-    ])('is disabled while %s', (_, state) => {
+    ])('are disabled while %s', (_, state) => {
         useTableData.mockReturnValue({ ...TABLE_DATA, ...state })
         renderTable()
 
         expect(sortButton('Value')).toBeDisabled()
+        expect(
+            screen.getByTestId('data-table-filter-button-orgUnitOwn')
+        ).toBeDisabled()
     })
 
-    test('stays available when filters leave no rows', () => {
+    test('stay available when filters leave no rows, to change the filters', () => {
         renderTable()
 
         expect(sortButton('Value')).not.toBeDisabled()
+        expect(
+            screen.getByTestId('data-table-filter-button-orgUnitOwn')
+        ).not.toBeDisabled()
     })
 })
 
@@ -110,11 +116,24 @@ describe('DataTable column headers', () => {
         })
     })
 
-    test('show a filter input for the columns that have a type', () => {
+    test('a text column gets a filter button; the other typed columns keep their search field', () => {
         renderTable()
-        expect(screen.getByTestId('filter-orgUnitOwn')).toBeInTheDocument()
+        expect(
+            screen.getByTestId('data-table-filter-button-orgUnitOwn')
+        ).toBeEnabled()
         expect(screen.getByTestId('filter-rawValue')).toBeInTheDocument()
         expect(screen.queryByTestId('filter-untyped')).not.toBeInTheDocument()
+    })
+
+    test('put the filter button between the column name and the sort button', () => {
+        renderTable()
+        const header = sortButton('Org unit').closest('th')
+        const buttons = within(header).getAllByRole('button')
+
+        expect(buttons.map((b) => b.getAttribute('data-test'))).toEqual([
+            'data-table-filter-button-orgUnitOwn',
+            'data-table-column-sort-button-Org unit',
+        ])
     })
 
     test('highlight the arrow of the sort direction on the sorted column only', () => {

@@ -11,6 +11,7 @@ const ColumnHeader = ({
     dataKey,
     sortDirection,
     onSort,
+    filterButton,
     disabled,
     ...columnHeaderProps
 }) => {
@@ -20,6 +21,7 @@ const ColumnHeader = ({
         <DataTableColumnHeader name={dataKey} {...columnHeaderProps}>
             <span className={styles.headerContent}>
                 <span className={styles.headerTitle}>{name}</span>
+                {filterButton}
                 <TopTooltip content={sortLabel}>
                     <button
                         type="button"
@@ -42,6 +44,7 @@ ColumnHeader.propTypes = {
     name: PropTypes.string.isRequired,
     onSort: PropTypes.func.isRequired,
     disabled: PropTypes.bool,
+    filterButton: PropTypes.node,
     sortDirection: PropTypes.string,
 }
 

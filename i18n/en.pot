@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-01T18:49:44.801Z\n"
-"PO-Revision-Date: 2026-12-01T18:49:44.801Z\n"
+"POT-Creation-Date: 2026-12-02T08:47:10.165Z\n"
+"PO-Revision-Date: 2026-12-02T08:47:10.165Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -256,6 +256,33 @@ msgstr "{{filtered}} of {{total}} rows"
 
 msgid "{{total}} rows"
 msgstr "{{total}} rows"
+
+msgid "Condition"
+msgstr "Condition"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Filter by {{column}}"
+msgstr "Filter by {{column}}"
+
+msgid "Filter by"
+msgstr "Filter by"
+
+msgid "Clear"
+msgstr "Clear"
+
+msgid "Apply"
+msgstr "Apply"
+
+msgid "Does not contain"
+msgstr "Does not contain"
+
+msgid "Is"
+msgstr "Is"
+
+msgid "Starts with"
+msgstr "Starts with"
 
 msgid "No data to show"
 msgstr "No data to show"
@@ -1092,9 +1119,6 @@ msgstr "Selected and all below"
 
 msgid "Selection mode"
 msgstr "Selection mode"
-
-msgid "Clear"
-msgstr "Clear"
 
 msgid "Previous year"
 msgstr "Previous year"
