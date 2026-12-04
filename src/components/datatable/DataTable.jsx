@@ -18,6 +18,7 @@ import { TableVirtuoso } from 'react-virtuoso'
 import { highlightFeature } from '../../actions/feature.js'
 import { editLayer, setForceClientCluster } from '../../actions/layers.js'
 import { SORT_ASCENDING } from '../../constants/dataTable.js'
+import { GEOJSON_URL_LAYER } from '../../constants/layers.js'
 import {
     getNextSorting,
     getRowId,
@@ -31,6 +32,7 @@ import ColumnHeader from './ColumnHeader.jsx'
 import FilterInput from './FilterInput.jsx'
 import RowCells from './RowCells.jsx'
 import styles from './styles/DataTable.module.css'
+import TableMessage from './TableMessage.jsx'
 import TableComponents from './TableVirtuosoComponents.jsx'
 import { useColumnWidths } from './useColumnWidths.js'
 import { useTableData } from './useTableData.js'
@@ -111,6 +113,7 @@ const Table = ({
         isLoading,
         loadingReason,
         error,
+        noDataMessage,
         totalCount,
         filteredCount,
         columnOptions,
@@ -155,6 +158,10 @@ const Table = ({
     const showServerClusterAction =
         layer.serverCluster && !layer.forceClientCluster
 
+    const isBusy = isLoading || layer.isLoaded === false || !!layer.isLoading
+    // Without any row there is nothing to sort or filter
+    const areControlsDisabled = isBusy || totalCount === 0
+
     const onForceClientCluster = useCallback(
         () => dispatch(setForceClientCluster(layer.id)),
         [dispatch, layer.id]
@@ -166,6 +173,8 @@ const Table = ({
             onMouseLeave: clearFeatureHighlight,
             layout: columnWidths.length > 0 ? 'fixed' : 'auto',
             totalCount,
+            isBusy,
+            noDataMessage,
             hasActiveFilters,
             onClearFilters,
             showServerClusterAction,
@@ -176,6 +185,8 @@ const Table = ({
             clearFeatureHighlight,
             columnWidths,
             totalCount,
+            isBusy,
+            noDataMessage,
             hasActiveFilters,
             onClearFilters,
             showServerClusterAction,
@@ -203,6 +214,7 @@ const Table = ({
                                     dataKey === sortField ? sortDirection : null
                                 }
                                 onSort={sortData}
+                                disabled={areControlsDisabled}
                                 onFilterIconClick={
                                     isFilterable(dataKey, type) &&
                                     Function.prototype
@@ -241,6 +253,7 @@ const Table = ({
             columnOptions,
             headerRowRef,
             orgUnitIdToName,
+            areControlsDisabled,
         ]
     )
 
@@ -270,16 +283,17 @@ const Table = ({
 
     if (error) {
         return (
-            <p className={styles.noSupport}>
-                {error}
-                <button
-                    type="button"
-                    className={styles.editLayerLink}
-                    onClick={() => dispatch(editLayer(layer))}
-                >
-                    {i18n.t('Edit layer')}
-                </button>
-            </p>
+            <TableMessage
+                {...error}
+                action={
+                    layer.layer === GEOJSON_URL_LAYER
+                        ? undefined
+                        : {
+                              label: i18n.t('Edit layer'),
+                              onClick: () => dispatch(editLayer(layer)),
+                          }
+                }
+            />
         )
     }
 
@@ -295,7 +309,7 @@ const Table = ({
                 fixedHeaderContent={fixedHeaderContent}
                 itemContent={itemContent}
             />
-            {(isLoading || layer?.isLoaded === false || layer?.isLoading) && (
+            {isBusy && (
                 <ComponentCover translucent>
                     <CenteredContent>
                         <div className={styles.loadingContent}>

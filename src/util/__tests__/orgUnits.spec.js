@@ -563,6 +563,11 @@ describe('getStyledOrgUnits', () => {
         expect(result.legend.items).toContainEqual(
             expect.objectContaining({ name: 'Unclassified', color: '#cccccc' })
         )
+        // Marked so the data table sorts it as the lowest class
+        expect(
+            result.legend.items.find((item) => item.name === 'Unclassified')
+                .isUnclassified
+        ).toBe(true)
         expect(result.styledFeatures[0].properties.group).toBe('Group1')
     })
 
