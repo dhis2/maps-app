@@ -146,6 +146,18 @@ export const getRowsForColumn = (rows, filters, dataKey) => {
     return filterData(rows, otherFilters)
 }
 
+// The column's values found only in rows the other filters leave out; unchecked ones stay listed
+export const countValuesHiddenByOtherFilters = (
+    allValues,
+    values,
+    excluded = []
+) => {
+    const listedKeys = new Set([...values.map(({ key }) => key), ...excluded])
+    return allValues.filter(
+        (entry) => !isNoValueEntry(entry) && !listedKeys.has(entry.key)
+    ).length
+}
+
 // Up to this many values are quicker to pick than to match with a condition
 const MAX_PICKED_VALUES = 10
 

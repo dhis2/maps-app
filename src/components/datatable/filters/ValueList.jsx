@@ -88,6 +88,7 @@ ValueLabel.propTypes = {
 const ValueList = ({
     listed,
     valueCount,
+    hiddenValueCount = 0,
     isNarrowed,
     excluded,
     renderer,
@@ -209,6 +210,18 @@ const ValueList = ({
                     {i18n.t('Set a condition to reach the other values.')}
                 </span>
             )}
+            {hiddenValueCount > 0 && (
+                <span
+                    className={styles.listNote}
+                    data-test="data-table-filter-values-hidden"
+                >
+                    {i18n.t('{{count}} value hidden by other filters', {
+                        count: hiddenValueCount,
+                        defaultValue_plural:
+                            '{{count}} values hidden by other filters',
+                    })}
+                </span>
+            )}
         </div>
     )
 }
@@ -219,6 +232,7 @@ ValueList.propTypes = {
     listed: PropTypes.arrayOf(PropTypes.object).isRequired,
     valueCount: PropTypes.number.isRequired,
     onChange: PropTypes.func.isRequired,
+    hiddenValueCount: PropTypes.number,
     isMonospace: PropTypes.bool,
     isNarrowed: PropTypes.bool,
     renderer: PropTypes.string,
