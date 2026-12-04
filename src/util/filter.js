@@ -1,3 +1,4 @@
+import i18n from '@dhis2/d2-i18n'
 import {
     SENTINEL_ANY_VALUE,
     SENTINEL_NO_VALUE,
@@ -15,6 +16,7 @@ import {
     OPERATOR_LESS_OR_EQUAL,
     OPERATOR_BETWEEN,
 } from '../constants/dataTable.js'
+import { getRoundToPrecisionFn } from './numbers.js'
 
 // A column filter is { type, operator, value, value2, excluded, excludedByCondition }:
 // a condition on the column's values, and the values unchecked in its list.
@@ -31,6 +33,15 @@ export const isEmptyValue = (value) => {
         return Number.isNaN(value)
     }
     return String(value).trim() === ''
+}
+
+// Columns whose cells round their numbers (Earth Engine) are filtered on the rounded number
+export const getShownValueFn = (decimals) => {
+    if (decimals === undefined) {
+        return (value) => value
+    }
+    const round = getRoundToPrecisionFn(decimals)
+    return (value) => (isEmptyValue(value) ? value : round(Number(value)))
 }
 
 // A value's key in a filter's list of values, the same for every missing value
@@ -103,8 +114,10 @@ const prepareColumnFilter = (filter) => {
     const condition = filter.excludedByCondition
         ? null
         : getConditionTest(filter)
+    const toShownValue = getShownValueFn(filter.decimals)
 
-    return (value) => {
+    return (rawValue) => {
+        const value = toShownValue(rawValue)
         const key = toFilterKey(value)
         if (excluded.has(key)) {
             return false
@@ -222,6 +235,47 @@ export const isEmptyFilter = (filter) =>
         !filter.excluded?.length &&
         !filter.excludedByCondition?.length)
 
+const BOUNDS_ERRORS = {
+    [FILTER_NUMBER]: () =>
+        i18n.t('The second number must be greater than the first'),
+}
+
+const isNotNumber = (text) => !isBlank(text) && Number.isNaN(Number(text))
+
+const areBoundsReversed = ({ type, value, value2 }) => {
+    if (type === FILTER_NUMBER) {
+        return Number(value) > Number(value2)
+    }
+    return false
+}
+
+// Shown under the inputs: a missing value is a hint, the rest are errors
+export const getFilterMessage = (filter) => {
+    if (!filter?.operator) {
+        return null
+    }
+    if (
+        filter.type === FILTER_NUMBER &&
+        (isNotNumber(filter.value) || isNotNumber(filter.value2))
+    ) {
+        return { text: i18n.t('Enter a number'), isError: true }
+    }
+    if (!needsSecondValue(filter)) {
+        return null
+    }
+    if (isBlank(filter.value) !== isBlank(filter.value2)) {
+        return { text: i18n.t('Fill in both values'), isError: false }
+    }
+    if (!isBlank(filter.value) && areBoundsReversed(filter)) {
+        const text = BOUNDS_ERRORS[filter.type]?.()
+        return text ? { text, isError: true } : null
+    }
+    return null
+}
+
+// A filter with a message can't be applied
+export const getFilterError = (filter) => getFilterMessage(filter)?.text ?? null
+
 const sortedKeys = (keys) =>
     [...(keys ?? [])].sort((a, b) => a.localeCompare(b))
 
@@ -243,6 +297,9 @@ export const normalizeFilter = (filter) => {
     }
     if (filter.excludedByCondition) {
         normalized.excludedByCondition = sortedKeys(filter.excludedByCondition)
+    }
+    if (filter.decimals !== undefined) {
+        normalized.decimals = filter.decimals
     }
     return normalized
 }

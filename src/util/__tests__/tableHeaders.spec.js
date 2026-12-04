@@ -335,6 +335,7 @@ describe('getHeadersForLayer - earth engine', () => {
         const classHeader = result.headers.find((h) => h.dataKey === '1')
         expect(classHeader.name).toBe('Forest')
         expect(classHeader.roundFn(1.23456)).toBe(1.23)
+        expect(classHeader.decimals).toBe(2)
     })
 
     test('non-class aggregation array: one title-cased column per aggregation type', () => {
@@ -346,6 +347,22 @@ describe('getHeadersForLayer - earth engine', () => {
         const meanHeader = result.headers.find((h) => h.dataKey === 'mean')
         expect(meanHeader.name).toBe('Mean Rainfall')
         expect(meanHeader.type).toBe(TYPE_NUMBER)
+    })
+
+    test('the number of decimals the cells round to goes with the header, for the filter', () => {
+        const result = getHeadersForLayer(EARTH_ENGINE_LAYER, {
+            aggregationType: ['mean', 'sum'],
+            legend: { title: 'Population', items: [] },
+            data: [
+                { mean: 0.1601, sum: 42327.3057 },
+                { mean: 0.0781, sum: 113219.12 },
+            ],
+        })
+        const header = (dataKey) =>
+            result.headers.find((h) => h.dataKey === dataKey)
+        expect(header('mean').decimals).toBe(4)
+        expect(header('sum').decimals).toBe(0)
+        expect(header('sum').roundFn(42327.3057)).toBe(42327)
     })
 })
 
