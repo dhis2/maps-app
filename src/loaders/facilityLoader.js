@@ -45,16 +45,18 @@ export const applyMissingCoordsCount = async (
     legend.orgUnitsWithoutCoordinatesCount = result.count
     legend.orgUnitsPointOnly = true
     if (result.count > 0) {
-        const withPaths = await attachOrgUnitPaths(
-            result.missingOrgUnits,
+        let orgUnitsWithoutCoords = result.missingOrgUnits
+        orgUnitsWithoutCoords = await attachOrgUnitPaths(
+            orgUnitsWithoutCoords,
             engine,
             getMissingOrgUnitId
         )
-        config.dataWithoutCoords = await attachGroupSetGroups(
-            withPaths,
+        orgUnitsWithoutCoords = await attachGroupSetGroups(
+            orgUnitsWithoutCoords,
             engine,
             groupSet
         )
+        config.dataWithoutCoords = orgUnitsWithoutCoords
     }
 }
 
