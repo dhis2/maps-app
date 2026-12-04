@@ -690,6 +690,22 @@ describe('addLegendProperties', () => {
         expect(properties.range).toBe('50.3 – 100.8')
     })
 
+    test('rounds the range to the most decimals in the legend when the layer sets none, as the layer card does', () => {
+        const legend = {
+            items: [
+                { startValue: 0, endValue: 1.33 },
+                { startValue: 1.33, endValue: 2 },
+            ],
+        }
+
+        const [{ properties }] = addLegendProperties([feature(1)], legend, {})
+
+        expect(properties).toMatchObject({
+            legend: '1.33 – 2.00',
+            range: '1.33 – 2.00',
+        })
+    })
+
     test('leaves the range out when the legend item has no start and end value', () => {
         const legend = { items: [{ name: 'Uncategorized' }] }
 
