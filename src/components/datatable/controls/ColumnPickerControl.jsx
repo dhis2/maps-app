@@ -1,291 +1,54 @@
 import i18n from '@dhis2/d2-i18n'
-import { IconLayoutColumns16, IconSync16, IconUndo16, Tooltip } from '@dhis2/ui'
-import {
-    DndContext,
-    DragOverlay,
-    closestCenter,
-    KeyboardSensor,
-    MouseSensor,
-    TouchSensor,
-    useSensor,
-    useSensors,
-} from '@dnd-kit/core'
-import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import {
-    SortableContext,
-    sortableKeyboardCoordinates,
-    verticalListSortingStrategy,
-} from '@dnd-kit/sortable'
-import cx from 'classnames'
+import { Button } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React, {
-    useCallback,
-    useLayoutEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react'
-import { createPortal } from 'react-dom'
+import React, { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { setDataTableColumnConfig } from '../../../actions/dataTable.js'
 import {
-    filterHeadersByName,
-    getDefaultVisibleKeys,
-    getOrderedHeaders,
-    reorderHeaderKeys,
-    reverseVisibleKeys,
-    toggleVisibleKey,
+    getColumnConfig,
+    getSelectedColumnKeys,
 } from '../../../util/tableColumns.js'
-import { FilterDropdownPopover } from '../FilterDropdownPopover.jsx'
-import ColumnRow, { ColumnRowFields } from './ColumnRow.jsx'
-import styles from './styles/ColumnPickerControl.module.css'
-import ToolbarIconButton from './ToolbarIconButton.jsx'
+import ColumnsModal from '../ColumnsModal.jsx'
 
-const DRAG_OVERLAY_Z_INDEX = 2100
 const EMPTY_HEADERS = []
 
-const ColumnPickerControl = React.memo(function ColumnPickerControl({
-    layerId,
-    allHeaders,
-    columnConfig,
-}) {
+const ColumnPickerControl = ({ layerId, allHeaders, columnConfig }) => {
     const dispatch = useDispatch()
-    const anchorRef = useRef(null)
     const [isOpen, setIsOpen] = useState(false)
-    const [activeId, setActiveId] = useState(null)
-    const [search, setSearch] = useState('')
-    const [hasScroll, setHasScroll] = useState(false)
-    const [popoverWidth, setPopoverWidth] = useState(null)
-
-    useLayoutEffect(() => {
-        if (isOpen) {
-            setSearch('')
-        }
-    }, [isOpen])
-
-    const columnListRef = useCallback((el) => {
-        if (el) {
-            setHasScroll(el.scrollHeight > el.clientHeight)
-        }
-    }, [])
-
-    const popoverRef = useCallback((el) => {
-        if (el) {
-            setPopoverWidth(el.offsetWidth)
-        }
-    }, [])
-
     const headers = allHeaders ?? EMPTY_HEADERS
 
-    const visibleKeys =
-        columnConfig?.visibleKeys ?? getDefaultVisibleKeys(headers)
-    const orderedKeys =
-        columnConfig?.orderedKeys ?? headers.map((h) => h.dataKey)
-
-    const orderedHeaders = useMemo(
-        () =>
-            isOpen
-                ? getOrderedHeaders(headers, { orderedKeys })
-                : EMPTY_HEADERS,
-        [isOpen, headers, orderedKeys]
-    )
-
-    const updateConfig = (partial) =>
+    const onApply = (selectedKeys) => {
         dispatch(
-            setDataTableColumnConfig(layerId, {
-                visibleKeys,
-                orderedKeys,
-                ...partial,
-            })
-        )
-
-    const onToggleVisible = (dataKey, checked) =>
-        updateConfig({
-            visibleKeys: toggleVisibleKey(visibleKeys, dataKey, checked),
-        })
-
-    const isAllVisible = visibleKeys.length === headers.length
-    const onToggleSelectAll = () =>
-        updateConfig({
-            visibleKeys: isAllVisible ? [] : headers.map((h) => h.dataKey),
-        })
-
-    const onReverseSelection = () =>
-        updateConfig({
-            visibleKeys: reverseVisibleKeys(headers, visibleKeys),
-        })
-
-    const onResetToDefaults = () =>
-        dispatch(setDataTableColumnConfig(layerId, undefined))
-
-    const filteredHeaders = useMemo(
-        () =>
-            isOpen
-                ? filterHeadersByName(orderedHeaders, search)
-                : EMPTY_HEADERS,
-        [isOpen, orderedHeaders, search]
-    )
-
-    const sensors = useSensors(
-        useSensor(MouseSensor, {
-            activationConstraint: { distance: 5 },
-        }),
-        useSensor(TouchSensor, {
-            activationConstraint: { delay: 250, tolerance: 5 },
-        }),
-        useSensor(KeyboardSensor, {
-            coordinateGetter: sortableKeyboardCoordinates,
-        })
-    )
-
-    const onDragEnd = ({ active, over }) => {
-        setActiveId(null)
-
-        if (over && active.id !== over.id) {
-            const nextOrder = reorderHeaderKeys(
-                orderedHeaders,
-                active.id,
-                over.id
+            setDataTableColumnConfig(
+                layerId,
+                getColumnConfig(headers, selectedKeys)
             )
-            if (nextOrder) {
-                updateConfig({ orderedKeys: nextOrder })
-            }
-        }
+        )
+        setIsOpen(false)
     }
-
-    const activeHeader = orderedHeaders.find((h) => h.dataKey === activeId)
 
     return (
         <>
-            <ToolbarIconButton
-                ref={anchorRef}
-                tooltip={i18n.t('Configure columns')}
-                ariaLabel={i18n.t('Configure columns')}
+            <Button
+                small
+                secondary
                 dataTest="data-table-column-picker-button"
                 disabled={!headers.length}
-                onClick={() => setIsOpen((o) => !o)}
+                onClick={() => setIsOpen(true)}
             >
-                <IconLayoutColumns16 />
-            </ToolbarIconButton>
+                {i18n.t('Columns')}
+            </Button>
             {isOpen && (
-                <FilterDropdownPopover
-                    reference={anchorRef}
-                    placement="top-start"
-                    onClickOutside={() => setIsOpen(false)}
-                >
-                    <div
-                        ref={popoverRef}
-                        className={styles.columnPickerPopover}
-                        style={
-                            popoverWidth != null
-                                ? { width: popoverWidth }
-                                : undefined
-                        }
-                    >
-                        {hasScroll && (
-                            <input
-                                type="text"
-                                className={styles.searchInput}
-                                placeholder={i18n.t('Search')}
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                data-test="data-table-column-picker-search"
-                            />
-                        )}
-                        <div className={styles.bulkActionsRow}>
-                            <span className={styles.selectAllSpacer} />
-                            <Tooltip
-                                content={i18n.t('Select all columns')}
-                                placement="top"
-                            >
-                                <input
-                                    type="checkbox"
-                                    aria-label={i18n.t('Select all columns')}
-                                    data-test="data-table-column-picker-select-all"
-                                    checked={isAllVisible}
-                                    onChange={onToggleSelectAll}
-                                />
-                            </Tooltip>
-                            <ToolbarIconButton
-                                tooltip={i18n.t('Reverse selection')}
-                                ariaLabel={i18n.t('Reverse selection')}
-                                dataTest="data-table-column-picker-reverse"
-                                onClick={onReverseSelection}
-                            >
-                                <IconSync16 />
-                            </ToolbarIconButton>
-                            <span className={styles.bulkActionsDivider} />
-                            <ToolbarIconButton
-                                tooltip={i18n.t('Reset to defaults')}
-                                ariaLabel={i18n.t('Reset to defaults')}
-                                dataTest="data-table-column-picker-reset"
-                                disabled={!columnConfig}
-                                onClick={onResetToDefaults}
-                            >
-                                <IconUndo16 />
-                            </ToolbarIconButton>
-                        </div>
-                        <DndContext
-                            sensors={sensors}
-                            collisionDetection={closestCenter}
-                            modifiers={[restrictToVerticalAxis]}
-                            onDragStart={({ active }) => setActiveId(active.id)}
-                            onDragEnd={onDragEnd}
-                            onDragCancel={() => setActiveId(null)}
-                        >
-                            <SortableContext
-                                items={orderedHeaders.map((h) => h.dataKey)}
-                                strategy={verticalListSortingStrategy}
-                            >
-                                <div
-                                    ref={columnListRef}
-                                    className={styles.columnList}
-                                >
-                                    {filteredHeaders.map((header) => (
-                                        <ColumnRow
-                                            key={header.dataKey}
-                                            header={header}
-                                            isVisible={visibleKeys.includes(
-                                                header.dataKey
-                                            )}
-                                            isDragActive={activeId != null}
-                                            onToggleVisible={onToggleVisible}
-                                        />
-                                    ))}
-                                </div>
-                            </SortableContext>
-                            {createPortal(
-                                <DragOverlay
-                                    modifiers={[restrictToVerticalAxis]}
-                                    zIndex={DRAG_OVERLAY_Z_INDEX}
-                                >
-                                    {activeHeader ? (
-                                        <div
-                                            className={cx(
-                                                styles.columnRow,
-                                                styles.dragOverlay
-                                            )}
-                                        >
-                                            <ColumnRowFields
-                                                header={activeHeader}
-                                                isVisible={visibleKeys.includes(
-                                                    activeHeader.dataKey
-                                                )}
-                                                dataTestSuffix="-preview"
-                                                suppressTooltips
-                                            />
-                                        </div>
-                                    ) : null}
-                                </DragOverlay>,
-                                document.body
-                            )}
-                        </DndContext>
-                    </div>
-                </FilterDropdownPopover>
+                <ColumnsModal
+                    headers={headers}
+                    selectedKeys={getSelectedColumnKeys(headers, columnConfig)}
+                    onApply={onApply}
+                    onClose={() => setIsOpen(false)}
+                />
             )}
         </>
     )
-})
+}
 
 ColumnPickerControl.propTypes = {
     layerId: PropTypes.string.isRequired,

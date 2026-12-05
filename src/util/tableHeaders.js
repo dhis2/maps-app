@@ -99,11 +99,17 @@ const ORG_UNIT_ID = ORG_UNIT_ID_DATA_KEY
 export const ERROR_NON_HOMOGENOUS_FEATURES = 'NON_HOMOGENOUS_FEATURES'
 
 const defaultFieldsMap = () => ({
-    [ID]: { name: i18n.t('ID'), dataKey: ID, type: TYPE_STRING },
+    [ID]: {
+        name: i18n.t('ID'),
+        dataKey: ID,
+        type: TYPE_STRING,
+        defaultHidden: true,
+    },
     [ORG_UNIT_ID]: {
         name: i18n.t('Org unit ID'),
         dataKey: ORG_UNIT_ID,
         type: TYPE_STRING,
+        defaultHidden: true,
     },
     [ORG_UNIT]: {
         name: i18n.t('Org unit'),
@@ -115,12 +121,14 @@ const defaultFieldsMap = () => ({
         name: i18n.t('Org unit level'),
         dataKey: LEVEL,
         type: TYPE_NUMBER,
+        defaultHidden: true,
     },
     [TYPE]: {
         name: i18n.t('Geometry type'),
         dataKey: TYPE,
         type: TYPE_STRING,
         renderer: RENDERER_GEOMETRY,
+        defaultHidden: true,
     },
     [VALUE]: { name: i18n.t('Value'), dataKey: VALUE, type: TYPE_NUMBER },
     [LEGEND]: { name: i18n.t('Legend'), dataKey: LEGEND, type: TYPE_STRING },
@@ -135,6 +143,7 @@ const defaultFieldsMap = () => ({
         dataKey: ORG_UNIT_PATH,
         type: TYPE_ORG_UNIT,
         renderer: RENDERER_ORG_UNIT,
+        defaultHidden: true,
     },
     [EVENTDATE]: {
         name: i18n.t('Event date'),
@@ -147,6 +156,7 @@ const defaultFieldsMap = () => ({
         dataKey: LASTUPDATED,
         type: TYPE_DATETIME,
         renderer: RENDERER_DATE,
+        defaultHidden: true,
     },
     [COLOR]: {
         name: i18n.t('Color'),
@@ -182,23 +192,26 @@ const getStyleHeaders = ({
     isColorHidden = false,
 }) => {
     const headers = []
+    // The Legend cell already shows the class's range, group, color or icon
+    const hiddenBesideLegend = hasLegend ? { defaultHidden: true } : {}
     if (hasLegend) {
         headers.push(defaultFieldsMap()[LEGEND])
     }
     if (hasRange) {
-        headers.push(defaultFieldsMap()[RANGE])
+        headers.push({ ...defaultFieldsMap()[RANGE], ...hiddenBesideLegend })
     }
     if (hasGroup) {
-        headers.push(defaultFieldsMap()[GROUP])
+        headers.push({ ...defaultFieldsMap()[GROUP], ...hiddenBesideLegend })
     }
     if (hasColor) {
         headers.push({
             ...defaultFieldsMap()[COLOR],
+            ...hiddenBesideLegend,
             ...(isColorHidden && { defaultHidden: true }),
         })
     }
     if (hasIcon) {
-        headers.push(defaultFieldsMap()[ICON])
+        headers.push({ ...defaultFieldsMap()[ICON], ...hiddenBesideLegend })
     }
     return headers
 }
@@ -240,8 +253,13 @@ const getMultiPeriodThematicHeaders = ({ isTimelineThematic, periods }) => {
 const getEventHeaders = ({
     layerHeaders = [],
     styleDataItem,
+    labelDataItem,
     countEventsOutsideOrgUnits,
 }) => {
+    // The data elements the map styles or labels events by show; the others start hidden
+    const shownDataKeys = new Set(
+        [EVENT_STATUS, styleDataItem?.id, labelDataItem?.id].filter(Boolean)
+    )
     const fields = getOrgUnitCoreFields(i18n.t('Event ID'), {
         includeOrgUnitId: true,
     })
@@ -266,6 +284,7 @@ const getEventHeaders = ({
                 type,
                 renderer: getCustomFieldRenderer(dataKey, type, valueType),
                 optionSet: optionSet || null,
+                ...(!shownDataKeys.has(dataKey) && { defaultHidden: true }),
             }
         })
 
@@ -381,6 +400,7 @@ export const getHeadersForLayer = (layerType, ctx) => {
                 headers: getEventHeaders({
                     layerHeaders: ctx.layerHeaders,
                     styleDataItem: ctx.styleDataItem,
+                    labelDataItem: ctx.labelDataItem,
                     countEventsOutsideOrgUnits: ctx.countEventsOutsideOrgUnits,
                 }),
             }

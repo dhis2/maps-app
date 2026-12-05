@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-05T00:15:14.908Z\n"
-"PO-Revision-Date: 2026-12-05T00:15:14.909Z\n"
+"POT-Creation-Date: 2026-12-05T00:30:55.965Z\n"
+"PO-Revision-Date: 2026-12-05T00:30:55.966Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -158,6 +158,27 @@ msgstr "Date"
 msgid "Sort by {{column}}"
 msgstr "Sort by {{column}}"
 
+msgid "Manage data table columns"
+msgstr "Manage data table columns"
+
+msgid "Search available columns"
+msgstr "Search available columns"
+
+msgid "Selected columns"
+msgstr "Selected columns"
+
+msgid "Add at least one column"
+msgstr "Add at least one column"
+
+msgid "Reset to default"
+msgstr "Reset to default"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Update columns"
+msgstr "Update columns"
+
 msgid "Edit layer"
 msgstr "Edit layer"
 
@@ -191,23 +212,8 @@ msgstr "Restore"
 msgid "Collapse"
 msgstr "Collapse"
 
-msgid "Configure columns"
-msgstr "Configure columns"
-
-msgid "Search"
-msgstr "Search"
-
-msgid "Select all columns"
-msgstr "Select all columns"
-
-msgid "Reverse selection"
-msgstr "Reverse selection"
-
-msgid "Reset to defaults"
-msgstr "Reset to defaults"
-
-msgid "Drag to reorder"
-msgstr "Drag to reorder"
+msgid "Columns"
+msgstr "Columns"
 
 msgid "{{filtered}} of {{total}} rows"
 msgstr "{{filtered}} of {{total}} rows"
@@ -419,9 +425,6 @@ msgstr "Resize your browser window to change the map dimensions."
 
 msgid "Map download is not supported by your browser. Try Google Chrome or Firefox."
 msgstr "Map download is not supported by your browser. Try Google Chrome or Firefox."
-
-msgid "Cancel"
-msgstr "Cancel"
 
 msgid "No organisation units are selected"
 msgstr "No organisation units are selected"

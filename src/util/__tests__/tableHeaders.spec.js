@@ -296,7 +296,7 @@ describe('getHeadersForLayer - org unit / facility', () => {
         ])
     })
 
-    test('facility: the Color column, holding only the unclassified dot’s color, starts hidden; the Icon column shows the dot', () => {
+    test('facility: Color and Icon start hidden beside the Legend, which shows the icon; without a Legend, Color shows', () => {
         const result = getHeadersForLayer(FACILITY_LAYER, {
             data: [
                 { legend: 'Unclassified', color: '#ccc', icon: 'unclassified' },
@@ -305,10 +305,10 @@ describe('getHeadersForLayer - org unit / facility', () => {
         const header = (dataKey) =>
             result.headers.find((h) => h.dataKey === dataKey)
         expect(header('color').defaultHidden).toBe(true)
-        expect(header('icon')).toBeDefined()
+        expect(header('icon').defaultHidden).toBe(true)
         expect(
             getHeadersForLayer(ORG_UNIT_LAYER, {
-                data: [{ legend: 'Unclassified', color: '#ccc' }],
+                data: [{ color: '#ccc' }],
             }).headers.find((h) => h.dataKey === 'color').defaultHidden
         ).toBeUndefined()
     })
@@ -409,5 +409,52 @@ describe('getHeadersForLayer - unknown layer type', () => {
         expect(getHeadersForLayer('somethingElse', {})).toEqual({
             headers: null,
         })
+    })
+})
+
+describe('getHeadersForLayer - columns shown by default', () => {
+    const shown = (result) =>
+        result.headers.filter((h) => !h.defaultHidden).map((h) => h.name)
+
+    test('a thematic layer shows the org unit, its value and its class; the rest is in the columns modal', () => {
+        expect(shown(getHeadersForLayer(THEMATIC_LAYER, {}))).toEqual([
+            'Org unit',
+            'Value',
+            'Legend',
+        ])
+    })
+
+    test('an org unit layer styled by a group set shows the org unit and its class', () => {
+        const data = [{ legend: 'CHC', group: 'CHC', color: '#ff0000' }]
+        expect(shown(getHeadersForLayer(ORG_UNIT_LAYER, { data }))).toEqual([
+            'Org unit',
+            'Legend',
+        ])
+    })
+
+    test('an event layer shows the data elements it is styled or labelled by, not the others', () => {
+        const dataElement = (name, column) => ({
+            name,
+            column,
+            valueType: 'NUMBER',
+        })
+        const result = getHeadersForLayer(EVENT_LAYER, {
+            layerHeaders: [
+                { name: 'eventstatus', column: 'Event status' },
+                dataElement('deStyle0001', 'Weight'),
+                dataElement('deLabel0001', 'Height'),
+                dataElement('deOther0001', 'Age'),
+            ],
+            styleDataItem: { id: 'deStyle0001' },
+            labelDataItem: { id: 'deLabel0001' },
+        })
+        expect(shown(result)).toEqual([
+            'Org unit',
+            'Event date',
+            'Event status',
+            'Weight',
+            'Height',
+            'Legend',
+        ])
     })
 })
