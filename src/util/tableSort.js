@@ -1,7 +1,5 @@
 import {
-    SENTINEL_NO_VALUE,
     SORT_ASCENDING,
-    TYPE_NUMBER,
     RENDERER_COLOR,
     RENDERER_ICON,
     RENDERER_ORG_UNIT,
@@ -68,35 +66,6 @@ export const getLegendCardRank = (legendItems) =>
 // Rows outside the legend count as the lowest, as empty cells do
 export const compareLegendRanks = (aRank, bRank, sortDirection) =>
     applyDirection((aRank ?? -1) - (bRank ?? -1), sortDirection)
-
-const compareStrings = (a, b) => {
-    if (a < b) {
-        return -1
-    }
-    if (a > b) {
-        return 1
-    }
-    return 0
-}
-
-export const compareColumnOptionValues = (
-    a,
-    b,
-    { dataKey, type, direction = SORT_ASCENDING }
-) => {
-    if (a === SENTINEL_NO_VALUE) {
-        return -1
-    }
-    if (b === SENTINEL_NO_VALUE) {
-        return 1
-    }
-    if (dataKey === RANGE) {
-        return compareRangeValues(a, b, direction)
-    }
-    const comparison =
-        type === TYPE_NUMBER ? Number(a) - Number(b) : compareStrings(a, b)
-    return direction === SORT_ASCENDING ? comparison : -comparison
-}
 
 export const compareRangeValues = (aVal, bVal, sortDirection) => {
     const [aStart, aEnd] = parseRange(aVal)
