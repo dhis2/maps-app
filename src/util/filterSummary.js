@@ -18,9 +18,9 @@ import {
     OPERATOR_ON,
     OPERATOR_STARTS_WITH,
     SENTINEL_NO_VALUE,
-} from '../../../constants/dataTable.js'
-import { hasCondition, needsSecondValue } from '../../../util/filter.js'
-import { formatDate } from '../../../util/helpers.js'
+} from '../constants/dataTable.js'
+import { hasCondition, needsSecondValue } from './filter.js'
+import { formatDate } from './helpers.js'
 
 const TEXT_SUMMARIES = {
     [OPERATOR_CONTAINS]: (value) => i18n.t('contains "{{- value}}"', { value }),

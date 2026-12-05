@@ -1,7 +1,7 @@
 import {
     formatOrgUnitOwnName,
     formatOrgUnitPathBreadcrumb,
-} from '../orgUnitGroups.js'
+} from '../orgUnitPaths.js'
 
 describe('formatOrgUnitOwnName', () => {
     it('falls back to the raw id when the name has not resolved yet', () => {

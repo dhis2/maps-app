@@ -55,7 +55,7 @@ describe('useOrgUnitAncestorNames', () => {
 
     it('transitions from loading to a resolved idToName map', async () => {
         fetchOrgUnitPathDetails.mockResolvedValue({
-            country1: { name: 'Sierra Leone', level: 1 },
+            country1: { name: 'Sierra Leone' },
         })
         const { result } = renderHook(() =>
             useOrgUnitAncestorNames(['/country1'])
@@ -70,8 +70,8 @@ describe('useOrgUnitAncestorNames', () => {
 
     it('does not fetch ids that are present in the seed map, and returns them merged into idToName immediately', async () => {
         fetchOrgUnitPathDetails.mockResolvedValue({
-            region1: { name: 'Region 1', level: 2 },
-            facility1: { name: 'Facility 1', level: 3 },
+            region1: { name: 'Region 1' },
+            facility1: { name: 'Facility 1' },
         })
         const knownIdToName = new Map([['country1', 'Sierra Leone']])
         const { result } = renderHook(() =>
@@ -127,7 +127,7 @@ describe('useOrgUnitAncestorNames', () => {
 
     it('reuses a name across separate hook mounts, from the session cache', async () => {
         fetchOrgUnitPathDetails.mockResolvedValue({
-            country1: { name: 'Sierra Leone', level: 1 },
+            country1: { name: 'Sierra Leone' },
         })
 
         const first = renderHook(() => useOrgUnitAncestorNames(['/country1']))

@@ -194,7 +194,7 @@ export const ORG_UNIT_PATH_DETAILS_QUERY = {
         resource: 'organisationUnits',
         params: ({ ids, nameProperty }) => ({
             filter: `id:in:[${ids.join(',')}]`,
-            fields: `id,${nameProperty}~rename(name),level`,
+            fields: `id,${nameProperty}~rename(name)`,
             paging: false,
         }),
     },

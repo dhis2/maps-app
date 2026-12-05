@@ -2,10 +2,13 @@ import { DataTableCell } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React from 'react'
-import { ICON_UNCLASSIFIED, RENDERER_ICON } from '../../constants/dataTable.js'
-import { getRowId, isMonospaceColumn } from '../../util/dataTable.js'
+import {
+    ICON_UNCLASSIFIED,
+    RENDERER_ICON,
+} from '../../../constants/dataTable.js'
+import { getRowId, isMonospaceColumn } from '../../../util/dataTable.js'
 import CellValue from './CellValue.jsx'
-import styles from './styles/DataTable.module.css'
+import styles from './styles/Cells.module.css'
 
 const RowCells = ({
     row,
