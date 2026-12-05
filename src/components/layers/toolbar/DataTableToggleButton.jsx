@@ -5,10 +5,21 @@ import React from 'react'
 import { useSelector } from 'react-redux'
 import {
     getActiveDataTableLayerId,
+    hasActiveDataTableFilters,
     hasDataTableData,
     isDataTableOpen,
 } from '../../../util/dataTable.js'
 import { IconButton } from '../../core/index.js'
+import styles from './styles/LayerToolbar.module.css'
+
+const getLabel = (isShown, isFiltered) => {
+    if (isFiltered) {
+        return isShown
+            ? i18n.t('Hide data table (filtered)')
+            : i18n.t('Show data table (filtered)')
+    }
+    return isShown ? i18n.t('Hide data table') : i18n.t('Show data table')
+}
 
 const DataTableToggleButton = ({ layer, toggleDataTable, hasError }) => {
     const dataTable = useSelector((state) => state.dataTable)
@@ -16,12 +27,14 @@ const DataTableToggleButton = ({ layer, toggleDataTable, hasError }) => {
     const isOpen = isPanelOpen && dataTable.openIds.includes(layer.id)
     const isShown =
         isPanelOpen && getActiveDataTableLayerId(dataTable) === layer.id
+    // Table filters also hide features on the map, so the card shows them
+    const isFiltered = hasActiveDataTableFilters({
+        dataFilters: layer.dataFilters,
+    })
 
     // A shown table can always be hidden, even if the layer lost its data
     const disabled = hasError || (!hasDataTableData(layer) && !isShown)
-    const label = isShown
-        ? i18n.t('Hide data table')
-        : i18n.t('Show data table')
+    const label = getLabel(isShown, isFiltered)
 
     return (
         <IconButton
@@ -30,6 +43,7 @@ const DataTableToggleButton = ({ layer, toggleDataTable, hasError }) => {
             onClick={toggleDataTable}
             disabled={disabled}
             active={isOpen}
+            className={isFiltered ? styles.filteredTableButton : undefined}
             dataTest="layer-data-table-button"
         >
             <IconTable24 />
