@@ -57,8 +57,8 @@ where the column is empty. Click **Apply** to filter the rows, or **Clear** to r
 the column.
 
 Each filter is shown above the table. Click a filter to change it, or its cross to remove it. Click
-**Clear all** to remove every filter. The layer card also has a button to clear the filters of its
-table.
+**Clear all** to remove every filter. On the layer card, a blue dot on the table button shows that
+the layer's table has filters.
 
 Filters also apply to the map: features filtered out of the table are hidden on the map. On Earth
 Engine layers, the areas filtered out are covered.
@@ -70,9 +70,16 @@ Engine layers, the areas filtered out are covered.
 ### Choose the columns
 
 Click **Columns** in the table toolbar to choose which columns to show and in which order. Click
-**Reset to default** to go back to the default columns. The ID, org unit ID, org unit level and
-geometry type columns are hidden by default, as are the extra columns of timeline and split layers
-(one per period) and the band columns of Earth Engine layers.
+**Reset to default** to go back to the default columns.
+
+By default the table shows the org unit, the values the layer shows on the map and its Legend. The
+other columns are hidden until you choose them:
+
+-   the IDs, the org unit level and hierarchy, and the geometry type
+-   Range, Group, Color and Icon, when the layer has a Legend, which shows the same class
+-   on timeline and split layers, the value of each period
+-   on Earth Engine layers, the band columns
+-   on event layers, Last updated and the data elements the layer is not styled or labelled by
 
 Column settings are kept while the map is open, and are not saved with the map.
 
@@ -92,6 +99,6 @@ Column settings are kept while the map is open, and are not saved with the map.
 
 ### Event layers
 
-The table of an event layer also lists the data elements configured to display in reports. When an
-event layer is clustered on the server, click **Show event details** in the table to load its
-events.
+The table of an event layer also lists the data elements configured to display in reports: the ones
+the layer is styled or labelled by show, the others can be chosen in **Columns**. When an event
+layer is clustered on the server, click **Show event details** in the table to load its events.

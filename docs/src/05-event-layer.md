@@ -157,8 +157,9 @@ Event layers have a data table: click the table button on the layer card to show
 ![](../resources/images/maps_event_layer_data_table.png)
 
 The data table lists the events of the layer. Additional columns appear for data elements configured
-to display in reports, and for any data item used to style the events. See
-[Data table](#using_maps_data_table) to sort and filter the rows and to choose the columns.
+to display in reports, and for any data item used to style the events; the data elements the layer
+is not styled or labelled by start hidden. See [Data table](#using_maps_data_table) to sort and
+filter the rows and to choose the columns.
 
 ### Modify information in event data table and popups
 
