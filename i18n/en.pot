@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-05T14:48:12.765Z\n"
-"PO-Revision-Date: 2026-12-05T14:48:12.766Z\n"
+"POT-Creation-Date: 2026-12-05T19:15:48.278Z\n"
+"PO-Revision-Date: 2026-12-05T19:15:48.278Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -852,6 +852,12 @@ msgstr "Loading layer"
 msgid "{{- name}} deleted."
 msgstr "{{- name}} deleted."
 
+msgid "Hide data table (filtered)"
+msgstr "Hide data table (filtered)"
+
+msgid "Show data table (filtered)"
+msgstr "Show data table (filtered)"
+
 msgid "Edit"
 msgstr "Edit"
 
@@ -863,9 +869,6 @@ msgstr "Layer is invalid"
 
 msgid "Set layer opacity"
 msgstr "Set layer opacity"
-
-msgid "Clear the filters of this layer’s table"
-msgstr "Clear the filters of this layer’s table"
 
 msgid "More actions"
 msgstr "More actions"
