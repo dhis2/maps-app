@@ -343,7 +343,46 @@ const toTitleCase = (str) =>
         (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase()
     )
 
-const getEarthEngineHeaders = ({ aggregationType, legend, data }) => {
+// Cells and filters round a column to the precision of its values
+const getFieldRounding = (data, dataKey) => {
+    if (!data?.length) {
+        return { roundFn: null, decimals: undefined }
+    }
+    const decimals = getPrecision(data.map((d) => d[dataKey]))
+    return { roundFn: getRoundToPrecisionFn(decimals), decimals }
+}
+
+// One column per selected band (e.g. population by age and sex), as the
+// Earth Engine worker names their aggregations
+const getBandFields = ({ bands, band, aggregationType, data }) => {
+    if (!bands?.multiple || !Array.isArray(band) || band.length < 2) {
+        return []
+    }
+    const selectedBands = bands.list?.filter((b) => band.includes(b.id)) ?? []
+    const isSingleType = aggregationType.length === 1
+    return selectedBands.flatMap(({ id: bandId, name: bandName }) =>
+        aggregationType.map((type) => {
+            const dataKey = isSingleType ? bandId : `${bandId}_${type}`
+            return {
+                name: isSingleType
+                    ? bandName
+                    : toTitleCase(`${type} ${bandName}`),
+                dataKey,
+                ...getFieldRounding(data, dataKey),
+                type: TYPE_NUMBER,
+                defaultHidden: true,
+            }
+        })
+    )
+}
+
+const getEarthEngineHeaders = ({
+    aggregationType,
+    legend,
+    data,
+    bands,
+    band,
+}) => {
     const { title, items } = legend
 
     let customFields = []
@@ -357,21 +396,14 @@ const getEarthEngineHeaders = ({ aggregationType, legend, data }) => {
             type: TYPE_NUMBER,
         }))
     } else if (Array.isArray(aggregationType) && aggregationType.length) {
-        customFields = aggregationType.map((type) => {
-            let roundFn = null
-            let decimals
-            if (data?.length) {
-                decimals = getPrecision(data.map((d) => d[type]))
-                roundFn = getRoundToPrecisionFn(decimals)
-            }
-            return {
+        customFields = aggregationType
+            .map((type) => ({
                 name: toTitleCase(`${type} ${title}`),
                 dataKey: type,
-                roundFn,
-                decimals,
+                ...getFieldRounding(data, type),
                 type: TYPE_NUMBER,
-            }
-        })
+            }))
+            .concat(getBandFields({ bands, band, aggregationType, data }))
     }
 
     return getOrgUnitCoreFields(i18n.t('Org unit ID'))
@@ -412,6 +444,8 @@ export const getHeadersForLayer = (layerType, ctx) => {
                     aggregationType: ctx.aggregationType,
                     legend: ctx.legend,
                     data: ctx.data,
+                    bands: ctx.bands,
+                    band: ctx.band,
                 }),
             }
         case FACILITY_LAYER:

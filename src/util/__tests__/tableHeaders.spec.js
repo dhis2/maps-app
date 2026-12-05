@@ -364,6 +364,78 @@ describe('getHeadersForLayer - earth engine', () => {
         expect(header('sum').decimals).toBe(0)
         expect(header('sum').roundFn(42327.3057)).toBe(42327)
     })
+
+    describe('band columns', () => {
+        const bands = {
+            multiple: true,
+            list: [
+                { id: 'M_0', name: 'Male 0 - 1 years' },
+                { id: 'F_0', name: 'Female 0 - 1 years' },
+                { id: 'M_1', name: 'Male 1 - 4 years' },
+            ],
+        }
+        const legend = { title: 'Population', items: [] }
+        const bandColumns = (result) =>
+            result.headers
+                .filter(
+                    (h) =>
+                        h.defaultHidden &&
+                        h.type === TYPE_NUMBER &&
+                        h.dataKey !== 'level'
+                )
+                .map(({ name, dataKey }) => ({ name, dataKey }))
+
+        test('adds a hidden column per selected band, named after the band for one aggregation', () => {
+            const result = getHeadersForLayer(EARTH_ENGINE_LAYER, {
+                aggregationType: ['sum'],
+                legend,
+                bands,
+                band: ['M_0', 'F_0'],
+            })
+            expect(bandColumns(result)).toEqual([
+                { name: 'Male 0 - 1 years', dataKey: 'M_0' },
+                { name: 'Female 0 - 1 years', dataKey: 'F_0' },
+            ])
+        })
+
+        test('adds a column per band and aggregation, as the worker names them', () => {
+            const result = getHeadersForLayer(EARTH_ENGINE_LAYER, {
+                aggregationType: ['sum', 'mean'],
+                legend,
+                bands,
+                band: ['M_0', 'F_0'],
+            })
+            expect(bandColumns(result).map((h) => h.dataKey)).toEqual([
+                'M_0_sum',
+                'M_0_mean',
+                'F_0_sum',
+                'F_0_mean',
+            ])
+        })
+
+        test('adds none for a single band, whose values are the aggregation columns', () => {
+            const result = getHeadersForLayer(EARTH_ENGINE_LAYER, {
+                aggregationType: ['sum'],
+                legend,
+                bands,
+                band: ['M_0'],
+            })
+            expect(bandColumns(result)).toEqual([])
+        })
+
+        test('a band column rounds as its cells, for its filter too', () => {
+            const result = getHeadersForLayer(EARTH_ENGINE_LAYER, {
+                aggregationType: ['sum'],
+                legend,
+                bands,
+                band: ['M_0', 'F_0'],
+                data: [{ sum: 10, M_0: 412.57, F_0: 398.1 }],
+            })
+            const male = result.headers.find((h) => h.dataKey === 'M_0')
+            expect(male.decimals).toBe(2)
+            expect(male.roundFn(412.5712)).toBe(412.57)
+        })
+    })
 })
 
 describe('getHeadersForLayer - geoJsonUrl', () => {
