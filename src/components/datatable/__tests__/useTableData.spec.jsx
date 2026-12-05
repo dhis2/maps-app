@@ -848,6 +848,7 @@ describe('useTableData headers', () => {
             name: 'Range',
             dataKey: 'range',
             type: 'string',
+            defaultHidden: true,
         })
         expect(rows[0]).toContainEqual(
             expect.objectContaining({ value: 'High', dataKey: 'legend' })
