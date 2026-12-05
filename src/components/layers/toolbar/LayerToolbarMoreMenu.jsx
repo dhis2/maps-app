@@ -5,7 +5,6 @@ import {
     MenuItem,
     MenuDivider,
     IconMore24,
-    IconTable16,
     IconLaunch16,
     IconDownload16,
     IconEdit16,
@@ -15,11 +14,8 @@ import {
 import PropTypes from 'prop-types'
 import React, { useState, useRef } from 'react'
 import { connect } from 'react-redux'
-import { EARTH_ENGINE_LAYER, EVENT_LAYER } from '../../../constants/layers.js'
-import {
-    getActiveDataTableLayerId,
-    isDataTableOpen,
-} from '../../../util/dataTable.js'
+import { EARTH_ENGINE_LAYER } from '../../../constants/layers.js'
+import { hasDataTableData } from '../../../util/dataTable.js'
 import { IconButton } from '../../core/index.js'
 import styles from './styles/LayerToolbarMore.module.css'
 
@@ -28,10 +24,8 @@ const LayerToolbarMoreMenu = ({
     onEdit,
     onDuplicate,
     onRemove,
-    toggleDataTable,
     openAs,
     downloadData,
-    isDataTableShown,
     hasOrgUnitData,
     isLoading,
     hasError,
@@ -39,15 +33,13 @@ const LayerToolbarMoreMenu = ({
     const [isOpen, setIsOpen] = useState(false)
     const anchorRef = useRef()
 
-    const somethingAboveDivider = toggleDataTable || downloadData,
+    const somethingAboveDivider = openAs || downloadData,
         somethingBelowDivider = onRemove || onEdit || onDuplicate,
         showDivider = somethingAboveDivider && somethingBelowDivider
 
     if (!somethingAboveDivider && !somethingBelowDivider) {
         return null
     }
-
-    const showDataTableDisabled = !hasOrgUnitData && !isDataTableShown
 
     return (
         <>
@@ -71,21 +63,6 @@ const LayerToolbarMoreMenu = ({
                 >
                     <div className={styles.menu}>
                         <Menu dense dataTest="more-menu">
-                            {toggleDataTable && (
-                                <MenuItem
-                                    label={
-                                        isDataTableShown
-                                            ? i18n.t('Hide data table')
-                                            : i18n.t('Show data table')
-                                    }
-                                    icon={<IconTable16 />}
-                                    onClick={() => {
-                                        setIsOpen(false)
-                                        toggleDataTable()
-                                    }}
-                                    disabled={hasError || showDataTableDisabled}
-                                />
-                            )}
                             {openAs && (
                                 <MenuItem
                                     label={i18n.t(
@@ -155,11 +132,9 @@ LayerToolbarMoreMenu.propTypes = {
     downloadData: PropTypes.func,
     hasError: PropTypes.bool,
     hasOrgUnitData: PropTypes.bool,
-    isDataTableShown: PropTypes.bool,
     isLoading: PropTypes.bool,
     layer: PropTypes.object,
     openAs: PropTypes.func,
-    toggleDataTable: PropTypes.func,
     onDuplicate: PropTypes.func,
     onEdit: PropTypes.func,
     onRemove: PropTypes.func,
@@ -167,22 +142,12 @@ LayerToolbarMoreMenu.propTypes = {
 
 const DEFAULT_EMPTY_LAYER = {}
 
-export default connect(
-    ({ dataTable, aggregations }, { layer = DEFAULT_EMPTY_LAYER }) => {
-        const isEarthEngine = layer.layer === EARTH_ENGINE_LAYER
-        const isServerClusteredEvent =
-            layer.layer === EVENT_LAYER && layer.serverCluster
-        const hasOrgUnitData =
-            isServerClusteredEvent ||
-            (layer.data &&
-                (!isEarthEngine || layer.aggregationType?.length > 0))
-        const isLoading =
-            isEarthEngine && hasOrgUnitData && !aggregations[layer.id]
+export default connect(({ aggregations }, { layer = DEFAULT_EMPTY_LAYER }) => {
+    const hasOrgUnitData = hasDataTableData(layer)
+    const isLoading =
+        layer.layer === EARTH_ENGINE_LAYER &&
+        hasOrgUnitData &&
+        !aggregations[layer.id]
 
-        const isDataTableShown =
-            isDataTableOpen(dataTable) &&
-            getActiveDataTableLayerId(dataTable) === layer.id
-
-        return { isDataTableShown, hasOrgUnitData, isLoading }
-    }
-)(LayerToolbarMoreMenu)
+    return { hasOrgUnitData, isLoading }
+})(LayerToolbarMoreMenu)

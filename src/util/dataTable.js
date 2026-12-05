@@ -17,7 +17,18 @@ import {
     RENDERER_ORG_UNIT_NAME,
     ORG_UNIT_ID_DATA_KEY,
 } from '../constants/dataTable.js'
-import { DATA_TABLE_LAYER_TYPES } from '../constants/layers.js'
+import {
+    DATA_TABLE_LAYER_TYPES,
+    EARTH_ENGINE_LAYER,
+    EVENT_LAYER,
+} from '../constants/layers.js'
+
+// A server-clustered event layer has a table, with a button to load its rows
+export const hasDataTableData = (layer) =>
+    (layer.layer === EVENT_LAYER && !!layer.serverCluster) ||
+    (!!layer.data &&
+        (layer.layer !== EARTH_ENGINE_LAYER ||
+            layer.aggregationType?.length > 0))
 
 export const isDataTableOpen = ({ openIds, isPanelVisible }) =>
     isPanelVisible && openIds.length > 0
