@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-02T10:04:56.455Z\n"
-"PO-Revision-Date: 2026-12-02T10:04:56.455Z\n"
+"POT-Creation-Date: 2026-12-05T00:15:04.169Z\n"
+"PO-Revision-Date: 2026-12-05T00:15:04.169Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -285,6 +285,11 @@ msgstr "No value matches"
 msgid "Set a condition to reach the other values."
 msgstr "Set a condition to reach the other values."
 
+msgid "{{count}} value hidden by other filters"
+msgid_plural "{{count}} value hidden by other filters"
+msgstr[0] "{{count}} value hidden by other filters"
+msgstr[1] "{{count}} values hidden by other filters"
+
 msgid "Contains"
 msgstr "Contains"
 
@@ -326,6 +331,9 @@ msgstr "Before"
 
 msgid "After"
 msgstr "After"
+
+msgid "Between, across midnight"
+msgstr "Between, across midnight"
 
 msgid "At"
 msgstr "At"
@@ -2157,6 +2165,9 @@ msgstr "The end date must be after the start date"
 
 msgid "The end time must be after the start time"
 msgstr "The end time must be after the start time"
+
+msgid "The end time must be before the start time"
+msgstr "The end time must be before the start time"
 
 msgid "Enter a full date, {{format}}"
 msgstr "Enter a full date, {{format}}"
