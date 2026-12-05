@@ -231,6 +231,68 @@ describe('data table', () => {
         assertMapPosition(expectedBottoms1, expectedHeights1)
     })
 
+    it('opens the data table from the View menu, with filter chips and the columns modal', () => {
+        const rows = () =>
+            cy
+                .getByDataTest('bottom-panel')
+                .findByDataTest('dhis2-uicore-tablebody')
+                .findByDataTest('dhis2-uicore-datatablerow')
+        const toggleFromViewMenu = () => {
+            cy.getByDataTest('view-menu').click()
+            cy.getByDataTest('view-menu-toggle-data-table')
+                .should('not.have.class', 'disabled')
+                .click()
+        }
+        const columnHeader = (name) =>
+            cy.get(`[data-test="data-table-column-sort-button-${name}"]`)
+        const updateColumns = () =>
+            cy.getByDataTest('columns-modal-apply').click()
+
+        cy.visit(`/#/${map.id}`)
+        cy.get('canvas', EXTENDED_TIMEOUT).should('be.visible')
+        cy.getByDataTest('layercard')
+            .contains(map.cardTitle, EXTENDED_TIMEOUT)
+            .should('be.visible')
+
+        toggleFromViewMenu()
+        cy.getByDataTest('bottom-panel').should('be.visible')
+        cy.getByDataTest('layer-data-table-button')
+            .first()
+            .should('have.attr', 'aria-pressed', 'true')
+
+        // A filter shows as a chip; removing the chip clears it
+        filterContaining('Org unit', 'bar')
+        rows().should('have.length', 7)
+        cy.getByDataTest('data-table-filter-chip-orgUnitOwn').should(
+            'contain',
+            'Org unit'
+        )
+        cy.getByDataTest('data-table-filter-chip-orgUnitOwn-remove').click()
+        cy.getByDataTest('data-table-filters-bar').should('not.exist')
+
+        // The columns modal hides a column, and resets to the default ones
+        cy.getByDataTest('data-table-column-picker-button').click()
+        cy.getByDataTest('dhis2-uicore-transfer-pickedoptions')
+            .contains('Value')
+            .click()
+        cy.getByDataTest(
+            'dhis2-uicore-transfer-actions-removeindividual'
+        ).click()
+        updateColumns()
+        columnHeader('Value').should('not.exist')
+
+        cy.getByDataTest('data-table-column-picker-button').click()
+        cy.getByDataTest('columns-modal-reset').click()
+        updateColumns()
+        columnHeader('Value').should('exist')
+
+        // The View menu hides the table and brings it back
+        toggleFromViewMenu()
+        cy.getByDataTest('bottom-panel').should('not.exist')
+        toggleFromViewMenu()
+        cy.getByDataTest('bottom-panel').should('be.visible')
+    })
+
     it('opens data table for an Event layer', () => {
         cy.visit('/')
 
