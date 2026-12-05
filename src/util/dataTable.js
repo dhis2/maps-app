@@ -17,6 +17,21 @@ import {
     RENDERER_ORG_UNIT_NAME,
     ORG_UNIT_ID_DATA_KEY,
 } from '../constants/dataTable.js'
+import { DATA_TABLE_LAYER_TYPES } from '../constants/layers.js'
+
+export const isDataTableOpen = ({ openIds, isPanelVisible }) =>
+    isPanelVisible && openIds.length > 0
+
+// The table on screen: the one chosen last, else the last one opened
+export const getActiveDataTableLayerId = ({ openIds, activeLayerId }) =>
+    openIds.includes(activeLayerId) ? activeLayerId : openIds.at(-1) ?? null
+
+// The layers the table's layer dropdown lists
+export const getDataTableLayers = (mapViews) =>
+    mapViews.filter(
+        (layer) =>
+            DATA_TABLE_LAYER_TYPES.includes(layer.layer) && layer.isLoaded
+    )
 
 export const isFilterable = (type) => !!type
 
