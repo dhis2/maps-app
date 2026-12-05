@@ -246,13 +246,8 @@ const shots = {
         cy.getByDataTest('data-table-filter-apply').click()
         panel().find('button[aria-label="Close"]').click({ force: true })
         cy.wait(1000)
-        cy.getByDataTest('layercard').first().then(($c) => {
-            const b = $c.find('[data-test="layer-clear-data-filters-button"]')
-            if (b.length) {
-                mark(cy.wrap(b))
-            } else {
-                mark(cy.getByDataTest('layercard').first().find('[data-test="moremenubutton"]').parent())
-            }
+        cy.getByDataTest('layercard').first().then(() => {
+            mark(cy.getByDataTest('layercard').first().find('[data-test="layer-data-table-button"]'))
         })
         shoot('3871-card', { context: cy.getByDataTest('layercard').first(), margin: { x: 4, y: 4 } })
     },
