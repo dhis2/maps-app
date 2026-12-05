@@ -12,8 +12,8 @@ items instead.
 ![](../resources/images/maps_event_layer.png)
 
 Event layers are represented by layer cards in the layer panel. The middle of the card shows a
-legend indicating the styling of the layer. The more actions (three dots) button includes options to
-show or hide the data table and to download the data in GeoJSON format.
+legend indicating the styling of the layer. The table button shows or hides the data table, and the
+more actions (three dots) button includes an option to download the data in GeoJSON format.
 
 ### Create an event layer { #maps_create_event_layer }
 
@@ -152,23 +152,14 @@ Click **Add layer**.
 
 ### Filter events
 
-Event layers have a **Show/hide data table** option that can be toggled on or off from the event
-layer card.
+Event layers have a data table: click the table button on the layer card to show it.
 
 ![](../resources/images/maps_event_layer_data_table.png)
 
-The data table displays the data associated with the event layer. Click the arrow buttons in a
-column header to sort by that column. Type in the filter fields below each column header to filter
-the displayed rows.
-
-Additional columns appear for data elements configured to display in reports, and for any data item
-used to style the events — both the data value and the color can be filtered in those columns.
-Numeric columns support comparison operators: `>`, `<`, `>=`, and `<=`, with `,` for OR and `&` for
-AND logic — for example: `2,>3&<8`.
-
-> **Note**
->
-> Data table filters are temporary and are not saved with the map.
+The data table lists the events of the layer. Additional columns appear for data elements configured
+to display in reports, and for any data item used to style the events; the data elements the layer
+is not styled or labelled by start hidden. See [Data table](#using_maps_data_table) to sort and
+filter the rows and to choose the columns.
 
 ### Modify information in event data table and popups
 

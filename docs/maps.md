@@ -49,8 +49,11 @@ to right are:
 
 -   A slider modifies the layer transparency.
 
--   A more actions (three dots) button provides additional options, including showing or hiding the
-    data table, downloading the layer data, duplicating the layer, and removing the layer.
+-   A table button shows or hides the [data table](#using_maps_data_table) of the layer. A blue dot
+    on it shows that the table has filters.
+
+-   A more actions (three dots) button provides additional options, including downloading the layer
+    data, duplicating the layer, and removing the layer.
 
 ### Map controls
 
@@ -170,9 +173,9 @@ level. Org units with coordinates and matching data values will appear on the ma
 ![](resources/images/maps_thematic_mapping.png)
 
 Thematic layers are represented by layer cards in the layer panel. The middle of the card shows a
-legend indicating the value ranges displayed on the layer. The more actions (three dots) button
-includes options to show or hide the data table, download the data, and open the data as a chart in
-the Data Visualizer app via **Open as chart**.
+legend indicating the value ranges displayed on the layer. The table button shows or hides the data
+table. The more actions (three dots) button includes options to download the data, and to open the
+data as a chart via **Open in Data Visualizer app**.
 
 ### Create a thematic layer
 
@@ -350,24 +353,12 @@ Click **Add layer**.
 
 ### Filter values in a thematic layer
 
-Thematic layers have a **Show/hide data table** option that can be toggled on or off from the
-thematic layer card.
+Thematic layers have a data table: click the table button on the layer card to show it.
 
 ![](resources/images/maps_thematic_layer_data_table.png)
 
-The data table displays the data associated with the thematic layer. Click the arrow buttons in a
-column header to sort by that column. Type in the filter fields below each column header to filter
-the displayed rows.
-
-The name filter field is an effective way to search for individual org units.
-
-For numeric columns, you can filter using comparison operators: `>`, `<`, `>=`, and `<=`. Use `,`
-for OR logic and `&` for AND logic — for example: `2,>3&<8` matches the value 2 or any value greater
-than 3 and less than 8.
-
-> **Note**
->
-> Data table filters are temporary and are not saved with the map.
+The data table lists the org units of the layer with their values, legend items and ranges. See
+[Data table](#using_maps_data_table) to sort and filter the rows and to choose the columns.
 
 ### Open org unit profile
 
@@ -377,7 +368,7 @@ You can open the [org unit profile](#using_maps_org_unit_profile) in three ways:
 
 2. Right-click one of the org units on the map, and select **View profile** from the menu.
 
-3. Click an org unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an org unit row.
 
 ### Navigate between org unit hierarchies
 
@@ -409,8 +400,8 @@ items instead.
 ![](resources/images/maps_event_layer.png)
 
 Event layers are represented by layer cards in the layer panel. The middle of the card shows a
-legend indicating the styling of the layer. The more actions (three dots) button includes options to
-show or hide the data table and to download the data in GeoJSON format.
+legend indicating the styling of the layer. The table button shows or hides the data table, and the
+more actions (three dots) button includes an option to download the data in GeoJSON format.
 
 ### Create an event layer { #maps_create_event_layer }
 
@@ -549,23 +540,14 @@ Click **Add layer**.
 
 ### Filter events
 
-Event layers have a **Show/hide data table** option that can be toggled on or off from the event
-layer card.
+Event layers have a data table: click the table button on the layer card to show it.
 
 ![](resources/images/maps_event_layer_data_table.png)
 
-The data table displays the data associated with the event layer. Click the arrow buttons in a
-column header to sort by that column. Type in the filter fields below each column header to filter
-the displayed rows.
-
-Additional columns appear for data elements configured to display in reports, and for any data item
-used to style the events — both the data value and the color can be filtered in those columns.
-Numeric columns support comparison operators: `>`, `<`, `>=`, and `<=`, with `,` for OR and `&` for
-AND logic — for example: `2,>3&<8`.
-
-> **Note**
->
-> Data table filters are temporary and are not saved with the map.
+The data table lists the events of the layer. Additional columns appear for data elements configured
+to display in reports, and for any data item used to style the events; the data elements the layer
+is not styled or labelled by start hidden. See [Data table](#using_maps_data_table) to sort and
+filter the rows and to choose the columns.
 
 ### Modify information in event data table and popups
 
@@ -756,8 +738,8 @@ shown - polygon org units such as districts or regions are not displayed.
 ![](resources/images/maps_facility_layer.png)
 
 Facility layers are represented by layer cards in the layer panel. The middle of the card shows a
-legend indicating the group set representation. The more actions (three dots) button includes
-options to show or hide the data table and to download the data in GeoJSON format.
+legend indicating the group set representation. The table button shows or hides the data table, and
+the more actions (three dots) button includes an option to download the data in GeoJSON format.
 
 ### Create a facility layer
 
@@ -819,18 +801,13 @@ Click **Add layer**.
 
 ### Filter values in a facility layer
 
-Facility layers have a **Show/hide data table** option that can be toggled on or off from the
-facility layer card.
+Facility layers have a data table: click the table button on the layer card to show it.
 
 ![](resources/images/maps_facility_layer_data_table.png)
 
-The data table displays the data associated with the facility layer. Click the arrow buttons in a
-column header to sort by that column. Type in the filter fields below each column header to filter
-the displayed rows. The name filter field is an effective way to search for individual facilities.
-
-> **Note**
->
-> Data table filters are temporary and are not saved with the map.
+The data table lists the facilities of the layer, with their group and icon when the layer is styled
+by a group set. See [Data table](#using_maps_data_table) to sort and filter the rows and to choose
+the columns.
 
 ### Open org unit profile
 
@@ -840,7 +817,7 @@ You can open the [org unit profile](#using_maps_org_unit_profile) in three ways:
 
 2. Right-click one of the org units on the map, and select **View profile** from the menu.
 
-3. Click an org unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an org unit row.
 
 ### Remove a facility layer
 
@@ -853,8 +830,9 @@ useful if you are offline and don't have access to background maps.
 
 ![](resources/images/maps_org_unit_layer.png)
 
-Org unit layers are represented by layer cards in the layer panel. The more actions (three dots)
-button includes options to show or hide the data table and to download the data in GeoJSON format.
+Org unit layers are represented by layer cards in the layer panel. The table button shows or hides
+the data table, and the more actions (three dots) button includes an option to download the data in
+GeoJSON format.
 
 ### Create an org unit layer
 
@@ -909,21 +887,13 @@ Click **Add layer**.
 
 ### Filter values in an org unit layer
 
-Org unit layers have a **Show/hide data table** option that can be toggled on or off from the org
-unit layer card.
+Org unit layers have a data table: click the table button on the layer card to show it.
 
 ![](resources/images/maps_bound_layer_data_table.png)
 
-The data table displays the data associated with the org unit layer. Click the arrow buttons in a
-column header to sort by that column. Type in the filter fields below each column header to filter
-the displayed rows. The name filter field is an effective way to search for individual org units.
-
-The level column supports numeric filtering using comparison operators: `>`, `<`, `>=`, and `<=`,
-with `,` for OR and `&` for AND logic — for example: `2,>3&<8`.
-
-> **Note**
->
-> Data table filters are temporary and are not saved with the map.
+The data table lists the org units of the layer, with their group when the layer is styled by a
+group set. See [Data table](#using_maps_data_table) to sort and filter the rows and to choose the
+columns.
 
 ### Open org unit profile
 
@@ -933,7 +903,7 @@ You can open the [org unit profile](#using_maps_org_unit_profile) in three ways:
 
 2. Right-click one of the org units on the map, and select **View profile** from the menu.
 
-3. Click an org unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an org unit row.
 
 ### Navigate between org unit hierarchies
 
@@ -961,8 +931,8 @@ system. Contact your system administrator if you need access to these layers.
 The layers from Google Earth Engine let you display and aggregate external data for your org units.
 Aggregated values can be viewed either in popups or in the data table.
 
-Earth Engine layers are represented by layer cards in the layer panel. The more actions (three dots)
-button includes an option to show or hide the data table.
+Earth Engine layers are represented by layer cards in the layer panel. The table button shows or
+hides the data table.
 
 ![](resources/images/maps_ee_layer_types.png)
 
@@ -1139,21 +1109,14 @@ Click an org unit or facility on the map to see the aggregation result.
 
 ### Filter values in an Earth Engine layer
 
-Earth Engine layers have a **Show/hide data table** option that can be toggled on or off from the
-layer card.
+Earth Engine layers have a data table: click the table button on the layer card to show it.
 
 ![](resources/images/maps_ee_layer_data_table.png)
 
-The data table displays all the aggregated values for the selected org units. Click the arrow
-buttons in a column header to sort by that column. Type in the filter fields below each column
-header to filter the displayed rows.
-
-There is one column for each selected aggregation type. These numeric columns support comparison
-operators: `>`, `<`, `>=`, and `<=`, with `,` for OR and `&` for AND logic — for example: `2,>3&<8`.
-
-> **Note**
->
-> Data table filters are temporary and are not saved with the map.
+The data table lists the aggregated values for the selected org units, with one column for each
+selected aggregation type. With several bands selected, such as age groups, each band also has a
+column for each aggregation type, hidden until you choose it in **Columns**. See
+[Data table](#using_maps_data_table) to sort and filter the rows and to choose the columns.
 
 ### Open org unit profile
 
@@ -1163,7 +1126,7 @@ You can open the [org unit profile](#using_maps_org_unit_profile) in three ways:
 
 2. Right-click one of the org units on the map, and select **View profile** from the menu.
 
-3. Click an org unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an org unit row.
 
 ### Remove an Earth Engine layer
 
@@ -1217,8 +1180,9 @@ Once the GeoJSON layer is displayed, you can view its data table:
 
 ![](resources/images/maps_geojson_external_layer_data_table.png)
 
-As with other layers, you can sort and filter the data. If you want to view the data for one row,
-click the row to open the **Feature Profile**:
+As with other layers, you can sort and filter the data (see [Data table](#using_maps_data_table)).
+To view the data of one row, click **View profile** at the end of the row to open the **Feature
+Profile**:
 
 ![](resources/images/maps_geojson_external_layer_feature_profile.png)
 ## Org unit profile { #using_maps_org_unit_profile }
@@ -1234,10 +1198,114 @@ You can open the org unit profile in three ways:
 
 2. Right-click one of the org units on the map, and select **View profile** from the menu.
 
-3. Click an org unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an org unit row.
 
 The profile will show on the right side of the map. The profile content is set by the system
 administrator.
+## Data table { #using_maps_data_table }
+
+The data table lists the features of a layer, one row per feature, with the values the layer shows
+on the map. It is available for thematic, event, facility, org unit, Earth Engine and GeoJSON URL
+layers.
+
+### Open the data table
+
+-   Click the table button on a layer card to show the table of that layer. Click it again to hide
+    the table.
+
+-   Select **View** > **Show data table** to show the table again after closing it, or the table of
+    the bottom layer in the layers panel when no table has been opened.
+
+The table opens at the bottom of the map. Drag the handle in its toolbar to change its height, or
+click the arrow to collapse it.
+
+### Show several tables
+
+Each layer keeps its own table. When several layers have a table, choose the layer in the list at
+the start of the table toolbar. The table button is highlighted on every layer card with an open
+table.
+
+Closing the table with the **Close** button keeps the open tables. **View** > **Show data table**
+brings back the last table shown.
+
+### Sort rows
+
+Click the arrows in a column header to sort the rows by that column, in ascending then descending
+order. A third click returns the rows to the layer order.
+
+### Filter rows
+
+Click the filter button in a column header to filter the rows by that column. A filter has two
+parts, and a row shows when it matches both:
+
+-   **Condition**: a comparison with a value you type, by the kind of values in the column:
+
+    -   text: **Contains**, **Does not contain**, **Is**, **Starts with**
+    -   numbers: **Between**, **Equal to (=)**, **Not equal to (≠)**, **Greater than (>)**,
+        **Greater than or equal to (≥)**, **Less than (<)**, **Less than or equal to (≤)**
+    -   dates (yyyy-mm-dd, typed or picked): **Between**, **On**, **Before**, **After**
+    -   times (24-hour, hh:mm): **Between**, **Between, across midnight** (for example 22:00 to
+        06:00), **At**, **Before**, **After**
+
+    **Between** includes both values; **Before** and **After** leave out the date or time typed.
+
+-   **Values**: the values of the column, each with a checkbox and its number of rows. Uncheck a
+    value to leave out its rows. **No value** stands for the rows where the column is empty. Long
+    lists show their first 100 values: set a condition, or on text columns choose **Find in list**,
+    to reach the others. When other columns are filtered, the list shows the values of the rows they
+    keep, and says how many values they hide.
+
+Columns with up to 10 values open on their list of values, the others on their condition; the other
+part is one click away. Setting a condition unchecks **No value**: check it again to keep the rows
+where the column is empty. Click **Apply** to filter the rows, or **Clear** to remove the filter of
+the column.
+
+Each filter is shown above the table. Click a filter to change it, or its cross to remove it. Click
+**Clear all** to remove every filter. On the layer card, a blue dot on the table button shows that
+the layer's table has filters.
+
+Filters also apply to the map: features filtered out of the table are hidden on the map. On Earth
+Engine layers, the areas filtered out are covered.
+
+> **Note**
+>
+> Data table filters are temporary and are not saved with the map.
+
+### Choose the columns
+
+Click **Columns** in the table toolbar to choose which columns to show and in which order. Click
+**Reset to default** to go back to the default columns.
+
+By default the table shows the org unit, the values the layer shows on the map and its Legend. The
+other columns are hidden until you choose them:
+
+-   the IDs, the org unit level and hierarchy, and the geometry type
+-   Range, Group, Color and Icon, when the layer has a Legend, which shows the same class
+-   on timeline and split layers, the value of each period
+-   on Earth Engine layers, the band columns
+-   on event layers, Last updated and the data elements the layer is not styled or labelled by
+
+Column settings are kept while the map is open, and are not saved with the map.
+
+### Find a feature
+
+-   Hover over a row to highlight its feature on the map, or over a feature on the map to highlight
+    its row.
+
+-   In a map popup, click **Show in data table** to open the table of the layer at the feature's
+    row.
+
+-   At the end of each row, click **View profile** to open the org unit profile, or the Feature
+    profile for GeoJSON URL layers. Event rows have no profile.
+
+-   At the end of each row, click **Zoom to feature** to zoom the map to its feature. Rows without
+    coordinates are not on the map, so they can't be zoomed to.
+
+### Event layers
+
+The table of an event layer also lists the data elements configured to display in reports: the ones
+the layer is styled or labelled by show, the others can be chosen in **Columns**. When an event
+layer is clustered on the server, click **Show event details** in the table to load its events.
 ## File menu { #using_maps_file_menu }
 
 ![](resources/images/maps_file_menu.png)

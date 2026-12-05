@@ -8,8 +8,8 @@ system. Contact your system administrator if you need access to these layers.
 The layers from Google Earth Engine let you display and aggregate external data for your org units.
 Aggregated values can be viewed either in popups or in the data table.
 
-Earth Engine layers are represented by layer cards in the layer panel. The more actions (three dots)
-button includes an option to show or hide the data table.
+Earth Engine layers are represented by layer cards in the layer panel. The table button shows or
+hides the data table.
 
 ![](../resources/images/maps_ee_layer_types.png)
 
@@ -186,21 +186,14 @@ Click an org unit or facility on the map to see the aggregation result.
 
 ### Filter values in an Earth Engine layer
 
-Earth Engine layers have a **Show/hide data table** option that can be toggled on or off from the
-layer card.
+Earth Engine layers have a data table: click the table button on the layer card to show it.
 
 ![](../resources/images/maps_ee_layer_data_table.png)
 
-The data table displays all the aggregated values for the selected org units. Click the arrow
-buttons in a column header to sort by that column. Type in the filter fields below each column
-header to filter the displayed rows.
-
-There is one column for each selected aggregation type. These numeric columns support comparison
-operators: `>`, `<`, `>=`, and `<=`, with `,` for OR and `&` for AND logic — for example: `2,>3&<8`.
-
-> **Note**
->
-> Data table filters are temporary and are not saved with the map.
+The data table lists the aggregated values for the selected org units, with one column for each
+selected aggregation type. With several bands selected, such as age groups, each band also has a
+column for each aggregation type, hidden until you choose it in **Columns**. See
+[Data table](#using_maps_data_table) to sort and filter the rows and to choose the columns.
 
 ### Open org unit profile
 
@@ -210,7 +203,7 @@ You can open the [org unit profile](#using_maps_org_unit_profile) in three ways:
 
 2. Right-click one of the org units on the map, and select **View profile** from the menu.
 
-3. Click an org unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an org unit row.
 
 ### Remove an Earth Engine layer
 
