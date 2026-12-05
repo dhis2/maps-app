@@ -100,6 +100,12 @@ const filterPickedValue = (column, label) => {
     cy.getByDataTest('data-table-filter-apply').click()
 }
 
+const showAllColumns = () => {
+    cy.getByDataTest('data-table-column-picker-button').click()
+    cy.getByDataTest('dhis2-uicore-transfer-actions-addall').click()
+    cy.getByDataTest('columns-modal-apply').click()
+}
+
 describe('data table', () => {
     it('opens data table for a Thematic layer and filters and sorts', () => {
         const viewportHeight = Cypress.config('viewportHeight')
@@ -143,10 +149,10 @@ describe('data table', () => {
         // Collapse the Layers Panel to give the table more width
         cy.getByDataTest('layers-toggle-button').click()
 
-        // Check number of columns
+        // Org unit, Value and Legend show by default
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
-            .should('have.length', 6)
+            .should('have.length', 3)
 
         // Filter by Org unit
         filterContaining('Org unit', 'bar')
@@ -250,10 +256,14 @@ describe('data table', () => {
         // Collapse the Layers Panel to give the table more width
         cy.getByDataTest('layers-toggle-button').click()
 
-        // Check number of columns
+        // Data elements the layer isn't styled or labelled by start hidden
+        cy.getByDataTest('data-table-column-sort-button-Age in years').should(
+            'not.exist'
+        )
+        showAllColumns()
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
-            .should('have.length', 8)
+            .should('have.length', 12)
 
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
@@ -349,6 +359,9 @@ describe('data table', () => {
 
         // Collapse the Layers Panel to give the table more width
         cy.getByDataTest('layers-toggle-button').click()
+
+        // Range starts hidden beside Legend
+        showAllColumns()
 
         // Confirm that the sort order is initially ascending by Name
         checkTableCell({
