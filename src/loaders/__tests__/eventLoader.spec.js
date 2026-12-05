@@ -1088,4 +1088,64 @@ describe('eventLoader - data table columns', () => {
         expect(result.headers).toEqual(response.headers)
         expect(result.data[0].properties[AGE]).toBe(12)
     })
+
+    test('also turns number values into numbers for events without coordinates', async () => {
+        const { args } = makeArgs({ loadExtended: true })
+        args.config.countFeaturesWithoutCoordinates = true
+        args.analyticsEngine.events.getQuery.mockResolvedValue({
+            ...response,
+            rows: [['ev2', '', 'ou1', '7']],
+        })
+
+        const result = await eventLoader(args)
+
+        expect(result.dataWithoutCoords[0].properties[AGE]).toBe(7)
+    })
+
+    describe('when the data table opens on a loaded layer', () => {
+        const loadedLayer = (headers) => ({
+            isLoaded: true,
+            isExtended: false,
+            headers,
+            data: [
+                {
+                    type: 'Feature',
+                    id: 'ev1',
+                    geometry: { type: 'Point', coordinates: [-11, 8] },
+                    properties: { ou: 'ou1' },
+                },
+            ],
+        })
+
+        test('requests only the columns it lacks and adds them to its events', async () => {
+            const { args, addDimension } = makeArgs({ loadExtended: true })
+            Object.assign(
+                args.config,
+                loadedLayer(response.headers.slice(0, 3))
+            )
+
+            const result = await eventLoader(args)
+
+            expect(requestedDimensions(addDimension)).toEqual([AGE])
+            expect(args.analyticsEngine.events.getCount).not.toHaveBeenCalled()
+            expect(result.data[0].properties).toEqual({ ou: 'ou1', [AGE]: 12 })
+            expect(result.headers.map((h) => h.name)).toEqual([
+                'psi',
+                'geometry',
+                'ou',
+                AGE,
+            ])
+            expect(result.isExtended).toBe(true)
+        })
+
+        test('makes no data request when it has every column', async () => {
+            const { args } = makeArgs({ loadExtended: true })
+            Object.assign(args.config, loadedLayer(response.headers))
+
+            const result = await eventLoader(args)
+
+            expect(args.analyticsEngine.events.getQuery).not.toHaveBeenCalled()
+            expect(result.isExtended).toBe(true)
+        })
+    })
 })
