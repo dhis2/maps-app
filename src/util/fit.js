@@ -35,5 +35,6 @@ export const fitFeatures = (map, features) => {
         duration: DURATION_DEFAULT,
         essential: true,
         maxZoom: 17,
+        bearing: map.getMapGL().getBearing(),
     })
 }

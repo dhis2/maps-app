@@ -51,7 +51,10 @@ describe('getFeaturesBounds', () => {
 })
 
 describe('fitFeatures', () => {
-    const createMap = () => ({ fitBounds: jest.fn() })
+    const createMap = (bearing = 0) => ({
+        fitBounds: jest.fn(),
+        getMapGL: () => ({ getBearing: () => bearing }),
+    })
 
     test('fits one feature, at most to zoom level 17', () => {
         const map = createMap()
@@ -66,7 +69,17 @@ describe('fitFeatures', () => {
                 duration: DURATION_DEFAULT,
                 essential: true,
                 maxZoom: 17,
+                bearing: 0,
             }
+        )
+    })
+
+    test('keeps the rotation of a rotated map', () => {
+        const map = createMap(30)
+        fitFeatures(map, [point([-11, 8])])
+        expect(map.fitBounds).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ bearing: 30 })
         )
     })
 
