@@ -9,9 +9,9 @@ import {
 } from '../../../actions/dataFilters.js'
 import { TYPE_NUMBER } from '../../../constants/dataTable.js'
 import { getFilterType } from '../../../util/dataTable.js'
+import { getFilterSummary } from '../../../util/filterSummary.js'
 import { formatCellText } from '../../../util/tableCells.js'
 import FilterPopover from './FilterPopover.jsx'
-import { getFilterSummary } from './filterSummary.js'
 import styles from './styles/Filters.module.css'
 
 // Unchecked values read as the table cells
