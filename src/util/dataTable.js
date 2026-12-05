@@ -65,31 +65,6 @@ export const getNextSorting = (name, { sortField, sortDirection }) => {
 export const getRowId = (row) =>
     row.find((r) => r.dataKey === 'id')?.value || row[0]?.itemId
 
-export const getRowClickAction = (
-    event,
-    { id, rowIndex, rows, lastClickedRowIndex }
-) => {
-    if (event.shiftKey) {
-        if (lastClickedRowIndex === null) {
-            return { type: 'toggle', id }
-        }
-        const [start, end] = [lastClickedRowIndex, rowIndex].sort(
-            (a, b) => a - b
-        )
-        const ids = rows
-            .slice(start, end + 1)
-            .map(getRowId)
-            .filter(Boolean)
-        return { type: 'range', ids }
-    }
-
-    if (event.ctrlKey || event.metaKey) {
-        return { type: 'toggle', id }
-    }
-
-    return null
-}
-
 export const hasActiveDataTableFilters = ({ dataFilters }) =>
     Object.keys(dataFilters ?? {}).length > 0
 
