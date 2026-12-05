@@ -8,6 +8,14 @@
     padding: 2px;
 }
 
+.iconButton:focus {
+    outline: 2px solid var(--colors-grey600);
+}
+
+.iconButton:focus:not(:focus-visible) {
+    outline: none;
+}
+
 .iconButton.disabled svg {
     fill: var(--colors-grey400);
     cursor: not-allowed;
