@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-05T14:33:43.762Z\n"
-"PO-Revision-Date: 2026-12-05T14:33:43.762Z\n"
+"POT-Creation-Date: 2026-12-05T19:06:11.766Z\n"
+"PO-Revision-Date: 2026-12-05T19:06:11.767Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -848,6 +848,12 @@ msgstr "Loading layer"
 
 msgid "{{- name}} deleted."
 msgstr "{{- name}} deleted."
+
+msgid "Hide data table (filtered)"
+msgstr "Hide data table (filtered)"
+
+msgid "Show data table (filtered)"
+msgstr "Show data table (filtered)"
 
 msgid "Edit"
 msgstr "Edit"
