@@ -20,3 +20,5 @@ A folder can hold the Cypress spec that took its images (`screenshots.cy.js`). I
 3. The images are in `cypress/screenshots/screenshots.cy.js/`. Copy them into the ticket's folder here.
 
 Each preview gives the "after" images of its own pull request and the "before" images of the next one in the stack.
+
+`DHIS2-21456/screenshots-third-stack.cy.js` takes the images of #3864 to #3874 one pull request at a time: add `shot=<number>,side=before` to `--env` and run it against the preview below that pull request, then `side=after` against the pull request's own preview.
