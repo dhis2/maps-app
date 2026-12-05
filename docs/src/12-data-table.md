@@ -10,7 +10,7 @@ layers.
     the table.
 
 -   Select **View** > **Show data table** to show the table again after closing it, or the table of
-    the first layer when no table has been opened.
+    the bottom layer in the layers panel when no table has been opened.
 
 The table opens at the bottom of the map. Drag the handle in its toolbar to change its height, or
 click the arrow to collapse it.
@@ -31,21 +31,30 @@ order. A third click returns the rows to the layer order.
 
 ### Filter rows
 
-Click the filter button in a column header to filter the rows by that column. The filter depends on
-the values in the column:
+Click the filter button in a column header to filter the rows by that column. A filter has two
+parts, and a row shows when it matches both:
 
--   **Text**: rows that contain the text you type.
+-   **Condition**: a comparison with a value you type, by the kind of values in the column:
 
--   **Number**: rows equal to, not equal to, greater than or less than (or equal to) a value, or
-    between two values.
+    -   text: **Contains**, **Does not contain**, **Is**, **Starts with**
+    -   numbers: **Between**, **Equal to (=)**, **Not equal to (≠)**, **Greater than (>)**,
+        **Greater than or equal to (≥)**, **Less than (<)**, **Less than or equal to (≤)**
+    -   dates (yyyy-mm-dd, typed or picked): **Between**, **On**, **Before**, **After**
+    -   times (24-hour, hh:mm): **Between**, **Between, across midnight** (for example 22:00 to
+        06:00), **At**, **Before**, **After**
 
--   **Values**: rows with one of the values you pick in a list, which shows how many rows have each
-    value. Long lists can be searched.
+    **Between** includes both values; **Before** and **After** leave out the date or time typed.
 
--   **Date**: rows from a date, until a date, or between two dates.
+-   **Values**: the values of the column, each with a checkbox and its number of rows. Uncheck a
+    value to leave out its rows. **No value** stands for the rows where the column is empty. Long
+    lists show their first 100 values: set a condition, or on text columns choose **Find in list**,
+    to reach the others. When other columns are filtered, the list shows the values of the rows they
+    keep, and says how many values they hide.
 
-Text, number and date filters can also keep the rows where the column is empty, or not empty. Click
-**Apply** to filter the rows, or **Clear** to remove the filter of the column.
+Columns with up to 10 values open on their list of values, the others on their condition; the other
+part is one click away. Setting a condition unchecks **No value**: check it again to keep the rows
+where the column is empty. Click **Apply** to filter the rows, or **Clear** to remove the filter of
+the column.
 
 Each filter is shown above the table. Click a filter to change it, or its cross to remove it. Click
 **Clear all** to remove every filter. The layer card also has a button to clear the filters of its
@@ -56,15 +65,14 @@ Engine layers, the areas filtered out are covered.
 
 > **Note**
 >
-> Data table filters are temporary and are not saved with the map. The org unit hierarchy column,
-> and event data elements that hold an org unit, can't be filtered yet.
+> Data table filters are temporary and are not saved with the map.
 
 ### Choose the columns
 
-Click **Columns** in the table toolbar to choose which columns to show and in which order.
-Click **Reset to default** to go back to the default columns. The ID, org unit ID, org unit level
-and geometry type columns are hidden by default, as are the extra columns of timeline and split
-layers (one per period) and the band columns of Earth Engine layers.
+Click **Columns** in the table toolbar to choose which columns to show and in which order. Click
+**Reset to default** to go back to the default columns. The ID, org unit ID, org unit level and
+geometry type columns are hidden by default, as are the extra columns of timeline and split layers
+(one per period) and the band columns of Earth Engine layers.
 
 Column settings are kept while the map is open, and are not saved with the map.
 
@@ -79,7 +87,8 @@ Column settings are kept while the map is open, and are not saved with the map.
 -   At the end of each row, click **View profile** to open the org unit profile, or the Feature
     profile for GeoJSON URL layers. Event rows have no profile.
 
--   At the end of each row, click **Zoom to feature** to zoom the map to its feature.
+-   At the end of each row, click **Zoom to feature** to zoom the map to its feature. Rows without
+    coordinates are not on the map, so they can't be zoomed to.
 
 ### Event layers
 

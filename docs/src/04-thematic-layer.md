@@ -11,9 +11,9 @@ level. Org units with coordinates and matching data values will appear on the ma
 ![](../resources/images/maps_thematic_mapping.png)
 
 Thematic layers are represented by layer cards in the layer panel. The middle of the card shows a
-legend indicating the value ranges displayed on the layer. The more actions (three dots) button
-includes options to show or hide the data table, download the data, and open the data as a chart in
-the Data Visualizer app via **Open as chart**.
+legend indicating the value ranges displayed on the layer. The table button shows or hides the data
+table. The more actions (three dots) button includes options to download the data, and to open the
+data as a chart via **Open in Data Visualizer app**.
 
 ### Create a thematic layer
 

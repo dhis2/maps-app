@@ -5,8 +5,9 @@ useful if you are offline and don't have access to background maps.
 
 ![](../resources/images/maps_org_unit_layer.png)
 
-Org unit layers are represented by layer cards in the layer panel. The more actions (three dots)
-button includes options to show or hide the data table and to download the data in GeoJSON format.
+Org unit layers are represented by layer cards in the layer panel. The table button shows or hides
+the data table, and the more actions (three dots) button includes an option to download the data in
+GeoJSON format.
 
 ### Create an org unit layer
 

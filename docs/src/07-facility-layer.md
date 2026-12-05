@@ -6,8 +6,8 @@ shown - polygon org units such as districts or regions are not displayed.
 ![](../resources/images/maps_facility_layer.png)
 
 Facility layers are represented by layer cards in the layer panel. The middle of the card shows a
-legend indicating the group set representation. The more actions (three dots) button includes
-options to show or hide the data table and to download the data in GeoJSON format.
+legend indicating the group set representation. The table button shows or hides the data table, and
+the more actions (three dots) button includes an option to download the data in GeoJSON format.
 
 ### Create a facility layer
 

@@ -8,8 +8,8 @@ system. Contact your system administrator if you need access to these layers.
 The layers from Google Earth Engine let you display and aggregate external data for your org units.
 Aggregated values can be viewed either in popups or in the data table.
 
-Earth Engine layers are represented by layer cards in the layer panel. The more actions (three dots)
-button includes an option to show or hide the data table.
+Earth Engine layers are represented by layer cards in the layer panel. The table button shows or
+hides the data table.
 
 ![](../resources/images/maps_ee_layer_types.png)
 
@@ -191,8 +191,9 @@ Earth Engine layers have a data table: click the table button on the layer card 
 ![](../resources/images/maps_ee_layer_data_table.png)
 
 The data table lists the aggregated values for the selected org units, with one column for each
-selected aggregation type. See [Data table](#using_maps_data_table) to sort and filter the rows and
-to choose the columns.
+selected aggregation type. With several bands selected, such as age groups, each band also has a
+column for each aggregation type, hidden until you choose it in **Columns**. See
+[Data table](#using_maps_data_table) to sort and filter the rows and to choose the columns.
 
 ### Open org unit profile
 
