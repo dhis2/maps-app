@@ -1,5 +1,5 @@
 import i18n from '@dhis2/d2-i18n'
-import { IconLayoutColumns16 } from '@dhis2/ui'
+import { Button } from '@dhis2/ui'
 import PropTypes from 'prop-types'
 import React, { useState } from 'react'
 import { useDispatch } from 'react-redux'
@@ -9,7 +9,6 @@ import {
     getSelectedColumnKeys,
 } from '../../../util/tableColumns.js'
 import ColumnsModal from '../ColumnsModal.jsx'
-import ToolbarIconButton from './ToolbarIconButton.jsx'
 
 const EMPTY_HEADERS = []
 
@@ -30,15 +29,15 @@ const ColumnPickerControl = ({ layerId, allHeaders, columnConfig }) => {
 
     return (
         <>
-            <ToolbarIconButton
-                tooltip={i18n.t('Configure columns')}
-                ariaLabel={i18n.t('Configure columns')}
+            <Button
+                small
+                secondary
                 dataTest="data-table-column-picker-button"
                 disabled={!headers.length}
                 onClick={() => setIsOpen(true)}
             >
-                <IconLayoutColumns16 />
-            </ToolbarIconButton>
+                {i18n.t('Columns')}
+            </Button>
             {isOpen && (
                 <ColumnsModal
                     headers={headers}

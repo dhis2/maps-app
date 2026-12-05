@@ -149,19 +149,7 @@ const BottomPanel = () => {
             data-test="bottom-panel"
         >
             <div className={styles.dataTableControls}>
-                <CollapseControl
-                    isCollapsed={isCollapsed}
-                    onClick={toggleCollapsed}
-                />
-                <span className={styles.divider} />
                 <ActiveLayerControl name={activeLayer?.name} />
-                <span className={styles.divider} />
-                <ColumnPickerControl
-                    layerId={activeLayerId}
-                    allHeaders={allHeaders}
-                    columnConfig={activeLayer?.dataTableColumnConfig}
-                />
-                <span className={styles.divider} />
                 <ResizeHandleControl
                     maxHeight={maxHeight}
                     minHeight={MIN_HEIGHT}
@@ -178,6 +166,16 @@ const BottomPanel = () => {
                     }
                 />
                 <span className={styles.divider} />
+                <ColumnPickerControl
+                    layerId={activeLayerId}
+                    allHeaders={allHeaders}
+                    columnConfig={activeLayer?.dataTableColumnConfig}
+                />
+                <span className={styles.divider} />
+                <CollapseControl
+                    isCollapsed={isCollapsed}
+                    onClick={toggleCollapsed}
+                />
                 <CloseControl onClick={onCloseDataTable} />
             </div>
             <div className={styles.tableContainer}>
