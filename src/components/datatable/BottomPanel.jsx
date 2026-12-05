@@ -15,7 +15,6 @@ import {
     getDataTableLayers,
 } from '../../util/dataTable.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
-import ActiveLayerControl from './controls/ActiveLayerControl.jsx'
 import CloseControl from './controls/CloseControl.jsx'
 import CollapseControl from './controls/CollapseControl.jsx'
 import ColumnPickerControl from './controls/ColumnPickerControl.jsx'
@@ -157,14 +156,10 @@ const BottomPanel = () => {
             data-test="bottom-panel"
         >
             <div className={styles.dataTableControls}>
-                {tableLayers.length > 1 ? (
-                    <LayerSelectorControl
-                        layers={tableLayers}
-                        activeLayerId={activeLayerId}
-                    />
-                ) : (
-                    <ActiveLayerControl name={activeLayer?.name} />
-                )}
+                <LayerSelectorControl
+                    layers={tableLayers}
+                    activeLayerId={activeLayerId}
+                />
                 <ResizeHandleControl
                     maxHeight={maxHeight}
                     minHeight={MIN_HEIGHT}

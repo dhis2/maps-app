@@ -36,9 +36,16 @@ const openTable = (id) => ({
     isPanelVisible: true,
 })
 
+const layer = (id, name) => ({
+    id,
+    name,
+    layer: 'thematic',
+    isLoaded: true,
+})
+
 const renderBottomPanel = ({
     dataTable = openTable('layer1'),
-    mapViews = [{ id: 'layer1', name: 'Layer 1' }],
+    mapViews = [layer('layer1', 'Layer 1')],
 } = {}) => {
     const store = mockStore({
         ui: {
@@ -94,10 +101,7 @@ describe('BottomPanel toolbar', () => {
     test('shows the name of the layer whose table is open', () => {
         renderBottomPanel({
             dataTable: openTable('layer2'),
-            mapViews: [
-                { id: 'layer1', name: 'Layer 1' },
-                { id: 'layer2', name: 'Layer 2' },
-            ],
+            mapViews: [layer('layer1', 'Layer 1'), layer('layer2', 'Layer 2')],
         })
 
         expect(screen.getByText('Layer 2')).toBeInTheDocument()
@@ -123,20 +127,14 @@ describe('BottomPanel toolbar', () => {
 })
 
 describe('BottomPanel layer dropdown', () => {
-    const layer = (id, name) => ({
-        id,
-        name,
-        layer: 'thematic',
-        isLoaded: true,
-    })
-
-    test('names the layer when it is the only one with a table', () => {
+    test('keeps the dropdown with a single layer, so the name has one place and look', () => {
         renderBottomPanel({ mapViews: [layer('layer1', 'ANC coverage')] })
 
-        expect(screen.getByText('ANC coverage')).toBeInTheDocument()
         expect(
-            screen.queryByTestId('data-table-layer-selector')
-        ).not.toBeInTheDocument()
+            within(screen.getByTestId('data-table-layer-selector')).getByText(
+                'ANC coverage'
+            )
+        ).toBeInTheDocument()
     })
 
     test('switches to the table of the layer chosen in the dropdown', async () => {
