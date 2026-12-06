@@ -19,6 +19,7 @@ import { buildKnownOrgUnitNames } from '../../util/orgUnits.js'
 import {
     buildRowCells,
     getColumnDistinctValues,
+    getVisibleHeaders,
 } from '../../util/tableColumns.js'
 import {
     ERROR_NON_HOMOGENOUS_FEATURES,
@@ -67,6 +68,7 @@ const getErrorMessage = (code, layerType) => {
 }
 
 const EMPTY_AGGREGATIONS = {}
+const ROW_CELL_KEYS = new Set(['id', 'color', 'icon'])
 
 export const useTableData = ({ layer, sortField, sortDirection }) => {
     const allAggregations = useSelector((state) => state.aggregations)
@@ -87,6 +89,7 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         data,
         dataWithoutCoords,
         dataFilters,
+        dataTableColumnConfig: columnConfig,
         headers: layerHeaders,
         serverCluster,
         renderingStrategy,
@@ -192,25 +195,38 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         periodsDependency,
     ])
 
+    const visibleHeaders = useMemo(
+        () => getVisibleHeaders(headers, columnConfig) ?? [],
+        [headers, columnConfig]
+    )
+    // Every row also reads its id, and the color and icon its Legend cell draws
+    const cellHeaders = useMemo(() => {
+        const visibleKeys = new Set(visibleHeaders.map((h) => h.dataKey))
+        return (headers ?? []).filter(
+            (h) => visibleKeys.has(h.dataKey) || ROW_CELL_KEYS.has(h.dataKey)
+        )
+    }, [headers, visibleHeaders])
+    const orgUnitHeaders = useMemo(
+        () =>
+            visibleHeaders.filter((h) =>
+                [RENDERER_ORG_UNIT, RENDERER_ORG_UNIT_NAME].includes(h.renderer)
+            ),
+        [visibleHeaders]
+    )
+
     // Expensive: scans every row once per column
     const deferredDataForOptions = useDeferredValue(dataWithAggregations)
     const columnDistinctValues = useMemo(
-        () => getColumnDistinctValues(headers, deferredDataForOptions),
-        [headers, deferredDataForOptions]
+        () => getColumnDistinctValues(orgUnitHeaders, deferredDataForOptions),
+        [orgUnitHeaders, deferredDataForOptions]
     )
 
     const orgUnitPathValues = useMemo(
         () =>
-            (headers ?? [])
-                .filter((h) =>
-                    [RENDERER_ORG_UNIT, RENDERER_ORG_UNIT_NAME].includes(
-                        h.renderer
-                    )
-                )
-                .flatMap(
-                    (h) => columnDistinctValues?.[h.dataKey]?.values ?? []
-                ),
-        [headers, columnDistinctValues]
+            orgUnitHeaders.flatMap(
+                (h) => columnDistinctValues?.[h.dataKey]?.values ?? []
+            ),
+        [orgUnitHeaders, columnDistinctValues]
     )
     const knownOrgUnitNames = useMemo(
         () => buildKnownOrgUnitNames(dataWithAggregations),
@@ -244,9 +260,10 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
             })
         )
 
-        return filteredData.map((item) => buildRowCells(item, headers))
+        return filteredData.map((item) => buildRowCells(item, cellHeaders))
     }, [
         headers,
+        cellHeaders,
         dataWithAggregations,
         dataFilters,
         sortField,
@@ -289,6 +306,7 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
 
     return {
         headers,
+        visibleHeaders,
         rows,
         isLoading,
         loadingReason,

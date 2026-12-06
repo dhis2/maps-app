@@ -66,6 +66,7 @@ const DOWN_ARROW = '4 9 12 9 8 14'
 
 const TABLE_DATA = {
     headers: HEADERS,
+    visibleHeaders: HEADERS,
     rows: [],
     isLoading: false,
     error: null,
@@ -199,6 +200,7 @@ describe('DataTable message instead of the table', () => {
     beforeEach(() => {
         useTableData.mockReturnValue({
             headers: null,
+            visibleHeaders: [],
             rows: null,
             isLoading: false,
             error: NO_DATA,

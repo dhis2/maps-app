@@ -27,7 +27,6 @@ import {
     isFilterable,
     shouldClearFeatureHighlight,
 } from '../../util/dataTable.js'
-import { getVisibleHeaders } from '../../util/tableColumns.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
 import RowCells from './cells/RowCells.jsx'
 import ColumnHeader from './ColumnHeader.jsx'
@@ -112,6 +111,7 @@ const Table = ({
 
     const {
         headers,
+        visibleHeaders,
         rows,
         isLoading,
         loadingReason,
@@ -126,13 +126,6 @@ const Table = ({
     useEffect(() => {
         onHeadersChange?.(headers, layer.id)
     }, [onHeadersChange, headers, layer.id])
-
-    const columnConfig = layer.dataTableColumnConfig
-
-    const visibleHeaders = useMemo(
-        () => getVisibleHeaders(headers, columnConfig) ?? [],
-        [headers, columnConfig]
-    )
 
     const rendererByDataKey = useMemo(
         () => new Map(visibleHeaders.map((h) => [h.dataKey, h.renderer])),
