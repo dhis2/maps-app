@@ -121,9 +121,12 @@ const Table = ({
         filterRows,
     } = useTableData({ layer, sortField, sortDirection })
 
+    const isBusy = isLoading || layer.isLoaded === false || !!layer.isLoading
+
+    // Columns are listed once loaded: an event layer adds its data elements last
     useEffect(() => {
-        onHeadersChange?.(headers, layer.id)
-    }, [onHeadersChange, headers, layer.id])
+        onHeadersChange?.(isBusy ? null : headers, layer.id)
+    }, [onHeadersChange, isBusy, headers, layer.id])
 
     // Hiding the sorted column returns the table to its opening order
     useEffect(() => {
@@ -186,7 +189,6 @@ const Table = ({
     const showServerClusterAction =
         layer.serverCluster && !layer.forceClientCluster
 
-    const isBusy = isLoading || layer.isLoaded === false || !!layer.isLoading
     // Without any row there is nothing to sort or filter
     const areControlsDisabled = isBusy || totalCount === 0
 
