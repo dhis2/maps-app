@@ -94,6 +94,10 @@ export const getNextSorting = (name, { sortField, sortDirection }) => {
 export const getRowId = (row) =>
     row.find((r) => r.dataKey === 'id')?.value || row[0]?.itemId
 
+// The row of the feature highlighted from the map, the table or a popup
+export const isHighlightedRow = ({ feature, rowId, layerId }) =>
+    !!rowId && feature?.id === rowId && feature?.layerId === layerId
+
 export const hasActiveDataTableFilters = ({ dataFilters }) =>
     Object.keys(dataFilters ?? {}).length > 0
 

@@ -7,6 +7,7 @@ import {
     CenteredContent,
     CircularLoader,
 } from '@dhis2/ui'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React, {
     useReducer,
@@ -28,6 +29,7 @@ import {
     getRowId,
     hasActiveDataTableFilters,
     isFilterable,
+    isHighlightedRow,
     shouldClearFeatureHighlight,
 } from '../../util/dataTable.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
@@ -341,7 +343,16 @@ const Table = ({
                         }
                         orgUnitIdToName={orgUnitIdToName}
                     />
-                    <DataTableCell staticStyle className={styles.actionsCell}>
+                    <DataTableCell
+                        staticStyle
+                        className={cx(styles.actionsCell, {
+                            [styles.highlighted]: isHighlightedRow({
+                                feature,
+                                rowId,
+                                layerId: layer.id,
+                            }),
+                        })}
+                    >
                         <RowActions
                             onOpenProfile={
                                 openProfile && (() => openProfile(rowId))
