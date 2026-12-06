@@ -10,14 +10,23 @@ import ShowInDataTableButton from '../ShowInDataTableButton.jsx'
 
 const mockStore = configureMockStore()
 
+const renderButton = (layer) => {
+    const store = mockStore({ map: { mapViews: [layer] } })
+    render(
+        <Provider store={store}>
+            <ShowInDataTableButton layerId="layer1" featureId="bo" />
+        </Provider>
+    )
+    return store
+}
+
 describe('ShowInDataTableButton', () => {
     test('shows the layer’s table and highlights the feature for it to scroll to', () => {
-        const store = mockStore({})
-        render(
-            <Provider store={store}>
-                <ShowInDataTableButton layerId="layer1" featureId="bo" />
-            </Provider>
-        )
+        const store = renderButton({
+            id: 'layer1',
+            layer: 'thematic',
+            data: [],
+        })
 
         fireEvent.click(screen.getByText('Show in data table'))
 
@@ -28,5 +37,11 @@ describe('ShowInDataTableButton', () => {
                 payload: { id: 'bo', layerId: 'layer1', origin: 'popup' },
             },
         ])
+    })
+
+    test('is not offered for a layer without a table, like an Earth Engine layer without statistics', () => {
+        renderButton({ id: 'layer1', layer: 'earthEngine', data: [] })
+
+        expect(screen.queryByText('Show in data table')).not.toBeInTheDocument()
     })
 })

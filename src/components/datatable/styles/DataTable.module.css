@@ -105,6 +105,10 @@ td.actionsCell {
     padding: 0 var(--spacers-dp4);
 }
 
+td.actionsCell.highlighted {
+    background-color: var(--colors-blue100);
+}
+
 .srOnly {
     position: absolute;
     width: 1px;
