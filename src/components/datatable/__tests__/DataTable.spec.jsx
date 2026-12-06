@@ -54,9 +54,11 @@ const HEADERS = [
 
 const renderTable = (
     layerType = 'thematic',
-    feature = null,
-    props = {},
-    mapViews = [{ id: 'layer1', layer: layerType }]
+    {
+        feature = null,
+        props = {},
+        mapViews = [{ id: 'layer1', layer: layerType }],
+    } = {}
 ) => {
     const actions = []
     const recordActions = () => (next) => (action) => {
@@ -248,10 +250,12 @@ describe('DataTable column headers', () => {
     })
 
     test("each layer's table keeps its own sort", () => {
-        const { store } = renderTable('thematic', null, {}, [
-            { id: 'layer1', layer: 'thematic' },
-            { id: 'layer2', layer: 'thematic' },
-        ])
+        const { store } = renderTable('thematic', {
+            mapViews: [
+                { id: 'layer1', layer: 'thematic' },
+                { id: 'layer2', layer: 'thematic' },
+            ],
+        })
         fireEvent.click(sortButton('Value'))
 
         act(() => store.dispatch(setActiveDataTableLayer('layer2')))
@@ -290,7 +294,9 @@ describe('DataTable column headers', () => {
     test('are offered to the Columns button only once loaded, as an event layer adds its data elements last', () => {
         const onHeadersChange = jest.fn()
         useTableData.mockReturnValue({ ...TABLE_DATA, isLoading: true })
-        const { rerender } = renderTable('event', null, { onHeadersChange })
+        const { rerender } = renderTable('event', {
+            props: { onHeadersChange },
+        })
         expect(onHeadersChange).toHaveBeenLastCalledWith(null, 'layer1')
 
         useTableData.mockReturnValue(TABLE_DATA)
@@ -314,7 +320,7 @@ describe('DataTable "Show in data table" from a map popup', () => {
             ...TABLE_DATA,
             rows: [row('ou1'), row('ou2')],
         })
-        renderTable('thematic', popupFeature)
+        renderTable('thematic', { feature: popupFeature })
         jest.advanceTimersByTime(300)
 
         expect(mockScrollToIndex).toHaveBeenCalledWith({
@@ -328,7 +334,7 @@ describe('DataTable "Show in data table" from a map popup', () => {
             ...TABLE_DATA,
             rows: [row('ou1'), row('ou2')],
         })
-        const { rerender } = renderTable('thematic', popupFeature)
+        const { rerender } = renderTable('thematic', { feature: popupFeature })
         jest.advanceTimersByTime(300)
 
         useTableData.mockReturnValue({
