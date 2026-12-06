@@ -2,7 +2,10 @@ import { render, fireEvent, screen } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
-import { DATA_TABLE_COLUMN_CONFIG_SET } from '../../../constants/actionTypes.js'
+import {
+    DATA_FILTER_CLEAR,
+    DATA_TABLE_COLUMN_CONFIG_SET,
+} from '../../../constants/actionTypes.js'
 import ColumnPickerControl from '../controls/ColumnPickerControl.jsx'
 
 const mockStore = configureMockStore()
@@ -107,6 +110,31 @@ describe('Columns modal', () => {
                 },
             },
         ])
+    })
+
+    test('hiding a filtered column drops its filter, as it would still hide rows and map features', () => {
+        const { store } = renderColumnPicker({
+            dataFilters: {
+                rawValue: { type: 'number', operator: 'GT', value: '5' },
+                legend: { excluded: ['Low'] },
+            },
+        })
+        openPicker()
+
+        fireEvent.click(screen.getByText('Value'))
+        fireEvent.click(
+            screen.getByTestId('dhis2-uicore-transfer-actions-removeindividual')
+        )
+        fireEvent.click(screen.getByTestId('columns-modal-apply'))
+
+        expect(store.getActions()).toContainEqual({
+            type: DATA_FILTER_CLEAR,
+            layerId: 'layer1',
+            fieldId: 'rawValue',
+        })
+        expect(store.getActions()).not.toContainEqual(
+            expect.objectContaining({ fieldId: 'legend' })
+        )
     })
 
     test('reset to default goes back to the default columns, stored as no settings', () => {

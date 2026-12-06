@@ -243,7 +243,8 @@ const getMultiPeriodThematicHeaders = ({ isTimelineThematic, periods }) => {
             name: i18n.t('Value ({{period}})', { period: period.name }),
             dataKey: `period_${period.id}_rawValue`,
             type: TYPE_NUMBER,
-            defaultHidden: true,
+            // A split map has no current period: its values are its only data
+            ...(isTimelineThematic && { defaultHidden: true }),
         })
     }
 

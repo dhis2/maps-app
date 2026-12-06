@@ -30,7 +30,6 @@ import {
     isFilterable,
     shouldClearFeatureHighlight,
 } from '../../util/dataTable.js'
-import { getVisibleHeaders } from '../../util/tableColumns.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
 import RowCells from './cells/RowCells.jsx'
 import ColumnHeader from './ColumnHeader.jsx'
@@ -46,6 +45,7 @@ import { useTableData } from './useTableData.js'
 
 const TABLE_STYLE = { height: '100%', width: '100%' }
 const ACTIONS_WIDTH = 64
+const DEFAULT_SORTING = { sortField: 'name', sortDirection: SORT_ASCENDING }
 const VIEWPORT_OVERSCAN = { top: 400, bottom: 400 }
 
 const Table = ({
@@ -68,10 +68,7 @@ const Table = ({
     const virtuosoRef = useRef(null)
     const [{ sortField, sortDirection }, setSorting] = useReducer(
         (sorting, newSorting) => ({ ...sorting, ...newSorting }),
-        {
-            sortField: 'name',
-            sortDirection: SORT_ASCENDING,
-        }
+        DEFAULT_SORTING
     )
 
     const layer = mapViews.find((l) => l.id === activeLayerId)
@@ -121,6 +118,7 @@ const Table = ({
 
     const {
         headers,
+        visibleHeaders,
         rows,
         isLoading,
         loadingReason,
@@ -136,12 +134,17 @@ const Table = ({
         onHeadersChange?.(headers, layer.id)
     }, [onHeadersChange, headers, layer.id])
 
-    const columnConfig = layer.dataTableColumnConfig
-
-    const visibleHeaders = useMemo(
-        () => getVisibleHeaders(headers, columnConfig) ?? [],
-        [headers, columnConfig]
-    )
+    // Hiding the sorted column returns the table to its opening order
+    useEffect(() => {
+        if (
+            headers &&
+            sortField &&
+            sortField !== DEFAULT_SORTING.sortField &&
+            !visibleHeaders.some((h) => h.dataKey === sortField)
+        ) {
+            setSorting(DEFAULT_SORTING)
+        }
+    }, [headers, visibleHeaders, sortField])
 
     const rendererByDataKey = useMemo(
         () => new Map(visibleHeaders.map((h) => [h.dataKey, h.renderer])),
@@ -190,11 +193,14 @@ const Table = ({
         onCountChange?.(totalCount, filteredCount)
     }, [onCountChange, totalCount, filteredCount])
 
-    // "Show in data table" in a map popup scrolls to the feature's row
+    // "Show in data table" in a map popup scrolls to the feature's row, once per click,
+    // so sorting or filtering afterwards doesn't scroll back to it
+    const scrolledFeatureRef = useRef(null)
     useEffect(() => {
         if (
             feature?.origin !== 'popup' ||
             feature.layerId !== layerId ||
+            feature === scrolledFeatureRef.current ||
             !rows
         ) {
             return
@@ -204,11 +210,10 @@ const Table = ({
             return
         }
         // The table may have just opened: let it measure its rows first
-        const timeout = setTimeout(
-            () =>
-                virtuosoRef.current?.scrollToIndex({ index, align: 'center' }),
-            300
-        )
+        const timeout = setTimeout(() => {
+            scrolledFeatureRef.current = feature
+            virtuosoRef.current?.scrollToIndex({ index, align: 'center' })
+        }, 300)
         return () => clearTimeout(timeout)
     }, [feature, layerId, rows])
 
