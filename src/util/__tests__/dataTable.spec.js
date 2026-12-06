@@ -247,9 +247,20 @@ describe('data table state', () => {
             { id: 'c', layer: 'trackedEntity', isLoaded: true },
             { id: 'd', layer: 'event', isLoaded: true },
         ]
-        expect(getDataTableLayers(mapViews).map((l) => l.id)).toEqual([
+        expect(getDataTableLayers(mapViews, []).map((l) => l.id)).toEqual([
             'a',
             'd',
+        ])
+    })
+
+    test('keeps listing a layer whose table is open while it reloads, so the dropdown keeps its name', () => {
+        const mapViews = [
+            { id: 'a', layer: 'thematic', isLoaded: true },
+            { id: 'b', layer: 'thematic', isLoaded: false },
+        ]
+        expect(getDataTableLayers(mapViews, ['b']).map((l) => l.id)).toEqual([
+            'a',
+            'b',
         ])
     })
 })

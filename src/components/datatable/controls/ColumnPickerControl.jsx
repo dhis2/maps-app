@@ -3,6 +3,7 @@ import { Button } from '@dhis2/ui'
 import PropTypes from 'prop-types'
 import React, { useState } from 'react'
 import { useDispatch } from 'react-redux'
+import { clearDataFilter } from '../../../actions/dataFilters.js'
 import { setDataTableColumnConfig } from '../../../actions/dataTable.js'
 import {
     getColumnConfig,
@@ -12,7 +13,12 @@ import ColumnsModal from '../ColumnsModal.jsx'
 
 const EMPTY_HEADERS = []
 
-const ColumnPickerControl = ({ layerId, allHeaders, columnConfig }) => {
+const ColumnPickerControl = ({
+    layerId,
+    allHeaders,
+    columnConfig,
+    dataFilters,
+}) => {
     const dispatch = useDispatch()
     const [isOpen, setIsOpen] = useState(false)
     const headers = allHeaders ?? EMPTY_HEADERS
@@ -24,6 +30,11 @@ const ColumnPickerControl = ({ layerId, allHeaders, columnConfig }) => {
                 getColumnConfig(headers, selectedKeys)
             )
         )
+        // A hidden column's filter would still hide rows and map features
+        const selected = new Set(selectedKeys)
+        Object.keys(dataFilters ?? {})
+            .filter((key) => !selected.has(key))
+            .forEach((key) => dispatch(clearDataFilter(layerId, key)))
         setIsOpen(false)
     }
 
@@ -62,6 +73,7 @@ ColumnPickerControl.propTypes = {
         orderedKeys: PropTypes.arrayOf(PropTypes.string),
         visibleKeys: PropTypes.arrayOf(PropTypes.string),
     }),
+    dataFilters: PropTypes.object,
 }
 
 export default ColumnPickerControl

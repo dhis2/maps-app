@@ -1138,6 +1138,52 @@ describe('eventLoader - data table columns', () => {
             expect(result.isExtended).toBe(true)
         })
 
+        test("keeps the layer's filters, so the same events come back", async () => {
+            const { args, addDimension } = makeArgs({ loadExtended: true })
+            Object.assign(
+                args.config,
+                loadedLayer(response.headers.slice(0, 3)),
+                { columns: [{ dimension: WEIGHT, filter: 'GT:5' }] }
+            )
+
+            await eventLoader(args)
+
+            expect(addDimension.mock.calls).toEqual([
+                [WEIGHT, 'GT:5'],
+                [AGE, undefined],
+            ])
+        })
+
+        test("leaves the layer's own events unchanged", async () => {
+            const { args } = makeArgs({ loadExtended: true })
+            Object.assign(
+                args.config,
+                loadedLayer(response.headers.slice(0, 3))
+            )
+            const events = args.config.data
+
+            await eventLoader(args)
+
+            expect(events[0].properties).toEqual({ ou: 'ou1' })
+        })
+
+        test('counts as loaded when its request fails, so the layer is not reloaded again and again', async () => {
+            const { args } = makeArgs({ loadExtended: true })
+            Object.assign(
+                args.config,
+                loadedLayer(response.headers.slice(0, 3))
+            )
+            args.analyticsEngine.events.getQuery.mockRejectedValue(
+                new Error('offline')
+            )
+
+            const result = await eventLoader(args)
+
+            expect(result.isExtended).toBe(true)
+            expect(result.alerts).toHaveLength(1)
+            expect(result.headers).toHaveLength(3)
+        })
+
         test('makes no data request when it has every column', async () => {
             const { args } = makeArgs({ loadExtended: true })
             Object.assign(args.config, loadedLayer(response.headers))
