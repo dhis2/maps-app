@@ -335,7 +335,7 @@ describe('map reducer - per-layer delegation', () => {
             expect(result.mapViews[1]).toBe(other)
         })
 
-        it("keeps the live dataTableColumnConfig/dataFilters instead of an async loader payload's stale snapshot", () => {
+        it("keeps the live data table columns, sort and filters instead of an async loader payload's stale snapshot", () => {
             const state = {
                 ...defaultState,
                 mapViews: [
@@ -343,6 +343,7 @@ describe('map reducer - per-layer delegation', () => {
                         id: 'layer1',
                         name: 'Old',
                         dataTableColumnConfig: { visibleKeys: ['name'] },
+                        dataTableSort: { sortField: 'value' },
                         dataFilters: { name: 'foo' },
                     },
                 ],
@@ -355,6 +356,7 @@ describe('map reducer - per-layer delegation', () => {
                     name: 'New',
                     // Stale: captured before the user's edits above
                     dataTableColumnConfig: undefined,
+                    dataTableSort: undefined,
                     dataFilters: undefined,
                 },
             })
@@ -362,10 +364,13 @@ describe('map reducer - per-layer delegation', () => {
             expect(result.mapViews[0].dataTableColumnConfig).toEqual({
                 visibleKeys: ['name'],
             })
+            expect(result.mapViews[0].dataTableSort).toEqual({
+                sortField: 'value',
+            })
             expect(result.mapViews[0].dataFilters).toEqual({ name: 'foo' })
         })
 
-        it("never takes dataTableColumnConfig/dataFilters from the payload's snapshot, even when the live layer has none", () => {
+        it("never takes the data table columns, sort or filters from the payload's snapshot, even when the live layer has none", () => {
             const state = {
                 ...defaultState,
                 mapViews: [{ id: 'layer1', name: 'Old' }],
@@ -377,11 +382,13 @@ describe('map reducer - per-layer delegation', () => {
                     id: 'layer1',
                     name: 'New',
                     dataTableColumnConfig: { visibleKeys: ['id'] },
+                    dataTableSort: { sortField: 'value' },
                     dataFilters: { name: 'foo' },
                 },
             })
 
             expect(result.mapViews[0].dataTableColumnConfig).toBeUndefined()
+            expect(result.mapViews[0].dataTableSort).toBeUndefined()
             expect(result.mapViews[0].dataFilters).toBeUndefined()
         })
     })
