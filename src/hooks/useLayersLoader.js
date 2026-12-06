@@ -3,6 +3,7 @@ import { useDataEngine, useConfig } from '@dhis2/app-runtime'
 import { useAlert } from '@dhis2/app-service-alerts'
 import { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
+import { clearDataFilter } from '../actions/dataFilters.js'
 import { setLayerLoading, updateLayer } from '../actions/layers.js'
 import { useCachedData } from '../components/cachedDataProvider/CachedDataProvider.jsx'
 import useLoaderAlerts from '../components/loaders/useLoaderAlerts.js'
@@ -20,6 +21,7 @@ import {
     hasActiveDataTableFilters,
     isDataTableOpen,
 } from '../util/dataTable.js'
+import { getFilterKeysWithoutColumn } from '../util/tableHeaders.js'
 
 const loaders = {
     earthEngine: earthEngineLoader,
@@ -91,6 +93,9 @@ export const useLayersLoader = () => {
                 showAlerts(result.alerts)
             }
             dispatch(updateLayer(result))
+            getFilterKeysWithoutColumn(result).forEach((key) =>
+                dispatch(clearDataFilter(result.id, key))
+            )
         }
 
         const unloadedLayers = allLayers.filter((layer) => {
