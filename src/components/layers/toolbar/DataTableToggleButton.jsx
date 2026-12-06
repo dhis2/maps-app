@@ -33,7 +33,7 @@ const DataTableToggleButton = ({ layer, toggleDataTable, hasError }) => {
     })
 
     // A shown table can always be hidden, even if the layer lost its data
-    const disabled = hasError || (!hasDataTableData(layer) && !isShown)
+    const disabled = !isShown && (hasError || !hasDataTableData(layer))
     const label = getLabel(isShown, isFiltered)
 
     return (
