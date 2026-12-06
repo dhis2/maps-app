@@ -311,4 +311,21 @@ describe('DataTable message instead of the table', () => {
         expect(screen.getByText(NO_DATA.title)).toBeInTheDocument()
         expect(screen.queryByText('Edit layer')).toBeNull()
     })
+
+    test('waits for a loading layer instead, which has no rows yet', () => {
+        useTableData.mockReturnValue({
+            ...TABLE_DATA,
+            headers: null,
+            visibleHeaders: [],
+            rows: null,
+            error: NO_DATA,
+            isLoading: true,
+        })
+        renderTable('thematic')
+
+        expect(screen.queryByText(NO_DATA.title)).toBeNull()
+        expect(
+            screen.getByTestId('dhis2-uicore-circularloader')
+        ).toBeInTheDocument()
+    })
 })
