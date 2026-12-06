@@ -33,8 +33,12 @@ const BottomPanel = () => {
         getActiveDataTableLayerId(state.dataTable)
     )
     const mapViews = useSelector((state) => state.map.mapViews)
+    const openIds = useSelector((state) => state.dataTable.openIds)
     const activeLayer = mapViews.find((l) => l.id === activeLayerId)
-    const tableLayers = useMemo(() => getDataTableLayers(mapViews), [mapViews])
+    const tableLayers = useMemo(
+        () => getDataTableLayers(mapViews, openIds),
+        [mapViews, openIds]
+    )
     const {
         systemSettings: { keyAnalysisDigitGroupSeparator },
     } = useCachedData()
@@ -180,6 +184,7 @@ const BottomPanel = () => {
                     layerId={activeLayerId}
                     allHeaders={allHeaders}
                     columnConfig={activeLayer?.dataTableColumnConfig}
+                    dataFilters={activeLayer?.dataFilters}
                 />
                 <span className={styles.divider} />
                 <CollapseControl
