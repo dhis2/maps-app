@@ -83,21 +83,13 @@ describe('DataTableToggleButton', () => {
         expect(button).toBeEnabled()
     })
 
-    test('is disabled for a layer without data', () => {
-        expect(renderButton({ id: 'a', layer: 'thematic' })).toBeDisabled()
+    test('stays enabled for a layer without data, whose table says why', () => {
+        expect(renderButton({ id: 'a', layer: 'thematic' })).toBeEnabled()
     })
 
-    test('is disabled for a layer with an error', () => {
-        expect(renderButton(thematic, {}, { hasError: true })).toBeDisabled()
-    })
-
-    test('can still hide the table on screen when its layer has an error', () => {
-        const button = renderButton(
-            thematic,
-            { openIds: ['a'], activeLayerId: 'a', isPanelVisible: true },
-            { hasError: true }
-        )
-
-        expect(button).toBeEnabled()
+    test('stays enabled for a layer that failed to load, whose table shows the error', () => {
+        expect(
+            renderButton({ ...thematic, id: 'b', loadError: 'Failed' })
+        ).toBeEnabled()
     })
 })

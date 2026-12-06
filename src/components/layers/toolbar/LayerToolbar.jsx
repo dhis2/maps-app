@@ -67,7 +67,6 @@ const LayerToolbar = ({
                     <DataTableToggleButton
                         layer={expansionMenuProps.layer}
                         toggleDataTable={toggleDataTable}
-                        hasError={hasError}
                     />
                 </div>
             )}
