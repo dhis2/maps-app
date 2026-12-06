@@ -15,6 +15,21 @@ jest.mock('../useColumnWidths.js', () => ({
 jest.mock('../../cachedDataProvider/CachedDataProvider.jsx', () => ({
     useCachedData: () => ({ systemSettings: {} }),
 }))
+const mockScrollToIndex = jest.fn()
+jest.mock('react-virtuoso', () => {
+    const actual = jest.requireActual('react-virtuoso')
+    const { createElement, forwardRef, useImperativeHandle } =
+        jest.requireActual('react')
+    return {
+        ...actual,
+        TableVirtuoso: forwardRef((props, ref) => {
+            useImperativeHandle(ref, () => ({
+                scrollToIndex: mockScrollToIndex,
+            }))
+            return createElement(actual.TableVirtuoso, props)
+        }),
+    }
+})
 
 const mockStore = configureMockStore()
 
@@ -34,7 +49,7 @@ const HEADERS = [
     { name: 'Untyped', dataKey: 'untyped' },
 ]
 
-const renderTable = (layerType = 'thematic') => {
+const renderTable = (layerType = 'thematic', feature = null) => {
     const store = mockStore({
         map: { mapViews: [{ id: 'layer1', layer: layerType }] },
         dataTable: {
@@ -42,7 +57,7 @@ const renderTable = (layerType = 'thematic') => {
             activeLayerId: 'layer1',
             isPanelVisible: true,
         },
-        feature: null,
+        feature,
     })
     const table = () => (
         <Provider store={store}>
@@ -210,6 +225,49 @@ describe('DataTable column headers', () => {
             sortField: 'name',
             sortDirection: 'asc',
         })
+    })
+})
+
+describe('DataTable "Show in data table" from a map popup', () => {
+    const row = (id) => [{ dataKey: 'id', value: id, itemId: id }]
+    const popupFeature = { id: 'ou2', layerId: 'layer1', origin: 'popup' }
+
+    beforeEach(() => {
+        jest.useFakeTimers()
+        mockScrollToIndex.mockClear()
+    })
+    afterEach(() => jest.useRealTimers())
+
+    test("scrolls to the feature's row", () => {
+        useTableData.mockReturnValue({
+            ...TABLE_DATA,
+            rows: [row('ou1'), row('ou2')],
+        })
+        renderTable('thematic', popupFeature)
+        jest.advanceTimersByTime(300)
+
+        expect(mockScrollToIndex).toHaveBeenCalledWith({
+            index: 1,
+            align: 'center',
+        })
+    })
+
+    test('does not scroll back to it when the rows are sorted or filtered afterwards', () => {
+        useTableData.mockReturnValue({
+            ...TABLE_DATA,
+            rows: [row('ou1'), row('ou2')],
+        })
+        const { rerender } = renderTable('thematic', popupFeature)
+        jest.advanceTimersByTime(300)
+
+        useTableData.mockReturnValue({
+            ...TABLE_DATA,
+            rows: [row('ou2'), row('ou1')],
+        })
+        rerender()
+        jest.advanceTimersByTime(300)
+
+        expect(mockScrollToIndex).toHaveBeenCalledTimes(1)
     })
 })
 

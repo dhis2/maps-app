@@ -183,11 +183,14 @@ const Table = ({
         onCountChange?.(totalCount, filteredCount)
     }, [onCountChange, totalCount, filteredCount])
 
-    // "Show in data table" in a map popup scrolls to the feature's row
+    // "Show in data table" in a map popup scrolls to the feature's row, once per click,
+    // so sorting or filtering afterwards doesn't scroll back to it
+    const scrolledFeatureRef = useRef(null)
     useEffect(() => {
         if (
             feature?.origin !== 'popup' ||
             feature.layerId !== layerId ||
+            feature === scrolledFeatureRef.current ||
             !rows
         ) {
             return
@@ -197,11 +200,10 @@ const Table = ({
             return
         }
         // The table may have just opened: let it measure its rows first
-        const timeout = setTimeout(
-            () =>
-                virtuosoRef.current?.scrollToIndex({ index, align: 'center' }),
-            300
-        )
+        const timeout = setTimeout(() => {
+            scrolledFeatureRef.current = feature
+            virtuosoRef.current?.scrollToIndex({ index, align: 'center' })
+        }, 300)
         return () => clearTimeout(timeout)
     }, [feature, layerId, rows])
 
