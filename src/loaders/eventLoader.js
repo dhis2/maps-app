@@ -183,23 +183,27 @@ const eventLoader = async ({
     return config
 }
 
+// Object.assign rather than spread: V8 copies objects with many properties much faster
 const parseNumericFeatures = (features, numericHeaders) =>
     features.map((feature) => {
-        const properties = { ...feature.properties }
+        const properties = Object.assign({}, feature.properties)
         numericHeaders.forEach(({ name }) => {
             properties[name] = parseWithSeparator(feature.properties[name])
         })
         return { ...feature, properties }
     })
 
-// Number data element values, with or without coordinates
-const parseNumericValues = (config, headers) => {
-    const numericHeaders = headers.filter(
+const getNumericHeaders = (headers) =>
+    headers.filter(
         (header) =>
             isValidUid(header.name) &&
             numberValueTypes.includes(header.valueType) &&
             !header.optionSet
     )
+
+// Number data element values, with or without coordinates
+const parseNumericValues = (config, headers) => {
+    const numericHeaders = getNumericHeaders(headers)
     if (!numericHeaders.length) {
         return
     }
@@ -219,6 +223,9 @@ const loadDataTableColumns = async ({
     displayNameProp,
     analyticsEngine,
 }) => {
+    // Set first, as the full load does: a failed request must not reload the layer again and again
+    config.isExtended = true
+
     const displayColumns = await getEventColumns(
         { programStage: config.programStage },
         { engine, nameProperty: displayNameProp }
@@ -232,7 +239,11 @@ const loadDataTableColumns = async ({
         const request = await getAnalyticsRequest(
             {
                 ...config,
-                columns: newColumns,
+                // The layer's filters, so the same events come back
+                columns: [
+                    ...config.columns.filter((column) => column.filter),
+                    ...newColumns,
+                ],
                 styleDataItem: undefined,
                 labelDataItem: undefined,
                 isExtended: false,
@@ -248,12 +259,20 @@ const loadDataTableColumns = async ({
         const newHeaders = response.headers.filter((header) =>
             newColumns.some((column) => column.dimension === header.name)
         )
+        const numericNames = new Set(
+            getNumericHeaders(newHeaders).map(({ name }) => name)
+        )
+        const toValue = (name, value) =>
+            numericNames.has(name) ? parseWithSeparator(value) : value
         const valuesById = new Map(
             [...data, ...(dataWithoutCoords ?? [])].map(
                 ({ id, properties }) => [
                     id,
                     Object.fromEntries(
-                        newHeaders.map(({ name }) => [name, properties[name]])
+                        newHeaders.map(({ name }) => [
+                            name,
+                            toValue(name, properties[name]),
+                        ])
                     ),
                 ]
             )
@@ -261,10 +280,11 @@ const loadDataTableColumns = async ({
         const addColumns = (features) =>
             features.map((feature) => ({
                 ...feature,
-                properties: {
-                    ...feature.properties,
-                    ...valuesById.get(feature.id),
-                },
+                properties: Object.assign(
+                    {},
+                    feature.properties,
+                    valuesById.get(feature.id)
+                ),
             }))
 
         config.data = addColumns(config.data)
@@ -272,10 +292,7 @@ const loadDataTableColumns = async ({
             config.dataWithoutCoords = addColumns(config.dataWithoutCoords)
         }
         config.headers = [...config.headers, ...newHeaders]
-        parseNumericValues(config, newHeaders)
     }
-
-    config.isExtended = true
 }
 
 const loadEventLayer = async ({
