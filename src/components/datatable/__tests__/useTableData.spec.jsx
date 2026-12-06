@@ -4,6 +4,7 @@ import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
 import useOrgUnitAncestorNames from '../../../hooks/useOrgUnitAncestorNames.js'
 import { addLegendProperties } from '../../../util/styleByDataItem.js'
+import { getColumnConfig } from '../../../util/tableColumns.js'
 import { useTableData } from '../useTableData.js'
 
 jest.mock('../../map/MapApi.js', () => ({
@@ -36,15 +37,20 @@ const renderTableData = (layer, store) =>
         }
     )
 
-// Rows only hold the cells of the shown columns: show them all to check every cell
-const renderWithAllColumns = (layer, store) => {
+// Shows the columns as chosen with Columns, by default all of them
+const renderWithColumns = (layer, store, keys) => {
     const hook = renderTableData(layer, store)
-    const visibleKeys = hook.result.current.headers.map((h) => h.dataKey)
-    hook.rerender({
-        layer: { ...layer, dataTableColumnConfig: { visibleKeys } },
-    })
+    const { headers } = hook.result.current
+    const config = getColumnConfig(
+        headers,
+        keys ?? headers.map((h) => h.dataKey)
+    )
+    hook.rerender({ layer: { ...layer, dataTableColumnConfig: config } })
     return hook
 }
+
+// Rows only hold the cells of the shown columns: show them all to check every cell
+const renderWithAllColumns = (layer, store) => renderWithColumns(layer, store)
 
 describe('useTableData headers', () => {
     test('gets headers and rows for facility layer', () => {
@@ -1107,14 +1113,24 @@ describe('useTableData shown columns', () => {
         ])
     })
 
+    test.each([
+        ['filtered', { dataFilters: { type: { excluded: ['Point'] } } }],
+        ['sorted', { dataTableSort: { sortField: 'type' } }],
+    ])('a %s column hidden by default stays shown', (_, props) => {
+        const { result } = renderTableData({ ...layer, ...props }, store)
+
+        expect(result.current.visibleHeaders.map((h) => h.dataKey)).toEqual([
+            'orgUnitOwn',
+            'legend',
+            'type',
+        ])
+    })
+
     test('a column shown with Columns gets its cells', () => {
-        const { result } = renderTableData(
-            {
-                ...layer,
-                dataTableColumnConfig: { visibleKeys: ['orgUnitOwn', 'type'] },
-            },
-            store
-        )
+        const { result } = renderWithColumns(layer, store, [
+            'orgUnitOwn',
+            'type',
+        ])
 
         expect(cellKeys(result)).toEqual(['id', 'orgUnitOwn', 'color', 'type'])
     })
@@ -1125,15 +1141,7 @@ describe('useTableData shown columns', () => {
             '/ImspTQPwCqd/O6uvpzGd5pu'
         )
 
-        renderTableData(
-            {
-                ...layer,
-                dataTableColumnConfig: {
-                    visibleKeys: ['orgUnitOwn', 'orgUnitPath'],
-                },
-            },
-            store
-        )
+        renderWithColumns(layer, store, ['orgUnitOwn', 'orgUnitPath'])
         expect(useOrgUnitAncestorNames.mock.lastCall[0]).toContain(
             '/ImspTQPwCqd/O6uvpzGd5pu'
         )
