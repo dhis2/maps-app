@@ -267,28 +267,19 @@ describe('data table state', () => {
         expect(getActiveDataTableLayerId(state([], 'c'))).toBe(null)
     })
 
-    test('lists the loaded layers that have table data, as the layer card table button allows', () => {
+    test('lists every layer of a type with a table, loaded or not, as its table says why it has no rows', () => {
         const mapViews = [
             { id: 'a', layer: 'thematic', isLoaded: true, data: [] },
             { id: 'b', layer: 'thematic', isLoaded: false },
             { id: 'c', layer: 'trackedEntity', isLoaded: true, data: [] },
             { id: 'd', layer: 'event', isLoaded: true, data: [] },
-            { id: 'e', layer: 'thematic', isLoaded: true },
+            { id: 'e', layer: 'earthEngine', isLoaded: true, loadError: 'x' },
         ]
-        expect(getDataTableLayers(mapViews, []).map((l) => l.id)).toEqual([
-            'a',
-            'd',
-        ])
-    })
-
-    test('keeps listing a layer whose table is open while it reloads, so the dropdown keeps its name', () => {
-        const mapViews = [
-            { id: 'a', layer: 'thematic', isLoaded: true, data: [] },
-            { id: 'b', layer: 'thematic', isLoaded: false },
-        ]
-        expect(getDataTableLayers(mapViews, ['b']).map((l) => l.id)).toEqual([
+        expect(getDataTableLayers(mapViews).map((l) => l.id)).toEqual([
             'a',
             'b',
+            'd',
+            'e',
         ])
     })
 })
