@@ -6,15 +6,10 @@ import {
     CircularLoader,
 } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React, {
-    useReducer,
-    useCallback,
-    useMemo,
-    useEffect,
-    useRef,
-} from 'react'
+import React, { useCallback, useMemo, useEffect, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { TableVirtuoso } from 'react-virtuoso'
+import { setDataTableSort } from '../../actions/dataTable.js'
 import { highlightFeature } from '../../actions/feature.js'
 import { editLayer, setForceClientCluster } from '../../actions/layers.js'
 import { SORT_ASCENDING } from '../../constants/dataTable.js'
@@ -57,19 +52,24 @@ const Table = ({
 
     const dispatch = useDispatch()
     const feature = useSelector((state) => state.feature)
-    const [{ sortField, sortDirection }, setSorting] = useReducer(
-        (sorting, newSorting) => ({ ...sorting, ...newSorting }),
-        DEFAULT_SORTING
-    )
 
     const layer = mapViews.find((l) => l.id === activeLayerId)
-    const { id: layerId, dataFilters } = layer
+    const {
+        id: layerId,
+        dataFilters,
+        dataTableSort: { sortField, sortDirection } = DEFAULT_SORTING,
+    } = layer
 
     const sortData = useCallback(
         ({ name }) => {
-            setSorting(getNextSorting(name, { sortField, sortDirection }))
+            dispatch(
+                setDataTableSort(
+                    layerId,
+                    getNextSorting(name, { sortField, sortDirection })
+                )
+            )
         },
-        [sortField, sortDirection]
+        [dispatch, layerId, sortField, sortDirection]
     )
 
     // Read via ref rather than a dependency, so this callback stays stable
@@ -131,14 +131,15 @@ const Table = ({
     // Hiding the sorted column returns the table to its opening order
     useEffect(() => {
         if (
+            !isBusy &&
             headers &&
             sortField &&
             sortField !== DEFAULT_SORTING.sortField &&
             !visibleHeaders.some((h) => h.dataKey === sortField)
         ) {
-            setSorting(DEFAULT_SORTING)
+            dispatch(setDataTableSort(layerId, undefined))
         }
-    }, [headers, visibleHeaders, sortField])
+    }, [dispatch, layerId, isBusy, headers, visibleHeaders, sortField])
 
     const rendererByDataKey = useMemo(
         () => new Map(visibleHeaders.map((h) => [h.dataKey, h.renderer])),
