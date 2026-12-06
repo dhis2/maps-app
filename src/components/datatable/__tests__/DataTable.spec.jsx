@@ -50,7 +50,7 @@ const HEADERS = [
     { name: 'Untyped', dataKey: 'untyped' },
 ]
 
-const renderTable = (layerType = 'thematic', feature = null) => {
+const renderTable = (layerType = 'thematic', feature = null, props = {}) => {
     const store = mockStore({
         map: { mapViews: [{ id: 'layer1', layer: layerType }] },
         dataTable: {
@@ -63,7 +63,7 @@ const renderTable = (layerType = 'thematic', feature = null) => {
     const table = () => (
         <Provider store={store}>
             <MapObjectProvider>
-                <DataTable availableWidth={800} />
+                <DataTable availableWidth={800} {...props} />
             </MapObjectProvider>
         </Provider>
     )
@@ -228,6 +228,17 @@ describe('DataTable column headers', () => {
             sortField: 'name',
             sortDirection: 'asc',
         })
+    })
+
+    test('are offered to the Columns button only once loaded, as an event layer adds its data elements last', () => {
+        const onHeadersChange = jest.fn()
+        useTableData.mockReturnValue({ ...TABLE_DATA, isLoading: true })
+        const { rerender } = renderTable('event', null, { onHeadersChange })
+        expect(onHeadersChange).toHaveBeenLastCalledWith(null, 'layer1')
+
+        useTableData.mockReturnValue(TABLE_DATA)
+        rerender()
+        expect(onHeadersChange).toHaveBeenLastCalledWith(HEADERS, 'layer1')
     })
 })
 
