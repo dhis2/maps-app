@@ -1217,7 +1217,7 @@ layers.
     the bottom layer in the layers panel when no table has been opened.
 
 The table opens at the bottom of the map. Drag the handle in its toolbar to change its height, or
-click the arrow to collapse it.
+click **Collapse** to reduce it to its toolbar and **Restore** to bring it back.
 
 ### Show several tables
 
@@ -1274,14 +1274,16 @@ Engine layers, the areas filtered out are covered.
 ### Choose the columns
 
 Click **Columns** in the table toolbar to choose which columns to show and in which order. Click
-**Reset to default** to go back to the default columns.
+**Reset to default** to go back to the default columns. Hiding a column removes its filter, and
+returns the rows to their first order if they were sorted by it.
 
-By default the table shows the org unit, the values the layer shows on the map and its Legend. The
-other columns are hidden until you choose them:
+By default the table shows the org unit, the values the layer shows on the map and its Legend. Split
+layers show the value of each period instead, and event layers also show the event date and status.
+The other columns are hidden until you choose them:
 
 -   the IDs, the org unit level and hierarchy, and the geometry type
 -   Range, Group, Color and Icon, when the layer has a Legend, which shows the same class
--   on timeline and split layers, the value of each period
+-   on timeline layers, the value of each period
 -   on Earth Engine layers, the band columns
 -   on event layers, Last updated and the data elements the layer is not styled or labelled by
 
