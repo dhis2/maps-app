@@ -155,6 +155,62 @@ describe('useLayersLoader - data table reload trigger', () => {
     })
 })
 
+describe('useLayersLoader - which event layers get the data table columns', () => {
+    const otherLayer = { ...baseLayer, id: 'b', isExtended: false }
+    const loadedFor = (layer, dataTable) => {
+        renderWithStore({
+            map: { mapViews: [{ ...layer, isLoaded: false }, otherLayer] },
+            dataTable,
+        })
+        return eventLoader.mock.calls[0][0].loadExtended
+    }
+    const tableOf = (id, isPanelVisible = true) => ({
+        openIds: ['a', 'b'],
+        activeLayerId: id,
+        isPanelVisible,
+    })
+    const NO_TABLE = { openIds: [], activeLayerId: null, isPanelVisible: false }
+
+    test('the layer whose table is on screen', () => {
+        expect(loadedFor(baseLayer, tableOf('a'))).toBe(true)
+    })
+
+    test('not a layer whose table is open behind another one', () => {
+        expect(loadedFor(baseLayer, tableOf('b'))).toBe(false)
+    })
+
+    test('not a layer whose table panel is closed', () => {
+        expect(loadedFor(baseLayer, tableOf('a', false))).toBe(false)
+    })
+
+    test('a layer with table filters, whose map features follow them', () => {
+        const layer = {
+            ...baseLayer,
+            dataFilters: { deNumber001: { excluded: [''] } },
+        }
+        expect(loadedFor(layer, NO_TABLE)).toBe(true)
+    })
+
+    test('a loaded layer with table filters gets its missing columns', () => {
+        const { store } = renderWithStore({
+            map: {
+                mapViews: [
+                    {
+                        ...baseLayer,
+                        isExtended: false,
+                        dataFilters: { deNumber001: { excluded: [''] } },
+                    },
+                ],
+            },
+            dataTable: NO_TABLE,
+        })
+
+        expect(store.getActions()).toEqual([
+            { type: 'LAYER_LOADING_SET', id: 'a' },
+        ])
+    })
+})
+
 describe('useLayersLoader - spatialSupport plumbing', () => {
     test('passes spatialSupport from useCachedData into the event loader call', () => {
         mockCachedData.spatialSupport = true

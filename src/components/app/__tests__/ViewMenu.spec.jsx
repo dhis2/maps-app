@@ -12,8 +12,8 @@ import ViewMenu from '../ViewMenu.jsx'
 const mockStore = configureMockStore()
 
 const LAYERS = [
-    { id: 'a', layer: 'thematic', isLoaded: true },
-    { id: 'b', layer: 'facility', isLoaded: true },
+    { id: 'a', layer: 'thematic', isLoaded: true, data: [] },
+    { id: 'b', layer: 'facility', isLoaded: true, data: [] },
 ]
 
 const openMenu = ({ dataTable, mapViews = LAYERS }) => {
@@ -78,6 +78,14 @@ describe('ViewMenu', () => {
 
     test('is disabled without a layer that can have a table', () => {
         openMenu({ mapViews: [] })
+
+        expect(menuItem()).toHaveClass('disabled')
+    })
+
+    test('is disabled when the only layer has no data, like its card table button', () => {
+        openMenu({
+            mapViews: [{ id: 'a', layer: 'thematic', isLoaded: true }],
+        })
 
         expect(menuItem()).toHaveClass('disabled')
     })

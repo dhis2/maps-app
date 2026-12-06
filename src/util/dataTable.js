@@ -37,11 +37,14 @@ export const isDataTableOpen = ({ openIds, isPanelVisible }) =>
 export const getActiveDataTableLayerId = ({ openIds, activeLayerId }) =>
     openIds.includes(activeLayerId) ? activeLayerId : openIds.at(-1) ?? null
 
-// The layers the table's layer dropdown lists
-export const getDataTableLayers = (mapViews) =>
+// The layers whose table the dropdown and the View menu open, as the layer card's
+// table button allows: an open table stays listed while its layer reloads
+export const getDataTableLayers = (mapViews, openIds) =>
     mapViews.filter(
         (layer) =>
-            DATA_TABLE_LAYER_TYPES.includes(layer.layer) && layer.isLoaded
+            DATA_TABLE_LAYER_TYPES.includes(layer.layer) &&
+            ((layer.isLoaded && hasDataTableData(layer)) ||
+                openIds.includes(layer.id))
     )
 
 export const isFilterable = (type) => !!type
@@ -90,6 +93,10 @@ export const getNextSorting = (name, { sortField, sortDirection }) => {
 
 export const getRowId = (row) =>
     row.find((r) => r.dataKey === 'id')?.value || row[0]?.itemId
+
+// The row of the feature highlighted from the map, the table or a popup
+export const isHighlightedRow = ({ feature, rowId, layerId }) =>
+    !!rowId && feature?.id === rowId && feature?.layerId === layerId
 
 export const hasActiveDataTableFilters = ({ dataFilters }) =>
     Object.keys(dataFilters ?? {}).length > 0

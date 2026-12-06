@@ -26,6 +26,7 @@ import {
     getNextSorting,
     getPanelHeights,
     getRowId,
+    isHighlightedRow,
     hasActiveDataTableFilters,
     isDataTableOpen,
     isFilterable,
@@ -49,6 +50,32 @@ describe('shouldClearFeatureHighlight', () => {
         expect(
             shouldClearFeatureHighlight({ relatedTarget: { tagName: 'DIV' } })
         ).toBe(true)
+    })
+})
+
+describe('isHighlightedRow', () => {
+    const feature = { id: 'ou1', layerId: 'layer1' }
+
+    test("is the highlighted feature's row in its own layer's table", () => {
+        expect(
+            isHighlightedRow({ feature, rowId: 'ou1', layerId: 'layer1' })
+        ).toBe(true)
+    })
+
+    test.each([
+        ['another row', { feature, rowId: 'ou2', layerId: 'layer1' }],
+        ['another layer', { feature, rowId: 'ou1', layerId: 'layer2' }],
+        ['no highlight', { feature: null, rowId: 'ou1', layerId: 'layer1' }],
+        [
+            'a row without id',
+            {
+                feature: { layerId: 'layer1' },
+                rowId: undefined,
+                layerId: 'layer1',
+            },
+        ],
+    ])('is not %s', (_, args) => {
+        expect(isHighlightedRow(args)).toBe(false)
     })
 })
 
@@ -240,16 +267,28 @@ describe('data table state', () => {
         expect(getActiveDataTableLayerId(state([], 'c'))).toBe(null)
     })
 
-    test('lists the loaded layers that can have a table', () => {
+    test('lists the loaded layers that have table data, as the layer card table button allows', () => {
         const mapViews = [
-            { id: 'a', layer: 'thematic', isLoaded: true },
+            { id: 'a', layer: 'thematic', isLoaded: true, data: [] },
             { id: 'b', layer: 'thematic', isLoaded: false },
-            { id: 'c', layer: 'trackedEntity', isLoaded: true },
-            { id: 'd', layer: 'event', isLoaded: true },
+            { id: 'c', layer: 'trackedEntity', isLoaded: true, data: [] },
+            { id: 'd', layer: 'event', isLoaded: true, data: [] },
+            { id: 'e', layer: 'thematic', isLoaded: true },
         ]
-        expect(getDataTableLayers(mapViews).map((l) => l.id)).toEqual([
+        expect(getDataTableLayers(mapViews, []).map((l) => l.id)).toEqual([
             'a',
             'd',
+        ])
+    })
+
+    test('keeps listing a layer whose table is open while it reloads, so the dropdown keeps its name', () => {
+        const mapViews = [
+            { id: 'a', layer: 'thematic', isLoaded: true, data: [] },
+            { id: 'b', layer: 'thematic', isLoaded: false },
+        ]
+        expect(getDataTableLayers(mapViews, ['b']).map((l) => l.id)).toEqual([
+            'a',
+            'b',
         ])
     })
 })
