@@ -1154,6 +1154,19 @@ describe('eventLoader - data table columns', () => {
             ])
         })
 
+        test("leaves the layer's own events unchanged", async () => {
+            const { args } = makeArgs({ loadExtended: true })
+            Object.assign(
+                args.config,
+                loadedLayer(response.headers.slice(0, 3))
+            )
+            const events = args.config.data
+
+            await eventLoader(args)
+
+            expect(events[0].properties).toEqual({ ou: 'ou1' })
+        })
+
         test('counts as loaded when its request fails, so the layer is not reloaded again and again', async () => {
             const { args } = makeArgs({ loadExtended: true })
             Object.assign(
