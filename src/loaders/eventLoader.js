@@ -219,6 +219,9 @@ const loadDataTableColumns = async ({
     displayNameProp,
     analyticsEngine,
 }) => {
+    // Set first, as the full load does: a failed request must not reload the layer again and again
+    config.isExtended = true
+
     const displayColumns = await getEventColumns(
         { programStage: config.programStage },
         { engine, nameProperty: displayNameProp }
@@ -278,8 +281,6 @@ const loadDataTableColumns = async ({
         config.headers = [...config.headers, ...newHeaders]
         parseNumericValues(config, newHeaders)
     }
-
-    config.isExtended = true
 }
 
 const loadEventLayer = async ({
