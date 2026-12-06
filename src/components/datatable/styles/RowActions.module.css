@@ -39,9 +39,10 @@
     color: var(--colors-grey900);
 }
 
-.action:disabled {
+.action[aria-disabled='true'],
+.action[aria-disabled='true']:hover,
+:global(tr:hover) .action[aria-disabled='true'] {
     color: var(--colors-grey400);
     background: none;
-    /* Let the tooltip wrapper still receive hover */
-    pointer-events: none;
+    cursor: default;
 }

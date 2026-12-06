@@ -1,7 +1,7 @@
 import i18n from '@dhis2/d2-i18n'
 import { IconInfo16, Tooltip } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useId } from 'react'
 import styles from './styles/RowActions.module.css'
 
 // @dhis2/ui has no zoom icon, so this follows its 16px stroke style
@@ -20,19 +20,32 @@ const IconZoomTo16 = () => (
     </svg>
 )
 
-const RowAction = ({ label, disabledLabel, onClick, children, dataTest }) => (
-    <Tooltip content={onClick ? label : disabledLabel} placement="top">
-        <button
-            className={styles.action}
-            onClick={onClick}
-            disabled={!onClick}
-            aria-label={label}
-            data-test={dataTest}
-        >
-            {children}
-        </button>
-    </Tooltip>
-)
+// aria-disabled rather than disabled: the button stays focusable, so keyboard and
+// screen reader users also get the reason
+const RowAction = ({ label, disabledLabel, onClick, children, dataTest }) => {
+    const reasonId = useId()
+    const isDisabled = !onClick
+
+    return (
+        <Tooltip content={isDisabled ? disabledLabel : label} placement="top">
+            <button
+                className={styles.action}
+                onClick={onClick}
+                aria-disabled={isDisabled || undefined}
+                aria-label={label}
+                aria-describedby={isDisabled ? reasonId : undefined}
+                data-test={dataTest}
+            >
+                {children}
+                {isDisabled && (
+                    <span id={reasonId} hidden>
+                        {disabledLabel}
+                    </span>
+                )}
+            </button>
+        </Tooltip>
+    )
+}
 
 RowAction.propTypes = {
     children: PropTypes.node.isRequired,
