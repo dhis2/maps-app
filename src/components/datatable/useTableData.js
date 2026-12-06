@@ -7,11 +7,8 @@ import {
 } from '../../constants/dataTable.js'
 import {
     EVENT_LAYER,
-    THEMATIC_LAYER,
     EARTH_ENGINE_LAYER,
     GEOJSON_URL_LAYER,
-    RENDERING_STRATEGY_SINGLE,
-    RENDERING_STRATEGY_TIMELINE,
 } from '../../constants/layers.js'
 import useOrgUnitAncestorNames from '../../hooks/useOrgUnitAncestorNames.js'
 import { filterData } from '../../util/filter.js'
@@ -19,11 +16,13 @@ import { buildKnownOrgUnitNames } from '../../util/orgUnits.js'
 import {
     buildRowCells,
     getColumnDistinctValues,
+    getFilteredOrSortedKeys,
     getVisibleHeaders,
 } from '../../util/tableColumns.js'
 import {
     ERROR_NON_HOMOGENOUS_FEATURES,
-    getHeadersForLayer,
+    getLayerHeaders,
+    getThematicPeriodDisplay,
 } from '../../util/tableHeaders.js'
 import { ERROR_NO_VALID_DATA, buildTableData } from '../../util/tableRows.js'
 import {
@@ -90,9 +89,9 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         dataWithoutCoords,
         dataFilters,
         dataTableColumnConfig: columnConfig,
+        dataTableSort,
         headers: layerHeaders,
         serverCluster,
-        renderingStrategy,
         valuesByPeriod,
         periods,
         band,
@@ -100,13 +99,8 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         loadError,
     } = layer
 
-    const isMultiPeriodThematic =
-        layerType === THEMATIC_LAYER &&
-        renderingStrategy &&
-        renderingStrategy !== RENDERING_STRATEGY_SINGLE
-    const isTimelineThematic =
-        isMultiPeriodThematic &&
-        renderingStrategy === RENDERING_STRATEGY_TIMELINE
+    const { isMultiPeriodThematic, isTimelineThematic } =
+        getThematicPeriodDisplay(layer)
 
     // Period inputs only count for the layers that show them, so other
     // layers don't recompute the memos below when they change
@@ -154,23 +148,9 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
             return null
         }
 
-        const { headers, errorCode: headersErrorCode } = getHeadersForLayer(
-            layerType,
-            {
-                isMultiPeriodThematic,
-                isTimelineThematic,
-                periods,
-                layerHeaders,
-                styleDataItem,
-                labelDataItem,
-                countEventsOutsideOrgUnits,
-                aggregationType,
-                legend,
-                band,
-                bands,
-                data: dataWithAggregations,
-                rawData: data,
-            }
+        const { headers, errorCode: headersErrorCode } = getLayerHeaders(
+            layer,
+            { data: dataWithAggregations, rawData: data }
         )
 
         if (headersErrorCode) {
@@ -203,8 +183,13 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
     ])
 
     const visibleHeaders = useMemo(
-        () => getVisibleHeaders(headers, columnConfig) ?? [],
-        [headers, columnConfig]
+        () =>
+            getVisibleHeaders(
+                headers,
+                columnConfig,
+                getFilteredOrSortedKeys({ dataFilters, dataTableSort })
+            ) ?? [],
+        [headers, columnConfig, dataFilters, dataTableSort]
     )
     // Every row also reads its id, and the color and icon its Legend cell draws
     const cellHeaders = useMemo(() => {
