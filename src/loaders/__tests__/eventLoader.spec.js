@@ -1138,6 +1138,22 @@ describe('eventLoader - data table columns', () => {
             expect(result.isExtended).toBe(true)
         })
 
+        test("keeps the layer's filters, so the same events come back", async () => {
+            const { args, addDimension } = makeArgs({ loadExtended: true })
+            Object.assign(
+                args.config,
+                loadedLayer(response.headers.slice(0, 3)),
+                { columns: [{ dimension: WEIGHT, filter: 'GT:5' }] }
+            )
+
+            await eventLoader(args)
+
+            expect(addDimension.mock.calls).toEqual([
+                [WEIGHT, 'GT:5'],
+                [AGE, undefined],
+            ])
+        })
+
         test('makes no data request when it has every column', async () => {
             const { args } = makeArgs({ loadExtended: true })
             Object.assign(args.config, loadedLayer(response.headers))

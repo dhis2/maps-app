@@ -232,7 +232,11 @@ const loadDataTableColumns = async ({
         const request = await getAnalyticsRequest(
             {
                 ...config,
-                columns: newColumns,
+                // The layer's filters, so the same events come back
+                columns: [
+                    ...config.columns.filter((column) => column.filter),
+                    ...newColumns,
+                ],
                 styleDataItem: undefined,
                 labelDataItem: undefined,
                 isExtended: false,
