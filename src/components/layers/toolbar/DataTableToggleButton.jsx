@@ -18,7 +18,7 @@ const DataTableToggleButton = ({ layer, toggleDataTable, hasError }) => {
         isPanelOpen && getActiveDataTableLayerId(dataTable) === layer.id
 
     // A shown table can always be hidden, even if the layer lost its data
-    const disabled = hasError || (!hasDataTableData(layer) && !isShown)
+    const disabled = !isShown && (hasError || !hasDataTableData(layer))
     const label = isShown
         ? i18n.t('Hide data table')
         : i18n.t('Show data table')

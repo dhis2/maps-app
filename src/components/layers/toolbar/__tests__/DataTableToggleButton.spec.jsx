@@ -78,4 +78,14 @@ describe('DataTableToggleButton', () => {
     test('is disabled for a layer with an error', () => {
         expect(renderButton(thematic, {}, { hasError: true })).toBeDisabled()
     })
+
+    test('can still hide the table on screen when its layer has an error', () => {
+        const button = renderButton(
+            thematic,
+            { openIds: ['a'], activeLayerId: 'a', isPanelVisible: true },
+            { hasError: true }
+        )
+
+        expect(button).toBeEnabled()
+    })
 })
