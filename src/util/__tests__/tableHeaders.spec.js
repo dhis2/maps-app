@@ -19,6 +19,7 @@ import {
 } from '../../constants/layers.js'
 import {
     ERROR_NON_HOMOGENOUS_FEATURES,
+    getFilterKeysWithoutColumn,
     getHeadersForLayer,
 } from '../tableHeaders.js'
 
@@ -478,5 +479,54 @@ describe('getHeadersForLayer - columns shown by default', () => {
             'Height',
             'Legend',
         ])
+    })
+})
+
+describe('getFilterKeysWithoutColumn', () => {
+    const AGE = 'w75KJ2mc4zz'
+    const WEIGHT = 'oZg33kd9taw'
+    const dataFilters = { [AGE]: { excluded: [] }, legend: { excluded: [] } }
+    const eventLayer = (props) => ({
+        layer: EVENT_LAYER,
+        isLoaded: true,
+        data: [{ properties: { id: 'e1' } }],
+        headers: [
+            { name: AGE, column: 'Age', valueType: 'INTEGER' },
+            { name: WEIGHT, column: 'Weight', valueType: 'NUMBER' },
+        ],
+        styleDataItem: { id: AGE },
+        dataFilters,
+        ...props,
+    })
+
+    test('keeps every filter while the layer still has their columns, styled by another data element', () => {
+        const layer = eventLayer({ styleDataItem: { id: WEIGHT } })
+        expect(getFilterKeysWithoutColumn(layer)).toEqual([])
+    })
+
+    test('lists the filters of columns the layer no longer has, which would hide every feature', () => {
+        const layer = eventLayer({ headers: [], styleDataItem: undefined })
+        expect(getFilterKeysWithoutColumn(layer)).toEqual([AGE, 'legend'])
+    })
+
+    test('lists the filter of an Earth Engine statistic no longer calculated', () => {
+        const layer = {
+            layer: EARTH_ENGINE_LAYER,
+            isLoaded: true,
+            data: [{ properties: { id: 'ou1' } }],
+            aggregationType: ['max'],
+            legend: { title: 'Population', items: [] },
+            dataFilters: { mean: { excluded: [] }, max: { excluded: [] } },
+        }
+        expect(getFilterKeysWithoutColumn(layer)).toEqual(['mean'])
+    })
+
+    test.each([
+        ['is loading', { isLoaded: false }],
+        ['failed to load', { loadError: 'Failed' }],
+        ['has no features', { data: [] }],
+    ])('keeps the filters while the layer %s', (_, props) => {
+        const layer = eventLayer({ headers: [], ...props })
+        expect(getFilterKeysWithoutColumn(layer)).toEqual([])
     })
 })

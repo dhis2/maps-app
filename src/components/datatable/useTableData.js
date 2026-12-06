@@ -7,11 +7,8 @@ import {
 } from '../../constants/dataTable.js'
 import {
     EVENT_LAYER,
-    THEMATIC_LAYER,
     EARTH_ENGINE_LAYER,
     GEOJSON_URL_LAYER,
-    RENDERING_STRATEGY_SINGLE,
-    RENDERING_STRATEGY_TIMELINE,
 } from '../../constants/layers.js'
 import useOrgUnitAncestorNames from '../../hooks/useOrgUnitAncestorNames.js'
 import { filterData } from '../../util/filter.js'
@@ -23,7 +20,8 @@ import {
 } from '../../util/tableColumns.js'
 import {
     ERROR_NON_HOMOGENOUS_FEATURES,
-    getHeadersForLayer,
+    getLayerHeaders,
+    getThematicPeriodDisplay,
 } from '../../util/tableHeaders.js'
 import { ERROR_NO_VALID_DATA, buildTableData } from '../../util/tableRows.js'
 import {
@@ -92,18 +90,12 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         dataTableColumnConfig: columnConfig,
         headers: layerHeaders,
         serverCluster,
-        renderingStrategy,
         valuesByPeriod,
         periods,
     } = layer
 
-    const isMultiPeriodThematic =
-        layerType === THEMATIC_LAYER &&
-        renderingStrategy &&
-        renderingStrategy !== RENDERING_STRATEGY_SINGLE
-    const isTimelineThematic =
-        isMultiPeriodThematic &&
-        renderingStrategy === RENDERING_STRATEGY_TIMELINE
+    const { isMultiPeriodThematic, isTimelineThematic } =
+        getThematicPeriodDisplay(layer)
 
     // Period inputs only count for the layers that show them, so other
     // layers don't recompute the memos below when they change
@@ -151,21 +143,9 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
             return null
         }
 
-        const { headers, errorCode: headersErrorCode } = getHeadersForLayer(
-            layerType,
-            {
-                isMultiPeriodThematic,
-                isTimelineThematic,
-                periods,
-                layerHeaders,
-                styleDataItem,
-                labelDataItem,
-                countEventsOutsideOrgUnits,
-                aggregationType,
-                legend,
-                data: dataWithAggregations,
-                rawData: data,
-            }
+        const { headers, errorCode: headersErrorCode } = getLayerHeaders(
+            layer,
+            { data: dataWithAggregations, rawData: data }
         )
 
         if (headersErrorCode) {
