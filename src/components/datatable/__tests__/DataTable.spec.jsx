@@ -1,7 +1,11 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { act, render, screen, fireEvent, within } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
-import configureMockStore from 'redux-mock-store'
+import { applyMiddleware, combineReducers, createStore } from 'redux'
+import { setActiveDataTableLayer } from '../../../actions/dataTable.js'
+import dataTable from '../../../reducers/dataTable.js'
+import featureReducer from '../../../reducers/feature.js'
+import map from '../../../reducers/map.js'
 import MapObjectProvider from '../../MapObjectProvider.jsx'
 import DataTable from '../DataTable.jsx'
 import { useTableData } from '../useTableData.js'
@@ -32,8 +36,6 @@ jest.mock('react-virtuoso', () => {
     }
 })
 
-const mockStore = configureMockStore()
-
 const ACTIVE_FILL = 'var(--colors-blue700)'
 
 const HEADERS = [
@@ -50,16 +52,31 @@ const HEADERS = [
     { name: 'Untyped', dataKey: 'untyped' },
 ]
 
-const renderTable = (layerType = 'thematic', feature = null, props = {}) => {
-    const store = mockStore({
-        map: { mapViews: [{ id: 'layer1', layer: layerType }] },
-        dataTable: {
-            openIds: ['layer1'],
-            activeLayerId: 'layer1',
-            isPanelVisible: true,
+const renderTable = (
+    layerType = 'thematic',
+    feature = null,
+    props = {},
+    mapViews = [{ id: 'layer1', layer: layerType }]
+) => {
+    const actions = []
+    const recordActions = () => (next) => (action) => {
+        actions.push(action)
+        return next(action)
+    }
+    const store = createStore(
+        combineReducers({ map, dataTable, feature: featureReducer }),
+        {
+            map: { mapViews },
+            dataTable: {
+                openIds: mapViews.map(({ id }) => id),
+                activeLayerId: 'layer1',
+                isPanelVisible: true,
+            },
+            feature,
         },
-        feature,
-    })
+        applyMiddleware(recordActions)
+    )
+    store.getActions = () => actions
     const table = () => (
         <Provider store={store}>
             <MapObjectProvider>
@@ -226,6 +243,46 @@ describe('DataTable column headers', () => {
 
         expect(lastSorting()).toEqual({
             sortField: 'name',
+            sortDirection: 'asc',
+        })
+    })
+
+    test("each layer's table keeps its own sort", () => {
+        const { store } = renderTable('thematic', null, {}, [
+            { id: 'layer1', layer: 'thematic' },
+            { id: 'layer2', layer: 'thematic' },
+        ])
+        fireEvent.click(sortButton('Value'))
+
+        act(() => store.dispatch(setActiveDataTableLayer('layer2')))
+        expect(lastSorting()).toEqual({
+            sortField: 'name',
+            sortDirection: 'asc',
+        })
+
+        act(() => store.dispatch(setActiveDataTableLayer('layer1')))
+        expect(lastSorting()).toEqual({
+            sortField: 'rawValue',
+            sortDirection: 'asc',
+        })
+    })
+
+    test('a reload keeps the sort while the sorted column is not back yet', () => {
+        const { rerender } = renderTable()
+        fireEvent.click(sortButton('Value'))
+
+        const withoutValue = HEADERS.filter((h) => h.dataKey !== 'rawValue')
+        useTableData.mockReturnValue({
+            ...TABLE_DATA,
+            isLoading: true,
+            visibleHeaders: withoutValue,
+        })
+        rerender()
+        useTableData.mockReturnValue(TABLE_DATA)
+        rerender()
+
+        expect(lastSorting()).toEqual({
+            sortField: 'rawValue',
             sortDirection: 'asc',
         })
     })
