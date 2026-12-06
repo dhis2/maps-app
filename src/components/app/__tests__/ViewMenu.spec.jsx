@@ -82,11 +82,11 @@ describe('ViewMenu', () => {
         expect(menuItem()).toHaveClass('disabled')
     })
 
-    test('is disabled when the only layer has no data, like its card table button', () => {
+    test('opens the table of a layer without data, which says why it has no rows', () => {
         openMenu({
-            mapViews: [{ id: 'a', layer: 'thematic', isLoaded: true }],
+            mapViews: [{ id: 'a', layer: 'thematic', isLoaded: false }],
         })
 
-        expect(menuItem()).toHaveClass('disabled')
+        expect(menuItem()).not.toHaveClass('disabled')
     })
 })

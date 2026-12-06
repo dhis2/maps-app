@@ -97,6 +97,7 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         periods,
         band,
         bands,
+        loadError,
     } = layer
 
     const isMultiPeriodThematic =
@@ -282,6 +283,7 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
     const isLoadingAggregations =
         layerType === EARTH_ENGINE_LAYER &&
         aggregationType?.length &&
+        !loadError &&
         (!aggregations || aggregations === EMPTY_AGGREGATIONS)
     const isExtendingEvents =
         layerType === EVENT_LAYER &&
@@ -302,8 +304,14 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
     // Stable objects: the table context and column widths depend on them
     const currentErrorCode = errorCode.current
     const error = useMemo(
-        () => getErrorMessage(currentErrorCode, layerType),
-        [currentErrorCode, layerType]
+        () =>
+            loadError
+                ? {
+                      title: i18n.t('Data table not available'),
+                      description: loadError,
+                  }
+                : getErrorMessage(currentErrorCode, layerType),
+        [loadError, currentErrorCode, layerType]
     )
     const noDataMessage = useMemo(
         () => getNoDataMessage(layerType),
