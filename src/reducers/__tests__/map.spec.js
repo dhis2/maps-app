@@ -342,7 +342,7 @@ describe('map reducer - per-layer delegation', () => {
                     {
                         id: 'layer1',
                         name: 'Old',
-                        dataTableColumnConfig: { visibleKeys: ['name'] },
+                        dataTableColumnConfig: { hiddenKeys: ['name'] },
                         dataTableSort: { sortField: 'value' },
                         dataFilters: { name: 'foo' },
                     },
@@ -362,7 +362,7 @@ describe('map reducer - per-layer delegation', () => {
             })
 
             expect(result.mapViews[0].dataTableColumnConfig).toEqual({
-                visibleKeys: ['name'],
+                hiddenKeys: ['name'],
             })
             expect(result.mapViews[0].dataTableSort).toEqual({
                 sortField: 'value',
@@ -381,7 +381,7 @@ describe('map reducer - per-layer delegation', () => {
                 payload: {
                     id: 'layer1',
                     name: 'New',
-                    dataTableColumnConfig: { visibleKeys: ['id'] },
+                    dataTableColumnConfig: { hiddenKeys: ['id'] },
                     dataTableSort: { sortField: 'value' },
                     dataFilters: { name: 'foo' },
                 },

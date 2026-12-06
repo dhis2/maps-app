@@ -16,6 +16,7 @@ import { buildKnownOrgUnitNames } from '../../util/orgUnits.js'
 import {
     buildRowCells,
     getColumnDistinctValues,
+    getFilteredOrSortedKeys,
     getVisibleHeaders,
 } from '../../util/tableColumns.js'
 import {
@@ -88,6 +89,7 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         dataWithoutCoords,
         dataFilters,
         dataTableColumnConfig: columnConfig,
+        dataTableSort,
         headers: layerHeaders,
         serverCluster,
         valuesByPeriod,
@@ -176,8 +178,13 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
     ])
 
     const visibleHeaders = useMemo(
-        () => getVisibleHeaders(headers, columnConfig) ?? [],
-        [headers, columnConfig]
+        () =>
+            getVisibleHeaders(
+                headers,
+                columnConfig,
+                getFilteredOrSortedKeys({ dataFilters, dataTableSort })
+            ) ?? [],
+        [headers, columnConfig, dataFilters, dataTableSort]
     )
     // Every row also reads its id, and the color and icon its Legend cell draws
     const cellHeaders = useMemo(() => {
