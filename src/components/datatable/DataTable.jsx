@@ -39,6 +39,7 @@ import { useColumnWidths } from './useColumnWidths.js'
 import { useTableData } from './useTableData.js'
 
 const TABLE_STYLE = { height: '100%', width: '100%' }
+const DEFAULT_SORTING = { sortField: 'name', sortDirection: SORT_ASCENDING }
 const VIEWPORT_OVERSCAN = { top: 400, bottom: 400 }
 
 const Table = ({
@@ -58,10 +59,7 @@ const Table = ({
     const feature = useSelector((state) => state.feature)
     const [{ sortField, sortDirection }, setSorting] = useReducer(
         (sorting, newSorting) => ({ ...sorting, ...newSorting }),
-        {
-            sortField: 'name',
-            sortDirection: SORT_ASCENDING,
-        }
+        DEFAULT_SORTING
     )
 
     const layer = mapViews.find((l) => l.id === activeLayerId)
@@ -126,6 +124,18 @@ const Table = ({
     useEffect(() => {
         onHeadersChange?.(headers, layer.id)
     }, [onHeadersChange, headers, layer.id])
+
+    // Hiding the sorted column returns the table to its opening order
+    useEffect(() => {
+        if (
+            headers &&
+            sortField &&
+            sortField !== DEFAULT_SORTING.sortField &&
+            !visibleHeaders.some((h) => h.dataKey === sortField)
+        ) {
+            setSorting(DEFAULT_SORTING)
+        }
+    }, [headers, visibleHeaders, sortField])
 
     const rendererByDataKey = useMemo(
         () => new Map(visibleHeaders.map((h) => [h.dataKey, h.renderer])),
