@@ -90,7 +90,7 @@ describe('Columns modal', () => {
         expect(screen.queryByTestId('columns-modal')).not.toBeInTheDocument()
     })
 
-    test('updates the columns with the selection in its order', () => {
+    test('updates the columns with the ones unticked, keeping the layer order', () => {
         const { store } = renderColumnPicker()
         openPicker()
 
@@ -104,12 +104,19 @@ describe('Columns modal', () => {
             {
                 type: DATA_TABLE_COLUMN_CONFIG_SET,
                 layerId: 'layer1',
-                config: {
-                    visibleKeys: ['name', 'legend'],
-                    orderedKeys: ['name', 'legend', 'rawValue', 'id'],
-                },
+                config: { shownKeys: [], hiddenKeys: ['rawValue'] },
             },
         ])
+    })
+
+    test('lists a filtered or sorted column as selected, even one hidden by default', () => {
+        renderColumnPicker({
+            dataFilters: { id: { excluded: ['a'] } },
+            dataTableSort: { sortField: 'id', sortDirection: 'asc' },
+        })
+        openPicker()
+
+        expect(pickedLabels()).toEqual(['Name', 'Value', 'Legend', 'ID'])
     })
 
     test('hiding a filtered column drops its filter, as it would still hide rows and map features', () => {
@@ -139,7 +146,10 @@ describe('Columns modal', () => {
 
     test('reset to default goes back to the default columns, stored as no settings', () => {
         const { store } = renderColumnPicker({
-            columnConfig: { visibleKeys: ['id'], orderedKeys: ['id'] },
+            columnConfig: {
+                shownKeys: ['id'],
+                hiddenKeys: ['name', 'rawValue', 'legend'],
+            },
         })
         openPicker()
         expect(pickedLabels()).toEqual(['ID'])
