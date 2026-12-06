@@ -40,12 +40,13 @@ const renderTable = (layerType = 'thematic') => {
         dataTable: 'layer1',
         feature: null,
     })
-    render(
+    const table = () => (
         <Provider store={store}>
             <DataTable availableWidth={800} />
         </Provider>
     )
-    return store
+    const { rerender } = render(table())
+    return { store, rerender: () => rerender(table()) }
 }
 
 const lastSorting = () => {
@@ -66,6 +67,7 @@ const DOWN_ARROW = '4 9 12 9 8 14'
 
 const TABLE_DATA = {
     headers: HEADERS,
+    visibleHeaders: HEADERS,
     rows: [],
     isLoading: false,
     error: null,
@@ -188,6 +190,23 @@ describe('DataTable column headers', () => {
             sortDirection: 'asc',
         })
     })
+
+    test('hiding the sorted column returns the table to its opening order', () => {
+        const { rerender } = renderTable()
+        fireEvent.click(sortButton('Value'))
+        fireEvent.click(sortButton('Value'))
+
+        useTableData.mockReturnValue({
+            ...TABLE_DATA,
+            visibleHeaders: HEADERS.filter((h) => h.dataKey !== 'rawValue'),
+        })
+        rerender()
+
+        expect(lastSorting()).toEqual({
+            sortField: 'name',
+            sortDirection: 'asc',
+        })
+    })
 })
 
 describe('DataTable message instead of the table', () => {
@@ -199,6 +218,7 @@ describe('DataTable message instead of the table', () => {
     beforeEach(() => {
         useTableData.mockReturnValue({
             headers: null,
+            visibleHeaders: [],
             rows: null,
             isLoading: false,
             error: NO_DATA,
@@ -210,7 +230,7 @@ describe('DataTable message instead of the table', () => {
     })
 
     test('offers to edit the layer, whose settings decide its features', () => {
-        const store = renderTable('thematic')
+        const { store } = renderTable('thematic')
 
         expect(screen.getByText(NO_DATA.title)).toBeInTheDocument()
         expect(screen.getByText(NO_DATA.description)).toBeInTheDocument()
