@@ -23,46 +23,72 @@ export const getOrderedHeaders = (headers, config) => {
     return result
 }
 
-export const getVisibleHeaders = (headers, columnConfig) => {
+// The layer's default columns, plus the ones the user ticked, filters or
+// sorts by, minus the ones the user unticked
+export const getVisibleHeaders = (
+    headers,
+    columnConfig,
+    filteredOrSortedKeys = []
+) => {
     if (!headers) {
         return headers
     }
 
-    const visibleKeys =
-        columnConfig?.visibleKeys ?? getDefaultVisibleKeys(headers)
-
-    return getOrderedHeaders(headers, columnConfig).filter((h) =>
-        visibleKeys.includes(h.dataKey)
+    const hidden = new Set(columnConfig?.hiddenKeys ?? [])
+    const shown = new Set([
+        ...(columnConfig?.shownKeys ?? []),
+        ...filteredOrSortedKeys,
+    ])
+    const visible = getOrderedHeaders(headers, columnConfig).filter(
+        ({ dataKey, defaultHidden }) =>
+            !hidden.has(dataKey) && (!defaultHidden || shown.has(dataKey))
     )
+
+    // An edit can remove every column the user chose
+    return visible.length
+        ? visible
+        : headers.filter(({ defaultHidden }) => !defaultHidden)
 }
 
 // The shown columns, in their order, as the columns modal lists them
-export const getSelectedColumnKeys = (headers, columnConfig) =>
-    getVisibleHeaders(headers, columnConfig).map((h) => h.dataKey)
+export const getSelectedColumnKeys = (
+    headers,
+    columnConfig,
+    filteredOrSortedKeys
+) =>
+    getVisibleHeaders(headers, columnConfig, filteredOrSortedKeys).map(
+        (h) => h.dataKey
+    )
 
-// Hidden columns keep their place after the shown ones; the default
-// selection is stored as no settings, so new default columns appear
+// The user's changes to the default columns, so the columns a layer edit adds
+// or removes follow the layer; the order is kept only when the user changed it
 export const getColumnConfig = (headers, selectedKeys) => {
     const defaultKeys = getDefaultVisibleKeys(headers)
-    const isDefault =
-        selectedKeys.length === defaultKeys.length &&
-        selectedKeys.every((key, index) => key === defaultKeys[index])
+    const defaults = new Set(defaultKeys)
+    const selected = new Set(selectedKeys)
+    const shownKeys = selectedKeys.filter((key) => !defaults.has(key))
+    const hiddenKeys = defaultKeys.filter((key) => !selected.has(key))
+    const isLayerOrder = headers
+        .map((h) => h.dataKey)
+        .filter((key) => selected.has(key))
+        .every((key, index) => key === selectedKeys[index])
 
-    if (isDefault) {
+    if (!shownKeys.length && !hiddenKeys.length && isLayerOrder) {
         return undefined
     }
 
-    const selected = new Set(selectedKeys)
     return {
-        visibleKeys: selectedKeys,
-        orderedKeys: [
-            ...selectedKeys,
-            ...headers
-                .map((h) => h.dataKey)
-                .filter((key) => !selected.has(key)),
-        ],
+        shownKeys,
+        hiddenKeys,
+        ...(!isLayerOrder && { orderedKeys: selectedKeys }),
     }
 }
+
+// Filtered and sorted columns stay shown when a layer edit would hide them
+export const getFilteredOrSortedKeys = ({ dataFilters, dataTableSort }) => [
+    ...Object.keys(dataFilters ?? {}),
+    ...(dataTableSort?.sortField ? [dataTableSort.sortField] : []),
+]
 
 // Expensive: scans every row once per column
 export const getColumnDistinctValues = (headers, data) => {
