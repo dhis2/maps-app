@@ -1219,6 +1219,9 @@ layers.
 The table opens at the bottom of the map. Drag the handle in its toolbar to change its height, or
 click **Collapse** to reduce it to its toolbar and **Restore** to bring it back.
 
+When a layer has no features, or failed to load, its table shows a message saying why instead of
+rows.
+
 ### Show several tables
 
 Each layer keeps its own table. When several layers have a table, choose the layer in the list at
