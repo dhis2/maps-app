@@ -6,7 +6,6 @@ import { useSelector } from 'react-redux'
 import {
     getActiveDataTableLayerId,
     hasActiveDataTableFilters,
-    hasDataTableData,
     isDataTableOpen,
 } from '../../../util/dataTable.js'
 import { IconButton } from '../../core/index.js'
@@ -21,7 +20,8 @@ const getLabel = (isShown, isFiltered) => {
     return isShown ? i18n.t('Hide data table') : i18n.t('Show data table')
 }
 
-const DataTableToggleButton = ({ layer, toggleDataTable, hasError }) => {
+// Never disabled: an empty, loading or failed layer's table says why it has no rows
+const DataTableToggleButton = ({ layer, toggleDataTable }) => {
     const dataTable = useSelector((state) => state.dataTable)
     const isPanelOpen = isDataTableOpen(dataTable)
     const isOpen = isPanelOpen && dataTable.openIds.includes(layer.id)
@@ -32,8 +32,6 @@ const DataTableToggleButton = ({ layer, toggleDataTable, hasError }) => {
         dataFilters: layer.dataFilters,
     })
 
-    // A shown table can always be hidden, even if the layer lost its data
-    const disabled = !isShown && (hasError || !hasDataTableData(layer))
     const label = getLabel(isShown, isFiltered)
 
     return (
@@ -41,7 +39,6 @@ const DataTableToggleButton = ({ layer, toggleDataTable, hasError }) => {
             tooltip={label}
             ariaLabel={label}
             onClick={toggleDataTable}
-            disabled={disabled}
             active={isOpen}
             className={isFiltered ? styles.filteredTableButton : undefined}
             dataTest="layer-data-table-button"
@@ -54,7 +51,6 @@ const DataTableToggleButton = ({ layer, toggleDataTable, hasError }) => {
 DataTableToggleButton.propTypes = {
     layer: PropTypes.object.isRequired,
     toggleDataTable: PropTypes.func.isRequired,
-    hasError: PropTypes.bool,
 }
 
 export default DataTableToggleButton
