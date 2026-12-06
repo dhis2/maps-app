@@ -402,7 +402,7 @@ describe('useTableData headers', () => {
         )
     })
 
-    test('split-by-period thematic layer has no default current-period column, only defaultHidden period columns', () => {
+    test('split-by-period thematic layer has no current-period column, and shows its period columns, its only data', () => {
         const store = { aggregations: {} }
         const layer = {
             layer: 'thematic',
@@ -433,9 +433,9 @@ describe('useTableData headers', () => {
             {
                 name: 'Value (January 2023)',
                 dataKey: 'period_202301_rawValue',
-                defaultHidden: true,
             },
         ])
+        expect(headers.at(-1).defaultHidden).toBeUndefined()
         expect(rows[0]).not.toContainEqual(
             expect.objectContaining({ dataKey: 'rawValue' })
         )

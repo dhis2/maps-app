@@ -424,6 +424,28 @@ describe('getHeadersForLayer - columns shown by default', () => {
         ])
     })
 
+    test.each([
+        [false, ['Org unit', 'Value (2023)', 'Value (2024)']],
+        [
+            true,
+            ['Org unit', 'Value (current period)', 'Legend (current period)'],
+        ],
+    ])(
+        'a thematic layer by period (timeline: %s) shows its current period, else its value for each period',
+        (isTimelineThematic, expected) => {
+            const periods = [
+                { id: '2023', name: '2023' },
+                { id: '2024', name: '2024' },
+            ]
+            const result = getHeadersForLayer(THEMATIC_LAYER, {
+                isMultiPeriodThematic: true,
+                isTimelineThematic,
+                periods,
+            })
+            expect(shown(result)).toEqual(expected)
+        }
+    )
+
     test('an org unit layer styled by a group set shows the org unit and its class', () => {
         const data = [{ legend: 'CHC', group: 'CHC', color: '#ff0000' }]
         expect(shown(getHeadersForLayer(ORG_UNIT_LAYER, { data }))).toEqual([
