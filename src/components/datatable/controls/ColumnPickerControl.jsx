@@ -7,6 +7,7 @@ import { clearDataFilter } from '../../../actions/dataFilters.js'
 import { setDataTableColumnConfig } from '../../../actions/dataTable.js'
 import {
     getColumnConfig,
+    getFilteredOrSortedKeys,
     getSelectedColumnKeys,
 } from '../../../util/tableColumns.js'
 import ColumnsModal from '../ColumnsModal.jsx'
@@ -18,6 +19,7 @@ const ColumnPickerControl = ({
     allHeaders,
     columnConfig,
     dataFilters,
+    dataTableSort,
 }) => {
     const dispatch = useDispatch()
     const [isOpen, setIsOpen] = useState(false)
@@ -52,7 +54,11 @@ const ColumnPickerControl = ({
             {isOpen && (
                 <ColumnsModal
                     headers={headers}
-                    selectedKeys={getSelectedColumnKeys(headers, columnConfig)}
+                    selectedKeys={getSelectedColumnKeys(
+                        headers,
+                        columnConfig,
+                        getFilteredOrSortedKeys({ dataFilters, dataTableSort })
+                    )}
                     onApply={onApply}
                     onClose={() => setIsOpen(false)}
                 />
@@ -70,10 +76,14 @@ ColumnPickerControl.propTypes = {
         })
     ),
     columnConfig: PropTypes.shape({
+        hiddenKeys: PropTypes.arrayOf(PropTypes.string),
         orderedKeys: PropTypes.arrayOf(PropTypes.string),
-        visibleKeys: PropTypes.arrayOf(PropTypes.string),
+        shownKeys: PropTypes.arrayOf(PropTypes.string),
     }),
     dataFilters: PropTypes.object,
+    dataTableSort: PropTypes.shape({
+        sortField: PropTypes.string,
+    }),
 }
 
 export default ColumnPickerControl
