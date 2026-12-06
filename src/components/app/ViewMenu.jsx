@@ -21,7 +21,7 @@ const ViewMenu = () => {
     const dataTable = useSelector((state) => state.dataTable)
     const mapViews = useSelector((state) => state.map.mapViews)
     const isOpen = isDataTableOpen(dataTable)
-    const tableLayers = getDataTableLayers(mapViews)
+    const tableLayers = getDataTableLayers(mapViews, dataTable.openIds)
 
     // Reopens the last table shown, else the first layer's
     const onToggleDataTable = () =>
