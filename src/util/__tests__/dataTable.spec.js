@@ -240,12 +240,13 @@ describe('data table state', () => {
         expect(getActiveDataTableLayerId(state([], 'c'))).toBe(null)
     })
 
-    test('lists the loaded layers that can have a table', () => {
+    test('lists the loaded layers that have table data, as the layer card table button allows', () => {
         const mapViews = [
-            { id: 'a', layer: 'thematic', isLoaded: true },
+            { id: 'a', layer: 'thematic', isLoaded: true, data: [] },
             { id: 'b', layer: 'thematic', isLoaded: false },
-            { id: 'c', layer: 'trackedEntity', isLoaded: true },
-            { id: 'd', layer: 'event', isLoaded: true },
+            { id: 'c', layer: 'trackedEntity', isLoaded: true, data: [] },
+            { id: 'd', layer: 'event', isLoaded: true, data: [] },
+            { id: 'e', layer: 'thematic', isLoaded: true },
         ]
         expect(getDataTableLayers(mapViews, []).map((l) => l.id)).toEqual([
             'a',
@@ -255,7 +256,7 @@ describe('data table state', () => {
 
     test('keeps listing a layer whose table is open while it reloads, so the dropdown keeps its name', () => {
         const mapViews = [
-            { id: 'a', layer: 'thematic', isLoaded: true },
+            { id: 'a', layer: 'thematic', isLoaded: true, data: [] },
             { id: 'b', layer: 'thematic', isLoaded: false },
         ]
         expect(getDataTableLayers(mapViews, ['b']).map((l) => l.id)).toEqual([

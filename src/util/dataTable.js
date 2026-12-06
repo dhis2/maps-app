@@ -37,12 +37,14 @@ export const isDataTableOpen = ({ openIds, isPanelVisible }) =>
 export const getActiveDataTableLayerId = ({ openIds, activeLayerId }) =>
     openIds.includes(activeLayerId) ? activeLayerId : openIds.at(-1) ?? null
 
-// The layers the table's layer dropdown lists: an open table stays listed while its layer reloads
+// The layers whose table the dropdown and the View menu open, as the layer card's
+// table button allows: an open table stays listed while its layer reloads
 export const getDataTableLayers = (mapViews, openIds) =>
     mapViews.filter(
         (layer) =>
             DATA_TABLE_LAYER_TYPES.includes(layer.layer) &&
-            (layer.isLoaded || openIds.includes(layer.id))
+            ((layer.isLoaded && hasDataTableData(layer)) ||
+                openIds.includes(layer.id))
     )
 
 export const isFilterable = (type) => !!type
