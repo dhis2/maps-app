@@ -20,9 +20,9 @@ rows.
 
 ### Show several tables
 
-Each layer keeps its own table. When several layers have a table, choose the layer in the list at
-the start of the table toolbar. The table button is highlighted on every layer card with an open
-table.
+Each layer keeps its own table, with its own sort, filters and columns. When several layers have a
+table, choose the layer in the list at the start of the table toolbar. The table button is
+highlighted on every layer card with an open table.
 
 Closing the table with the **Close** button keeps the open tables. **View** > **Show data table**
 brings back the last table shown.
@@ -87,6 +87,11 @@ The other columns are hidden until you choose them:
 -   on event layers, Last updated and the data elements the layer is not styled or labelled by
 
 Column settings are kept while the map is open, and are not saved with the map.
+
+When you edit a layer, its table keeps the columns you showed or hid, and the order you set. The
+other columns follow the layer: an event layer styled by another data element shows that data
+element instead. A filtered or sorted column stays shown. A filter or sort on a column the layer no
+longer has is removed.
 
 ### Find a feature
 
