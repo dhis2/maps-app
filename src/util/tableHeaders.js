@@ -26,6 +26,8 @@ import {
     EARTH_ENGINE_LAYER,
     FACILITY_LAYER,
     GEOJSON_URL_LAYER,
+    RENDERING_STRATEGY_SINGLE,
+    RENDERING_STRATEGY_TIMELINE,
 } from '../constants/layers.js'
 import {
     numberValueTypes,
@@ -469,4 +471,57 @@ export const getHeadersForLayer = (layerType, ctx) => {
         default:
             return { headers: null }
     }
+}
+
+// A thematic layer that displays several periods, as a timeline or a split map
+export const getThematicPeriodDisplay = ({ layer, renderingStrategy }) => {
+    const isMultiPeriodThematic =
+        layer === THEMATIC_LAYER &&
+        !!renderingStrategy &&
+        renderingStrategy !== RENDERING_STRATEGY_SINGLE
+    return {
+        isMultiPeriodThematic,
+        isTimelineThematic:
+            isMultiPeriodThematic &&
+            renderingStrategy === RENDERING_STRATEGY_TIMELINE,
+    }
+}
+
+// The table columns of a layer, from its settings and its table rows
+export const getLayerHeaders = (layer, { data, rawData }) =>
+    getHeadersForLayer(layer.layer, {
+        ...getThematicPeriodDisplay(layer),
+        periods: layer.periods,
+        layerHeaders: layer.headers,
+        styleDataItem: layer.styleDataItem,
+        labelDataItem: layer.labelDataItem,
+        countEventsOutsideOrgUnits: layer.countEventsOutsideOrgUnits,
+        aggregationType: layer.aggregationType,
+        legend: layer.legend,
+        band: layer.band,
+        bands: layer.bands,
+        data,
+        rawData,
+    })
+
+// Filters on columns a loaded layer no longer has would hide all its features;
+// without features or after an error, nothing tells which columns remain
+export const getFilterKeysWithoutColumn = (layer) => {
+    const filterKeys = Object.keys(layer.dataFilters ?? {})
+    const features = [...(layer.data ?? []), ...(layer.dataWithoutCoords ?? [])]
+    if (
+        !filterKeys.length ||
+        !layer.isLoaded ||
+        layer.loadError ||
+        !features.length
+    ) {
+        return []
+    }
+
+    const { headers } = getLayerHeaders(layer, {
+        data: features.map((feature) => feature.properties ?? feature),
+        rawData: layer.data,
+    })
+    const columnKeys = new Set(headers?.map(({ dataKey }) => dataKey))
+    return headers ? filterKeys.filter((key) => !columnKeys.has(key)) : []
 }
