@@ -171,6 +171,7 @@ const BottomPanel = () => {
                     allHeaders={allHeaders}
                     columnConfig={activeLayer?.dataTableColumnConfig}
                     dataFilters={activeLayer?.dataFilters}
+                    dataTableSort={activeLayer?.dataTableSort}
                 />
                 <span className={styles.divider} />
                 <CollapseControl
