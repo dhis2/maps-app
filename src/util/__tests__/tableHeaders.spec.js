@@ -70,6 +70,17 @@ describe('getHeadersForLayer - thematic', () => {
         )
     })
 
+    test('names the period columns after the periods as they are, not as HTML entities', () => {
+        const result = getHeadersForLayer(THEMATIC_LAYER, {
+            isMultiPeriodThematic: true,
+            isTimelineThematic: false,
+            periods: [{ id: 'p1', name: "Jan/Feb d'été" }],
+        })
+        expect(result.headers.map((h) => h.name)).toContain(
+            "Value (Jan/Feb d'été)"
+        )
+    })
+
     test('multi-period timeline: one column per period, the current one included, so the columns stay the same while the timeline plays', () => {
         const periods = [
             { id: 'p1', name: 'Jan' },

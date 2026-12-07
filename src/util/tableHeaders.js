@@ -232,7 +232,7 @@ const getMultiPeriodThematicHeaders = ({ isTimelineThematic, periods }) => {
               [VALUE, LEGEND, RANGE, COLOR].includes(header.dataKey)
                   ? {
                         ...header,
-                        name: i18n.t('{{column}} (current period)', {
+                        name: i18n.t('{{- column}} (current period)', {
                             column: header.name,
                         }),
                     }
@@ -242,7 +242,7 @@ const getMultiPeriodThematicHeaders = ({ isTimelineThematic, periods }) => {
 
     for (const period of periods ?? []) {
         headers.push({
-            name: i18n.t('Value ({{period}})', { period: period.name }),
+            name: i18n.t('Value ({{- period}})', { period: period.name }),
             dataKey: `period_${period.id}_rawValue`,
             type: TYPE_NUMBER,
             // A split map has no current period: its values are its only data
