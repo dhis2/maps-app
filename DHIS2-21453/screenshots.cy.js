@@ -248,3 +248,40 @@ describe('DHIS2-21453 pins', () => {
         resetPins()
     })
 })
+
+describe('DHIS2-21453 pin order', () => {
+    const resetPins = () =>
+        cy.request({
+            method: 'DELETE',
+            url: `${Cypress.env(
+                'dhis2BaseUrl'
+            )}/api/userDataStore/DHIS2_MAPS_APP_CORE/PINNED_LAYER_SOURCES`,
+            failOnStatusCode: false,
+        })
+    const sortable = (label) =>
+        cy
+            .getByDataTest('addlayerlist')
+            .find(`[data-test="addlayeritem-${label}"]`)
+            .parent()
+
+    before(resetPins)
+    // Also when the test fails: the pins belong to a shared test user
+    after(resetPins)
+
+    it('3882: drag a pinned tile', () => {
+        openPopover()
+        sortable('org_units').realMouseDown({ position: 'center' })
+        sortable('org_units').realMouseMove(-70, 0, { position: 'center' })
+        // Relative to the tile, already moved by the step above.
+        // No screenshot while dragging: it resizes the window, which cancels the drag.
+        sortable('org_units').realMouseMove(-470, 0, { position: 'center' })
+        sortable('org_units').realMouseUp({ position: 'center' })
+        cy.getByDataTest('addlayerlist')
+            .find('[data-test^="addlayeritem-"]')
+            .first()
+            .should('have.attr', 'data-test', 'addlayeritem-org_units')
+        cy.wait(800)
+        mark(cy.getByDataTest('addlayerlist'))
+        shoot('3882-after-dropped', popover())
+    })
+})
