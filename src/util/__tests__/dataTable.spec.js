@@ -249,22 +249,20 @@ describe('isMonospaceColumn', () => {
 })
 
 describe('data table state', () => {
-    const state = (openIds, activeLayerId, isPanelVisible = true) => ({
-        openIds,
+    const state = (activeLayerId, isPanelVisible = true) => ({
         activeLayerId,
         isPanelVisible,
     })
 
     test('the panel is open while it is visible with a table in it', () => {
-        expect(isDataTableOpen(state(['a'], 'a'))).toBe(true)
-        expect(isDataTableOpen(state(['a'], 'a', false))).toBe(false)
-        expect(isDataTableOpen(state([], null))).toBe(false)
+        expect(isDataTableOpen(state('a'))).toBe(true)
+        expect(isDataTableOpen(state('a', false))).toBe(false)
+        expect(isDataTableOpen(state(null))).toBe(false)
     })
 
-    test('the table on screen is the one chosen, else the last opened', () => {
-        expect(getActiveDataTableLayerId(state(['a', 'b'], 'a'))).toBe('a')
-        expect(getActiveDataTableLayerId(state(['a', 'b'], 'c'))).toBe('b')
-        expect(getActiveDataTableLayerId(state([], 'c'))).toBe(null)
+    test('the table on screen is the one shown last', () => {
+        expect(getActiveDataTableLayerId(state('a'))).toBe('a')
+        expect(getActiveDataTableLayerId(state(null, false))).toBe(null)
     })
 
     test('lists every layer of a type with a table, loaded or not, as its table says why it has no rows', () => {

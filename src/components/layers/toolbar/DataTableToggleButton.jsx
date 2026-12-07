@@ -23,10 +23,9 @@ const getLabel = (isShown, isFiltered) => {
 // Never disabled: an empty, loading or failed layer's table says why it has no rows
 const DataTableToggleButton = ({ layer, toggleDataTable }) => {
     const dataTable = useSelector((state) => state.dataTable)
-    const isPanelOpen = isDataTableOpen(dataTable)
-    const isOpen = isPanelOpen && dataTable.openIds.includes(layer.id)
     const isShown =
-        isPanelOpen && getActiveDataTableLayerId(dataTable) === layer.id
+        isDataTableOpen(dataTable) &&
+        getActiveDataTableLayerId(dataTable) === layer.id
     // Table filters also hide features on the map, so the card shows them
     const isFiltered = hasActiveDataTableFilters({
         dataFilters: layer.dataFilters,
@@ -39,7 +38,7 @@ const DataTableToggleButton = ({ layer, toggleDataTable }) => {
             tooltip={label}
             ariaLabel={label}
             onClick={toggleDataTable}
-            active={isOpen}
+            active={isShown}
             className={isFiltered ? styles.filteredTableButton : undefined}
             dataTest="layer-data-table-button"
         >
