@@ -1,24 +1,12 @@
 import * as types from '../constants/actionTypes.js'
 
-// Tables stay open while the panel is closed, so it reopens on them
+// One table on screen; the panel reopens on it after being closed
 const initialState = {
-    openIds: [],
     activeLayerId: null,
     isPanelVisible: false,
 }
 
-const show = (state, id) => ({
-    openIds: state.openIds.includes(id)
-        ? state.openIds
-        : [...state.openIds, id],
-    activeLayerId: id,
-    isPanelVisible: true,
-})
-
-const hide = (state, id) => {
-    const openIds = state.openIds.filter((openId) => openId !== id)
-    return { ...state, openIds, isPanelVisible: openIds.length > 0 }
-}
+const show = (id) => ({ activeLayerId: id, isPanelVisible: true })
 
 const dataTable = (state = initialState, action) => {
     switch (action.type) {
@@ -31,20 +19,17 @@ const dataTable = (state = initialState, action) => {
         case types.DATA_TABLE_CLOSE:
             return { ...state, isPanelVisible: false }
 
-        // Hides the table only when it is the one on screen
+        // Hides the panel only when the layer's table is the one on screen
         case types.DATA_TABLE_TOGGLE:
             return state.isPanelVisible && state.activeLayerId === action.id
-                ? hide(state, action.id)
-                : show(state, action.id)
+                ? { ...state, isPanelVisible: false }
+                : show(action.id)
 
         case types.DATA_TABLE_ACTIVE_LAYER_SET:
-            return show(state, action.id)
+            return show(action.id)
 
         case types.LAYER_REMOVE:
-            return {
-                ...state,
-                openIds: state.openIds.filter((id) => id !== action.id),
-            }
+            return state.activeLayerId === action.id ? initialState : state
 
         default:
             return state

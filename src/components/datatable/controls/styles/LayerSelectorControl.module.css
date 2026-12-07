@@ -1,4 +1,69 @@
 .layerSelector {
-    width: 280px;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
     min-width: 0;
+    /* Ends before the resize handle at the toolbar's middle */
+    max-width: calc(50% - 60px);
+    margin-inline-start: calc(-1 * var(--spacers-dp4));
+    padding-block: 0;
+    padding-inline: var(--spacers-dp8) var(--spacers-dp12);
+    border: none;
+    background: none;
+    box-shadow: 1px 0 0 0 var(--colors-grey400);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 16px;
+    color: var(--colors-grey900);
+}
+
+.openable {
+    cursor: pointer;
+}
+
+.openable:hover,
+.openable[aria-expanded='true'] {
+    background-color: var(--colors-grey200);
+}
+
+.label {
+    color: var(--colors-grey600);
+    white-space: nowrap;
+}
+
+.value {
+    padding-inline-start: var(--spacers-dp8);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.toggleIcon {
+    display: flex;
+    margin-inline-start: var(--spacers-dp4);
+}
+
+@container (max-width: 759px) {
+    .layerSelector {
+        max-width: none;
+    }
+}
+
+@container (max-width: 559px) {
+    .label {
+        display: none;
+    }
+
+    .value {
+        padding-inline-start: 0;
+    }
+}
+
+.menu {
+    max-width: 480px;
+}
+
+.noIcon {
+    display: block;
+    width: 16px;
 }

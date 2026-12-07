@@ -12,10 +12,9 @@ import { IconButton } from '../../core/index.js'
 // Never disabled: an empty, loading or failed layer's table says why it has no rows
 const DataTableToggleButton = ({ layer, toggleDataTable }) => {
     const dataTable = useSelector((state) => state.dataTable)
-    const isPanelOpen = isDataTableOpen(dataTable)
-    const isOpen = isPanelOpen && dataTable.openIds.includes(layer.id)
     const isShown =
-        isPanelOpen && getActiveDataTableLayerId(dataTable) === layer.id
+        isDataTableOpen(dataTable) &&
+        getActiveDataTableLayerId(dataTable) === layer.id
 
     const label = isShown
         ? i18n.t('Hide data table')
@@ -26,7 +25,7 @@ const DataTableToggleButton = ({ layer, toggleDataTable }) => {
             tooltip={label}
             ariaLabel={label}
             onClick={toggleDataTable}
-            active={isOpen}
+            active={isShown}
             dataTest="layer-data-table-button"
         >
             <IconTable24 />

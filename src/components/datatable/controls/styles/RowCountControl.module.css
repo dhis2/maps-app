@@ -4,3 +4,9 @@
     white-space: nowrap;
     flex-shrink: 0;
 }
+
+@container (max-width: 439px) {
+    .rowCount {
+        display: none;
+    }
+}
