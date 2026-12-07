@@ -82,6 +82,38 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('managelayersourcesmodal').should('not.exist')
     })
 
+    it('searches the layers listed below the layer types by name and description', () => {
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+        ).as('getManagedList')
+
+        cy.visit('/')
+        cy.wait('@getManagedList', EXTENDED_TIMEOUT)
+        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('addlayersourcelist', EXTENDED_TIMEOUT)
+            .find('[data-test="addlayeritem-elevation"]')
+            .should('be.visible')
+
+        cy.getByDataTest('addlayersearch')
+            .find('input')
+            .type('outlines of buildings')
+        cy.getByDataTest('addlayersourcelist')
+            .find('[data-test^="addlayeritem-"]')
+            .should('have.length', 1)
+            .and('have.attr', 'data-test', 'addlayeritem-building_footprints')
+        cy.getByDataTest('addlayeritem-thematic').should('be.visible')
+
+        cy.getByDataTest('addlayersearch')
+            .find('input')
+            .clear()
+            .type('no such layer')
+        cy.getByDataTest('addlayersourcelist').contains(
+            'No layers match the search'
+        )
+    })
+
     it('w/ admin authority: add and remove layers', () => {
         Cypress.Commands.add('waitForCheckbox', (index, assertion) => {
             cy.getByDataTest('layersource-checkbox', EXTENDED_TIMEOUT)

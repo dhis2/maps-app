@@ -1,0 +1,13 @@
+.list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: var(--spacers-dp8);
+}
+
+.empty {
+    padding: var(--spacers-dp16);
+    font-size: 14px;
+    color: var(--colors-grey600);
+    text-align: center;
+}

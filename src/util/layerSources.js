@@ -177,3 +177,6 @@ export const matchesLayerSourceFilter = (entry, filter) => {
     }
     return getSearchableText(entry).toLowerCase().includes(needle)
 }
+
+export const getLayerSourceDataTest = (label) =>
+    `addlayeritem-${label.toLowerCase().replaceAll(/\s/g, '_')}`
