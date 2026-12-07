@@ -36,8 +36,10 @@ export const createExternalOverlayLayer = (layer) => ({
         layer.mapService === MAP_SERVICE_GEOJSON_URL
             ? GEOJSON_URL_LAYER
             : EXTERNAL_LAYER,
-    img: 'images/featurelayer.png',
+    img: layer.image || 'images/featurelayer.png',
     name: layer.name,
+    description: layer.description,
+    descriptionUrl: layer.descriptionUrl,
     config: createExternalLayerConfig(layer),
 })
 

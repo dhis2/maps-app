@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-07T13:47:31.601Z\n"
-"PO-Revision-Date: 2026-12-07T13:47:31.601Z\n"
+"POT-Creation-Date: 2026-12-07T14:33:21.450Z\n"
+"PO-Revision-Date: 2026-12-07T14:33:21.451Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -684,8 +684,17 @@ msgstr "Search layers"
 msgid "External layer"
 msgstr "External layer"
 
+msgid "More information"
+msgstr "More information"
+
+msgid "Includes"
+msgstr "Includes"
+
 msgid "No layers match the search"
 msgstr "No layers match the search"
+
+msgid "About {{name}}"
+msgstr "About {{name}}"
 
 msgid "Loading layer"
 msgstr "Loading layer"

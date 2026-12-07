@@ -253,4 +253,27 @@ describe('createExternalOverlayLayer', () => {
             },
         })
     })
+
+    test('uses the description, link and image an admin set (2.44 and later)', () => {
+        const model = {
+            id: 'flood-overlay',
+            name: 'Flood extent',
+            description: 'Areas flooded in the last 7 days',
+            descriptionUrl: 'https://example.org/flood',
+            image: 'data:image/png;base64,iVBORw0KGgo=',
+            url: 'https://path-to-xyz',
+            mapService: 'XYZ',
+            imageFormat: 'PNG',
+            mapLayerPosition: 'OVERLAY',
+        }
+
+        expect(createExternalOverlayLayer(model)).toMatchObject({
+            img: 'data:image/png;base64,iVBORw0KGgo=',
+            description: 'Areas flooded in the last 7 days',
+            descriptionUrl: 'https://example.org/flood',
+        })
+        expect(createExternalOverlayLayer({ ...model, image: '' }).img).toBe(
+            'images/featurelayer.png'
+        )
+    })
 })

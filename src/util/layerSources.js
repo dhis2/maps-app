@@ -1,3 +1,4 @@
+import i18n from '@dhis2/d2-i18n'
 import getEarthEngineLayers, {
     getEarthEngineLayer,
 } from '../constants/earthEngineLayers/index.js'
@@ -178,6 +179,35 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
     const text = getSearchableText(entry).toLowerCase()
     return words.every((word) => text.includes(word))
 }
+
+// Same labels as the Earth Engine layer dialog
+export const getLayerSourceFacts = (entry) => {
+    if (entry?.layer !== EARTH_ENGINE_LAYER) {
+        return []
+    }
+    const { unit, resolution = {}, source, sourceUrl } = entry
+    return [
+        { label: i18n.t('Unit'), value: unit },
+        { label: i18n.t('Spatial resolution'), value: resolution.spatial },
+        { label: i18n.t('Temporal resolution'), value: resolution.temporal },
+        {
+            label: i18n.t('Temporal coverage'),
+            value: resolution.temporalCoverage,
+        },
+        { label: i18n.t('Source'), value: source, url: sourceUrl },
+    ].filter(({ value }) => value)
+}
+
+export const getGroupedLayerNames = (entry) =>
+    (entry?.items ?? []).flatMap((item) =>
+        item.items ? getGroupedLayerNames(item) : [item.name]
+    )
+
+// The link is typed by an admin: only web pages may open from it
+export const getLayerSourceLink = (entry) =>
+    /^https?:\/\//i.test(entry?.descriptionUrl ?? '')
+        ? entry.descriptionUrl
+        : undefined
 
 export const getLayerSourceDataTest = (label) =>
     `addlayeritem-${label.toLowerCase().replaceAll(/\s/g, '_')}`

@@ -19,6 +19,9 @@ import {
     getLayerSourceDescription,
     matchesLayerSourceFilter,
     getLayerSourceDataTest,
+    getLayerSourceFacts,
+    getGroupedLayerNames,
+    getLayerSourceLink,
     KIND_BUILT_IN,
     KIND_EARTH_ENGINE,
     KIND_EXTERNAL,
@@ -517,5 +520,67 @@ describe('getLayerSourceDataTest', () => {
         expect(getLayerSourceDataTest('Precipitation monthly ERA5')).toBe(
             'addlayeritem-precipitation_monthly_era5'
         )
+    })
+})
+
+describe('getLayerSourceFacts', () => {
+    test('lists the facts of an Earth Engine layer that it has, with a link to its source', () => {
+        const buildings = buildingsLayerSource()
+
+        expect(getLayerSourceFacts(buildings)).toEqual([
+            { label: 'Unit', value: 'Number of buildings' },
+            { label: 'Spatial resolution', value: '~0.5 meter' },
+            { label: 'Temporal resolution', value: 'Single point in time' },
+            { label: 'Temporal coverage', value: 'May 2023' },
+            {
+                label: 'Source',
+                value: 'Google Research',
+                url: buildings.sourceUrl,
+            },
+        ])
+        expect(
+            getLayerSourceFacts({ ...buildings, unit: undefined }).map(
+                ({ label }) => label
+            )
+        ).not.toContain('Unit')
+    })
+
+    test('lists no facts for a group, whose layers differ, or for other layer sources', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+        ])[0]
+
+        expect(getLayerSourceFacts(group)).toEqual([])
+        expect(getLayerSourceFacts(externalLayerSource)).toEqual([])
+    })
+})
+
+describe('getGroupedLayerNames', () => {
+    test('lists the names of the layers in a group and its sub-groups', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+            precipitationWeeklyERA5LayerSource(),
+        ])[0]
+
+        expect(getGroupedLayerNames(group)).toEqual([
+            'Precipitation monthly CHIRPS',
+            'Precipitation monthly ERA5',
+            'Precipitation weekly ERA5',
+        ])
+        expect(getGroupedLayerNames(buildingsLayerSource())).toEqual([])
+    })
+})
+
+describe('getLayerSourceLink', () => {
+    test('only gives web page links, since an admin types them', () => {
+        expect(
+            getLayerSourceLink({ descriptionUrl: 'https://example.org/flood' })
+        ).toBe('https://example.org/flood')
+        expect(
+            getLayerSourceLink({ descriptionUrl: 'javascript:alert(1)' })
+        ).toBeUndefined()
+        expect(getLayerSourceLink(externalLayerSource)).toBeUndefined()
     })
 })
