@@ -19,7 +19,6 @@ const LAYERS = [
 const openMenu = ({ dataTable, mapViews = LAYERS }) => {
     const store = mockStore({
         dataTable: {
-            openIds: [],
             activeLayerId: null,
             isPanelVisible: false,
             ...dataTable,
@@ -52,7 +51,7 @@ describe('ViewMenu', () => {
 
     test('reopens the table that was on screen when the panel closed', () => {
         const store = openMenu({
-            dataTable: { openIds: ['a', 'b'], activeLayerId: 'b' },
+            dataTable: { activeLayerId: 'b' },
         })
 
         fireEvent.click(screen.getByText('Show data table'))
@@ -65,7 +64,6 @@ describe('ViewMenu', () => {
     test('hides the open table', () => {
         const store = openMenu({
             dataTable: {
-                openIds: ['a'],
                 activeLayerId: 'a',
                 isPanelVisible: true,
             },
