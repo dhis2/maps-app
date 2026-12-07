@@ -5,13 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-<<<<<<< HEAD
-"POT-Creation-Date: 2026-12-07T08:34:33.882Z\n"
-"PO-Revision-Date: 2026-12-07T08:34:33.882Z\n"
-=======
-"POT-Creation-Date: 2026-12-07T14:16:04.571Z\n"
-"PO-Revision-Date: 2026-12-07T14:16:04.572Z\n"
->>>>>>> feat/DHIS2-21456-several-tables
+"POT-Creation-Date: 2026-12-07T15:21:39.919Z\n"
+"PO-Revision-Date: 2026-12-07T15:21:39.919Z\n"
 
 msgid "2020"
 msgstr "2020"
