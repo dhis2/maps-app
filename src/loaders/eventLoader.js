@@ -183,10 +183,9 @@ const eventLoader = async ({
     return config
 }
 
-// Object.assign rather than spread: V8 copies objects with many properties much faster
 const parseNumericFeatures = (features, numericHeaders) =>
     features.map((feature) => {
-        const properties = Object.assign({}, feature.properties)
+        const properties = { ...feature.properties }
         numericHeaders.forEach(({ name }) => {
             properties[name] = parseWithSeparator(feature.properties[name])
         })
@@ -280,11 +279,10 @@ const loadDataTableColumns = async ({
         const addColumns = (features) =>
             features.map((feature) => ({
                 ...feature,
-                properties: Object.assign(
-                    {},
-                    feature.properties,
-                    valuesById.get(feature.id)
-                ),
+                properties: {
+                    ...feature.properties,
+                    ...valuesById.get(feature.id),
+                },
             }))
 
         config.data = addColumns(config.data)
