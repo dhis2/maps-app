@@ -33,7 +33,6 @@ describe('OverlayCard', () => {
             <Provider
                 store={mockStore({
                     dataTable: {
-                        openIds: [],
                         activeLayerId: null,
                         isPanelVisible: false,
                     },

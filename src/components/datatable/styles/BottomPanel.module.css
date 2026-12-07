@@ -32,6 +32,9 @@
     gap: var(--spacers-dp8);
     flex-shrink: 0;
     border-bottom: 1px solid var(--colors-grey300);
+    /* Its controls give way to its width, and never spill over the side panels */
+    container-type: inline-size;
+    overflow: hidden;
 }
 
 .divider {
