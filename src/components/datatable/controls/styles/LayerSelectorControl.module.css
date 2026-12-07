@@ -43,6 +43,22 @@
     margin-inline-start: var(--spacers-dp4);
 }
 
+@container (max-width: 759px) {
+    .layerSelector {
+        max-width: none;
+    }
+}
+
+@container (max-width: 559px) {
+    .label {
+        display: none;
+    }
+
+    .value {
+        padding-inline-start: 0;
+    }
+}
+
 .menu {
     max-width: 480px;
 }

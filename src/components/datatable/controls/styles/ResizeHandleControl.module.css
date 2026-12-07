@@ -24,6 +24,15 @@
     color: var(--colors-grey600);
 }
 
+/* No room at the middle of a narrow toolbar: the grip fills the free space */
+@container (max-width: 759px) {
+    .gripBox {
+        position: static;
+        transform: none;
+        width: 100%;
+    }
+}
+
 .resizeHandle:hover .gripBox,
 .resizeHandle:active .gripBox {
     background-color: var(--colors-grey200);
