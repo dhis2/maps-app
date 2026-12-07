@@ -19,19 +19,17 @@ import {
 } from '../constants/dataTable.js'
 import { DATA_TABLE_LAYER_TYPES } from '../constants/layers.js'
 
-export const isDataTableOpen = ({ openIds, isPanelVisible }) =>
-    isPanelVisible && openIds.length > 0
+export const isDataTableOpen = ({ activeLayerId, isPanelVisible }) =>
+    isPanelVisible && !!activeLayerId
 
-// The table on screen: the one chosen last, else the last one opened
-export const getActiveDataTableLayerId = ({ openIds, activeLayerId }) =>
-    openIds.includes(activeLayerId) ? activeLayerId : openIds.at(-1) ?? null
+export const getActiveDataTableLayerId = ({ activeLayerId }) => activeLayerId
 
-// The layers the table's layer dropdown lists: an open table stays listed while its layer reloads
-export const getDataTableLayers = (mapViews, openIds) =>
+// The layers the table's layer dropdown lists: the table on screen stays listed while its layer reloads
+export const getDataTableLayers = (mapViews, activeLayerId) =>
     mapViews.filter(
         (layer) =>
             DATA_TABLE_LAYER_TYPES.includes(layer.layer) &&
-            (layer.isLoaded || openIds.includes(layer.id))
+            (layer.isLoaded || layer.id === activeLayerId)
     )
 
 export const isFilterable = (type) => !!type

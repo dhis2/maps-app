@@ -33,11 +33,10 @@ const BottomPanel = () => {
         getActiveDataTableLayerId(state.dataTable)
     )
     const mapViews = useSelector((state) => state.map.mapViews)
-    const openIds = useSelector((state) => state.dataTable.openIds)
     const activeLayer = mapViews.find((l) => l.id === activeLayerId)
     const tableLayers = useMemo(
-        () => getDataTableLayers(mapViews, openIds),
-        [mapViews, openIds]
+        () => getDataTableLayers(mapViews, activeLayerId),
+        [mapViews, activeLayerId]
     )
     const {
         systemSettings: { keyAnalysisDigitGroupSeparator },

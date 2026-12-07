@@ -31,7 +31,6 @@ beforeAll(() => {
 const DATA_TABLE_HEIGHT = 300
 
 const openTable = (id) => ({
-    openIds: [id],
     activeLayerId: id,
     isPanelVisible: true,
 })
