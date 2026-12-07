@@ -17,7 +17,7 @@ const FilterButton = ({
 }) => {
     const anchorRef = useRef()
     const [isOpen, setIsOpen] = useState(false)
-    const label = i18n.t('Filter by {{column}}', { column: header.name })
+    const label = i18n.t('Filter by {{- column}}', { column: header.name })
 
     return (
         <>
