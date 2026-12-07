@@ -587,6 +587,15 @@ describe('getLayerSourceLink', () => {
         ).toBeUndefined()
         expect(getLayerSourceLink(externalLayerSource)).toBeUndefined()
     })
+
+    test('links each layer type to its section of the Maps user guide', () => {
+        getDefaultLayerTypes().forEach((layerType) => {
+            expect(getLayerSourceLink(layerType)).toMatch(
+                /^https:\/\/docs\.dhis2\.org\/.+\/maps\.html#using_maps_\w+_layer$/
+            )
+            expect(getLayerSourceDescription(layerType)).not.toBe('')
+        })
+    })
 })
 
 describe('pinned layer sources', () => {

@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-07T15:23:23.162Z\n"
-"PO-Revision-Date: 2026-12-07T15:23:23.162Z\n"
+"POT-Creation-Date: 2026-12-07T15:40:54.215Z\n"
+"PO-Revision-Date: 2026-12-07T15:40:54.215Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -1981,14 +1981,52 @@ msgstr "Cannot get authorization token for Google Earth Engine."
 msgid "Thematic"
 msgstr "Thematic"
 
+msgid "Aggregated data values for a data item, period and organisation unit level."
+msgstr "Aggregated data values for a data item, period and organisation unit level."
+
+msgid ""
+"Organisation units with coordinates and matching data values appear on the "
+"map."
+msgstr ""
+"Organisation units with coordinates and matching data values appear on the "
+"map."
+
 msgid "Events"
 msgstr "Events"
+
+msgid "The location of events recorded in DHIS2 programs."
+msgstr "The location of events recorded in DHIS2 programs."
+
+msgid ""
+"Shows the individual events that have their own point or polygon "
+"coordinates."
+msgstr ""
+"Shows the individual events that have their own point or polygon "
+"coordinates."
 
 msgid "Tracked entities"
 msgstr "Tracked entities"
 
+msgid "The location of tracked entities registered in DHIS2."
+msgstr "The location of tracked entities registered in DHIS2."
+
+msgid "Tracked entities with point or polygon coordinates appear on the map."
+msgstr "Tracked entities with point or polygon coordinates appear on the map."
+
+msgid "Icons representing types of facilities."
+msgstr "Icons representing types of facilities."
+
+msgid "Only point-type organisation units are shown."
+msgstr "Only point-type organisation units are shown."
+
 msgid "Org units"
 msgstr "Org units"
+
+msgid "The borders and locations of your organisation units."
+msgstr "The borders and locations of your organisation units."
+
+msgid "Useful when offline, without access to background maps."
+msgstr "Useful when offline, without access to background maps."
 
 msgid "Facility"
 msgstr "Facility"
