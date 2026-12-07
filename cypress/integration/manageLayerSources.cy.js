@@ -105,10 +105,8 @@ describe('Manage Layer Sources', () => {
             .and('have.attr', 'data-test', 'addlayeritem-building_footprints')
         cy.getByDataTest('addlayeritem-thematic').should('be.visible')
 
-        cy.getByDataTest('addlayersearch')
-            .find('input')
-            .clear()
-            .type('no such layer')
+        cy.getByDataTest('addlayersearch').find('input').clear()
+        cy.getByDataTest('addlayersearch').find('input').type('no such layer')
         cy.getByDataTest('addlayersourcelist').contains(
             'No layers match the search'
         )

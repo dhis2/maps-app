@@ -17,29 +17,33 @@ const LayerSourceRow = ({ layer, isInfoOpen, onClick, onShowInfo }) => {
     return (
         <div
             className={cx(styles.row, { [styles.infoOpen]: isInfoOpen })}
-            onClick={() => onClick(layer)}
             data-test={getLayerSourceDataTest(label)}
         >
-            {layer.img ? (
-                <img src={layer.img} className={styles.image} alt="" />
-            ) : (
-                <div className={styles.noImage} />
-            )}
-            <div className={styles.text}>
-                <div className={styles.name}>{label}</div>
-                {description && (
-                    <div className={styles.description}>{description}</div>
+            <button
+                type="button"
+                className={styles.select}
+                onClick={() => onClick(layer)}
+            >
+                {layer.img ? (
+                    <img src={layer.img} className={styles.image} alt="" />
+                ) : (
+                    <span className={styles.noImage} />
                 )}
-            </div>
+                <span className={styles.text}>
+                    <span className={styles.name}>{label}</span>
+                    {description && (
+                        <span className={styles.description}>
+                            {description}
+                        </span>
+                    )}
+                </span>
+            </button>
             <button
                 type="button"
                 className={styles.info}
                 aria-label={i18n.t('About {{name}}', { name: label })}
                 aria-expanded={isInfoOpen}
-                onClick={(event) => {
-                    event.stopPropagation()
-                    onShowInfo(layer, event)
-                }}
+                onClick={(event) => onShowInfo(layer, event)}
                 data-test="addlayersource-info"
             >
                 <IconInfo16 />
