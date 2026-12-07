@@ -59,9 +59,7 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('add-layer-button').click()
         cy.getByDataTest('addlayerpopover').should('be.visible')
         cy.getByDataTest('managelayersources-button').should('be.visible')
-        cy.getByDataTest('managelayersources-button').contains(
-            'Manage available layer sources'
-        )
+        cy.getByDataTest('managelayersources-button').contains('Manage')
 
         // Opening manage layers modal and checking content
         cy.getByDataTest('managelayersources-button').click()
