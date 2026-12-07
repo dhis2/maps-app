@@ -18,14 +18,15 @@ click **Collapse** to reduce it to its toolbar and **Restore** to bring it back.
 When a layer has no features, or failed to load, its table shows a message saying why instead of
 rows.
 
-### Show several tables
+### Switch tables
 
-Each layer keeps its own table, with its own sort, filters and columns. When several layers have a
-table, choose the layer in the list at the start of the table toolbar. The table button is
-highlighted on every layer card with an open table.
+One table shows at a time. Each layer keeps its own table, with its own sort, filters and columns.
+To show another layer's table, click the table button on its layer card, or choose the layer in
+**Layer** at the start of the table toolbar. The table button is highlighted on the layer card of
+the table shown.
 
-Closing the table with the **Close** button keeps the open tables. **View** > **Show data table**
-brings back the last table shown.
+Closing the table keeps its settings. **View** > **Show data table** brings back the last table
+shown.
 
 ### Sort rows
 
