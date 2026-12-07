@@ -8,9 +8,10 @@ import {
     getLayerSourceDescription,
     getLayerSourceLabel,
 } from '../../../util/layerSources.js'
+import PinIcon from './PinIcon.jsx'
 import styles from './styles/LayerSourceRow.module.css'
 
-const LayerSourceRow = ({ layer, isInfoOpen, onClick, onShowInfo }) => {
+const LayerSourceRow = ({ layer, isInfoOpen, onClick, onPin, onShowInfo }) => {
     const label = getLayerSourceLabel(layer)
     const description = getLayerSourceDescription(layer)
 
@@ -48,6 +49,15 @@ const LayerSourceRow = ({ layer, isInfoOpen, onClick, onShowInfo }) => {
             >
                 <IconInfo16 />
             </button>
+            <button
+                type="button"
+                className={styles.pin}
+                aria-label={i18n.t('Pin {{name}}', { name: label })}
+                onClick={() => onPin(layer)}
+                data-test="addlayersource-pin"
+            >
+                <PinIcon />
+            </button>
         </div>
     )
 }
@@ -56,6 +66,7 @@ LayerSourceRow.propTypes = {
     isInfoOpen: PropTypes.bool.isRequired,
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
+    onPin: PropTypes.func.isRequired,
     onShowInfo: PropTypes.func.isRequired,
 }
 

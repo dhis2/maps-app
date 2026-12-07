@@ -17,3 +17,9 @@ export const removeLayerSource = (id) => ({
     type: types.LAYER_SOURCE_REMOVE,
     payload: id,
 })
+
+// Pinned layer source ids of the current user, and whether they are stored
+export const setPinnedLayerSources = ({ ids, stored }) => ({
+    type: types.PINNED_LAYER_SOURCES_SET,
+    payload: { ids, stored },
+})

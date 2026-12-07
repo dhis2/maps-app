@@ -14,6 +14,7 @@ import './App.css'
 import styles from './styles/App.module.css'
 import { useLoadDataStore } from './useLoadDataStore.js'
 import { useLoadMap } from './useLoadMap.js'
+import { useLoadPinnedLayerSources } from './useLoadPinnedLayerSources.js'
 
 const App = () => {
     useEffect(() => {
@@ -30,6 +31,7 @@ const App = () => {
 
     useLoadMap()
     useLoadDataStore()
+    useLoadPinnedLayerSources()
     useLayersLoader()
 
     const [interpretationsRenderCount, setInterpretationsRenderCount] =

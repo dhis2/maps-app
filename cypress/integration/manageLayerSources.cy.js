@@ -142,6 +142,61 @@ describe('Manage Layer Sources', () => {
             .should('be.visible')
     })
 
+    it('pins and unpins layers, and keeps the pins after a reload', () => {
+        const pinsUrl = `${getApiBaseUrl()}/api/userDataStore/${MAPS_APP_NAMESPACE}/PINNED_LAYER_SOURCES`
+        const resetPins = () =>
+            cy.request({
+                method: 'DELETE',
+                url: pinsUrl,
+                failOnStatusCode: false,
+            })
+        const openPopover = () => {
+            cy.visit('/')
+            cy.wait('@getManagedList', EXTENDED_TIMEOUT)
+            cy.getByDataTest('add-layer-button').click()
+        }
+        const tiles = () => cy.getByDataTest('addlayerlist', EXTENDED_TIMEOUT)
+        const rows = () =>
+            cy.getByDataTest('addlayersourcelist', EXTENDED_TIMEOUT)
+
+        resetPins()
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+        ).as('getManagedList')
+        cy.intercept('POST', '**/userDataStore/**').as('createPins')
+        cy.intercept('PUT', '**/userDataStore/**').as('updatePins')
+
+        openPopover()
+        tiles().find('[data-test^="addlayeritem-"]').should('have.length', 5)
+
+        rows()
+            .find('[data-test="addlayeritem-elevation"]')
+            .find('[data-test="addlayersource-pin"]')
+            .click()
+        cy.wait('@createPins')
+        tiles().find('[data-test="addlayeritem-elevation"]').should('exist')
+        rows().find('[data-test="addlayeritem-elevation"]').should('not.exist')
+
+        tiles()
+            .find('[data-test="addlayeritem-events"]')
+            .find('[data-test="addlayersource-unpin"]')
+            .click({ force: true })
+        cy.wait('@updatePins')
+        rows().find('[data-test="addlayeritem-events"]').should('exist')
+
+        openPopover()
+        tiles()
+            .find('[data-test^="addlayeritem-"]')
+            .should('have.length', 5)
+            .last()
+            .should('have.attr', 'data-test', 'addlayeritem-elevation')
+        rows().find('[data-test="addlayeritem-events"]').should('exist')
+
+        resetPins()
+    })
+
     it('w/ admin authority: add and remove layers', () => {
         Cypress.Commands.add('waitForCheckbox', (index, assertion) => {
             cy.getByDataTest('layersource-checkbox', EXTENDED_TIMEOUT)

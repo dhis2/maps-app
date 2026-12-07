@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-07T14:33:21.450Z\n"
-"PO-Revision-Date: 2026-12-07T14:33:21.451Z\n"
+"POT-Creation-Date: 2026-12-07T15:23:23.162Z\n"
+"PO-Revision-Date: 2026-12-07T15:23:23.162Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -681,6 +681,9 @@ msgstr "Data download failed."
 msgid "Search layers"
 msgstr "Search layers"
 
+msgid "Unpin {{name}}"
+msgstr "Unpin {{name}}"
+
 msgid "External layer"
 msgstr "External layer"
 
@@ -695,6 +698,9 @@ msgstr "No layers match the search"
 
 msgid "About {{name}}"
 msgstr "About {{name}}"
+
+msgid "Pin {{name}}"
+msgstr "Pin {{name}}"
 
 msgid "Loading layer"
 msgstr "Loading layer"
@@ -1849,6 +1855,9 @@ msgstr "Start/end dates"
 
 msgid "Cancelled"
 msgstr "Cancelled"
+
+msgid "Pinned layers could not be saved"
+msgstr "Pinned layers could not be saved"
 
 msgid "Could not count org units without coordinates"
 msgstr "Could not count org units without coordinates"

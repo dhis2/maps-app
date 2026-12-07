@@ -22,6 +22,10 @@ import {
     getLayerSourceFacts,
     getGroupedLayerNames,
     getLayerSourceLink,
+    DEFAULT_PINNED_LAYER_SOURCE_IDS,
+    getStoredPinnedIds,
+    splitPinnedLayerSources,
+    togglePinnedId,
     KIND_BUILT_IN,
     KIND_EARTH_ENGINE,
     KIND_EXTERNAL,
@@ -582,5 +586,76 @@ describe('getLayerSourceLink', () => {
             getLayerSourceLink({ descriptionUrl: 'javascript:alert(1)' })
         ).toBeUndefined()
         expect(getLayerSourceLink(externalLayerSource)).toBeUndefined()
+    })
+})
+
+describe('pinned layer sources', () => {
+    const layerTypes = getDefaultLayerTypes()
+    const populationGroup = groupLayerSources([
+        populationTotalLayerSource(),
+        populationAgeSexLayerSource(),
+    ])[0]
+    const layerSources = [
+        ...layerTypes,
+        populationGroup,
+        buildingsLayerSource(),
+        externalLayerSource,
+    ]
+
+    test('pins the layer types for users who never changed their pins', () => {
+        expect(DEFAULT_PINNED_LAYER_SOURCE_IDS).toEqual(
+            layerTypes.map(({ layer }) => layer)
+        )
+    })
+
+    test('getStoredPinnedIds keeps pins of Earth Engine datasets renamed by an app update', () => {
+        expect(
+            getStoredPinnedIds([
+                'thematic',
+                legacyPopulationTotalLayerSource().layerId,
+            ])
+        ).toEqual(['thematic', populationTotalLayerSource().layerId])
+        expect(getStoredPinnedIds({ broken: true })).toEqual(
+            DEFAULT_PINNED_LAYER_SOURCE_IDS
+        )
+    })
+
+    test('splitPinnedLayerSources gives the pinned in pin order and the others in catalogue order', () => {
+        const { pinned, unpinned } = splitPinnedLayerSources(layerSources, [
+            'suB1SFdc6RD',
+            'thematic',
+            'population',
+        ])
+        expect(pinned.map(getLayerSourceId)).toEqual([
+            'suB1SFdc6RD',
+            'thematic',
+            'population',
+        ])
+        expect(unpinned.map(getLayerSourceId)).toEqual([
+            'event',
+            'trackedEntity',
+            'facility',
+            'orgUnit',
+            buildingsLayerSource().layerId,
+        ])
+    })
+
+    test('splitPinnedLayerSources leaves out pins of layer sources that are not available', () => {
+        const { pinned, unpinned } = splitPinnedLayerSources(layerSources, [
+            'deletedExternalLayer',
+            'thematic',
+        ])
+        expect(pinned.map(getLayerSourceId)).toEqual(['thematic'])
+        expect(unpinned).toHaveLength(layerSources.length - 1)
+    })
+
+    test('togglePinnedId adds a pin last and removes an existing one', () => {
+        expect(togglePinnedId(['thematic'], 'population')).toEqual([
+            'thematic',
+            'population',
+        ])
+        expect(togglePinnedId(['thematic', 'population'], 'thematic')).toEqual([
+            'population',
+        ])
     })
 })

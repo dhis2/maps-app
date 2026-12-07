@@ -3,9 +3,10 @@ import { Tooltip } from '@dhis2/ui'
 import PropTypes from 'prop-types'
 import React from 'react'
 import { getLayerSourceDataTest } from '../../../util/layerSources.js'
+import PinIcon from './PinIcon.jsx'
 import styles from './styles/Layer.module.css'
 
-const Layer = ({ layer, onClick }) => {
+const Layer = ({ layer, onClick, onUnpin }) => {
     const { img, type, name } = layer
     const label = name || i18n.t(type)
 
@@ -15,6 +16,20 @@ const Layer = ({ layer, onClick }) => {
             onClick={() => onClick(layer)}
             data-test={getLayerSourceDataTest(label)}
         >
+            {onUnpin && (
+                <button
+                    type="button"
+                    className={styles.unpin}
+                    aria-label={i18n.t('Unpin {{name}}', { name: label })}
+                    onClick={(event) => {
+                        event.stopPropagation()
+                        onUnpin(layer)
+                    }}
+                    data-test="addlayersource-unpin"
+                >
+                    <PinIcon filled />
+                </button>
+            )}
             <Tooltip
                 placement="bottom"
                 content={label}
@@ -40,6 +55,7 @@ const Layer = ({ layer, onClick }) => {
 Layer.propTypes = {
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
+    onUnpin: PropTypes.func,
 }
 
 export default Layer

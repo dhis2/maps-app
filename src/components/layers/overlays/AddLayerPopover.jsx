@@ -7,12 +7,12 @@ import { addLayer, editLayer } from '../../../actions/layers.js'
 import { EXTERNAL_LAYER } from '../../../constants/layers.js'
 import useAvailableLayerSources from '../../../hooks/useAvailableLayerSources.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
+import usePinnedLayerSources from '../../../hooks/usePinnedLayerSources.js'
 import { isSplitViewMap } from '../../../util/helpers.js'
 import {
     getLayerSourceId,
-    getLayerSourceKind,
-    KIND_BUILT_IN,
     matchesLayerSourceFilter,
+    splitPinnedLayerSources,
 } from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
 import LayerList from './LayerList.jsx'
@@ -20,25 +20,29 @@ import LayerSourceDetails from './LayerSourceDetails.jsx'
 import LayerSourceList from './LayerSourceList.jsx'
 import styles from './styles/AddLayerPopover.module.css'
 
-const isBuiltIn = (layer) => getLayerSourceKind(layer) === KIND_BUILT_IN
-
 const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const isSplitView = useSelector((state) =>
         isSplitViewMap(state.map.mapViews)
     )
     const dispatch = useDispatch()
     const groupedLayerSources = useAvailableLayerSources()
+    const { pinnedIds, togglePin } = usePinnedLayerSources()
     const [search, setSearch] = useState('')
     const [info, setInfo] = useState(null)
     const catalogRef = useRef(null)
 
-    const builtInLayerTypes = groupedLayerSources.filter(isBuiltIn)
-    const listedLayerSources = groupedLayerSources.filter(
-        (layer) => !isBuiltIn(layer)
+    const { pinned, unpinned } = splitPinnedLayerSources(
+        groupedLayerSources,
+        pinnedIds
     )
-    const matchingLayerSources = listedLayerSources.filter((layer) =>
+    const matchingLayerSources = unpinned.filter((layer) =>
         matchesLayerSourceFilter(layer, search)
     )
+
+    const onTogglePin = (layer) => {
+        setInfo(null)
+        togglePin(getLayerSourceId(layer))
+    }
 
     useKeyDown('Escape', () => (info ? setInfo(null) : onClose()))
 
@@ -92,12 +96,15 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                 />
             ) : (
                 <div className={styles.catalog} ref={catalogRef}>
-                    <LayerList
-                        layers={builtInLayerTypes}
-                        onLayerSelect={onLayerSelect}
-                    />
+                    {pinned.length > 0 && (
+                        <LayerList
+                            layers={pinned}
+                            onLayerSelect={onLayerSelect}
+                            onUnpin={onTogglePin}
+                        />
+                    )}
                     <div className={styles.listHeader}>
-                        {listedLayerSources.length > 0 && (
+                        {unpinned.length > 0 && (
                             <div className={styles.search}>
                                 <Input
                                     dense
@@ -112,11 +119,12 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                         )}
                         <ManageLayerSourcesButton onClick={onManaging} />
                     </div>
-                    {listedLayerSources.length > 0 && (
+                    {unpinned.length > 0 && (
                         <LayerSourceList
                             layers={matchingLayerSources}
                             infoLayerId={info?.id}
                             onLayerSelect={onLayerSelect}
+                            onPin={onTogglePin}
                             onShowInfo={onShowInfo}
                             onScroll={() => setInfo(null)}
                         />

@@ -1,4 +1,5 @@
 .container {
+    position: relative;
     float: left;
     width: 128px;
     margin-right: var(--spacers-dp4);
@@ -56,4 +57,29 @@
 }
 .tooltip {
     transform: translate(0px, -26px);
+}
+
+.unpin {
+    position: absolute;
+    top: var(--spacers-dp8);
+    right: var(--spacers-dp8);
+    z-index: 1;
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--colors-grey400);
+    border-radius: 3px;
+    background-color: var(--colors-white);
+    color: var(--colors-grey700);
+    cursor: pointer;
+    opacity: 0;
+}
+
+.container:hover .unpin,
+.unpin:focus-visible {
+    opacity: 1;
+}
+
+.unpin:hover {
+    border-color: var(--colors-grey600);
+    color: var(--colors-grey900);
 }
