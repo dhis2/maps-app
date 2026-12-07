@@ -9,8 +9,13 @@
     cursor: grab;
 }
 
+/* At the toolbar's middle, wherever the layer name and row count end */
 .gripBox {
-    width: 99%;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 96px;
     height: 24px;
     border-radius: 3px;
     display: flex;
