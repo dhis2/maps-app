@@ -12,22 +12,26 @@ const LayerSourceRow = ({ layer, onClick }) => {
     const description = getLayerSourceDescription(layer)
 
     return (
-        <div
-            className={styles.row}
-            onClick={() => onClick(layer)}
-            data-test={getLayerSourceDataTest(label)}
-        >
-            {layer.img ? (
-                <img src={layer.img} className={styles.image} alt="" />
-            ) : (
-                <div className={styles.noImage} />
-            )}
-            <div className={styles.text}>
-                <div className={styles.name}>{label}</div>
-                {description && (
-                    <div className={styles.description}>{description}</div>
+        <div className={styles.row} data-test={getLayerSourceDataTest(label)}>
+            <button
+                type="button"
+                className={styles.select}
+                onClick={() => onClick(layer)}
+            >
+                {layer.img ? (
+                    <img src={layer.img} className={styles.image} alt="" />
+                ) : (
+                    <span className={styles.noImage} />
                 )}
-            </div>
+                <span className={styles.text}>
+                    <span className={styles.name}>{label}</span>
+                    {description && (
+                        <span className={styles.description}>
+                            {description}
+                        </span>
+                    )}
+                </span>
+            </button>
         </div>
     )
 }

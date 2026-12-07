@@ -1,13 +1,26 @@
 .row {
     display: flex;
     align-items: center;
-    gap: var(--spacers-dp12);
+    gap: var(--spacers-dp4);
     padding: var(--spacers-dp8) var(--spacers-dp16);
-    cursor: pointer;
 }
 
 .row:hover {
     background-color: var(--colors-grey100);
+}
+
+.select {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp12);
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
 .image,
@@ -35,6 +48,7 @@
 }
 
 .name {
+    display: block;
     font-size: 14px;
     line-height: 20px;
     color: var(--colors-grey800);
@@ -48,6 +62,7 @@
 }
 
 .description {
+    display: block;
     font-size: 13px;
     line-height: 16px;
     color: var(--colors-grey600);
