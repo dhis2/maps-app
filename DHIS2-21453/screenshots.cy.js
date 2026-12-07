@@ -198,6 +198,9 @@ describe('DHIS2-21453 pins', () => {
             failOnStatusCode: false,
         })
 
+    // Also when the test fails: the pins belong to a shared test user
+    after(resetPins)
+
     it('pins: layer pinned, layer type unpinned', () => {
         resetPins()
         cy.request('PUT', pinsUrl(), [
