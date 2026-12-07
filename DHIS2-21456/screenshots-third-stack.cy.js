@@ -183,13 +183,11 @@ const shots = {
         showTable('Stage 1 - Repeatable')
         showTable('ANC 1st visit')
         cy.get('body').then(($b) => {
-            if ($b.find('[data-test="data-table-layer-selector"]').length) {
-                cy.getByDataTest('data-table-layer-selector')
-                    .find('[data-test="dhis2-uicore-select-input"]')
-                    .click({ force: true })
+            if ($b.find('button[data-test="data-table-layer-selector"]').length) {
+                cy.getByDataTest('data-table-layer-selector').click()
                 cy.wait(600)
                 mark(cy.getByDataTest('data-table-layer-selector'))
-                mark(cy.get('[data-test="dhis2-uicore-singleselectoption"]'))
+                mark(cy.getByDataTest('data-table-layer-menu'))
             } else {
                 mark(toolbar().find('[class*="activeLayer"], [class*="layerName"], span').first())
             }
