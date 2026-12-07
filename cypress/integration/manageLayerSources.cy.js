@@ -151,6 +151,8 @@ describe('Manage Layer Sources', () => {
         const openPopover = () => {
             cy.visit('/')
             cy.wait('@getManagedList', EXTENDED_TIMEOUT)
+            // Pin changes are ignored until the pins are loaded
+            cy.wait('@getPins', EXTENDED_TIMEOUT)
             cy.getByDataTest('add-layer-button').click()
         }
         const tiles = () => cy.getByDataTest('addlayerlist', EXTENDED_TIMEOUT)
@@ -163,8 +165,10 @@ describe('Manage Layer Sources', () => {
             `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
             (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
         ).as('getManagedList')
-        cy.intercept('POST', '**/userDataStore/**').as('createPins')
-        cy.intercept('PUT', '**/userDataStore/**').as('updatePins')
+        const pinsRoute = `**/userDataStore/${MAPS_APP_NAMESPACE}/PINNED_LAYER_SOURCES`
+        cy.intercept('GET', pinsRoute).as('getPins')
+        cy.intercept('POST', pinsRoute).as('createPins')
+        cy.intercept('PUT', pinsRoute).as('updatePins')
 
         openPopover()
         tiles().find('[data-test^="addlayeritem-"]').should('have.length', 5)
