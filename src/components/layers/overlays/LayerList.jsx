@@ -1,25 +1,121 @@
+import {
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    MouseSensor,
+    TouchSensor,
+    useSensor,
+    useSensors,
+} from '@dnd-kit/core'
+import {
+    SortableContext,
+    rectSortingStrategy,
+    sortableKeyboardCoordinates,
+    useSortable,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import PropTypes from 'prop-types'
 import React from 'react'
 import { THEMATIC_LAYER } from '../../../constants/layers.js'
+import { getLayerSourceId } from '../../../util/layerSources.js'
 import Layer from './Layer.jsx'
 import styles from './styles/LayerList.module.css'
 
-const LayerList = ({ layers, isSplitView, onLayerSelect, onUnpin }) => {
+const SortableLayer = ({ id, ...layerProps }) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging,
+    } = useSortable({ id })
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        // Keep the tile being dragged above its siblings
+        zIndex: isDragging ? 1 : undefined,
+    }
+
+    return (
+        <div
+            ref={setNodeRef}
+            style={style}
+            className={styles.sortable}
+            {...attributes}
+            {...listeners}
+        >
+            <Layer {...layerProps} />
+        </div>
+    )
+}
+
+SortableLayer.propTypes = {
+    id: PropTypes.string.isRequired,
+}
+
+const LayerList = ({
+    layers,
+    isSplitView,
+    onLayerSelect,
+    onReorder,
+    onUnpin,
+}) => {
+    const sensors = useSensors(
+        useSensor(MouseSensor, {
+            // Require a small movement so a click on a tile isn't a drag
+            activationConstraint: { distance: 5 },
+        }),
+        useSensor(TouchSensor, {
+            activationConstraint: { delay: 250, tolerance: 5 },
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    )
+
     const displayedLayers = isSplitView
         ? layers.filter((layer) => layer.layer === THEMATIC_LAYER)
         : layers
+
+    const onDragEnd = ({ active, over }) => {
+        if (over && active.id !== over.id) {
+            onReorder(active.id, over.id)
+        }
+    }
+
+    const ids = displayedLayers.map(getLayerSourceId)
+    const TileComponent = onReorder ? SortableLayer : Layer
+    const list = (
+        <div className={styles.list} data-test="addlayerlist">
+            {displayedLayers.map((layer, index) => (
+                <TileComponent
+                    key={ids[index]}
+                    id={ids[index]}
+                    onClick={onLayerSelect}
+                    onUnpin={onUnpin}
+                    layer={layer}
+                />
+            ))}
+        </div>
+    )
+
     return (
         <div className={styles.layerList}>
-            <div className={styles.list} data-test="addlayerlist">
-                {displayedLayers.map((layer, index) => (
-                    <Layer
-                        key={`layer-${index}`}
-                        onClick={onLayerSelect}
-                        onUnpin={onUnpin}
-                        layer={layer}
-                    />
-                ))}
-            </div>
+            {onReorder ? (
+                <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={onDragEnd}
+                >
+                    <SortableContext items={ids} strategy={rectSortingStrategy}>
+                        {list}
+                    </SortableContext>
+                </DndContext>
+            ) : (
+                list
+            )}
         </div>
     )
 }
@@ -28,6 +124,7 @@ LayerList.propTypes = {
     layers: PropTypes.array.isRequired,
     onLayerSelect: PropTypes.func.isRequired,
     isSplitView: PropTypes.bool,
+    onReorder: PropTypes.func,
     onUnpin: PropTypes.func,
 }
 

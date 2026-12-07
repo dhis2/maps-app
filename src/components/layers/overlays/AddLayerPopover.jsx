@@ -26,7 +26,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     )
     const dispatch = useDispatch()
     const groupedLayerSources = useAvailableLayerSources()
-    const { pinnedIds, togglePin } = usePinnedLayerSources()
+    const { pinnedIds, togglePin, movePin } = usePinnedLayerSources()
     const [search, setSearch] = useState('')
     const [info, setInfo] = useState(null)
     const catalogRef = useRef(null)
@@ -44,7 +44,17 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         togglePin(getLayerSourceId(layer))
     }
 
-    useKeyDown('Escape', () => (info ? setInfo(null) : onClose()))
+    useKeyDown('Escape', (event) => {
+        // Already used to cancel moving a pinned tile
+        if (event.defaultPrevented) {
+            return
+        }
+        if (info) {
+            setInfo(null)
+        } else {
+            onClose()
+        }
+    })
 
     const onShowInfo = (layer, event) => {
         const id = getLayerSourceId(layer)
@@ -100,6 +110,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                         <LayerList
                             layers={pinned}
                             onLayerSelect={onLayerSelect}
+                            onReorder={movePin}
                             onUnpin={onTogglePin}
                         />
                     )}

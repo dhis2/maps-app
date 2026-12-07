@@ -10,6 +10,7 @@ import {
 } from '../constants/settings.js'
 import {
     DEFAULT_PINNED_LAYER_SOURCE_IDS,
+    movePinnedId,
     togglePinnedId,
 } from '../util/layerSources.js'
 
@@ -25,12 +26,12 @@ const usePinnedLayerSources = () => {
     )
 
     // Shown at once, undone if saving fails
-    const togglePin = useCallback(
-        (id) => {
+    const changePins = useCallback(
+        (getIds) => {
             if (!pinned) {
                 return
             }
-            const ids = togglePinnedId(pinned.ids, id)
+            const ids = getIds(pinned.ids)
             dispatch(setPinnedLayerSources({ ids, stored: true }))
             engine
                 .mutate({
@@ -46,9 +47,20 @@ const usePinnedLayerSources = () => {
         [engine, dispatch, pinned, saveErrorAlert]
     )
 
+    const togglePin = useCallback(
+        (id) => changePins((ids) => togglePinnedId(ids, id)),
+        [changePins]
+    )
+
+    const movePin = useCallback(
+        (id, targetId) => changePins((ids) => movePinnedId(ids, id, targetId)),
+        [changePins]
+    )
+
     return {
         pinnedIds: pinned?.ids ?? DEFAULT_PINNED_LAYER_SOURCE_IDS,
         togglePin,
+        movePin,
     }
 }
 

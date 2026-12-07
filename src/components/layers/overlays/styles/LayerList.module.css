@@ -10,6 +10,16 @@
     overflow-y: auto;
 }
 
+.sortable {
+    float: left;
+    border-radius: 3px;
+    touch-action: manipulation;
+}
+
+.sortable:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+}
+
 .split {
     width: 360px;
     padding: 40px 50px;

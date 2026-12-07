@@ -20,6 +20,41 @@ const LAYER_SOURCES_DEFAULT_ALL =
     LAYER_SOURCES_DEFAULT_STANDARD -
     LAYER_SOURCES_DEFAULT_GROUPED
 
+const resetPins = () =>
+    cy.request({
+        method: 'DELETE',
+        url: `${getApiBaseUrl()}/api/userDataStore/${MAPS_APP_NAMESPACE}/PINNED_LAYER_SOURCES`,
+        failOnStatusCode: false,
+    })
+
+const interceptPinRequests = () => {
+    cy.intercept(
+        'GET',
+        `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+        (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+    ).as('getManagedList')
+    cy.intercept('POST', '**/userDataStore/**').as('createPins')
+    cy.intercept('PUT', '**/userDataStore/**').as('updatePins')
+}
+
+const openPopover = () => {
+    cy.visit('/')
+    cy.wait('@getManagedList', EXTENDED_TIMEOUT)
+    cy.getByDataTest('add-layer-button').click()
+}
+
+const tiles = () => cy.getByDataTest('addlayerlist', EXTENDED_TIMEOUT)
+const rows = () => cy.getByDataTest('addlayersourcelist', EXTENDED_TIMEOUT)
+
+const tilesShouldBe = (labels) =>
+    tiles()
+        .find('[data-test^="addlayeritem-"]')
+        .should(($tiles) => {
+            expect([...$tiles].map((tile) => tile.dataset.test)).to.deep.equal(
+                labels.map((label) => `addlayeritem-${label}`)
+            )
+        })
+
 Cypress.Commands.add('waitForLayerContainers', (n) => {
     cy.getByDataTest('addlayerpopover', EXTENDED_TIMEOUT)
         .find('[data-test^="addlayeritem-"]')
@@ -141,30 +176,8 @@ describe('Manage Layer Sources', () => {
     })
 
     it('pins and unpins layers, and keeps the pins after a reload', () => {
-        const pinsUrl = `${getApiBaseUrl()}/api/userDataStore/${MAPS_APP_NAMESPACE}/PINNED_LAYER_SOURCES`
-        const resetPins = () =>
-            cy.request({
-                method: 'DELETE',
-                url: pinsUrl,
-                failOnStatusCode: false,
-            })
-        const openPopover = () => {
-            cy.visit('/')
-            cy.wait('@getManagedList', EXTENDED_TIMEOUT)
-            cy.getByDataTest('add-layer-button').click()
-        }
-        const tiles = () => cy.getByDataTest('addlayerlist', EXTENDED_TIMEOUT)
-        const rows = () =>
-            cy.getByDataTest('addlayersourcelist', EXTENDED_TIMEOUT)
-
         resetPins()
-        cy.intercept(
-            'GET',
-            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
-            (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
-        ).as('getManagedList')
-        cy.intercept('POST', '**/userDataStore/**').as('createPins')
-        cy.intercept('PUT', '**/userDataStore/**').as('updatePins')
+        interceptPinRequests()
 
         openPopover()
         tiles().find('[data-test^="addlayeritem-"]').should('have.length', 5)
@@ -191,6 +204,79 @@ describe('Manage Layer Sources', () => {
             .last()
             .should('have.attr', 'data-test', 'addlayeritem-elevation')
         rows().find('[data-test="addlayeritem-events"]').should('exist')
+
+        resetPins()
+    })
+
+    it('reorders pinned layers by dragging, without adding them, and keeps the order after a reload', () => {
+        const layerTypes = [
+            'thematic',
+            'events',
+            'tracked_entities',
+            'facilities',
+            'org_units',
+        ]
+        // The drag handle wraps the tile
+        const sortable = (label) =>
+            tiles().find(`[data-test="addlayeritem-${label}"]`).parent()
+
+        resetPins()
+        interceptPinRequests()
+        openPopover()
+        tilesShouldBe(layerTypes)
+
+        // Keyboard: pick up (Space), move right, drop (Space)
+        sortable('thematic').focus()
+        cy.realPress('Space')
+        cy.realPress('ArrowRight')
+        cy.realPress('Space')
+        cy.wait('@createPins')
+        tilesShouldBe([
+            'events',
+            'thematic',
+            'tracked_entities',
+            'facilities',
+            'org_units',
+        ])
+
+        // Escape cancels a keyboard move and keeps the popover open
+        sortable('events').focus()
+        cy.realPress('Space')
+        cy.realPress('ArrowRight')
+        cy.realPress('Escape')
+        cy.getByDataTest('addlayerpopover').should('be.visible')
+        tilesShouldBe([
+            'events',
+            'thematic',
+            'tracked_entities',
+            'facilities',
+            'org_units',
+        ])
+
+        // Mouse: drop Org units on Facilities
+        sortable('org_units').realMouseDown({ position: 'center' })
+        sortable('org_units').realMouseMove(-70, 0, { position: 'center' })
+        sortable('org_units').realMouseMove(-136, 0, { position: 'center' })
+        sortable('org_units').realMouseUp({ position: 'center' })
+        cy.wait('@updatePins')
+        tilesShouldBe([
+            'events',
+            'thematic',
+            'tracked_entities',
+            'org_units',
+            'facilities',
+        ])
+        cy.getByDataTest('layeredit').should('not.exist')
+        cy.getByDataTest('addlayerpopover').should('be.visible')
+
+        openPopover()
+        tilesShouldBe([
+            'events',
+            'thematic',
+            'tracked_entities',
+            'org_units',
+            'facilities',
+        ])
 
         resetPins()
     })
