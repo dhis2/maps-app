@@ -70,7 +70,6 @@ const renderTable = (
         {
             map: { mapViews },
             dataTable: {
-                openIds: mapViews.map(({ id }) => id),
                 activeLayerId: 'layer1',
                 isPanelVisible: true,
             },

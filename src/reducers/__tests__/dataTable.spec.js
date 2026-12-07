@@ -1,19 +1,15 @@
 import * as types from '../../constants/actionTypes.js'
 import dataTable from '../dataTable.js'
 
-const CLOSED = { openIds: [], activeLayerId: null, isPanelVisible: false }
+const CLOSED = { activeLayerId: null, isPanelVisible: false }
 
-const showing = (activeLayerId, openIds = [activeLayerId]) => ({
-    openIds,
-    activeLayerId,
-    isPanelVisible: true,
-})
+const showing = (activeLayerId) => ({ activeLayerId, isPanelVisible: true })
 
 const toggle = (state, id) =>
     dataTable(state, { type: types.DATA_TABLE_TOGGLE, id })
 
 describe('dataTable reducer', () => {
-    it('starts with no table open', () => {
+    it('starts with no table shown', () => {
         expect(dataTable(undefined, {})).toEqual(CLOSED)
     })
 
@@ -22,7 +18,7 @@ describe('dataTable reducer', () => {
         types.MAP_SET,
         types.DOWNLOAD_MODE_CLOSE,
         types.DOWNLOAD_MODE_OPEN,
-    ])('closes every table on %s', (type) => {
+    ])('closes the table on %s', (type) => {
         expect(dataTable(showing('layer1'), { type })).toEqual(CLOSED)
     })
 
@@ -30,36 +26,24 @@ describe('dataTable reducer', () => {
         expect(toggle(CLOSED, 'layer1')).toEqual(showing('layer1'))
     })
 
-    it('keeps the other tables open when it shows another one', () => {
-        expect(toggle(showing('layer1'), 'layer2')).toEqual(
-            showing('layer2', ['layer1', 'layer2'])
-        )
+    it('shows the table of another layer in place of the one on screen', () => {
+        expect(toggle(showing('layer1'), 'layer2')).toEqual(showing('layer2'))
     })
 
-    it('hides the table on screen, and the panel with the last one', () => {
-        const state = showing('layer2', ['layer1', 'layer2'])
-        expect(toggle(state, 'layer2')).toEqual({
-            ...state,
-            openIds: ['layer1'],
-        })
-        expect(toggle(showing('layer1'), 'layer1')).toMatchObject({
-            openIds: [],
+    it('hides the panel when the table on screen is toggled, and reopens on that table', () => {
+        const hidden = toggle(showing('layer1'), 'layer1')
+
+        expect(hidden).toEqual({
+            activeLayerId: 'layer1',
             isPanelVisible: false,
         })
+        expect(toggle(hidden, 'layer1')).toEqual(showing('layer1'))
     })
 
-    it('shows an open table that is not on screen instead of hiding it', () => {
+    it('closing the panel keeps its table, so it reopens on it', () => {
         expect(
-            toggle(showing('layer2', ['layer1', 'layer2']), 'layer1')
-        ).toEqual(showing('layer1', ['layer1', 'layer2']))
-    })
-
-    it('closing the panel keeps the tables, so it reopens on them', () => {
-        const state = showing('layer2', ['layer1', 'layer2'])
-        const closed = dataTable(state, { type: types.DATA_TABLE_CLOSE })
-
-        expect(closed).toEqual({ ...state, isPanelVisible: false })
-        expect(toggle(closed, 'layer2')).toEqual(state)
+            dataTable(showing('layer1'), { type: types.DATA_TABLE_CLOSE })
+        ).toEqual({ activeLayerId: 'layer1', isPanelVisible: false })
     })
 
     it('switches to the table of the layer chosen in the dropdown', () => {
@@ -68,15 +52,22 @@ describe('dataTable reducer', () => {
                 type: types.DATA_TABLE_ACTIVE_LAYER_SET,
                 id: 'layer2',
             })
-        ).toEqual(showing('layer2', ['layer1', 'layer2']))
+        ).toEqual(showing('layer2'))
     })
 
-    it('closes the table of a removed layer', () => {
+    it('closes the panel when the layer of the table on screen is removed', () => {
         expect(
-            dataTable(showing('layer2', ['layer1', 'layer2']), {
+            dataTable(showing('layer1'), {
                 type: types.LAYER_REMOVE,
                 id: 'layer1',
             })
-        ).toEqual(showing('layer2'))
+        ).toEqual(CLOSED)
+    })
+
+    it('keeps the table on screen when another layer is removed', () => {
+        const state = showing('layer1')
+        expect(
+            dataTable(state, { type: types.LAYER_REMOVE, id: 'layer2' })
+        ).toBe(state)
     })
 })

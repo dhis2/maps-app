@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-07T08:37:46.258Z\n"
-"PO-Revision-Date: 2026-12-07T08:37:46.258Z\n"
+"POT-Creation-Date: 2026-12-07T14:36:28.775Z\n"
+"PO-Revision-Date: 2026-12-07T14:36:28.775Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -241,6 +241,9 @@ msgstr "Collapse"
 
 msgid "Columns"
 msgstr "Columns"
+
+msgid "Layer"
+msgstr "Layer"
 
 msgid "{{filtered}} of {{total}} rows"
 msgstr "{{filtered}} of {{total}} rows"

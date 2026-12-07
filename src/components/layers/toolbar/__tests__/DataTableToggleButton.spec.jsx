@@ -11,7 +11,6 @@ const renderButton = (layer, dataTable, props = {}) => {
         <Provider
             store={mockStore({
                 dataTable: {
-                    openIds: [],
                     activeLayerId: null,
                     isPanelVisible: false,
                     ...dataTable,
@@ -41,7 +40,6 @@ describe('DataTableToggleButton', () => {
 
     test('hides the table on screen', () => {
         const button = renderButton(thematic, {
-            openIds: ['a'],
             activeLayerId: 'a',
             isPanelVisible: true,
         })
@@ -50,15 +48,14 @@ describe('DataTableToggleButton', () => {
         expect(button).toHaveAttribute('aria-pressed', 'true')
     })
 
-    test('marks an open table that another table hides, and shows it', () => {
+    test('is highlighted only on the layer whose table is on screen', () => {
         const button = renderButton(thematic, {
-            openIds: ['a', 'b'],
             activeLayerId: 'b',
             isPanelVisible: true,
         })
 
         expect(button).toHaveAttribute('aria-label', 'Show data table')
-        expect(button).toHaveAttribute('aria-pressed', 'true')
+        expect(button).toHaveAttribute('aria-pressed', 'false')
     })
 
     test('says the layer’s table is filtered, since the filters also hide features on the map', () => {
