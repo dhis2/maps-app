@@ -30,12 +30,10 @@ export const hasDataTableData = (layer) =>
         (layer.layer !== EARTH_ENGINE_LAYER ||
             layer.aggregationType?.length > 0))
 
-export const isDataTableOpen = ({ openIds, isPanelVisible }) =>
-    isPanelVisible && openIds.length > 0
+export const isDataTableOpen = ({ activeLayerId, isPanelVisible }) =>
+    isPanelVisible && !!activeLayerId
 
-// The table on screen: the one chosen last, else the last one opened
-export const getActiveDataTableLayerId = ({ openIds, activeLayerId }) =>
-    openIds.includes(activeLayerId) ? activeLayerId : openIds.at(-1) ?? null
+export const getActiveDataTableLayerId = ({ activeLayerId }) => activeLayerId
 
 // Every layer of a type with a table, loaded or not: an empty, loading or failed
 // layer's table says why it has no rows

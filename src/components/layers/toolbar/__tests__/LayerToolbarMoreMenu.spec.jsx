@@ -7,7 +7,7 @@ import LayerToolbarMoreMenu from '../LayerToolbarMoreMenu.jsx'
 const createStore = configureMockStore()
 const mockStore = (state) =>
     createStore({
-        dataTable: { openIds: [], activeLayerId: null, isPanelVisible: false },
+        dataTable: { activeLayerId: null, isPanelVisible: false },
         aggregations: {},
         ...state,
     })
@@ -27,7 +27,6 @@ describe('LayerToolbarMoreMenu', () => {
     test('renders menu with Remove layer only', async () => {
         const store = {
             dataTable: {
-                openIds: [],
                 activeLayerId: null,
                 isPanelVisible: false,
             },
@@ -62,7 +61,6 @@ describe('LayerToolbarMoreMenu', () => {
     test('renders menu with Remove layer and Edit layer options', async () => {
         const store = {
             dataTable: {
-                openIds: [],
                 activeLayerId: null,
                 isPanelVisible: false,
             },

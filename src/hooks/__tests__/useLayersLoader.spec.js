@@ -80,7 +80,6 @@ describe('useLayersLoader - data table reload trigger', () => {
                 ],
             },
             dataTable: {
-                openIds: ['a'],
                 activeLayerId: 'a',
                 isPanelVisible: true,
             },
@@ -102,7 +101,6 @@ describe('useLayersLoader - data table reload trigger', () => {
                 ],
             },
             dataTable: {
-                openIds: ['a'],
                 activeLayerId: 'a',
                 isPanelVisible: true,
             },
@@ -126,7 +124,6 @@ describe('useLayersLoader - data table reload trigger', () => {
                 ],
             },
             dataTable: {
-                openIds: ['a'],
                 activeLayerId: 'a',
                 isPanelVisible: true,
             },
@@ -143,7 +140,6 @@ describe('useLayersLoader - data table reload trigger', () => {
                 ],
             },
             dataTable: {
-                openIds: ['a'],
                 activeLayerId: 'a',
                 isPanelVisible: true,
             },
@@ -165,17 +161,16 @@ describe('useLayersLoader - which event layers get the data table columns', () =
         return eventLoader.mock.calls[0][0].loadExtended
     }
     const tableOf = (id, isPanelVisible = true) => ({
-        openIds: ['a', 'b'],
         activeLayerId: id,
         isPanelVisible,
     })
-    const NO_TABLE = { openIds: [], activeLayerId: null, isPanelVisible: false }
+    const NO_TABLE = { activeLayerId: null, isPanelVisible: false }
 
     test('the layer whose table is on screen', () => {
         expect(loadedFor(baseLayer, tableOf('a'))).toBe(true)
     })
 
-    test('not a layer whose table is open behind another one', () => {
+    test('not a layer while another layer’s table is on screen', () => {
         expect(loadedFor(baseLayer, tableOf('b'))).toBe(false)
     })
 
@@ -227,7 +222,6 @@ describe('useLayersLoader - data table filters after a load', () => {
                 mapViews: [{ ...baseLayer, isLoaded: false, dataFilters }],
             },
             dataTable: {
-                openIds: [],
                 activeLayerId: null,
                 isPanelVisible: false,
             },
@@ -255,7 +249,6 @@ describe('useLayersLoader - spatialSupport plumbing', () => {
                 mapViews: [{ ...baseLayer, isLoaded: false }],
             },
             dataTable: {
-                openIds: [],
                 activeLayerId: null,
                 isPanelVisible: false,
             },
@@ -274,7 +267,6 @@ describe('useLayersLoader - spatialSupport plumbing', () => {
                 mapViews: [{ ...baseLayer, isLoaded: false }],
             },
             dataTable: {
-                openIds: [],
                 activeLayerId: null,
                 isPanelVisible: false,
             },
