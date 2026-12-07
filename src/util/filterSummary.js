@@ -43,10 +43,10 @@ const NUMBER_SYMBOLS = {
 const ORDERED_SUMMARIES = {
     [OPERATOR_ON]: (value, type) =>
         type === FILTER_TIME
-            ? i18n.t('at {{value}}', { value })
-            : i18n.t('on {{value}}', { value }),
-    [OPERATOR_BEFORE]: (value) => i18n.t('before {{value}}', { value }),
-    [OPERATOR_AFTER]: (value) => i18n.t('after {{value}}', { value }),
+            ? i18n.t('at {{- value}}', { value })
+            : i18n.t('on {{- value}}', { value }),
+    [OPERATOR_BEFORE]: (value) => i18n.t('before {{- value}}', { value }),
+    [OPERATOR_AFTER]: (value) => i18n.t('after {{- value}}', { value }),
 }
 
 const formatBound = (value, type) =>
@@ -76,7 +76,7 @@ const getUncheckedSummary = (keys, formatKey) => {
     const labels = keys.map(formatKey)
     const values =
         labels.length > 2
-            ? i18n.t('{{first}}, {{second}} +{{count}}', {
+            ? i18n.t('{{- first}}, {{- second}} +{{count}}', {
                   first: labels[0],
                   second: labels[1],
                   count: labels.length - 2,
