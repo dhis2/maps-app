@@ -30,6 +30,7 @@ import {
 import { getVisibleHeaders } from '../../util/tableColumns.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
 import ColumnHeader from './ColumnHeader.jsx'
+import ActiveFiltersBar from './filters/ActiveFiltersBar.jsx'
 import FilterButton from './filters/FilterButton.jsx'
 import RowCells from './RowCells.jsx'
 import styles from './styles/DataTable.module.css'
@@ -318,16 +319,26 @@ const Table = ({
 
     return (
         <>
-            <TableVirtuoso
-                context={tableContext}
-                components={TableComponents}
-                style={TABLE_STYLE}
-                data={rows}
-                computeItemKey={computeItemKey}
-                increaseViewportBy={VIEWPORT_OVERSCAN}
-                fixedHeaderContent={fixedHeaderContent}
-                itemContent={itemContent}
-            />
+            <div className={styles.tableLayout}>
+                <ActiveFiltersBar
+                    layerId={layerId}
+                    filters={dataFilters}
+                    headers={headers}
+                    column={filterColumn}
+                />
+                <div className={styles.tableBody}>
+                    <TableVirtuoso
+                        context={tableContext}
+                        components={TableComponents}
+                        style={TABLE_STYLE}
+                        data={rows}
+                        computeItemKey={computeItemKey}
+                        increaseViewportBy={VIEWPORT_OVERSCAN}
+                        fixedHeaderContent={fixedHeaderContent}
+                        itemContent={itemContent}
+                    />
+                </div>
+            </div>
             {isBusy && (
                 <ComponentCover translucent>
                     <CenteredContent>
