@@ -5,12 +5,12 @@ import {
     RENDERER_COLOR,
     RENDERER_GEOMETRY,
     RENDERER_ICON,
-} from '../../constants/dataTable.js'
-import { formatCellText } from '../../util/tableCells.js'
+} from '../../../constants/dataTable.js'
+import { formatCellText } from '../../../util/tableCells.js'
 import ColorChip from './ColorChip.jsx'
 import GeometrySymbol from './GeometrySymbol.jsx'
 import LegendSymbol from './LegendSymbol.jsx'
-import styles from './styles/DataTable.module.css'
+import styles from './styles/Cells.module.css'
 
 const CellValue = ({
     value,

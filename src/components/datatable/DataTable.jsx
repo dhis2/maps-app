@@ -29,10 +29,10 @@ import {
 } from '../../util/dataTable.js'
 import { getVisibleHeaders } from '../../util/tableColumns.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
+import RowCells from './cells/RowCells.jsx'
 import ColumnHeader from './ColumnHeader.jsx'
 import ActiveFiltersBar from './filters/ActiveFiltersBar.jsx'
 import FilterButton from './filters/FilterButton.jsx'
-import RowCells from './RowCells.jsx'
 import styles from './styles/DataTable.module.css'
 import TableMessage from './TableMessage.jsx'
 import TableComponents from './TableVirtuosoComponents.jsx'
@@ -242,7 +242,7 @@ const Table = ({
                             onSort={sortData}
                             disabled={areControlsDisabled}
                             filterButton={
-                                isFilterable(dataKey, type) && (
+                                isFilterable(type) && (
                                     <FilterButton
                                         layerId={layerId}
                                         header={header}
