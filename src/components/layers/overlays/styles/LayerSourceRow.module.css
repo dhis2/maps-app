@@ -82,7 +82,7 @@
     background: none;
     color: var(--colors-grey700);
     cursor: pointer;
-    transition: transform 100ms ease-out;
+    transition: transform 100ms ease-out, color 100ms ease-out;
 }
 
 .info:hover,
@@ -93,9 +93,15 @@
     color: var(--colors-grey900);
 }
 
-.info:active,
-.pin:active {
-    transform: scale(0.88);
+/* Reversed when the pointer leaves, as the click is then cancelled */
+.info:active:hover,
+.pin:active:hover {
+    transform: scale(0.94);
+}
+
+/* Shows the layer's state after the click: pinned */
+.pin:active:hover {
+    color: var(--colors-blue600);
 }
 
 /* Shows where a layer lands after unpinning it */
@@ -119,8 +125,8 @@
         transition: none;
     }
 
-    .info:active,
-    .pin:active {
+    .info:active:hover,
+    .pin:active:hover {
         transform: none;
     }
 }

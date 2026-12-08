@@ -96,7 +96,7 @@
     background-color: var(--colors-white);
     color: var(--colors-grey700);
     cursor: pointer;
-    transition: transform 100ms ease-out;
+    transition: transform 100ms ease-out, color 100ms ease-out;
 }
 
 .action:hover,
@@ -105,13 +105,19 @@
     color: var(--colors-grey900);
 }
 
-.action:active {
-    transform: scale(0.88);
+/* Reversed when the pointer leaves, as the click is then cancelled */
+.action:active:hover {
+    transform: scale(0.94);
 }
 
 .pinned,
 .pinned:hover {
     color: var(--colors-blue600);
+}
+
+/* Shows the layer's state after the click: unpinned */
+.pinned:active:hover {
+    color: var(--colors-grey700);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -123,7 +129,7 @@
         transition: none;
     }
 
-    .action:active {
+    .action:active:hover {
         transform: none;
     }
 }

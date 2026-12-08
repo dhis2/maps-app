@@ -1,0 +1,22 @@
+.filled,
+.isFilled .outlined {
+    display: none;
+}
+
+.isFilled .filled {
+    display: inline;
+}
+
+/* While its button is pressed, the icon shows the state after the click */
+button:active:hover > .icon .filled {
+    display: inline;
+}
+
+button:active:hover > .icon .outlined,
+button:active:hover > .isFilled .filled {
+    display: none;
+}
+
+button:active:hover > .isFilled .outlined {
+    display: inline;
+}
