@@ -1,5 +1,10 @@
+import { poleOfInaccessibility } from '../../components/map/MapApi.js'
 import { DURATION_DEFAULT, PADDING_DEFAULT } from '../../constants/layers.js'
-import { fitFeatures, getFeaturesBounds } from '../fit.js'
+import { fitFeatures, getFeaturesBounds, getPopupPosition } from '../fit.js'
+
+jest.mock('../../components/map/MapApi.js', () => ({
+    poleOfInaccessibility: jest.fn(() => [-11.5, 8.5]),
+}))
 
 const point = (coordinates) => ({
     type: 'Feature',
@@ -51,12 +56,12 @@ describe('getFeaturesBounds', () => {
 })
 
 describe('fitFeatures', () => {
-    const createMap = (bearing = 0) => ({
+    const createMap = ({ bearing = 0, zoom = 6 } = {}) => ({
         fitBounds: jest.fn(),
-        getMapGL: () => ({ getBearing: () => bearing }),
+        getMapGL: () => ({ getBearing: () => bearing, getZoom: () => zoom }),
     })
 
-    test('fits one feature, at most to zoom level 17', () => {
+    test('fits one feature, at most to zoom level 15 so its surroundings stay in view', () => {
         const map = createMap()
         fitFeatures(map, [point([-11, 8])])
         expect(map.fitBounds).toHaveBeenCalledWith(
@@ -68,14 +73,23 @@ describe('fitFeatures', () => {
                 padding: PADDING_DEFAULT,
                 duration: DURATION_DEFAULT,
                 essential: true,
-                maxZoom: 17,
+                maxZoom: 15,
                 bearing: 0,
             }
         )
     })
 
+    test('a map already closer than zoom level 15 keeps its zoom for a small feature', () => {
+        const map = createMap({ zoom: 16.5 })
+        fitFeatures(map, [point([-11, 8])])
+        expect(map.fitBounds).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({ maxZoom: 16.5 })
+        )
+    })
+
     test('keeps the rotation of a rotated map', () => {
-        const map = createMap(30)
+        const map = createMap({ bearing: 30 })
         fitFeatures(map, [point([-11, 8])])
         expect(map.fitBounds).toHaveBeenCalledWith(
             expect.anything(),
@@ -95,7 +109,7 @@ describe('fitFeatures', () => {
                 [-12, 7.5],
                 [-10.5, 9],
             ],
-            expect.objectContaining({ maxZoom: 17 })
+            expect.objectContaining({ maxZoom: 15 })
         )
     })
 
@@ -127,5 +141,64 @@ describe('fitFeatures', () => {
         const map = createMap()
         fitFeatures(map, features)
         expect(map.fitBounds).not.toHaveBeenCalled()
+    })
+})
+
+describe('getPopupPosition', () => {
+    test.each([
+        ['a point', { type: 'Point', coordinates: [-11, 8] }],
+        [
+            'a polygon',
+            {
+                type: 'Polygon',
+                coordinates: [
+                    [
+                        [-12, 8],
+                        [-11, 8],
+                        [-11, 9],
+                        [-12, 8],
+                    ],
+                ],
+            },
+        ],
+        [
+            'a multipolygon',
+            {
+                type: 'MultiPolygon',
+                coordinates: [
+                    [
+                        [
+                            [-12, 8],
+                            [-11, 8],
+                            [-11, 9],
+                            [-12, 8],
+                        ],
+                    ],
+                ],
+            },
+        ],
+    ])('places the popup of %s where the map labels it', (_, geometry) => {
+        expect(getPopupPosition(geometry)).toEqual([-11.5, 8.5])
+        expect(poleOfInaccessibility).toHaveBeenLastCalledWith(geometry)
+    })
+
+    test.each([
+        [
+            'a line, which has no label position',
+            {
+                type: 'LineString',
+                coordinates: [
+                    [-12, 8],
+                    [-11, 9],
+                ],
+            },
+        ],
+        [
+            'a geometry without coordinates',
+            { type: 'Polygon', coordinates: [] },
+        ],
+        ['no geometry', null],
+    ])('has no position for %s', (_, geometry) => {
+        expect(getPopupPosition(geometry)).toBe(null)
     })
 })

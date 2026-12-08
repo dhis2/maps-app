@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types'
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { MAP_EVENT_FEATURE_FIT } from '../../constants/dataTable.js'
 import useKeyDown from '../../hooks/useKeyDown.js'
 import ShowInDataTableButton from '../datatable/ShowInDataTableButton.jsx'
 import OrgUnitButton from '../orgunits/OrgUnitButton.jsx'
@@ -19,14 +20,34 @@ const Popup = (props, context) => {
     } = props
     const { map, isPlugin } = context
     const container = useMemo(() => document.createElement('div'), [])
+    // Where "Zoom to feature" moved the popup, until a click opens it elsewhere
+    const [moved, setMoved] = useState(null)
+    const position = moved?.from === coordinates ? moved.to : coordinates
 
     useKeyDown('Escape', () => map.closePopup())
 
     // Create and open popup on map
     useEffect(() => {
         container.className = className
-        map.openPopup(container, coordinates, onClose)
-    }, [map, container, className, coordinates, onClose])
+        map.openPopup(container, position, onClose)
+    }, [map, container, className, position, onClose])
+
+    // The clicked spot can lie far from a small feature once the map zooms in to it
+    useEffect(() => {
+        if (!featureId) {
+            return
+        }
+        const onFeatureFit = (event) => {
+            if (
+                event.layerId === dataTableLayerId &&
+                event.featureId === featureId
+            ) {
+                setMoved({ from: coordinates, to: event.coordinates })
+            }
+        }
+        map.on(MAP_EVENT_FEATURE_FIT, onFeatureFit)
+        return () => map.off(MAP_EVENT_FEATURE_FIT, onFeatureFit)
+    }, [map, dataTableLayerId, featureId, coordinates])
 
     // Close popup if component is unmounted
     useEffect(() => {
