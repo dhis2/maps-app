@@ -83,7 +83,14 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                                     dense
                                     clearable
                                     prefixIcon={<IconSearch16 />}
-                                    placeholder={i18n.t('Search layers')}
+                                    placeholder={i18n.t(
+                                        'Search {{count}} layer',
+                                        {
+                                            count: listedLayerSources.length,
+                                            defaultValue_plural:
+                                                'Search {{count}} layers',
+                                        }
+                                    )}
                                     value={search}
                                     onChange={({ value }) => setSearch(value)}
                                     dataTest="addlayersearch"
