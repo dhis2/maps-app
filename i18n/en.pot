@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-07T14:34:53.403Z\n"
-"PO-Revision-Date: 2026-12-07T14:34:53.403Z\n"
+"POT-Creation-Date: 2026-12-07T14:36:28.775Z\n"
+"PO-Revision-Date: 2026-12-07T14:36:28.775Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -188,11 +188,26 @@ msgstr "Cancel"
 msgid "Update columns"
 msgstr "Update columns"
 
+msgid "Actions"
+msgstr "Actions"
+
 msgid "Edit layer"
 msgstr "Edit layer"
 
 msgid "Something went wrong"
 msgstr "Something went wrong"
+
+msgid "View profile"
+msgstr "View profile"
+
+msgid "No profile for this feature"
+msgstr "No profile for this feature"
+
+msgid "Zoom to feature"
+msgstr "Zoom to feature"
+
+msgid "Not on the map"
+msgstr "Not on the map"
 
 msgid "Show in data table"
 msgstr "Show in data table"
@@ -969,9 +984,6 @@ msgstr "Drill up one level"
 
 msgid "Drill down one level"
 msgstr "Drill down one level"
-
-msgid "View profile"
-msgstr "View profile"
 
 msgid "Show longitude/latitude"
 msgstr "Show longitude/latitude"

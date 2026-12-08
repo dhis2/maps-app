@@ -26,6 +26,7 @@ import {
     getNextSorting,
     getPanelHeights,
     getRowId,
+    isHighlightedRow,
     hasActiveDataTableFilters,
     isDataTableOpen,
     isFilterable,
@@ -49,6 +50,32 @@ describe('shouldClearFeatureHighlight', () => {
         expect(
             shouldClearFeatureHighlight({ relatedTarget: { tagName: 'DIV' } })
         ).toBe(true)
+    })
+})
+
+describe('isHighlightedRow', () => {
+    const feature = { id: 'ou1', layerId: 'layer1' }
+
+    test("is the highlighted feature's row in its own layer's table", () => {
+        expect(
+            isHighlightedRow({ feature, rowId: 'ou1', layerId: 'layer1' })
+        ).toBe(true)
+    })
+
+    test.each([
+        ['another row', { feature, rowId: 'ou2', layerId: 'layer1' }],
+        ['another layer', { feature, rowId: 'ou1', layerId: 'layer2' }],
+        ['no highlight', { feature: null, rowId: 'ou1', layerId: 'layer1' }],
+        [
+            'a row without id',
+            {
+                feature: { layerId: 'layer1' },
+                rowId: undefined,
+                layerId: 'layer1',
+            },
+        ],
+    ])('is not %s', (_, args) => {
+        expect(isHighlightedRow(args)).toBe(false)
     })
 })
 

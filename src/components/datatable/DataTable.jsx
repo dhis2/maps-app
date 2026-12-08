@@ -1,10 +1,13 @@
 import i18n from '@dhis2/d2-i18n'
 import {
     DataTableRow,
+    DataTableCell,
+    DataTableColumnHeader,
     ComponentCover,
     CenteredContent,
     CircularLoader,
 } from '@dhis2/ui'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React, { useCallback, useMemo, useEffect, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
@@ -21,6 +24,7 @@ import {
     getRowId,
     hasActiveDataTableFilters,
     isFilterable,
+    isHighlightedRow,
     shouldClearFeatureHighlight,
 } from '../../util/dataTable.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
@@ -28,13 +32,16 @@ import RowCells from './cells/RowCells.jsx'
 import ColumnHeader from './ColumnHeader.jsx'
 import ActiveFiltersBar from './filters/ActiveFiltersBar.jsx'
 import FilterButton from './filters/FilterButton.jsx'
+import RowActions from './RowActions.jsx'
 import styles from './styles/DataTable.module.css'
 import TableMessage from './TableMessage.jsx'
 import TableComponents from './TableVirtuosoComponents.jsx'
 import { useColumnWidths } from './useColumnWidths.js'
+import { useRowActions } from './useRowActions.js'
 import { useTableData } from './useTableData.js'
 
 const TABLE_STYLE = { height: '100%', width: '100%' }
+const ACTIONS_WIDTH = 64
 const DEFAULT_SORTING = { sortField: 'name', sortDirection: SORT_ASCENDING }
 const VIEWPORT_OVERSCAN = { top: 400, bottom: 400 }
 
@@ -181,7 +188,12 @@ const Table = ({
         availableWidth,
         headers: visibleHeaders,
         error,
+        fixedLastWidth: ACTIONS_WIDTH,
     })
+    const { canZoomTo, zoomTo, openProfile } = useRowActions(
+        layer,
+        keyAnalysisDigitGroupSeparator
+    )
 
     useEffect(() => {
         onCountChange?.(totalCount, filteredCount)
@@ -295,6 +307,12 @@ const Table = ({
                         />
                     )
                 })}
+                <DataTableColumnHeader
+                    className={styles.actionsHeader}
+                    width={`${ACTIONS_WIDTH}px`}
+                >
+                    <span className={styles.srOnly}>{i18n.t('Actions')}</span>
+                </DataTableColumnHeader>
             </DataTableRow>
         ),
         [
@@ -312,19 +330,50 @@ const Table = ({
     )
 
     const itemContent = useCallback(
-        (_, row) => (
-            <RowCells
-                row={row}
-                visibleHeaders={visibleHeaders}
-                hoveredFeature={feature}
-                layerId={layer.id}
-                rendererByDataKey={rendererByDataKey}
-                typeByDataKey={typeByDataKey}
-                keyAnalysisDigitGroupSeparator={keyAnalysisDigitGroupSeparator}
-                orgUnitIdToName={orgUnitIdToName}
-            />
-        ),
+        (_, row) => {
+            const rowId = getRowId(row)
+            return (
+                <>
+                    <RowCells
+                        row={row}
+                        visibleHeaders={visibleHeaders}
+                        hoveredFeature={feature}
+                        layerId={layer.id}
+                        rendererByDataKey={rendererByDataKey}
+                        typeByDataKey={typeByDataKey}
+                        keyAnalysisDigitGroupSeparator={
+                            keyAnalysisDigitGroupSeparator
+                        }
+                        orgUnitIdToName={orgUnitIdToName}
+                    />
+                    <DataTableCell
+                        staticStyle
+                        className={cx(styles.actionsCell, {
+                            [styles.highlighted]: isHighlightedRow({
+                                feature,
+                                rowId,
+                                layerId: layer.id,
+                            }),
+                        })}
+                    >
+                        <RowActions
+                            onOpenProfile={
+                                openProfile && (() => openProfile(rowId))
+                            }
+                            onZoomTo={
+                                canZoomTo(rowId)
+                                    ? () => zoomTo(rowId)
+                                    : undefined
+                            }
+                        />
+                    </DataTableCell>
+                </>
+            )
+        },
         [
+            canZoomTo,
+            zoomTo,
+            openProfile,
             visibleHeaders,
             feature,
             layer.id,
