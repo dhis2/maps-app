@@ -227,6 +227,7 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
 
 export const getLayerSourceKindLabel = (entry) =>
     ({
+        [KIND_BUILT_IN]: i18n.t('DHIS2 data'),
         [KIND_EARTH_ENGINE]: i18n.t('Earth Engine'),
         [KIND_EXTERNAL]: i18n.t('External layer'),
     }[getLayerSourceKind(entry)])

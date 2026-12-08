@@ -617,7 +617,8 @@ describe('getLayerSourceFacts', () => {
 })
 
 describe('getLayerSourceKindLabel', () => {
-    test('names where an Earth Engine or external layer comes from', () => {
+    test('names where a layer comes from', () => {
+        expect(getLayerSourceKindLabel(standardLayerSource)).toBe('DHIS2 data')
         expect(getLayerSourceKindLabel(buildingsLayerSource())).toBe(
             'Earth Engine'
         )
