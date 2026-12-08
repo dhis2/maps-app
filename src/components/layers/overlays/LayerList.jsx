@@ -26,10 +26,17 @@ const SortableLayer = ({ id, ...layerProps }) => {
         attributes,
         listeners,
         setNodeRef,
+        setActivatorNodeRef,
         transform,
         transition,
         isDragging,
     } = useSortable({ id })
+
+    // Keys pressed on the tile's buttons then press the button, not move the tile
+    const setRef = (node) => {
+        setNodeRef(node)
+        setActivatorNodeRef(node)
+    }
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -40,7 +47,7 @@ const SortableLayer = ({ id, ...layerProps }) => {
 
     return (
         <div
-            ref={setNodeRef}
+            ref={setRef}
             style={style}
             className={styles.sortable}
             {...attributes}

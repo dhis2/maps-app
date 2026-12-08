@@ -301,6 +301,15 @@ describe('Manage Layer Sources', () => {
             'facilities',
         ])
 
+        // Enter on a tile's button presses it rather than picking up the tile
+        tiles()
+            .find('[data-test="addlayeritem-facilities"]')
+            .find('[data-test="addlayersource-unpin"]')
+            .focus()
+        cy.realPress('Enter')
+        cy.wait('@updatePins')
+        rows().find('[data-test="addlayeritem-facilities"]').should('exist')
+
         resetPins()
     })
 
