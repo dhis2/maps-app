@@ -285,3 +285,54 @@ describe('DHIS2-21453 pin order', () => {
         shoot('3882-after-dropped', popover())
     })
 })
+
+describe('DHIS2-21453 Add layer button', () => {
+    const button = () => cy.getByDataTest('add-layer-button')
+    const buttonAndTiles = () =>
+        cy.get('[data-test="add-layer-button"], [data-test="addlayerlist"]')
+
+    beforeEach(() => {
+        // Default tiles, without touching the pins the test user saved
+        cy.intercept(
+            'GET',
+            '**/userDataStore/DHIS2_MAPS_APP_CORE/PINNED_LAYER_SOURCES',
+            { statusCode: 404, body: {} }
+        )
+        cy.viewport(1280, 720)
+        cy.visit('/')
+        cy.reload()
+        cy.getByDataTest('basemaplistitem', EXTENDED_TIMEOUT).should(
+            'be.visible'
+        )
+        cy.wait(1000)
+    })
+
+    it('3883: open popover and keyboard focus', () => {
+        // A real click, so the open state shows without the keyboard focus outline
+        button().realClick()
+        popover()
+            .find('[data-test="addlayeritem-thematic"]', EXTENDED_TIMEOUT)
+            .should('be.visible')
+        button().realHover()
+        cy.wait(1000)
+        mark(button())
+        shoot(`button-${side}-open`, buttonAndTiles())
+
+        if (side === 'after') {
+            button().should('have.attr', 'aria-expanded', 'true')
+            cy.realPress('Escape')
+            popover().should('not.exist')
+            button().should('have.attr', 'aria-expanded', 'false')
+            cy.realPress(['Shift', 'Tab'])
+            cy.realPress('Tab')
+            button().should('have.focus')
+            mark(button())
+            shoot('button-after-focus', button(), 40)
+            cy.realPress('Enter')
+            popover().should('be.visible')
+            button()
+                .should('have.attr', 'aria-expanded', 'true')
+                .and('have.focus')
+        }
+    })
+})
