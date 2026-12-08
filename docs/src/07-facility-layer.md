@@ -6,8 +6,8 @@ shown - polygon org units such as districts or regions are not displayed.
 ![](../resources/images/maps_facility_layer.png)
 
 Facility layers are represented by layer cards in the layer panel. The middle of the card shows a
-legend indicating the group set representation. The more actions (three dots) button includes
-options to show or hide the data table and to download the data in GeoJSON format.
+legend indicating the group set representation. The table button shows or hides the data table, and
+the more actions (three dots) button includes an option to download the data in GeoJSON format.
 
 ### Create a facility layer
 
@@ -69,18 +69,13 @@ Click **Add layer**.
 
 ### Filter values in a facility layer
 
-Facility layers have a **Show/hide data table** option that can be toggled on or off from the
-facility layer card.
+Facility layers have a data table: click the table button on the layer card to show it.
 
 ![](../resources/images/maps_facility_layer_data_table.png)
 
-The data table displays the data associated with the facility layer. Click the arrow buttons in a
-column header to sort by that column. Type in the filter fields below each column header to filter
-the displayed rows. The name filter field is an effective way to search for individual facilities.
-
-> **Note**
->
-> Data table filters are temporary and are not saved with the map.
+The data table lists the facilities of the layer, with their group and icon when the layer is styled
+by a group set. See [Data table](#using_maps_data_table) to sort and filter the rows and to choose
+the columns.
 
 ### Open org unit profile
 
@@ -90,7 +85,7 @@ You can open the [org unit profile](#using_maps_org_unit_profile) in three ways:
 
 2. Right-click one of the org units on the map, and select **View profile** from the menu.
 
-3. Click an org unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an org unit row.
 
 ### Remove a facility layer
 

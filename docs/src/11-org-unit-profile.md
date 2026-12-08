@@ -11,7 +11,7 @@ You can open the org unit profile in three ways:
 
 2. Right-click one of the org units on the map, and select **View profile** from the menu.
 
-3. Click an org unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an org unit row.
 
 The profile will show on the right side of the map. The profile content is set by the system
 administrator.
