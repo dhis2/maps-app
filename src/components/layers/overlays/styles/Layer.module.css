@@ -11,8 +11,20 @@
     background-color: transparent;
     border-radius: 3px;
 }
-.container:hover {
+.container:hover,
+.container.infoOpen {
     background-color: var(--colors-grey100);
+}
+
+/* Shows where a layer lands after pinning or unpinning it */
+.highlighted {
+    animation: landed 1.2s ease-out;
+}
+
+@keyframes landed {
+    from {
+        background-color: var(--colors-blue100);
+    }
 }
 
 .image {
@@ -45,6 +57,7 @@
 
 .name {
     font-size: 14px;
+    font-weight: 500;
     color: var(--colors-grey800);
     padding-bottom: var(--spacers-dp4);
     white-space: nowrap;
@@ -59,11 +72,23 @@
     transform: translate(0px, -26px);
 }
 
-.unpin {
+.actions {
     position: absolute;
     top: var(--spacers-dp8);
     right: var(--spacers-dp8);
     z-index: 1;
+    display: flex;
+    gap: var(--spacers-dp4);
+    opacity: 0;
+}
+
+.container:hover .actions,
+.container.infoOpen .actions,
+.actions:focus-within {
+    opacity: 1;
+}
+
+.action {
     display: flex;
     padding: 3px;
     border: 1px solid var(--colors-grey400);
@@ -71,15 +96,36 @@
     background-color: var(--colors-white);
     color: var(--colors-grey700);
     cursor: pointer;
-    opacity: 0;
+    transition: transform 100ms ease-out;
 }
 
-.container:hover .unpin,
-.unpin:focus-visible {
-    opacity: 1;
-}
-
-.unpin:hover {
+.action:hover {
     border-color: var(--colors-grey600);
     color: var(--colors-grey900);
+}
+
+.action:active {
+    transform: scale(0.88);
+}
+
+.pinned {
+    color: var(--colors-blue600);
+}
+
+.pinned:hover {
+    color: var(--colors-blue800);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .highlighted {
+        animation: none;
+    }
+
+    .action {
+        transition: none;
+    }
+
+    .action:active {
+        transform: none;
+    }
 }

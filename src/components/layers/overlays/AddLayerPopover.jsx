@@ -29,6 +29,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const { pinnedIds, togglePin, movePin } = usePinnedLayerSources()
     const [search, setSearch] = useState('')
     const [info, setInfo] = useState(null)
+    const [toggledId, setToggledId] = useState(null)
     const catalogRef = useRef(null)
 
     const { pinned, unpinned } = splitPinnedLayerSources(
@@ -40,8 +41,10 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     )
 
     const onTogglePin = (layer) => {
+        const id = getLayerSourceId(layer)
         setInfo(null)
-        togglePin(getLayerSourceId(layer))
+        setToggledId(id)
+        togglePin(id)
     }
 
     useKeyDown('Escape', (event) => {
@@ -67,9 +70,16 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         setInfo({ id, layer, top: row.top - catalog.top })
     }
 
+    // The Manage dialog may disable the layer shown in the details
+    const onManageClick = () => {
+        setInfo(null)
+        onManaging()
+    }
+
     const onSearchChange = ({ value }) => {
         setSearch(value)
         setInfo(null)
+        setToggledId(null)
     }
 
     const onLayerSelect = (layer) => {
@@ -109,8 +119,11 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                     {pinned.length > 0 && (
                         <LayerList
                             layers={pinned}
+                            highlightedLayerId={toggledId}
+                            infoLayerId={info?.id}
                             onLayerSelect={onLayerSelect}
                             onReorder={movePin}
+                            onShowInfo={onShowInfo}
                             onUnpin={onTogglePin}
                         />
                     )}
@@ -121,18 +134,26 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                                     dense
                                     clearable
                                     prefixIcon={<IconSearch16 />}
-                                    placeholder={i18n.t('Search layers')}
+                                    placeholder={i18n.t(
+                                        'Search {{count}} layer',
+                                        {
+                                            count: unpinned.length,
+                                            defaultValue_plural:
+                                                'Search {{count}} layers',
+                                        }
+                                    )}
                                     value={search}
                                     onChange={onSearchChange}
                                     dataTest="addlayersearch"
                                 />
                             </div>
                         )}
-                        <ManageLayerSourcesButton onClick={onManaging} />
+                        <ManageLayerSourcesButton onClick={onManageClick} />
                     </div>
                     {unpinned.length > 0 && (
                         <LayerSourceList
                             layers={matchingLayerSources}
+                            highlightedLayerId={toggledId}
                             infoLayerId={info?.id}
                             onLayerSelect={onLayerSelect}
                             onPin={onTogglePin}

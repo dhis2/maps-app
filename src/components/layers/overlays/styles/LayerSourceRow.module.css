@@ -91,3 +91,36 @@
     background-color: var(--colors-white);
     color: var(--colors-grey900);
 }
+
+.pin {
+    transition: transform 100ms ease-out;
+}
+
+.pin:active {
+    transform: scale(0.88);
+}
+
+/* Shows where a layer lands after unpinning it */
+.highlighted {
+    animation: landed 1.2s ease-out;
+}
+
+@keyframes landed {
+    from {
+        background-color: var(--colors-blue100);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .highlighted {
+        animation: none;
+    }
+
+    .pin {
+        transition: none;
+    }
+
+    .pin:active {
+        transform: none;
+    }
+}

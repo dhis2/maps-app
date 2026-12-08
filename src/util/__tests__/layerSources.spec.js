@@ -20,6 +20,7 @@ import {
     matchesLayerSourceFilter,
     getLayerSourceDataTest,
     getLayerSourceFacts,
+    getLayerSourceKindLabel,
     getGroupedLayerNames,
     getLayerSourceLink,
     DEFAULT_PINNED_LAYER_SOURCE_IDS,
@@ -550,14 +551,81 @@ describe('getLayerSourceFacts', () => {
         ).not.toContain('Unit')
     })
 
-    test('lists no facts for a group, whose layers differ, or for other layer sources', () => {
+    test('lists the service of an external layer and the text of its attribution, linked to its first web link', () => {
+        const withAttribution = (attribution) => ({
+            ...externalLayerSource,
+            config: { ...externalLayerSource.config, attribution },
+        })
+
+        expect(
+            getLayerSourceFacts(
+                withAttribution(
+                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://carto.com/attributions">CARTO</a>'
+                )
+            )
+        ).toEqual([
+            { label: 'Service', value: 'XYZ' },
+            {
+                label: 'Source',
+                value: '© OpenStreetMap, CARTO',
+                url: 'https://www.openstreetmap.org/copyright',
+            },
+        ])
+        expect(
+            getLayerSourceFacts(
+                withAttribution(
+                    '<a href="javascript:alert(1)">Flood data</a><img src=x onerror=alert(1)>'
+                )
+            )[1]
+        ).toEqual({ label: 'Source', value: 'Flood data', url: undefined })
+    })
+
+    test('gives the host of an external layer as its source when it has no attribution', () => {
+        const wms = {
+            ...externalLayerSource,
+            config: {
+                type: 'wmsLayer',
+                url: 'https://ows.globalfloods.eu/glofas-ows/ows.py',
+            },
+        }
+
+        expect(getLayerSourceFacts(wms)).toEqual([
+            { label: 'Service', value: 'WMS' },
+            { label: 'Source', value: 'ows.globalfloods.eu', url: undefined },
+        ])
+    })
+
+    test('tells TMS from XYZ tiles, which share a layer type', () => {
+        const tms = {
+            ...externalLayerSource,
+            config: { type: 'tileLayer', tms: true },
+        }
+
+        expect(getLayerSourceFacts(tms)).toEqual([
+            { label: 'Service', value: 'TMS' },
+        ])
+    })
+
+    test('lists no facts for a group, whose layers differ, or for a layer type', () => {
         const group = groupLayerSources([
             precipitationMonthlyCHIRPSLayerSource(),
             precipitationMonthlyERA5LayerSource(),
         ])[0]
 
         expect(getLayerSourceFacts(group)).toEqual([])
-        expect(getLayerSourceFacts(externalLayerSource)).toEqual([])
+        expect(getLayerSourceFacts(standardLayerSource)).toEqual([])
+    })
+})
+
+describe('getLayerSourceKindLabel', () => {
+    test('names where a layer comes from', () => {
+        expect(getLayerSourceKindLabel(standardLayerSource)).toBe('DHIS2 data')
+        expect(getLayerSourceKindLabel(buildingsLayerSource())).toBe(
+            'Earth Engine'
+        )
+        expect(getLayerSourceKindLabel(externalLayerSource)).toBe(
+            'External layer'
+        )
     })
 })
 

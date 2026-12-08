@@ -2,7 +2,7 @@ import i18n from '@dhis2/d2-i18n'
 import { IconInfo16 } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import {
     getLayerSourceDataTest,
     getLayerSourceDescription,
@@ -11,13 +11,31 @@ import {
 import PinIcon from './PinIcon.jsx'
 import styles from './styles/LayerSourceRow.module.css'
 
-const LayerSourceRow = ({ layer, isInfoOpen, onClick, onPin, onShowInfo }) => {
+const LayerSourceRow = ({
+    layer,
+    isHighlighted,
+    isInfoOpen,
+    onClick,
+    onPin,
+    onShowInfo,
+}) => {
     const label = getLayerSourceLabel(layer)
     const description = getLayerSourceDescription(layer)
+    const ref = useRef(null)
+
+    useEffect(() => {
+        if (isHighlighted) {
+            ref.current.scrollIntoView({ block: 'nearest' })
+        }
+    }, [isHighlighted])
 
     return (
         <div
-            className={cx(styles.row, { [styles.infoOpen]: isInfoOpen })}
+            ref={ref}
+            className={cx(styles.row, {
+                [styles.highlighted]: isHighlighted,
+                [styles.infoOpen]: isInfoOpen,
+            })}
             data-test={getLayerSourceDataTest(label)}
         >
             <button
@@ -68,6 +86,7 @@ LayerSourceRow.propTypes = {
     onClick: PropTypes.func.isRequired,
     onPin: PropTypes.func.isRequired,
     onShowInfo: PropTypes.func.isRequired,
+    isHighlighted: PropTypes.bool,
 }
 
 export default LayerSourceRow

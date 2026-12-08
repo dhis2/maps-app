@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-07T16:07:11.688Z\n"
-"PO-Revision-Date: 2026-12-07T16:07:11.689Z\n"
+"POT-Creation-Date: 2026-12-08T10:46:46.023Z\n"
+"PO-Revision-Date: 2026-12-08T10:46:46.024Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -678,14 +678,19 @@ msgstr "Use human-readable keys"
 msgid "Data download failed."
 msgstr "Data download failed."
 
-msgid "Search layers"
-msgstr "Search layers"
-
-msgid "Unpin {{name}}"
-msgstr "Unpin {{name}}"
+msgid "Search {{count}} layer"
+msgid_plural "Search {{count}} layer"
+msgstr[0] "Search {{count}} layer"
+msgstr[1] "Search {{count}} layers"
 
 msgid "External layer"
 msgstr "External layer"
+
+msgid "About {{name}}"
+msgstr "About {{name}}"
+
+msgid "Unpin {{name}}"
+msgstr "Unpin {{name}}"
 
 msgid "More information"
 msgstr "More information"
@@ -695,9 +700,6 @@ msgstr "Includes"
 
 msgid "No layers match the search"
 msgstr "No layers match the search"
-
-msgid "About {{name}}"
-msgstr "About {{name}}"
 
 msgid "Pin {{name}}"
 msgstr "Pin {{name}}"
@@ -2027,6 +2029,15 @@ msgstr "The borders and locations of your organisation units."
 
 msgid "Useful when offline, without access to background maps."
 msgstr "Useful when offline, without access to background maps."
+
+msgid "DHIS2 data"
+msgstr "DHIS2 data"
+
+msgid "Vector style"
+msgstr "Vector style"
+
+msgid "Service"
+msgstr "Service"
 
 msgid "Facility"
 msgstr "Facility"

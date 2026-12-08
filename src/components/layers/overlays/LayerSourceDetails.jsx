@@ -6,6 +6,7 @@ import {
     getGroupedLayerNames,
     getLayerSourceDescription,
     getLayerSourceFacts,
+    getLayerSourceKindLabel,
     getLayerSourceLabel,
     getLayerSourceLink,
 } from '../../../util/layerSources.js'
@@ -26,6 +27,7 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
         }
     }, [top])
 
+    const kind = getLayerSourceKindLabel(layer)
     const description = getLayerSourceDescription(layer)
     const link = getLayerSourceLink(layer)
     const facts = getLayerSourceFacts(layer)
@@ -50,6 +52,7 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
                 <img src={layer.img} className={styles.image} alt="" />
             )}
             <div className={styles.name}>{getLayerSourceLabel(layer)}</div>
+            {kind && <div className={styles.kind}>{kind}</div>}
             {description && <p className={styles.description}>{description}</p>}
             {link && (
                 <a href={link} target="_blank" rel="noreferrer">
