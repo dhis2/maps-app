@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-02T09:33:58.084Z\n"
-"PO-Revision-Date: 2026-12-02T09:33:58.084Z\n"
+"POT-Creation-Date: 2026-12-04T22:55:27.203Z\n"
+"PO-Revision-Date: 2026-12-04T22:55:27.203Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -281,11 +281,47 @@ msgstr "Filter by {{column}}"
 msgid "Filter by"
 msgstr "Filter by"
 
+msgid "+ Add a condition"
+msgstr "+ Add a condition"
+
+msgid "+ Pick values"
+msgstr "+ Pick values"
+
+msgid "{{kept}} of {{total}} rows"
+msgstr "{{kept}} of {{total}} rows"
+
 msgid "Clear"
 msgstr "Clear"
 
 msgid "Apply"
 msgstr "Apply"
+
+msgid "{{total}} value"
+msgid_plural "{{total}} value"
+msgstr[0] "{{total}} value"
+msgstr[1] "{{total}} values"
+
+msgid "{{shown}} of {{total}} value"
+msgid_plural "{{shown}} of {{total}} value"
+msgstr[0] "{{shown}} of {{total}} value"
+msgstr[1] "{{shown}} of {{total}} values"
+
+msgid "Select all"
+msgstr "Select all"
+
+msgid "Deselect all"
+msgstr "Deselect all"
+
+msgid "No value matches"
+msgstr "No value matches"
+
+msgid "Set a condition to reach the other values."
+msgstr "Set a condition to reach the other values."
+
+msgid "{{count}} value hidden by other filters"
+msgid_plural "{{count}} value hidden by other filters"
+msgstr[0] "{{count}} value hidden by other filters"
+msgstr[1] "{{count}} values hidden by other filters"
 
 msgid "Does not contain"
 msgstr "Does not contain"
@@ -316,6 +352,9 @@ msgstr "Less than (<)"
 
 msgid "Less than or equal to (≤)"
 msgstr "Less than or equal to (≤)"
+
+msgid "Find in list"
+msgstr "Find in list"
 
 msgid "No data to show"
 msgstr "No data to show"
