@@ -53,6 +53,12 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         setInfo({ id, layer, top: row.top - catalog.top })
     }
 
+    // The Manage dialog may disable the layer shown in the details
+    const onManageClick = () => {
+        setInfo(null)
+        onManaging()
+    }
+
     const onSearchChange = ({ value }) => {
         setSearch(value)
         setInfo(null)
@@ -117,7 +123,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                                 />
                             </div>
                         )}
-                        <ManageLayerSourcesButton onClick={onManaging} />
+                        <ManageLayerSourcesButton onClick={onManageClick} />
                     </div>
                     {listedLayerSources.length > 0 && (
                         <LayerSourceList
