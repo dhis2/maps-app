@@ -1088,4 +1088,110 @@ describe('eventLoader - data table columns', () => {
         expect(result.headers).toEqual(response.headers)
         expect(result.data[0].properties[AGE]).toBe(12)
     })
+
+    test('also turns number values into numbers for events without coordinates', async () => {
+        const { args } = makeArgs({ loadExtended: true })
+        args.config.countFeaturesWithoutCoordinates = true
+        args.analyticsEngine.events.getQuery.mockResolvedValue({
+            ...response,
+            rows: [['ev2', '', 'ou1', '7']],
+        })
+
+        const result = await eventLoader(args)
+
+        expect(result.dataWithoutCoords[0].properties[AGE]).toBe(7)
+    })
+
+    describe('when the data table opens on a loaded layer', () => {
+        const loadedLayer = (headers) => ({
+            isLoaded: true,
+            isExtended: false,
+            headers,
+            data: [
+                {
+                    type: 'Feature',
+                    id: 'ev1',
+                    geometry: { type: 'Point', coordinates: [-11, 8] },
+                    properties: { ou: 'ou1' },
+                },
+            ],
+        })
+
+        test('requests only the columns it lacks and adds them to its events', async () => {
+            const { args, addDimension } = makeArgs({ loadExtended: true })
+            Object.assign(
+                args.config,
+                loadedLayer(response.headers.slice(0, 3))
+            )
+
+            const result = await eventLoader(args)
+
+            expect(requestedDimensions(addDimension)).toEqual([AGE])
+            expect(args.analyticsEngine.events.getCount).not.toHaveBeenCalled()
+            expect(result.data[0].properties).toEqual({ ou: 'ou1', [AGE]: 12 })
+            expect(result.headers.map((h) => h.name)).toEqual([
+                'psi',
+                'geometry',
+                'ou',
+                AGE,
+            ])
+            expect(result.isExtended).toBe(true)
+        })
+
+        test("keeps the layer's filters, so the same events come back", async () => {
+            const { args, addDimension } = makeArgs({ loadExtended: true })
+            Object.assign(
+                args.config,
+                loadedLayer(response.headers.slice(0, 3)),
+                { columns: [{ dimension: WEIGHT, filter: 'GT:5' }] }
+            )
+
+            await eventLoader(args)
+
+            expect(addDimension.mock.calls).toEqual([
+                [WEIGHT, 'GT:5'],
+                [AGE, undefined],
+            ])
+        })
+
+        test("leaves the layer's own events unchanged", async () => {
+            const { args } = makeArgs({ loadExtended: true })
+            Object.assign(
+                args.config,
+                loadedLayer(response.headers.slice(0, 3))
+            )
+            const events = args.config.data
+
+            await eventLoader(args)
+
+            expect(events[0].properties).toEqual({ ou: 'ou1' })
+        })
+
+        test('counts as loaded when its request fails, so the layer is not reloaded again and again', async () => {
+            const { args } = makeArgs({ loadExtended: true })
+            Object.assign(
+                args.config,
+                loadedLayer(response.headers.slice(0, 3))
+            )
+            args.analyticsEngine.events.getQuery.mockRejectedValue(
+                new Error('offline')
+            )
+
+            const result = await eventLoader(args)
+
+            expect(result.isExtended).toBe(true)
+            expect(result.alerts).toHaveLength(1)
+            expect(result.headers).toHaveLength(3)
+        })
+
+        test('makes no data request when it has every column', async () => {
+            const { args } = makeArgs({ loadExtended: true })
+            Object.assign(args.config, loadedLayer(response.headers))
+
+            const result = await eventLoader(args)
+
+            expect(args.analyticsEngine.events.getQuery).not.toHaveBeenCalled()
+            expect(result.isExtended).toBe(true)
+        })
+    })
 })
