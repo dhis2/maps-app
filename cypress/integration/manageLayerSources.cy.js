@@ -292,6 +292,19 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('layeredit').should('not.exist')
         cy.getByDataTest('addlayerpopover').should('be.visible')
 
+        // A tile dragged below the others stays within the tiles
+        tiles().then(($list) => {
+            const { scrollHeight } = $list[0]
+            sortable('events').realMouseDown({ position: 'center' })
+            sortable('events').realMouseMove(0, 40, { position: 'center' })
+            sortable('events').realMouseMove(0, 300, { position: 'center' })
+            tiles().should(($tiles) =>
+                expect($tiles[0].scrollHeight).to.equal(scrollHeight)
+            )
+            sortable('events').realMouseMove(0, 0, { position: 'center' })
+            sortable('events').realMouseUp({ position: 'center' })
+        })
+
         openPopover()
         tilesShouldBe([
             'events',

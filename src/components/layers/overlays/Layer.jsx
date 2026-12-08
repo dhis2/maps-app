@@ -11,6 +11,7 @@ const Layer = ({
     layer,
     isHighlighted,
     isInfoOpen,
+    isReordering,
     onClick,
     onShowInfo,
     onUnpin,
@@ -92,7 +93,7 @@ const Layer = ({
                     )}
                 </div>
             )}
-            {isTruncated ? (
+            {isTruncated && !isReordering ? (
                 <Tooltip
                     placement="bottom"
                     content={label}
@@ -114,6 +115,7 @@ Layer.propTypes = {
     onClick: PropTypes.func.isRequired,
     isHighlighted: PropTypes.bool,
     isInfoOpen: PropTypes.bool,
+    isReordering: PropTypes.bool,
     onShowInfo: PropTypes.func,
     onUnpin: PropTypes.func,
 }

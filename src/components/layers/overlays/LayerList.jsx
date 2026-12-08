@@ -7,6 +7,7 @@ import {
     useSensor,
     useSensors,
 } from '@dnd-kit/core'
+import { restrictToParentElement } from '@dnd-kit/modifiers'
 import {
     SortableContext,
     rectSortingStrategy,
@@ -15,7 +16,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useState } from 'react'
 import { THEMATIC_LAYER } from '../../../constants/layers.js'
 import { getLayerSourceId } from '../../../util/layerSources.js'
 import Layer from './Layer.jsx'
@@ -85,11 +86,14 @@ const LayerList = ({
         })
     )
 
+    const [isReordering, setIsReordering] = useState(false)
+
     const displayedLayers = isSplitView
         ? layers.filter((layer) => layer.layer === THEMATIC_LAYER)
         : layers
 
     const onDragEnd = ({ active, over }) => {
+        setIsReordering(false)
         if (over && active.id !== over.id) {
             onReorder(active.id, over.id)
         }
@@ -106,6 +110,7 @@ const LayerList = ({
                     layer={layer}
                     isHighlighted={ids[index] === highlightedLayerId}
                     isInfoOpen={ids[index] === infoLayerId}
+                    isReordering={isReordering}
                     onClick={onLayerSelect}
                     onShowInfo={onShowInfo}
                     onUnpin={onUnpin}
@@ -120,6 +125,10 @@ const LayerList = ({
                 <DndContext
                     sensors={sensors}
                     collisionDetection={closestCenter}
+                    // A tile dragged past the edges would make the list grow
+                    modifiers={[restrictToParentElement]}
+                    onDragStart={() => setIsReordering(true)}
+                    onDragCancel={() => setIsReordering(false)}
                     onDragEnd={onDragEnd}
                 >
                     <SortableContext items={ids} strategy={rectSortingStrategy}>
