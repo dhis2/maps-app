@@ -7,6 +7,8 @@ import { getLayerSourceDataTest } from '../../../util/layerSources.js'
 import PinIcon from './PinIcon.jsx'
 import styles from './styles/Layer.module.css'
 
+const stopPropagation = (event) => event.stopPropagation()
+
 const Layer = ({
     layer,
     isHighlighted,
@@ -69,7 +71,13 @@ const Layer = ({
             data-test={getLayerSourceDataTest(label)}
         >
             {(onShowInfo || onUnpin) && (
-                <div ref={actionsRef} className={styles.actions}>
+                <div
+                    ref={actionsRef}
+                    className={styles.actions}
+                    // A press on a button never starts moving the tile
+                    onMouseDown={stopPropagation}
+                    onTouchStart={stopPropagation}
+                >
                     {onShowInfo && (
                         <button
                             type="button"
