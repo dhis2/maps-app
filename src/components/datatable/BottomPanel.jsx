@@ -34,10 +34,7 @@ const BottomPanel = () => {
     )
     const mapViews = useSelector((state) => state.map.mapViews)
     const activeLayer = mapViews.find((l) => l.id === activeLayerId)
-    const tableLayers = useMemo(
-        () => getDataTableLayers(mapViews, activeLayerId),
-        [mapViews, activeLayerId]
-    )
+    const tableLayers = useMemo(() => getDataTableLayers(mapViews), [mapViews])
     const {
         systemSettings: { keyAnalysisDigitGroupSeparator },
     } = useCachedData()

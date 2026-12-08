@@ -17,20 +17,28 @@ import {
     RENDERER_ORG_UNIT_NAME,
     ORG_UNIT_ID_DATA_KEY,
 } from '../constants/dataTable.js'
-import { DATA_TABLE_LAYER_TYPES } from '../constants/layers.js'
+import {
+    DATA_TABLE_LAYER_TYPES,
+    EARTH_ENGINE_LAYER,
+    EVENT_LAYER,
+} from '../constants/layers.js'
+
+// A server-clustered event layer has a table, with a button to load its rows
+export const hasDataTableData = (layer) =>
+    (layer.layer === EVENT_LAYER && !!layer.serverCluster) ||
+    (!!layer.data &&
+        (layer.layer !== EARTH_ENGINE_LAYER ||
+            layer.aggregationType?.length > 0))
 
 export const isDataTableOpen = ({ activeLayerId, isPanelVisible }) =>
     isPanelVisible && !!activeLayerId
 
 export const getActiveDataTableLayerId = ({ activeLayerId }) => activeLayerId
 
-// The layers the table's layer dropdown lists: the table on screen stays listed while its layer reloads
-export const getDataTableLayers = (mapViews, activeLayerId) =>
-    mapViews.filter(
-        (layer) =>
-            DATA_TABLE_LAYER_TYPES.includes(layer.layer) &&
-            (layer.isLoaded || layer.id === activeLayerId)
-    )
+// Every layer of a type with a table, loaded or not: an empty, loading or failed
+// layer's table says why it has no rows
+export const getDataTableLayers = (mapViews) =>
+    mapViews.filter((layer) => DATA_TABLE_LAYER_TYPES.includes(layer.layer))
 
 export const isFilterable = (type) => !!type
 

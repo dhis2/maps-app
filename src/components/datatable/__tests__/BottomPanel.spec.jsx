@@ -40,6 +40,7 @@ const layer = (id, name) => ({
     name,
     layer: 'thematic',
     isLoaded: true,
+    data: [],
 })
 
 const renderBottomPanel = ({
