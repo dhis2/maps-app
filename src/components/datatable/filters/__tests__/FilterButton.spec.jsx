@@ -293,6 +293,33 @@ describe('FilterButton value list', () => {
         ).toBeInTheDocument()
     })
 
+    test('choosing "Find in list" opens the list it searches, which stays open on another condition', async () => {
+        await renderButton()
+        const chooseCondition = async (label) => {
+            fireEvent.click(
+                within(
+                    screen.getByTestId('data-table-filter-operator')
+                ).getByTestId('dhis2-uicore-select-input')
+            )
+            const options = await screen.findAllByTestId(
+                'dhis2-uicore-singleselectoption'
+            )
+            fireEvent.click(
+                options.find((option) => option.textContent === label)
+            )
+        }
+
+        await chooseCondition('Find in list')
+        expect(
+            screen.getByTestId('data-table-filter-values-list')
+        ).toBeInTheDocument()
+
+        await chooseCondition('Contains')
+        expect(
+            screen.getByTestId('data-table-filter-values-list')
+        ).toBeInTheDocument()
+    })
+
     test('counts the values the list shows out of the column’s values, "No value" not being one', async () => {
         await renderButton(undefined, { header: OU_HEADER, ...FEW_VALUES })
         const count = () =>
