@@ -866,6 +866,18 @@ describe('FilterButton popover', () => {
 describe('FilterButton tooltip', () => {
     afterEach(() => jest.useRealTimers())
 
+    test('names a column with slashes and ampersands as it is, not as HTML entities', async () => {
+        const name = 'Malaria/RDT & ANC'
+        await renderButton(undefined, { header: { ...ID_HEADER, name } })
+
+        expect(
+            screen.getByRole('button', { name: `Filter by ${name}` })
+        ).toBeInTheDocument()
+        expect(
+            screen.getByRole('form', { name: `Filter by ${name}` })
+        ).toBeInTheDocument()
+    })
+
     test('hides its tooltip while the popover is open, so it never covers the popover', () => {
         jest.useFakeTimers()
         render(

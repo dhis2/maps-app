@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { renderHook, waitFor } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
@@ -136,6 +136,37 @@ describe('useLayersLoader - data table reload trigger', () => {
         expect(store.getActions()).toEqual([
             { type: 'LAYER_LOADING_SET', id: 'a' },
         ])
+    })
+})
+
+describe('useLayersLoader - data table filters after a load', () => {
+    test('removes the filter of a column the edited layer no longer has, as it would hide every event', async () => {
+        const AGE = 'w75KJ2mc4zz'
+        const dataFilters = { [AGE]: { excluded: [] }, eventdate: {} }
+        eventLoader.mockResolvedValueOnce({
+            ...baseLayer,
+            data: [{ properties: { id: 'e1' } }],
+            headers: [],
+            dataFilters,
+        })
+
+        const { store } = renderWithStore({
+            map: {
+                mapViews: [{ ...baseLayer, isLoaded: false, dataFilters }],
+            },
+            dataTable: null,
+        })
+
+        await waitFor(() =>
+            expect(store.getActions()).toContainEqual({
+                type: 'DATA_FILTER_CLEAR',
+                layerId: 'a',
+                fieldId: AGE,
+            })
+        )
+        expect(store.getActions()).not.toContainEqual(
+            expect.objectContaining({ fieldId: 'eventdate' })
+        )
     })
 })
 
