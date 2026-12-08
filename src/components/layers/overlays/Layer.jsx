@@ -19,6 +19,7 @@ const Layer = ({
     const label = name || i18n.t(type)
     const ref = useRef(null)
     const nameRef = useRef(null)
+    const isPressOnActionRef = useRef(false)
     const [isTruncated, setIsTruncated] = useState(false)
 
     useLayoutEffect(() => {
@@ -52,11 +53,26 @@ const Layer = ({
                 [styles.highlighted]: isHighlighted,
                 [styles.infoOpen]: isInfoOpen,
             })}
-            onClick={() => onClick(layer)}
+            onPointerDown={() => {
+                isPressOnActionRef.current = false
+            }}
+            onClick={() => {
+                // A press on a button released over the tile is not a click on the tile
+                if (!isPressOnActionRef.current) {
+                    onClick(layer)
+                }
+            }}
             data-test={getLayerSourceDataTest(label)}
         >
             {(onShowInfo || onUnpin) && (
-                <div className={styles.actions}>
+                <div
+                    className={styles.actions}
+                    onPointerDown={(event) => {
+                        // Nor does it start moving the tile
+                        event.stopPropagation()
+                        isPressOnActionRef.current = true
+                    }}
+                >
                     {onShowInfo && (
                         <button
                             type="button"
