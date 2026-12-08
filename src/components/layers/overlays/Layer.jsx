@@ -9,6 +9,12 @@ import styles from './styles/Layer.module.css'
 
 const stopPropagation = (event) => event.stopPropagation()
 
+// A press on a tile's button never starts moving the tile
+const keepTileStill = {
+    onMouseDown: stopPropagation,
+    onTouchStart: stopPropagation,
+}
+
 const Layer = ({
     layer,
     isHighlighted,
@@ -71,16 +77,11 @@ const Layer = ({
             data-test={getLayerSourceDataTest(label)}
         >
             {(onShowInfo || onUnpin) && (
-                <div
-                    ref={actionsRef}
-                    className={styles.actions}
-                    // A press on a button never starts moving the tile
-                    onMouseDown={stopPropagation}
-                    onTouchStart={stopPropagation}
-                >
+                <div ref={actionsRef} className={styles.actions}>
                     {onShowInfo && (
                         <button
                             type="button"
+                            {...keepTileStill}
                             className={styles.action}
                             aria-label={i18n.t('About {{name}}', {
                                 name: label,
@@ -98,6 +99,7 @@ const Layer = ({
                     {onUnpin && (
                         <button
                             type="button"
+                            {...keepTileStill}
                             className={cx(styles.action, styles.pinned)}
                             aria-label={i18n.t('Unpin {{name}}', {
                                 name: label,
