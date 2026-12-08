@@ -124,8 +124,17 @@ describe('Manage Layer Sources', () => {
             .find('[data-test="addlayersource-info"]')
             .click()
         cy.getByDataTest('addlayersource-details')
-            .should('contain', 'Spatial resolution')
+            .should('contain', 'Earth Engine')
+            .and('contain', 'Spatial resolution')
             .and('contain', '~30 meters')
+
+        cy.getByDataTest('addlayeritem-labels_overlay')
+            .find('[data-test="addlayersource-info"]')
+            .click()
+        cy.getByDataTest('addlayersource-details')
+            .should('contain', 'External layer')
+            .and('contain', 'Service')
+            .and('contain', 'XYZ')
 
         cy.get('body').type('{esc}')
         cy.getByDataTest('addlayersource-details').should('not.exist')

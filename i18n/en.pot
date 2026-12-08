@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-08T10:32:15.328Z\n"
-"PO-Revision-Date: 2026-12-08T10:32:15.328Z\n"
+"POT-Creation-Date: 2026-12-08T10:35:16.215Z\n"
+"PO-Revision-Date: 2026-12-08T10:35:16.216Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -1982,6 +1982,12 @@ msgstr "Tracked entities"
 
 msgid "Org units"
 msgstr "Org units"
+
+msgid "Vector style"
+msgstr "Vector style"
+
+msgid "Service"
+msgstr "Service"
 
 msgid "Facility"
 msgstr "Facility"
