@@ -4,7 +4,10 @@ import PropTypes from 'prop-types'
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { clearDataFilter, setDataFilter } from '../../../actions/dataFilters.js'
-import { SENTINEL_NO_VALUE } from '../../../constants/dataTable.js'
+import {
+    OPERATOR_FIND,
+    SENTINEL_NO_VALUE,
+} from '../../../constants/dataTable.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import { isMonospaceColumn } from '../../../util/dataTable.js'
 import {
@@ -103,13 +106,18 @@ const FilterPopover = ({
     const formatCount = (count) =>
         formatWithSeparator(count, column.keyAnalysisDigitGroupSeparator)
 
-    const updateCondition = (changes) =>
+    const updateCondition = (changes) => {
+        // "Find in list" only narrows the list, so it needs the list on screen
+        if (changes.operator === OPERATOR_FIND) {
+            openPart('values')
+        }
         setDraft((previous) => {
             const next = { ...previous, ...changes }
             return isNoValueChosen
                 ? next
                 : updateNoValueForCondition(previous, next)
         })
+    }
 
     const updateExcluded = (excluded, toggledKey) => {
         if (toggledKey === SENTINEL_NO_VALUE) {
