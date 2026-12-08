@@ -5,9 +5,20 @@ import React from 'react'
 import { useSelector } from 'react-redux'
 import {
     getActiveDataTableLayerId,
+    hasActiveDataTableFilters,
     isDataTableOpen,
 } from '../../../util/dataTable.js'
 import { IconButton } from '../../core/index.js'
+import styles from './styles/LayerToolbar.module.css'
+
+const getLabel = (isShown, isFiltered) => {
+    if (isFiltered) {
+        return isShown
+            ? i18n.t('Hide data table (filtered)')
+            : i18n.t('Show data table (filtered)')
+    }
+    return isShown ? i18n.t('Hide data table') : i18n.t('Show data table')
+}
 
 // Never disabled: an empty, loading or failed layer's table says why it has no rows
 const DataTableToggleButton = ({ layer, toggleDataTable }) => {
@@ -15,10 +26,12 @@ const DataTableToggleButton = ({ layer, toggleDataTable }) => {
     const isShown =
         isDataTableOpen(dataTable) &&
         getActiveDataTableLayerId(dataTable) === layer.id
+    // Table filters also hide features on the map, so the card shows them
+    const isFiltered = hasActiveDataTableFilters({
+        dataFilters: layer.dataFilters,
+    })
 
-    const label = isShown
-        ? i18n.t('Hide data table')
-        : i18n.t('Show data table')
+    const label = getLabel(isShown, isFiltered)
 
     return (
         <IconButton
@@ -26,6 +39,7 @@ const DataTableToggleButton = ({ layer, toggleDataTable }) => {
             ariaLabel={label}
             onClick={toggleDataTable}
             active={isShown}
+            className={isFiltered ? styles.filteredTableButton : undefined}
             dataTest="layer-data-table-button"
         >
             <IconTable24 />

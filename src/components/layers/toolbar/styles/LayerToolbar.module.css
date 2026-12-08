@@ -20,6 +20,36 @@
     margin-left: var(--spacers-dp8);
 }
 
+/* The dot of the table header's filter buttons; its ring matches the button's background */
+.filteredTableButton {
+    position: relative;
+    --dot-ring: var(--colors-white);
+}
+
+.filteredTableButton:hover {
+    --dot-ring: var(--colors-grey200);
+}
+
+.filteredTableButton[aria-pressed='true'] {
+    --dot-ring: var(--colors-blue050);
+}
+
+.filteredTableButton[aria-pressed='true']:hover {
+    --dot-ring: var(--colors-blue100);
+}
+
+.filteredTableButton::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--colors-blue700);
+    box-shadow: 0 0 0 2px var(--dot-ring);
+}
+
 .menuButton {
     margin-left: auto;
 }
