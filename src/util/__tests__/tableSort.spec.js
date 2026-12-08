@@ -1,12 +1,10 @@
 import {
-    SENTINEL_NO_VALUE,
     RENDERER_COLOR,
     RENDERER_ICON,
     RENDERER_ORG_UNIT,
     RENDERER_ORG_UNIT_NAME,
 } from '../../constants/dataTable.js'
 import {
-    compareColumnOptionValues,
     compareFieldValues,
     compareRangeValues,
     compareRows,
@@ -255,64 +253,6 @@ describe('compareRows', () => {
                 ])
             })
         })
-    })
-})
-
-describe('compareColumnOptionValues', () => {
-    it('sorts the blank-cell sentinel first, regardless of direction', () => {
-        expect(
-            compareColumnOptionValues(SENTINEL_NO_VALUE, 'High', {
-                dataKey: 'legend',
-                type: 'string',
-                direction: 'desc',
-            })
-        ).toBeLessThan(0)
-        expect(
-            compareColumnOptionValues('High', SENTINEL_NO_VALUE, {
-                dataKey: 'legend',
-                type: 'string',
-                direction: 'asc',
-            })
-        ).toBeGreaterThan(0)
-    })
-
-    it('compares numeric-typed columns numerically', () => {
-        expect(
-            compareColumnOptionValues('10', '2', {
-                dataKey: 'value',
-                type: 'number',
-                direction: 'asc',
-            })
-        ).toBeGreaterThan(0)
-    })
-
-    it('compares string-typed columns lexically', () => {
-        expect(
-            compareColumnOptionValues('Apple', 'Banana', {
-                dataKey: 'legend',
-                type: 'string',
-                direction: 'asc',
-            })
-        ).toBeLessThan(0)
-    })
-
-    it('delegates Range columns to compareRangeValues', () => {
-        expect(
-            compareColumnOptionValues('10-20', '1-5', {
-                dataKey: 'range',
-                type: 'string',
-                direction: 'asc',
-            })
-        ).toBeGreaterThan(0)
-    })
-
-    it('defaults to ascending when no direction is given', () => {
-        expect(
-            compareColumnOptionValues('Apple', 'Banana', {
-                dataKey: 'legend',
-                type: 'string',
-            })
-        ).toBeLessThan(0)
     })
 })
 

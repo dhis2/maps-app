@@ -2,7 +2,6 @@ import i18n from '@dhis2/d2-i18n'
 import { useDeferredValue, useMemo, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import {
-    SORT_ASCENDING,
     RENDERER_ORG_UNIT,
     RENDERER_ORG_UNIT_NAME,
 } from '../../constants/dataTable.js'
@@ -27,7 +26,6 @@ import {
 } from '../../util/tableHeaders.js'
 import { ERROR_NO_VALID_DATA, buildTableData } from '../../util/tableRows.js'
 import {
-    compareColumnOptionValues,
     compareRows,
     getLegendRank,
     isLegendColumn,
@@ -70,7 +68,6 @@ const getErrorMessage = (code, layerType) => {
 
 const EMPTY_AGGREGATIONS = {}
 const EMPTY_LAYER = {}
-const EMPTY_COLUMN_OPTIONS = {}
 
 export const useTableData = ({ layer, sortField, sortDirection }) => {
     const allAggregations = useSelector((state) => state.aggregations)
@@ -200,32 +197,6 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         [headers, deferredDataForOptions]
     )
 
-    // Cheap: just re-orders each column's already-known distinct-value list
-    const columnOptions = useMemo(() => {
-        if (!columnDistinctValues) {
-            return EMPTY_COLUMN_OPTIONS
-        }
-
-        const result = {}
-        Object.entries(columnDistinctValues).forEach(
-            ([dataKey, { values, type }]) => {
-                const direction =
-                    dataKey === sortField ? sortDirection : SORT_ASCENDING
-                result[dataKey] = [...values]
-                    .sort((a, b) =>
-                        compareColumnOptionValues(a, b, {
-                            dataKey,
-                            type,
-                            direction,
-                        })
-                    )
-                    .map((value) => ({ value }))
-            }
-        )
-
-        return Object.keys(result).length ? result : EMPTY_COLUMN_OPTIONS
-    }, [columnDistinctValues, sortField, sortDirection])
-
     const orgUnitPathValues = useMemo(
         () =>
             (headers ?? [])
@@ -234,10 +205,10 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
                         h.renderer
                     )
                 )
-                .flatMap((h) =>
-                    (columnOptions[h.dataKey] ?? []).map((o) => o.value)
+                .flatMap(
+                    (h) => columnDistinctValues?.[h.dataKey]?.values ?? []
                 ),
-        [headers, columnOptions]
+        [headers, columnDistinctValues]
     )
     const knownOrgUnitNames = useMemo(
         () => buildKnownOrgUnitNames(dataWithAggregations),
@@ -329,7 +300,6 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         totalCount,
         filteredCount,
         orgUnitIdToName,
-        columnOptions,
         // Every row before the filters: the filter popovers count their values from them
         filterRows: dataWithAggregations,
     }

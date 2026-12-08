@@ -7,6 +7,10 @@ import {
     replaceAt,
     formatDateInput,
     formatDateOnBlur,
+    formatTimeInput,
+    formatTimeOnBlur,
+    typeDate,
+    typeTime,
     nextCharIsAutoHyphen,
     nextCharIsManualHyphen,
 } from '../date.js'
@@ -487,6 +491,182 @@ describe('formatDateOnBlur', () => {
         expect(formatDateOnBlur('2021-12')).toBe('2021-12') // Valid date, no trailing dash
         expect(formatDateOnBlur('2021-12-03')).toBe('2021-12-03') // Properly formatted date
         expect(formatDateOnBlur('')).toBe('') // Empty input
+    })
+})
+
+describe('typeDate', () => {
+    it('formats the typed date and moves the caret past an added hyphen', () => {
+        expect(typeDate({ date: '20251', prevDate: '2025', caret: 5 })).toEqual(
+            { date: '2025-1', caret: 6 }
+        )
+    })
+
+    it('keeps the caret on a typed hyphen', () => {
+        expect(typeDate({ date: '2025-', prevDate: '2025', caret: 5 })).toEqual(
+            { date: '2025-', caret: 5 }
+        )
+    })
+
+    it('steps the caret back over a dropped character', () => {
+        expect(
+            typeDate({ date: '2025-0a', prevDate: '2025-0', caret: 7 })
+        ).toEqual({ date: '2025-0', caret: 6 })
+    })
+
+    it('caps the month like the layer dialogs', () => {
+        expect(
+            typeDate({ date: '2025-13', prevDate: '2025-1', caret: 7 })
+        ).toEqual({ date: '2025-12', caret: 7 })
+    })
+})
+
+describe('formatTimeInput', () => {
+    it('keeps digits and the colon only', () => {
+        expect(formatTimeInput('1a4:3b0')).toBe('14:30')
+        expect(formatTimeInput('pm')).toBe('')
+        expect(formatTimeInput('')).toBe('')
+    })
+
+    it('adds the colon once a minute digit is typed', () => {
+        expect(formatTimeInput('14')).toBe('14')
+        expect(formatTimeInput('143')).toBe('14:3')
+        expect(formatTimeInput('1430')).toBe('14:30')
+        expect(formatTimeInput('14301')).toBe('14:30')
+    })
+
+    it('reads a first digit above 2 as a one-digit hour', () => {
+        expect(formatTimeInput('9')).toBe('9')
+        expect(formatTimeInput('930')).toBe('9:30')
+    })
+
+    it('keeps a typed colon, so the hour or minute can be edited apart', () => {
+        expect(formatTimeInput('9:')).toBe('9:')
+        expect(formatTimeInput('1:30')).toBe('1:30')
+        expect(formatTimeInput('14:305')).toBe('14:30')
+    })
+
+    it('caps the hour at 23 and the minute at 59', () => {
+        expect(formatTimeInput('25')).toBe('23')
+        expect(formatTimeInput('24')).toBe('23')
+        expect(formatTimeInput('2400')).toBe('23:00')
+        expect(formatTimeInput('2475')).toBe('23:59')
+        expect(formatTimeInput('0960')).toBe('09:59')
+        expect(formatTimeInput('9:75')).toBe('9:59')
+    })
+
+    it('keeps midnight', () => {
+        expect(formatTimeInput('0')).toBe('0')
+        expect(formatTimeInput('00')).toBe('00')
+        expect(formatTimeInput('0000')).toBe('00:00')
+    })
+
+    it('reads the digits after a second colon as minutes', () => {
+        expect(formatTimeInput('1:2:3')).toBe('1:23')
+    })
+})
+
+describe('typeTime', () => {
+    // [value before, value typed, caret where the browser left it] gives [value, caret]
+    it.each([
+        [
+            'typing at the end, past the added colon',
+            ['14', '143', 3],
+            ['14:3', 4],
+        ],
+        ['typing a colon', ['9', '9:', 2], ['9:', 2]],
+        ['Backspace at the end', ['19:30', '19:3', 4], ['19:3', 4]],
+        ['typing over the first digit', ['19:30', '019:30', 1], ['09:30', 1]],
+        [
+            'typing over the hour’s last digit',
+            ['19:30', '109:30', 2],
+            ['10:30', 2],
+        ],
+        [
+            'typing before the colon goes on to the minutes',
+            ['19:30', '195:30', 3],
+            ['19:50', 4],
+        ],
+        ['typing over a minute', ['19:30', '19:530', 4], ['19:50', 4]],
+        ['typing over the last minute', ['19:30', '19:370', 5], ['19:37', 5]],
+        [
+            'Backspace inside the time only moves the caret',
+            ['19:30', '1:30', 1],
+            ['19:30', 1],
+        ],
+        [
+            'Backspace on the colon only moves the caret',
+            ['19:30', '1930', 2],
+            ['19:30', 2],
+        ],
+        [
+            'Delete inside the time changes nothing',
+            ['19:30', '9:30', 0],
+            ['19:30', 0],
+        ],
+        [
+            'a selection inside the time is not typed over, as in dates',
+            ['19:30', '0:30', 1],
+            ['19:30', 1],
+        ],
+        [
+            'a letter typed inside the time',
+            ['19:30', '1x9:30', 2],
+            ['19:30', 1],
+        ],
+        ['everything selected and typed over', ['19:30', '5', 1], ['5', 1]],
+        [
+            'a time with seconds pasted in the empty field',
+            ['', '14:30:00', 8],
+            ['14:30', 5],
+        ],
+    ])('%s: %j gives %j', (_, [prevTime, time, caret], [expected, at]) => {
+        expect(typeTime({ time, prevTime, caret })).toEqual({
+            time: expected,
+            caret: at,
+        })
+    })
+
+    it('puts the caret at the end without a caret position', () => {
+        expect(typeTime({ time: '1430' })).toEqual({ time: '14:30', caret: 5 })
+    })
+})
+
+describe('formatTimeOnBlur', () => {
+    it('completes a partial time to HH:MM', () => {
+        expect(formatTimeOnBlur('9')).toBe('09:00')
+        expect(formatTimeOnBlur('14')).toBe('14:00')
+        expect(formatTimeOnBlur('14:')).toBe('14:00')
+        expect(formatTimeOnBlur('9:30')).toBe('09:30')
+        expect(formatTimeOnBlur('14:3')).toBe('14:03')
+        expect(formatTimeOnBlur('9:5')).toBe('09:05')
+        expect(formatTimeOnBlur(':30')).toBe('00:30')
+    })
+
+    it('leaves a complete time and an empty input unchanged, and empties a lone colon', () => {
+        expect(formatTimeOnBlur('14:30')).toBe('14:30')
+        expect(formatTimeOnBlur('')).toBe('')
+        expect(formatTimeOnBlur(':')).toBe('')
+    })
+
+    it.each([
+        '1',
+        '9',
+        '23',
+        '29',
+        '930',
+        '1430',
+        '2575',
+        ':',
+        ':5',
+        '9:',
+        '12:7',
+        '1:2:3',
+        'ab12cd',
+        '12h30',
+        '-1',
+    ])('a typed %j leaves the field as a valid HH:MM or empty', (typed) => {
+        const time = formatTimeOnBlur(formatTimeInput(typed))
+        expect(time).toMatch(/^(([01]\d|2[0-3]):[0-5]\d)?$/)
     })
 })
 

@@ -2,7 +2,6 @@ import { renderHook } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
-import { SENTINEL_NO_VALUE } from '../../../constants/dataTable.js'
 import useOrgUnitAncestorNames from '../../../hooks/useOrgUnitAncestorNames.js'
 import { addLegendProperties } from '../../../util/styleByDataItem.js'
 import { useTableData } from '../useTableData.js'
@@ -1535,7 +1534,7 @@ describe('useTableData sorting', () => {
     })
 })
 
-describe('useTableData columnOptions', () => {
+describe('useTableData option sets', () => {
     const store = { aggregations: {} }
 
     const renderTableData = (layer) =>
@@ -1553,177 +1552,7 @@ describe('useTableData columnOptions', () => {
             }
         ).result
 
-    test('gives options to every column type once distinct values are within the cap', () => {
-        const layer = {
-            layer: 'thematic',
-            dataFilters: null,
-            data: [
-                {
-                    properties: {
-                        id: 'ou1',
-                        orgUnitOwn: 'Org unit 1',
-                        rawValue: 10,
-                        legend: 'High',
-                        range: '5 - 15',
-                        level: 1,
-                        type: 'Point',
-                        color: '#ff0000',
-                    },
-                },
-                {
-                    properties: {
-                        id: 'ou2',
-                        orgUnitOwn: 'Org unit 2',
-                        rawValue: 20,
-                        legend: 'Low',
-                        range: '15 - 25',
-                        level: 1,
-                        type: 'Point',
-                        color: '#00ff00',
-                    },
-                },
-            ],
-        }
-
-        const { current } = renderTableData(layer)
-
-        expect(current.columnOptions.legend).toEqual([
-            { value: 'High' },
-            { value: 'Low' },
-        ])
-        expect(current.columnOptions.type).toEqual([{ value: 'Point' }])
-        expect(current.columnOptions.orgUnitOwn).toEqual([
-            { value: 'Org unit 1' },
-            { value: 'Org unit 2' },
-        ])
-        expect(current.columnOptions.id).toEqual([
-            { value: 'ou1' },
-            { value: 'ou2' },
-        ])
-        expect(current.columnOptions.rawValue).toEqual([
-            { value: '10' },
-            { value: '20' },
-        ])
-        expect(current.columnOptions.level).toEqual([{ value: '1' }])
-    })
-
-    test('gives options to a column even with many distinct values - no cap', () => {
-        const layer = {
-            layer: 'orgUnit',
-            dataFilters: null,
-            data: Array.from({ length: 31 }, (_, i) => ({
-                properties: {
-                    id: `ou${i}`,
-                    name: `Org unit ${i}`,
-                    level: 1,
-                    parentName: 'Country',
-                    type: `Type${i}`,
-                },
-            })),
-        }
-
-        const { current } = renderTableData(layer)
-
-        expect(current.columnOptions.type).toHaveLength(31)
-    })
-
-    test('sorts numeric column options numerically, not lexically', () => {
-        const layer = {
-            layer: 'thematic',
-            dataFilters: null,
-            data: [10, 2, 33].map((rawValue, i) => ({
-                properties: {
-                    id: `ou${i}`,
-                    name: `Org unit ${i}`,
-                    rawValue,
-                    legend: 'High',
-                    range: '0 - 100',
-                    level: 1,
-                    parentName: 'Country',
-                    type: 'Point',
-                    color: '#ff0000',
-                },
-            })),
-        }
-
-        const { current } = renderTableData(layer)
-
-        expect(current.columnOptions.rawValue).toEqual([
-            { value: '2' },
-            { value: '10' },
-            { value: '33' },
-        ])
-    })
-
-    test('sorts range column options by their parsed bounds, not lexically', () => {
-        const layer = {
-            layer: 'thematic',
-            dataFilters: null,
-            data: ['90 - 120', '9 - 12', '10 - 20'].map((range, i) => ({
-                properties: {
-                    id: `ou${i}`,
-                    name: `Org unit ${i}`,
-                    rawValue: 1,
-                    legend: 'High',
-                    range,
-                    level: 1,
-                    parentName: 'Country',
-                    type: 'Point',
-                    color: '#ff0000',
-                },
-            })),
-        }
-
-        const { current } = renderTableData(layer)
-
-        expect(current.columnOptions.range).toEqual([
-            { value: '9 - 12' },
-            { value: '10 - 20' },
-            { value: '90 - 120' },
-        ])
-    })
-
-    test('includes a SENTINEL_NO_VALUE option when some rows have a blank value', () => {
-        const layer = {
-            layer: 'orgUnit',
-            dataFilters: null,
-            data: [
-                {
-                    properties: {
-                        id: 'ou1',
-                        orgUnitOwn: 'Country',
-                        level: 1,
-                        type: 'Point',
-                    },
-                },
-                {
-                    properties: {
-                        id: 'ou2',
-                        orgUnitOwn: '',
-                        level: 1,
-                        type: 'Point',
-                    },
-                },
-                {
-                    properties: {
-                        id: 'ou3',
-                        // orgUnitOwn omitted entirely (undefined)
-                        level: 1,
-                        type: 'Point',
-                    },
-                },
-            ],
-        }
-
-        const { current } = renderTableData(layer)
-
-        expect(current.columnOptions.orgUnitOwn).toEqual([
-            { value: SENTINEL_NO_VALUE },
-            { value: 'Country' },
-        ])
-    })
-
-    test('exposes optionSet on event columns for later resolution by FilterInput', () => {
+    test('exposes optionSet on event columns for the options filter to name the values', () => {
         const layer = {
             layer: 'event',
             dataFilters: null,
@@ -1753,67 +1582,6 @@ describe('useTableData columnOptions', () => {
 
         const header = current.headers.find((h) => h.dataKey === 'AbCdEfGhIjK')
         expect(header.optionSet).toEqual({ id: 'xyz123' })
-        expect(current.columnOptions.AbCdEfGhIjK).toEqual([
-            { value: 'CONFIRMED' },
-        ])
-    })
-
-    test('matches the currently sorted column direction, leaving other columns ascending', () => {
-        const layer = {
-            layer: 'thematic',
-            dataFilters: null,
-            data: [
-                {
-                    properties: {
-                        id: 'ou1',
-                        orgUnitOwn: 'Org unit 1',
-                        rawValue: 10,
-                        legend: 'High',
-                        level: 1,
-                        type: 'Point',
-                    },
-                },
-                {
-                    properties: {
-                        id: 'ou2',
-                        orgUnitOwn: 'Org unit 2',
-                        rawValue: 20,
-                        legend: 'Low',
-                        level: 1,
-                        type: 'Point',
-                    },
-                },
-            ],
-        }
-
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'orgUnitOwn',
-                    sortDirection: 'desc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
-
-        // Sorted column (orgUnitOwn, desc) is reversed to match...
-        expect(result.current.columnOptions.orgUnitOwn).toEqual([
-            { value: 'Org unit 2' },
-            { value: 'Org unit 1' },
-        ])
-        // ...while every other column stays in its default ascending order.
-        expect(result.current.columnOptions.rawValue).toEqual([
-            { value: '10' },
-            { value: '20' },
-        ])
-        expect(result.current.columnOptions.legend).toEqual([
-            { value: 'High' },
-            { value: 'Low' },
-        ])
     })
 })
 

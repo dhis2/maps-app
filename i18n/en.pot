@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-04T22:55:27.203Z\n"
-"PO-Revision-Date: 2026-12-04T22:55:27.203Z\n"
+"POT-Creation-Date: 2026-12-05T00:14:58.417Z\n"
+"PO-Revision-Date: 2026-12-05T00:14:58.417Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -164,54 +164,6 @@ msgstr "Edit layer"
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
-msgid "greater than 5"
-msgstr "greater than 5"
-
-msgid "greater than or equal to 5"
-msgstr "greater than or equal to 5"
-
-msgid "less than (or equal to) 5"
-msgstr "less than (or equal to) 5"
-
-msgid "equal to 2 OR greater than 8"
-msgstr "equal to 2 OR greater than 8"
-
-msgid "greater than 3 AND less than 8"
-msgstr "greater than 3 AND less than 8"
-
-msgid "Select values, or type text"
-msgstr "Select values, or type text"
-
-msgid "to match rows that contain it"
-msgstr "to match rows that contain it"
-
-msgid "Use filter"
-msgstr "Use filter"
-
-msgid "Contains"
-msgstr "Contains"
-
-msgid "Search or type > 5, < 8…"
-msgstr "Search or type > 5, < 8…"
-
-msgid "Search"
-msgstr "Search"
-
-msgid "Reverse selection"
-msgstr "Reverse selection"
-
-msgid "Any value"
-msgstr "Any value"
-
-msgid "Too many values to list - type to filter this column"
-msgstr "Too many values to list - type to filter this column"
-
-msgid "No matches"
-msgstr "No matches"
-
-msgid "No value"
-msgstr "No value"
-
 msgid "Event details are not available"
 msgstr "Event details are not available"
 
@@ -242,8 +194,14 @@ msgstr "Collapse"
 msgid "Configure columns"
 msgstr "Configure columns"
 
+msgid "Search"
+msgstr "Search"
+
 msgid "Select all columns"
 msgstr "Select all columns"
+
+msgid "Reverse selection"
+msgstr "Reverse selection"
 
 msgid "Reset to defaults"
 msgstr "Reset to defaults"
@@ -275,6 +233,9 @@ msgstr "Condition"
 msgid "and"
 msgstr "and"
 
+msgid "Dates must be entered using the ISO 8601 (Gregorian) date format."
+msgstr "Dates must be entered using the ISO 8601 (Gregorian) date format."
+
 msgid "Filter by {{column}}"
 msgstr "Filter by {{column}}"
 
@@ -295,6 +256,9 @@ msgstr "Clear"
 
 msgid "Apply"
 msgstr "Apply"
+
+msgid "No value"
+msgstr "No value"
 
 msgid "{{total}} value"
 msgid_plural "{{total}} value"
@@ -322,6 +286,9 @@ msgid "{{count}} value hidden by other filters"
 msgid_plural "{{count}} value hidden by other filters"
 msgstr[0] "{{count}} value hidden by other filters"
 msgstr[1] "{{count}} values hidden by other filters"
+
+msgid "Contains"
+msgstr "Contains"
 
 msgid "Does not contain"
 msgstr "Does not contain"
@@ -352,6 +319,21 @@ msgstr "Less than (<)"
 
 msgid "Less than or equal to (≤)"
 msgstr "Less than or equal to (≤)"
+
+msgid "On"
+msgstr "On"
+
+msgid "Before"
+msgstr "Before"
+
+msgid "After"
+msgstr "After"
+
+msgid "Between, across midnight"
+msgstr "Between, across midnight"
+
+msgid "At"
+msgstr "At"
 
 msgid "Find in list"
 msgstr "Find in list"
@@ -2137,16 +2119,26 @@ msgstr "Cannot get authorization token for Google Earth Engine."
 msgid "The second number must be greater than the first"
 msgstr "The second number must be greater than the first"
 
+msgid "The end date must be after the start date"
+msgstr "The end date must be after the start date"
+
+msgid "The end time must be after the start time"
+msgstr "The end time must be after the start time"
+
+msgid "The end time must be before the start time"
+msgstr "The end time must be before the start time"
+
+msgid "Enter a full date, {{format}}"
+msgstr "Enter a full date, {{format}}"
+
+msgid "Enter a full time, {{format}}"
+msgstr "Enter a full time, {{format}}"
+
 msgid "Enter a number"
 msgstr "Enter a number"
 
 msgid "Fill in both values"
 msgstr "Fill in both values"
-
-msgid "{{count}} selected"
-msgid_plural "{{count}} selected"
-msgstr[0] "{{count}} selected"
-msgstr[1] "{{count}} selected"
 
 msgid "Thematic"
 msgstr "Thematic"
