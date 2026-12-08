@@ -1,5 +1,10 @@
+import { poleOfInaccessibility } from '../../components/map/MapApi.js'
 import { DURATION_DEFAULT, PADDING_DEFAULT } from '../../constants/layers.js'
-import { fitFeatures, getFeaturesBounds } from '../fit.js'
+import { fitFeatures, getFeaturesBounds, getPopupPosition } from '../fit.js'
+
+jest.mock('../../components/map/MapApi.js', () => ({
+    poleOfInaccessibility: jest.fn(() => [-11.5, 8.5]),
+}))
 
 const point = (coordinates) => ({
     type: 'Feature',
@@ -136,5 +141,64 @@ describe('fitFeatures', () => {
         const map = createMap()
         fitFeatures(map, features)
         expect(map.fitBounds).not.toHaveBeenCalled()
+    })
+})
+
+describe('getPopupPosition', () => {
+    test.each([
+        ['a point', { type: 'Point', coordinates: [-11, 8] }],
+        [
+            'a polygon',
+            {
+                type: 'Polygon',
+                coordinates: [
+                    [
+                        [-12, 8],
+                        [-11, 8],
+                        [-11, 9],
+                        [-12, 8],
+                    ],
+                ],
+            },
+        ],
+        [
+            'a multipolygon',
+            {
+                type: 'MultiPolygon',
+                coordinates: [
+                    [
+                        [
+                            [-12, 8],
+                            [-11, 8],
+                            [-11, 9],
+                            [-12, 8],
+                        ],
+                    ],
+                ],
+            },
+        ],
+    ])('places the popup of %s where the map labels it', (_, geometry) => {
+        expect(getPopupPosition(geometry)).toEqual([-11.5, 8.5])
+        expect(poleOfInaccessibility).toHaveBeenLastCalledWith(geometry)
+    })
+
+    test.each([
+        [
+            'a line, which has no label position',
+            {
+                type: 'LineString',
+                coordinates: [
+                    [-12, 8],
+                    [-11, 9],
+                ],
+            },
+        ],
+        [
+            'a geometry without coordinates',
+            { type: 'Polygon', coordinates: [] },
+        ],
+        ['no geometry', null],
+    ])('has no position for %s', (_, geometry) => {
+        expect(getPopupPosition(geometry)).toBe(null)
     })
 })

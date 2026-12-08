@@ -2,9 +2,10 @@ import { useCallback, useMemo } from 'react'
 import { useDispatch } from 'react-redux'
 import { setFeatureProfile } from '../../actions/feature.js'
 import { setOrgUnitProfile } from '../../actions/orgUnits.js'
+import { MAP_EVENT_FEATURE_FIT } from '../../constants/dataTable.js'
 import { EVENT_LAYER, GEOJSON_URL_LAYER } from '../../constants/layers.js'
 import { buildFeatureIndex } from '../../util/dataTable.js'
-import { fitFeatures } from '../../util/fit.js'
+import { fitFeatures, getPopupPosition } from '../../util/fit.js'
 import { getGeojsonFeatureProfile } from '../../util/geojson.js'
 import { useMapObject } from '../MapObjectProvider.jsx'
 
@@ -26,11 +27,20 @@ export const useRowActions = (layer, keyAnalysisDigitGroupSeparator) => {
     const zoomTo = useCallback(
         (id) => {
             const feature = featureById.get(id)
-            if (map && feature) {
-                fitFeatures(map, [feature])
+            if (!map || !feature) {
+                return
+            }
+            fitFeatures(map, [feature])
+            const coordinates = getPopupPosition(feature.geometry)
+            if (coordinates) {
+                map.fire(MAP_EVENT_FEATURE_FIT, {
+                    layerId: layer.id,
+                    featureId: id,
+                    coordinates,
+                })
             }
         },
-        [map, featureById]
+        [map, featureById, layer.id]
     )
 
     const openGeoJsonProfile = useCallback(

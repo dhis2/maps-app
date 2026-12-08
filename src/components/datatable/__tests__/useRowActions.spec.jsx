@@ -6,11 +6,15 @@ import {
     FEATURE_PROFILE_SET,
     ORGANISATION_UNIT_PROFILE_SET,
 } from '../../../constants/actionTypes.js'
+import { MAP_EVENT_FEATURE_FIT } from '../../../constants/dataTable.js'
 import { useMapObject } from '../../MapObjectProvider.jsx'
 import { useRowActions } from '../useRowActions.js'
 
 jest.mock('../../MapObjectProvider.jsx', () => ({
     useMapObject: jest.fn(),
+}))
+jest.mock('../../map/MapApi.js', () => ({
+    poleOfInaccessibility: jest.fn((geometry) => geometry.coordinates),
 }))
 
 const mockStore = configureMockStore()
@@ -26,6 +30,7 @@ const renderActions = (layer) => {
     const store = mockStore({})
     const map = {
         fitBounds: jest.fn(),
+        fire: jest.fn(),
         getMapGL: () => ({ getBearing: () => 0, getZoom: () => 6 }),
     }
     useMapObject.mockReturnValue({ map })
@@ -53,6 +58,22 @@ describe('useRowActions', () => {
             ],
             expect.any(Object)
         )
+    })
+
+    test('tells the map where the zoomed feature is, so a popup open on it can move there', () => {
+        const { actions, map } = renderActions({
+            id: 'layer-1',
+            layer: 'thematic',
+            data: [feature('bo'), feature('kono')],
+        })
+
+        actions.zoomTo('bo')
+
+        expect(map.fire).toHaveBeenCalledWith(MAP_EVENT_FEATURE_FIT, {
+            layerId: 'layer-1',
+            featureId: 'bo',
+            coordinates: [-11, 8],
+        })
     })
 
     test('can zoom only to rows drawn on the map, not to those without coordinates', () => {

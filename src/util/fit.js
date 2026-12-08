@@ -1,5 +1,17 @@
 import turfBbox from '@turf/bbox'
+import { poleOfInaccessibility } from '../components/map/MapApi.js'
 import { DURATION_DEFAULT, PADDING_DEFAULT } from '../constants/layers.js'
+import {
+    GEO_TYPE_MULTIPOLYGON,
+    GEO_TYPE_POINT,
+    GEO_TYPE_POLYGON,
+} from './geojson.js'
+
+const LABELLED_GEOMETRIES = new Set([
+    GEO_TYPE_POINT,
+    GEO_TYPE_POLYGON,
+    GEO_TYPE_MULTIPOLYGON,
+])
 
 // In the [[west, south], [east, north]] form that map.fitBounds takes
 export const getFeaturesBounds = (features) => {
@@ -43,3 +55,9 @@ export const fitFeatures = (map, features) => {
         bearing: mapgl.getBearing(),
     })
 }
+
+// Where a popup on a fitted feature goes: on the point, or where a polygon's label and bubble are drawn
+export const getPopupPosition = (geometry) =>
+    LABELLED_GEOMETRIES.has(geometry?.type) && geometry.coordinates?.length
+        ? poleOfInaccessibility(geometry)
+        : null

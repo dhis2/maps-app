@@ -50,3 +50,6 @@ export const OPERATOR_BEFORE = 'before'
 export const OPERATOR_AFTER = 'after'
 // "Find in list": the text only searches the list of values, it is never saved
 export const OPERATOR_FIND = 'find'
+
+// Fired on the map by "Zoom to feature", so an open popup on that feature can follow it
+export const MAP_EVENT_FEATURE_FIT = 'dhis2.featurefit'
