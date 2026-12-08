@@ -7,6 +7,8 @@ import { getLayerSourceDataTest } from '../../../util/layerSources.js'
 import PinIcon from './PinIcon.jsx'
 import styles from './styles/Layer.module.css'
 
+const stopPropagation = (event) => event.stopPropagation()
+
 const Layer = ({
     layer,
     isHighlighted,
@@ -20,6 +22,7 @@ const Layer = ({
     const label = name || i18n.t(type)
     const ref = useRef(null)
     const nameRef = useRef(null)
+    const actionsRef = useRef(null)
     const isPressOnActionRef = useRef(false)
     const [isTruncated, setIsTruncated] = useState(false)
 
@@ -54,8 +57,10 @@ const Layer = ({
                 [styles.highlighted]: isHighlighted,
                 [styles.infoOpen]: isInfoOpen,
             })}
-            onPointerDown={() => {
-                isPressOnActionRef.current = false
+            onPointerDown={(event) => {
+                isPressOnActionRef.current = Boolean(
+                    actionsRef.current?.contains(event.target)
+                )
             }}
             onClick={() => {
                 // A press on a button released over the tile is not a click on the tile
@@ -67,12 +72,11 @@ const Layer = ({
         >
             {(onShowInfo || onUnpin) && (
                 <div
+                    ref={actionsRef}
                     className={styles.actions}
-                    onPointerDown={(event) => {
-                        // Nor does it start moving the tile
-                        event.stopPropagation()
-                        isPressOnActionRef.current = true
-                    }}
+                    // A press on a button never starts moving the tile
+                    onMouseDown={stopPropagation}
+                    onTouchStart={stopPropagation}
                 >
                     {onShowInfo && (
                         <button
