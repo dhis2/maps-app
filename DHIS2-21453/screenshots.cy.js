@@ -214,9 +214,10 @@ describe('DHIS2-21453 pins', () => {
         cy.getByDataTest('addlayerlist')
             .find('[data-test="addlayeritem-elevation"]')
             .should('be.visible')
-        // Cypress can't hover: show the unpin button as a hover does
+        // Cypress can't hover: show the tile buttons as a hover does
         cy.getByDataTest('addlayeritem-elevation')
             .find('[data-test="addlayersource-unpin"]')
+            .parent()
             .invoke('css', 'opacity', '1')
         mark(
             cy.get(
