@@ -44,6 +44,10 @@ const SplitView = ({
 
             if (setMapObject) {
                 setMapObject(map)
+                return () =>
+                    setMapObject((current) =>
+                        current === map ? undefined : current
+                    )
             }
         }
     }, [map, controls, containerRef, setMapObject])

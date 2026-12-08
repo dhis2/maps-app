@@ -165,6 +165,11 @@ class Map extends Component {
             window.removeEventListener('resize', this._onWindowResize)
         }
         if (this.map) {
+            const removedMap = this.map
+            // Unless a newer map already replaced it
+            this.props.setMapObject?.((current) =>
+                current === removedMap ? undefined : current
+            )
             this.map.off('ready', this.onMapReady)
             this.map.remove()
             delete this.map
