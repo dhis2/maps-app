@@ -57,9 +57,12 @@ SortableLayer.propTypes = {
 
 const LayerList = ({
     layers,
+    highlightedLayerId,
+    infoLayerId,
     isSplitView,
     onLayerSelect,
     onReorder,
+    onShowInfo,
     onUnpin,
 }) => {
     const sensors = useSensors(
@@ -93,9 +96,12 @@ const LayerList = ({
                 <TileComponent
                     key={ids[index]}
                     id={ids[index]}
-                    onClick={onLayerSelect}
-                    onUnpin={onUnpin}
                     layer={layer}
+                    isHighlighted={ids[index] === highlightedLayerId}
+                    isInfoOpen={ids[index] === infoLayerId}
+                    onClick={onLayerSelect}
+                    onShowInfo={onShowInfo}
+                    onUnpin={onUnpin}
                 />
             ))}
         </div>
@@ -123,8 +129,11 @@ const LayerList = ({
 LayerList.propTypes = {
     layers: PropTypes.array.isRequired,
     onLayerSelect: PropTypes.func.isRequired,
+    highlightedLayerId: PropTypes.string,
+    infoLayerId: PropTypes.string,
     isSplitView: PropTypes.bool,
     onReorder: PropTypes.func,
+    onShowInfo: PropTypes.func,
     onUnpin: PropTypes.func,
 }
 
