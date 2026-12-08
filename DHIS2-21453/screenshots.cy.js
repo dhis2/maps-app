@@ -287,6 +287,77 @@ describe('DHIS2-21453 pin order', () => {
     })
 })
 
+describe('DHIS2-21453 sort', () => {
+    const rowsList = () => cy.getByDataTest('addlayersourcelist')
+    const rowTexts = () =>
+        rowsList()
+            .find('[data-test^="addlayeritem-"]')
+            .then(($rows) => [...$rows].map((row) => row.innerText.split('\n')[0]))
+    const tileIds = () =>
+        cy
+            .getByDataTest('addlayerlist')
+            .find('[data-test^="addlayeritem-"]')
+            .then(($tiles) => [...$tiles].map((tile) => tile.dataset.test))
+    const headerAndList = () =>
+        cy.get(
+            '[data-test="addlayersearch"], [data-test="addlayersourcelist"], [data-test="managelayersources-button"]'
+        )
+
+    beforeEach(() => {
+        // Default tiles, without touching the pins the test user saved
+        cy.intercept(
+            'GET',
+            '**/userDataStore/DHIS2_MAPS_APP_CORE/PINNED_LAYER_SOURCES',
+            { statusCode: 404, body: {} }
+        )
+    })
+
+    it('3884: sort the list by name', () => {
+        openPopover()
+
+        if (side === 'before') {
+            mark(headerAndList())
+            shoot('sort-before', popover())
+            return
+        }
+
+        // Step 1: Type by default, catalogue order
+        cy.getByDataTest('addlayersort').should('contain', 'Type')
+        rowTexts().then((texts) =>
+            cy.writeFile('cypress/screenshots/sort-type-order.json', texts)
+        )
+        tileIds().then((tilesBefore) => {
+            // Step 2: Name A to Z, tiles unchanged
+            cy.getByDataTest('addlayersort').click()
+            cy.getByDataTest('dhis2-uicore-singleselectoption')
+                .contains('Name A to Z')
+                .click()
+            cy.getByDataTest('addlayersort').should('contain', 'Name A to Z')
+            rowTexts().then((texts) =>
+                cy.writeFile('cypress/screenshots/sort-name-order.json', texts)
+            )
+            tileIds().should('deep.equal', tilesBefore)
+        })
+        rowsList().scrollTo('top')
+        cy.wait(500)
+        mark(cy.get('[data-test="addlayersort"], [data-test="addlayersourcelist"]'))
+        shoot('sort-after', popover())
+
+        // Step 3: search
+        cy.getByDataTest('addlayersearch').find('input').type('flood')
+        rowsList()
+            .find('[data-test^="addlayeritem-"]')
+            .should('have.length', 2)
+        rowTexts().should('deep.equal', ['CEMS-Flood', 'Flood GloFAS'])
+
+        // Step 4: Escape, reopen
+        cy.realPress('Escape')
+        popover().should('not.exist')
+        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('addlayersort').should('contain', 'Name A to Z')
+    })
+})
+
 describe('DHIS2-21453 Add layer button', () => {
     const button = () => cy.getByDataTest('add-layer-button')
     const buttonAndTiles = () =>
