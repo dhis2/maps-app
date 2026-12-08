@@ -99,8 +99,9 @@
     transition: transform 100ms ease-out;
 }
 
-.action:hover {
-    border-color: var(--colors-grey600);
+.action:hover,
+.action[aria-expanded='true'] {
+    border-color: var(--colors-grey500);
     color: var(--colors-grey900);
 }
 
@@ -108,12 +109,9 @@
     transform: scale(0.88);
 }
 
-.pinned {
-    color: var(--colors-blue600);
-}
-
+.pinned,
 .pinned:hover {
-    color: var(--colors-blue800);
+    color: var(--colors-blue600);
 }
 
 @media (prefers-reduced-motion: reduce) {

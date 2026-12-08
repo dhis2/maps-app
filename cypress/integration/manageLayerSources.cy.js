@@ -292,6 +292,22 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('layeredit').should('not.exist')
         cy.getByDataTest('addlayerpopover').should('be.visible')
 
+        // A dragged tile shows above the tiles it passes over
+        sortable('events').realMouseDown({ position: 'center' })
+        sortable('events').realMouseMove(70, 0, { position: 'center' })
+        sortable('events').realMouseMove(10, 0, { position: 'center' })
+        sortable('events').should(($tile) => {
+            const { left, right, top } = $tile[0].getBoundingClientRect()
+            ;[left + 10, right - 10].forEach((x) => {
+                const tileUnder = $tile[0].ownerDocument
+                    .elementFromPoint(x, top + 60)
+                    .closest('[data-test^="addlayeritem-"]')
+                expect(tileUnder.dataset.test).to.equal('addlayeritem-events')
+            })
+        })
+        sortable('events').realMouseMove(0, 0, { position: 'center' })
+        sortable('events').realMouseUp({ position: 'center' })
+
         // A tile dragged below the others stays within the tiles
         tiles().then(($list) => {
             const { scrollHeight } = $list[0]

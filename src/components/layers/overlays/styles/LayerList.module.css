@@ -10,7 +10,9 @@
     overflow-y: auto;
 }
 
+/* Positioned, so the dragged tile's z-index keeps it above the others */
 .sortable {
+    position: relative;
     float: left;
     border-radius: 3px;
     touch-action: manipulation;
