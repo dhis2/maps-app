@@ -19,6 +19,7 @@
     user-select: none;
     padding: 0px;
     width: 100%;
+    position: relative;
 }
 
 .content {
@@ -37,8 +38,24 @@
 }
 
 .button:hover:enabled .content svg,
-.button:active .content svg {
+.button:active .content svg,
+.button.open .content svg {
     color: var(--colors-grey900);
+}
+
+.button.open {
+    background-color: var(--colors-grey300);
+}
+
+/* Bar of a selected @dhis2/ui tab, joining the button to the popover below */
+.button.open::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background-color: var(--colors-blue700);
 }
 
 .button:focus {

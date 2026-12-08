@@ -1,5 +1,6 @@
 import i18n from '@dhis2/d2-i18n'
-import { IconAddCircle24 } from '@dhis2/ui'
+import { IconAdd16 } from '@dhis2/ui'
+import cx from 'classnames'
 import React, { useState, useRef } from 'react'
 import ManageLayerSourcesModal from '../../layerSources/ManageLayerSourcesModal.jsx'
 import AddLayerPopover from './AddLayerPopover.jsx'
@@ -21,12 +22,14 @@ const AddLayerButton = () => {
         <>
             <div className={styles.container} ref={buttonRef}>
                 <button
-                    className={styles.button}
+                    className={cx(styles.button, { [styles.open]: isOpen })}
                     onClick={toggleDialog}
+                    aria-expanded={isOpen}
+                    aria-haspopup="dialog"
                     data-test="add-layer-button"
                 >
                     <span className={styles.content}>
-                        <IconAddCircle24 />
+                        <IconAdd16 />
                         <span>{i18n.t('Add layer')}</span>
                     </span>
                 </button>

@@ -47,10 +47,22 @@ describe('keyboard navigation', () => {
         cy.get('canvas', EXTENDED_TIMEOUT).should('be.visible')
 
         // Layer popover
-        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('add-layer-button')
+            .should('have.attr', 'aria-expanded', 'false')
+            .click()
         cy.getByDataTest('addlayerpopover').should('be.visible')
+        cy.getByDataTest('add-layer-button').should(
+            'have.attr',
+            'aria-expanded',
+            'true'
+        )
         cy.realPress('Escape')
         cy.getByDataTest('addlayerpopover').should('not.exist')
+        cy.getByDataTest('add-layer-button').should(
+            'have.attr',
+            'aria-expanded',
+            'false'
+        )
 
         // Manage layer sources modal
         cy.getByDataTest('add-layer-button').click()
