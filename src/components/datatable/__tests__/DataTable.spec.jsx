@@ -11,6 +11,9 @@ import DataTable from '../DataTable.jsx'
 import { useTableData } from '../useTableData.js'
 
 jest.mock('../useTableData.js', () => ({ useTableData: jest.fn() }))
+jest.mock('../../map/MapApi.js', () => ({
+    poleOfInaccessibility: jest.fn(),
+}))
 jest.mock('../useColumnWidths.js', () => ({
     useColumnWidths: () => ({
         headerRowRef: { current: null },
