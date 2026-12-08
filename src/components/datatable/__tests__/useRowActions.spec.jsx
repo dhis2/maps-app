@@ -26,7 +26,7 @@ const renderActions = (layer) => {
     const store = mockStore({})
     const map = {
         fitBounds: jest.fn(),
-        getMapGL: () => ({ getBearing: () => 0 }),
+        getMapGL: () => ({ getBearing: () => 0, getZoom: () => 6 }),
     }
     useMapObject.mockReturnValue({ map })
     const { result } = renderHook(() => useRowActions(layer, 'SPACE'), {

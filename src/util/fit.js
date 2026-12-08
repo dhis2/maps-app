@@ -23,18 +23,23 @@ export const getFeaturesBounds = (features) => {
     ]
 }
 
-// Takes any number of features, so later actions can fit several at once
+// Close enough to see a small feature, far enough to keep the town around it
+const FIT_MAX_ZOOM = 15
+
+// Takes any number of features, so later actions can fit several at once.
+// A map already closer than FIT_MAX_ZOOM keeps its zoom, so the fit never zooms out to a small feature
 export const fitFeatures = (map, features) => {
     const bounds = getFeaturesBounds(features)
     if (!bounds) {
         return
     }
 
+    const mapgl = map.getMapGL()
     map.fitBounds(bounds, {
         padding: PADDING_DEFAULT,
         duration: DURATION_DEFAULT,
         essential: true,
-        maxZoom: 17,
-        bearing: map.getMapGL().getBearing(),
+        maxZoom: Math.max(FIT_MAX_ZOOM, mapgl.getZoom()),
+        bearing: mapgl.getBearing(),
     })
 }
