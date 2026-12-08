@@ -55,6 +55,7 @@ const Table = ({
 
     const dispatch = useDispatch()
     const feature = useSelector((state) => state.feature)
+    const virtuosoRef = useRef(null)
 
     const layer = mapViews.find((l) => l.id === activeLayerId)
     const {
@@ -185,6 +186,30 @@ const Table = ({
     useEffect(() => {
         onCountChange?.(totalCount, filteredCount)
     }, [onCountChange, totalCount, filteredCount])
+
+    // "Show in data table" in a map popup scrolls to the feature's row, once per click,
+    // so sorting or filtering afterwards doesn't scroll back to it
+    const scrolledFeatureRef = useRef(null)
+    useEffect(() => {
+        if (
+            feature?.origin !== 'popup' ||
+            feature.layerId !== layerId ||
+            feature === scrolledFeatureRef.current ||
+            !rows
+        ) {
+            return
+        }
+        const index = rows.findIndex((row) => getRowId(row) === feature.id)
+        if (index === -1) {
+            return
+        }
+        // The table may have just opened: let it measure its rows first
+        const timeout = setTimeout(() => {
+            scrolledFeatureRef.current = feature
+            virtuosoRef.current?.scrollToIndex({ index, align: 'center' })
+        }, 300)
+        return () => clearTimeout(timeout)
+    }, [feature, layerId, rows])
 
     const hasActiveFilters = hasActiveDataTableFilters({
         dataFilters: layer.dataFilters,
@@ -355,6 +380,7 @@ const Table = ({
                 />
                 <div className={styles.tableBody}>
                     <TableVirtuoso
+                        ref={virtuosoRef}
                         context={tableContext}
                         components={TableComponents}
                         style={TABLE_STYLE}

@@ -240,6 +240,7 @@ export default class EarthEngineLayer extends Layer {
                 )}
                 {popup && (
                     <EarthEnginePopup
+                        layerId={this.props.id}
                         data={aggregations || {}}
                         legend={legend}
                         valueType={aggregationType}

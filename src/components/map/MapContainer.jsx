@@ -1,12 +1,13 @@
 import PropTypes from 'prop-types'
 import React, { useCallback } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector, useDispatch, useStore } from 'react-redux'
 import { setAggregations } from '../../actions/aggregations.js'
 import { setActiveTimelinePeriod } from '../../actions/dataTable.js'
 import { highlightFeature, setFeatureProfile } from '../../actions/feature.js'
 import { openContextMenu, closeCoordinatePopup } from '../../actions/map.js'
 import useBasemapConfig from '../../hooks/useBasemapConfig.js'
 import useDebouncedHighlightFeature from '../../hooks/useDebouncedHighlightFeature.js'
+import { keepsHighlightWhenHoverEnds } from '../../util/map.js'
 import MapLoadingMask from './MapLoadingMask.jsx'
 import MapName from './MapName.jsx'
 import MapView from './MapView.jsx'
@@ -23,9 +24,19 @@ const MapContainer = ({ resizeCount, setMap }) => {
     const basemapConfig = useBasemapConfig(basemap)
     const dispatch = useDispatch()
 
+    // Read when the debounced clear fires, after a pop-up may have set its highlight
+    const store = useStore()
     const dispatchHighlightFeature = useCallback(
-        (payload) => dispatch(highlightFeature(payload)),
-        [dispatch]
+        (payload) => {
+            if (
+                !payload &&
+                keepsHighlightWhenHoverEnds(store.getState().feature)
+            ) {
+                return
+            }
+            dispatch(highlightFeature(payload))
+        },
+        [dispatch, store]
     )
     const debouncedHighlightFeature = useDebouncedHighlightFeature(
         dispatchHighlightFeature
