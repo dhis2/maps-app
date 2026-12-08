@@ -17,6 +17,20 @@ import {
     RENDERER_ORG_UNIT_NAME,
     ORG_UNIT_ID_DATA_KEY,
 } from '../constants/dataTable.js'
+import { DATA_TABLE_LAYER_TYPES } from '../constants/layers.js'
+
+export const isDataTableOpen = ({ activeLayerId, isPanelVisible }) =>
+    isPanelVisible && !!activeLayerId
+
+export const getActiveDataTableLayerId = ({ activeLayerId }) => activeLayerId
+
+// The layers the table's layer dropdown lists: the table on screen stays listed while its layer reloads
+export const getDataTableLayers = (mapViews, activeLayerId) =>
+    mapViews.filter(
+        (layer) =>
+            DATA_TABLE_LAYER_TYPES.includes(layer.layer) &&
+            (layer.isLoaded || layer.id === activeLayerId)
+    )
 
 export const isFilterable = (type) => !!type
 

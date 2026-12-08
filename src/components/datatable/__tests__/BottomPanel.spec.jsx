@@ -1,7 +1,8 @@
-import { render, fireEvent, screen } from '@testing-library/react'
+import { render, fireEvent, screen, within } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
+import { DATA_TABLE_ACTIVE_LAYER_SET } from '../../../constants/actionTypes.js'
 import WindowDimensionsProvider from '../../WindowDimensionsProvider.jsx'
 import BottomPanel from '../BottomPanel.jsx'
 
@@ -29,9 +30,21 @@ beforeAll(() => {
 
 const DATA_TABLE_HEIGHT = 300
 
+const openTable = (id) => ({
+    activeLayerId: id,
+    isPanelVisible: true,
+})
+
+const layer = (id, name) => ({
+    id,
+    name,
+    layer: 'thematic',
+    isLoaded: true,
+})
+
 const renderBottomPanel = ({
-    dataTable = 'layer1',
-    mapViews = [{ id: 'layer1', name: 'Layer 1' }],
+    dataTable = openTable('layer1'),
+    mapViews = [layer('layer1', 'Layer 1')],
 } = {}) => {
     const store = mockStore({
         ui: {
@@ -47,7 +60,7 @@ const renderBottomPanel = ({
             </WindowDimensionsProvider>
         </Provider>
     )
-    return { handle: container.querySelector('.resizeHandle') }
+    return { handle: container.querySelector('.resizeHandle'), store }
 }
 
 const getDisplayHeight = () =>
@@ -86,11 +99,8 @@ describe('BottomPanel resize cancel', () => {
 describe('BottomPanel toolbar', () => {
     test('shows the name of the layer whose table is open', () => {
         renderBottomPanel({
-            dataTable: 'layer2',
-            mapViews: [
-                { id: 'layer1', name: 'Layer 1' },
-                { id: 'layer2', name: 'Layer 2' },
-            ],
+            dataTable: openTable('layer2'),
+            mapViews: [layer('layer1', 'Layer 1'), layer('layer2', 'Layer 2')],
         })
 
         expect(screen.getByText('Layer 2')).toBeInTheDocument()
@@ -111,6 +121,59 @@ describe('BottomPanel toolbar', () => {
                 toolbarOrder[i].compareDocumentPosition(element) &
                     Node.DOCUMENT_POSITION_FOLLOWING
             ).toBeTruthy()
+        })
+    })
+})
+
+describe('BottomPanel layer dropdown', () => {
+    test('shows a single layer in the same place and look, with nothing to open', () => {
+        renderBottomPanel({ mapViews: [layer('layer1', 'ANC coverage')] })
+
+        const selector = screen.getByTestId('data-table-layer-selector')
+        expect(within(selector).getByText('Layer')).toBeInTheDocument()
+        expect(within(selector).getByText('ANC coverage')).toBeInTheDocument()
+        expect(selector.tagName).not.toBe('BUTTON')
+    })
+
+    test('ticks the layer whose table is on screen in the menu', async () => {
+        renderBottomPanel({
+            mapViews: [
+                layer('layer1', 'ANC coverage'),
+                layer('layer2', 'Malaria cases'),
+            ],
+        })
+
+        fireEvent.click(screen.getByTestId('data-table-layer-selector'))
+        const items = within(
+            await screen.findByTestId('data-table-layer-menu')
+        ).getAllByRole('menuitem')
+
+        expect(items.map((item) => item.textContent)).toEqual([
+            'ANC coverage',
+            'Malaria cases',
+        ])
+        expect(items[0].querySelector('svg')).not.toBeNull()
+        expect(items[1].querySelector('svg')).toBeNull()
+    })
+
+    test('switches to the table of the layer chosen in the dropdown', async () => {
+        const { store } = renderBottomPanel({
+            mapViews: [
+                layer('layer1', 'ANC coverage'),
+                layer('layer2', 'Malaria cases'),
+            ],
+        })
+
+        fireEvent.click(
+            within(screen.getByTestId('data-table-layer-selector')).getByText(
+                'ANC coverage'
+            )
+        )
+        fireEvent.click(await screen.findByText('Malaria cases'))
+
+        expect(store.getActions()).toContainEqual({
+            type: DATA_TABLE_ACTIVE_LAYER_SET,
+            id: 'layer2',
         })
     })
 })

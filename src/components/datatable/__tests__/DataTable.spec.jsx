@@ -2,7 +2,7 @@ import { act, render, screen, fireEvent, within } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
 import { applyMiddleware, combineReducers, createStore } from 'redux'
-import { toggleDataTable } from '../../../actions/dataTable.js'
+import { setActiveDataTableLayer } from '../../../actions/dataTable.js'
 import dataTable from '../../../reducers/dataTable.js'
 import feature from '../../../reducers/feature.js'
 import map from '../../../reducers/map.js'
@@ -48,7 +48,14 @@ const renderTable = (
     }
     const store = createStore(
         combineReducers({ map, dataTable, feature }),
-        { map: { mapViews }, dataTable: 'layer1', feature: null },
+        {
+            map: { mapViews },
+            dataTable: {
+                activeLayerId: 'layer1',
+                isPanelVisible: true,
+            },
+            feature: null,
+        },
         applyMiddleware(recordActions)
     )
     store.getActions = () => actions
@@ -227,13 +234,13 @@ describe('DataTable column headers', () => {
         ])
         fireEvent.click(sortButton('Value'))
 
-        act(() => store.dispatch(toggleDataTable('layer2')))
+        act(() => store.dispatch(setActiveDataTableLayer('layer2')))
         expect(lastSorting()).toEqual({
             sortField: 'name',
             sortDirection: 'asc',
         })
 
-        act(() => store.dispatch(toggleDataTable('layer1')))
+        act(() => store.dispatch(setActiveDataTableLayer('layer1')))
         expect(lastSorting()).toEqual({
             sortField: 'rawValue',
             sortDirection: 'asc',

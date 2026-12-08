@@ -15,6 +15,7 @@ import { editLayer, setForceClientCluster } from '../../actions/layers.js'
 import { SORT_ASCENDING } from '../../constants/dataTable.js'
 import { GEOJSON_URL_LAYER } from '../../constants/layers.js'
 import {
+    getActiveDataTableLayerId,
     getFilterType,
     getNextSorting,
     getRowId,
@@ -48,7 +49,9 @@ const Table = ({
     } = useCachedData()
 
     const { mapViews } = useSelector((state) => state.map)
-    const activeLayerId = useSelector((state) => state.dataTable)
+    const activeLayerId = useSelector((state) =>
+        getActiveDataTableLayerId(state.dataTable)
+    )
 
     const dispatch = useDispatch()
     const feature = useSelector((state) => state.feature)

@@ -9,14 +9,28 @@
     cursor: grab;
 }
 
+/* At the toolbar's middle, wherever the layer name and row count end */
 .gripBox {
-    width: 99%;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 96px;
     height: 24px;
     border-radius: 3px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--colors-grey600);
+}
+
+/* No room at the middle of a narrow toolbar: the grip fills the free space */
+@container (max-width: 759px) {
+    .gripBox {
+        position: static;
+        transform: none;
+        width: 100%;
+    }
 }
 
 .resizeHandle:hover .gripBox,
