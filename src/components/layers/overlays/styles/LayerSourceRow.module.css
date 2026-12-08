@@ -76,26 +76,24 @@
 .pin {
     flex: 0 0 auto;
     display: flex;
-    padding: 5px;
+    padding: 3px;
     border: 1px solid transparent;
     border-radius: 3px;
     background: none;
-    color: var(--colors-grey600);
+    color: var(--colors-grey700);
     cursor: pointer;
+    transition: transform 100ms ease-out;
 }
 
 .info:hover,
 .pin:hover,
 .infoOpen .info {
-    border-color: var(--colors-grey400);
+    border-color: var(--colors-grey500);
     background-color: var(--colors-white);
     color: var(--colors-grey900);
 }
 
-.pin {
-    transition: transform 100ms ease-out;
-}
-
+.info:active,
 .pin:active {
     transform: scale(0.88);
 }
@@ -116,10 +114,12 @@
         animation: none;
     }
 
+    .info,
     .pin {
         transition: none;
     }
 
+    .info:active,
     .pin:active {
         transform: none;
     }
