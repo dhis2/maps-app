@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-07T16:07:11.688Z\n"
-"PO-Revision-Date: 2026-12-07T16:07:11.689Z\n"
+"POT-Creation-Date: 2026-12-08T10:44:14.801Z\n"
+"PO-Revision-Date: 2026-12-08T10:44:14.801Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -678,8 +678,10 @@ msgstr "Use human-readable keys"
 msgid "Data download failed."
 msgstr "Data download failed."
 
-msgid "Search layers"
-msgstr "Search layers"
+msgid "Search {{count}} layer"
+msgid_plural "Search {{count}} layer"
+msgstr[0] "Search {{count}} layer"
+msgstr[1] "Search {{count}} layers"
 
 msgid "Unpin {{name}}"
 msgstr "Unpin {{name}}"
@@ -2027,6 +2029,12 @@ msgstr "The borders and locations of your organisation units."
 
 msgid "Useful when offline, without access to background maps."
 msgstr "Useful when offline, without access to background maps."
+
+msgid "Vector style"
+msgstr "Vector style"
+
+msgid "Service"
+msgstr "Service"
 
 msgid "Facility"
 msgstr "Facility"

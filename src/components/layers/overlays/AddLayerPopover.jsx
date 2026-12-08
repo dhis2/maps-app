@@ -57,6 +57,12 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         setInfo({ id, layer, top: row.top - catalog.top })
     }
 
+    // The Manage dialog may disable the layer shown in the details
+    const onManageClick = () => {
+        setInfo(null)
+        onManaging()
+    }
+
     const onSearchChange = ({ value }) => {
         setSearch(value)
         setInfo(null)
@@ -110,14 +116,21 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                                     dense
                                     clearable
                                     prefixIcon={<IconSearch16 />}
-                                    placeholder={i18n.t('Search layers')}
+                                    placeholder={i18n.t(
+                                        'Search {{count}} layer',
+                                        {
+                                            count: unpinned.length,
+                                            defaultValue_plural:
+                                                'Search {{count}} layers',
+                                        }
+                                    )}
                                     value={search}
                                     onChange={onSearchChange}
                                     dataTest="addlayersearch"
                                 />
                             </div>
                         )}
-                        <ManageLayerSourcesButton onClick={onManaging} />
+                        <ManageLayerSourcesButton onClick={onManageClick} />
                     </div>
                     {unpinned.length > 0 && (
                         <LayerSourceList

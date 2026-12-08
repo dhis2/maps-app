@@ -8,10 +8,14 @@ import {
     EVENT_LAYER,
     EXTERNAL_LAYER,
     FACILITY_LAYER,
+    GEOJSON_LAYER,
     GEOJSON_URL_LAYER,
     ORG_UNIT_LAYER,
     THEMATIC_LAYER,
+    TILE_LAYER,
     TRACKED_ENTITY_LAYER,
+    VECTOR_STYLE,
+    WMS_LAYER,
 } from '../constants/layers.js'
 
 export const KIND_BUILT_IN = 'builtIn'
@@ -221,22 +225,75 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
     return words.every((word) => text.includes(word))
 }
 
-// Same labels as the Earth Engine layer dialog
-export const getLayerSourceFacts = (entry) => {
-    if (entry?.layer !== EARTH_ENGINE_LAYER) {
-        return []
+export const getLayerSourceKindLabel = (entry) =>
+    ({
+        [KIND_EARTH_ENGINE]: i18n.t('Earth Engine'),
+        [KIND_EXTERNAL]: i18n.t('External layer'),
+    }[getLayerSourceKind(entry)])
+
+const getMapServiceLabel = ({ type, tms }) =>
+    ({
+        [WMS_LAYER]: 'WMS',
+        [TILE_LAYER]: tms ? 'TMS' : 'XYZ',
+        [VECTOR_STYLE]: i18n.t('Vector style'),
+        [GEOJSON_LAYER]: 'GeoJSON',
+    }[type])
+
+const isWebLink = (url) => /^https?:\/\//i.test(url ?? '')
+
+// The attribution is HTML for the map; a parsed document runs none of it
+const parseAttribution = (html) => {
+    if (!html) {
+        return {}
     }
-    const { unit, resolution = {}, source, sourceUrl } = entry
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const href = doc.querySelector('a')?.getAttribute('href')
+    return {
+        text: doc.body.textContent.trim(),
+        url: isWebLink(href) ? href : undefined,
+    }
+}
+
+const getEarthEngineFacts = ({ unit, resolution = {}, source, sourceUrl }) => [
+    // Same labels as the Earth Engine layer dialog
+    { label: i18n.t('Unit'), value: unit },
+    { label: i18n.t('Spatial resolution'), value: resolution.spatial },
+    { label: i18n.t('Temporal resolution'), value: resolution.temporal },
+    {
+        label: i18n.t('Temporal coverage'),
+        value: resolution.temporalCoverage,
+    },
+    { label: i18n.t('Source'), value: source, url: sourceUrl },
+]
+
+const getUrlHost = (url) => {
+    try {
+        return new URL(url).host
+    } catch {
+        return undefined
+    }
+}
+
+const getExternalFacts = ({ config = {} }) => {
+    const attribution = parseAttribution(config.attribution)
     return [
-        { label: i18n.t('Unit'), value: unit },
-        { label: i18n.t('Spatial resolution'), value: resolution.spatial },
-        { label: i18n.t('Temporal resolution'), value: resolution.temporal },
+        { label: i18n.t('Service'), value: getMapServiceLabel(config) },
         {
-            label: i18n.t('Temporal coverage'),
-            value: resolution.temporalCoverage,
+            label: i18n.t('Source'),
+            value: attribution.text || getUrlHost(config.url),
+            url: attribution.url,
         },
-        { label: i18n.t('Source'), value: source, url: sourceUrl },
-    ].filter(({ value }) => value)
+    ]
+}
+
+export const getLayerSourceFacts = (entry) => {
+    let facts = []
+    if (entry?.layer === EARTH_ENGINE_LAYER) {
+        facts = getEarthEngineFacts(entry)
+    } else if (getLayerSourceKind(entry) === KIND_EXTERNAL) {
+        facts = getExternalFacts(entry)
+    }
+    return facts.filter(({ value }) => value)
 }
 
 export const getGroupedLayerNames = (entry) =>
@@ -246,9 +303,7 @@ export const getGroupedLayerNames = (entry) =>
 
 // The link is typed by an admin: only web pages may open from it
 export const getLayerSourceLink = (entry) =>
-    /^https?:\/\//i.test(entry?.descriptionUrl ?? '')
-        ? entry.descriptionUrl
-        : undefined
+    isWebLink(entry?.descriptionUrl) ? entry.descriptionUrl : undefined
 
 export const getLayerSourceDataTest = (label) =>
     `addlayeritem-${label.toLowerCase().replaceAll(/\s/g, '_')}`
