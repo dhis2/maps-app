@@ -1,53 +1,110 @@
 import i18n from '@dhis2/d2-i18n'
-import { Tooltip } from '@dhis2/ui'
+import { IconInfo16, Tooltip } from '@dhis2/ui'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getLayerSourceDataTest } from '../../../util/layerSources.js'
 import PinIcon from './PinIcon.jsx'
 import styles from './styles/Layer.module.css'
 
-const Layer = ({ layer, onClick, onUnpin }) => {
+const Layer = ({
+    layer,
+    isHighlighted,
+    isInfoOpen,
+    onClick,
+    onShowInfo,
+    onUnpin,
+}) => {
     const { img, type, name } = layer
     const label = name || i18n.t(type)
+    const ref = useRef(null)
+    const nameRef = useRef(null)
+    const [isTruncated, setIsTruncated] = useState(false)
+
+    useLayoutEffect(() => {
+        const { scrollWidth, clientWidth } = nameRef.current
+        setIsTruncated(scrollWidth > clientWidth)
+    }, [label])
+
+    useEffect(() => {
+        if (isHighlighted) {
+            ref.current.scrollIntoView({ block: 'nearest' })
+        }
+    }, [isHighlighted])
+
+    const content = (
+        <div>
+            {img ? (
+                <img src={img} className={styles.image} alt="" />
+            ) : (
+                <div className={styles.noImage}>{i18n.t('External layer')}</div>
+            )}
+            <div ref={nameRef} className={styles.name}>
+                {label}
+            </div>
+        </div>
+    )
 
     return (
         <div
-            className={styles.container}
+            ref={ref}
+            className={cx(styles.container, {
+                [styles.highlighted]: isHighlighted,
+                [styles.infoOpen]: isInfoOpen,
+            })}
             onClick={() => onClick(layer)}
             data-test={getLayerSourceDataTest(label)}
         >
-            {onUnpin && (
-                <button
-                    type="button"
-                    className={styles.unpin}
-                    aria-label={i18n.t('Unpin {{name}}', { name: label })}
-                    onClick={(event) => {
-                        event.stopPropagation()
-                        onUnpin(layer)
-                    }}
-                    data-test="addlayersource-unpin"
-                >
-                    <PinIcon filled />
-                </button>
-            )}
-            <Tooltip
-                placement="bottom"
-                content={label}
-                openDelay={300}
-                closeDelay={100}
-                className={styles.tooltip}
-            >
-                <div>
-                    {img ? (
-                        <img src={img} className={styles.image} alt="" />
-                    ) : (
-                        <div className={styles.noImage}>
-                            {i18n.t('External layer')}
-                        </div>
+            {(onShowInfo || onUnpin) && (
+                <div className={styles.actions}>
+                    {onShowInfo && (
+                        <button
+                            type="button"
+                            className={styles.action}
+                            aria-label={i18n.t('About {{name}}', {
+                                name: label,
+                            })}
+                            aria-expanded={isInfoOpen}
+                            onClick={(event) => {
+                                event.stopPropagation()
+                                onShowInfo(layer, event)
+                            }}
+                            data-test="addlayersource-info"
+                        >
+                            <IconInfo16 />
+                        </button>
                     )}
-                    <div className={styles.name}>{label}</div>
+                    {onUnpin && (
+                        <button
+                            type="button"
+                            className={cx(styles.action, styles.pinned)}
+                            aria-label={i18n.t('Unpin {{name}}', {
+                                name: label,
+                            })}
+                            onClick={(event) => {
+                                event.stopPropagation()
+                                onUnpin(layer)
+                            }}
+                            data-test="addlayersource-unpin"
+                        >
+                            <PinIcon filled />
+                        </button>
+                    )}
                 </div>
-            </Tooltip>
+            )}
+            {isTruncated ? (
+                <Tooltip
+                    placement="bottom"
+                    content={label}
+                    openDelay={300}
+                    closeDelay={100}
+                    className={styles.tooltip}
+                >
+                    {content}
+                </Tooltip>
+            ) : (
+                content
+            )}
         </div>
     )
 }
@@ -55,6 +112,9 @@ const Layer = ({ layer, onClick, onUnpin }) => {
 Layer.propTypes = {
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
+    isHighlighted: PropTypes.bool,
+    isInfoOpen: PropTypes.bool,
+    onShowInfo: PropTypes.func,
     onUnpin: PropTypes.func,
 }
 

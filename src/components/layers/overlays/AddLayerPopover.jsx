@@ -29,6 +29,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const { pinnedIds, togglePin } = usePinnedLayerSources()
     const [search, setSearch] = useState('')
     const [info, setInfo] = useState(null)
+    const [toggledId, setToggledId] = useState(null)
     const catalogRef = useRef(null)
 
     const { pinned, unpinned } = splitPinnedLayerSources(
@@ -40,8 +41,10 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     )
 
     const onTogglePin = (layer) => {
+        const id = getLayerSourceId(layer)
         setInfo(null)
-        togglePin(getLayerSourceId(layer))
+        setToggledId(id)
+        togglePin(id)
     }
 
     useKeyDown('Escape', () => (info ? setInfo(null) : onClose()))
@@ -66,6 +69,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const onSearchChange = ({ value }) => {
         setSearch(value)
         setInfo(null)
+        setToggledId(null)
     }
 
     const onLayerSelect = (layer) => {
@@ -105,7 +109,10 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                     {pinned.length > 0 && (
                         <LayerList
                             layers={pinned}
+                            highlightedLayerId={toggledId}
+                            infoLayerId={info?.id}
                             onLayerSelect={onLayerSelect}
+                            onShowInfo={onShowInfo}
                             onUnpin={onTogglePin}
                         />
                     )}
@@ -135,6 +142,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                     {unpinned.length > 0 && (
                         <LayerSourceList
                             layers={matchingLayerSources}
+                            highlightedLayerId={toggledId}
                             infoLayerId={info?.id}
                             onLayerSelect={onLayerSelect}
                             onPin={onTogglePin}

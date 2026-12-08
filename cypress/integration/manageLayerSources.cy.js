@@ -191,6 +191,16 @@ describe('Manage Layer Sources', () => {
         rows().find('[data-test="addlayeritem-elevation"]').should('not.exist')
 
         tiles()
+            .find('[data-test="addlayeritem-elevation"]')
+            .find('[data-test="addlayersource-info"]')
+            .click({ force: true })
+        cy.getByDataTest('addlayersource-details').should(
+            'contain',
+            'Spatial resolution'
+        )
+        cy.get('body').type('{esc}')
+
+        tiles()
             .find('[data-test="addlayeritem-events"]')
             .find('[data-test="addlayersource-unpin"]')
             .click({ force: true })
