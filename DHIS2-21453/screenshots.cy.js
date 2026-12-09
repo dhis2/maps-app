@@ -358,6 +358,50 @@ describe('DHIS2-21453 sort', () => {
     })
 })
 
+describe('DHIS2-21453 layer type images', () => {
+    beforeEach(() => {
+        // Default tiles, without touching the pins the test user saved
+        cy.intercept(
+            'GET',
+            '**/userDataStore/DHIS2_MAPS_APP_CORE/PINNED_LAYER_SOURCES',
+            { statusCode: 404, body: {} }
+        )
+    })
+
+    // The images are made in maps-tools, layer-type-images
+    it('3886: tiles and details', () => {
+        openPopover()
+        cy.getByDataTest('addlayeritem-events')
+            .find('[data-test="addlayersource-info"]')
+            .click({ force: true })
+        cy.getByDataTest('addlayersource-details')
+            .find('img')
+            .should('be.visible')
+        closeAlerts()
+        cy.wait(1000)
+        cy.getByDataTest('addlayeritem-thematic')
+            .parent()
+            .parent()
+            .then(($tiles) => {
+                Object.assign($tiles[0].style, {
+                    outline: '3px solid #d32f2f',
+                    outlineOffset: '-3px',
+                })
+            })
+        cy.getByDataTest('addlayersource-details').then(($details) => {
+            $details[0].style.outline = '3px solid #d32f2f'
+        })
+        // Away from the tiles, so none shows its hover state
+        cy.get('body').realHover({ position: 'bottomRight' })
+        cy.wait(300)
+        cy.screenshot(`layer-types-${side}`, {
+            capture: 'viewport',
+            clip: { x: 0, y: 78, width: 1020, height: 410 },
+            overwrite: true,
+        })
+    })
+})
+
 describe('DHIS2-21453 Add layer button', () => {
     const button = () => cy.getByDataTest('add-layer-button')
     const buttonAndTiles = () =>
