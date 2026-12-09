@@ -221,9 +221,10 @@ describe('Manage Layer Sources', () => {
             .and('contain', 'Service')
             .and('contain', 'XYZ')
 
+        cy.getByDataTest('addlayeritem-thematic').realHover()
         cy.getByDataTest('addlayeritem-thematic')
             .find('[data-test="addlayersource-info"]')
-            .click({ force: true })
+            .click()
         cy.getByDataTest('addlayersource-details')
             .find('img')
             .should('have.attr', 'src', 'images/thematic-details.png')
