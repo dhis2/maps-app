@@ -32,6 +32,8 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
     const link = getLayerSourceLink(layer)
     const facts = getLayerSourceFacts(layer)
     const layerNames = getGroupedLayerNames(layer)
+    // Built-in layer types have a wider picture of what they can draw
+    const image = layer.detailsImg || layer.img
 
     return (
         <div
@@ -48,9 +50,7 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
             >
                 <IconCross16 />
             </button>
-            {layer.img && (
-                <img src={layer.img} className={styles.image} alt="" />
-            )}
+            {image && <img src={image} className={styles.image} alt="" />}
             <div className={styles.name}>{getLayerSourceLabel(layer)}</div>
             {kind && <div className={styles.kind}>{kind}</div>}
             {description && <p className={styles.description}>{description}</p>}

@@ -221,6 +221,13 @@ describe('Manage Layer Sources', () => {
             .and('contain', 'Service')
             .and('contain', 'XYZ')
 
+        cy.getByDataTest('addlayeritem-thematic')
+            .find('[data-test="addlayersource-info"]')
+            .click({ force: true })
+        cy.getByDataTest('addlayersource-details')
+            .find('img')
+            .should('have.attr', 'src', 'images/thematic-details.png')
+
         cy.get('body').type('{esc}')
         cy.getByDataTest('addlayersource-details').should('not.exist')
         cy.getByDataTest('addlayerpopover').should('be.visible')

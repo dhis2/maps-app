@@ -15,6 +15,7 @@ export const getDefaultLayerTypes = () => [
         layer: THEMATIC_LAYER,
         type: i18n.t('Thematic'),
         img: 'images/thematic.png',
+        detailsImg: 'images/thematic-details.png',
         opacity: 0.9,
         description: i18n.t(
             'Aggregated data values for a data item, period and organisation unit level.'
@@ -28,6 +29,7 @@ export const getDefaultLayerTypes = () => [
         layer: EVENT_LAYER,
         type: i18n.t('Events'),
         img: 'images/events.png',
+        detailsImg: 'images/events-details.png',
         opacity: 0.8,
         eventClustering: true,
         description: i18n.t(
@@ -42,6 +44,7 @@ export const getDefaultLayerTypes = () => [
         layer: TRACKED_ENTITY_LAYER,
         type: i18n.t('Tracked entities'),
         img: 'images/trackedentities.png',
+        detailsImg: 'images/trackedentities-details.png',
         opacity: 0.5,
         description: i18n.t(
             'The location of tracked entities registered in DHIS2.'
@@ -55,6 +58,7 @@ export const getDefaultLayerTypes = () => [
         layer: FACILITY_LAYER,
         type: i18n.t('Facilities'),
         img: 'images/facilities.png',
+        detailsImg: 'images/facilities-details.png',
         opacity: 1,
         description: i18n.t('Icons representing types of facilities.'),
         descriptionComplement: i18n.t(
@@ -66,6 +70,7 @@ export const getDefaultLayerTypes = () => [
         layer: ORG_UNIT_LAYER,
         type: i18n.t('Org units'),
         img: 'images/orgunits.png',
+        detailsImg: 'images/orgunits-details.png',
         opacity: 1,
         description: i18n.t(
             'The borders and locations of your organisation units.'
