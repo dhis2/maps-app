@@ -8,6 +8,7 @@ import {
     getLayerSourceDescription,
     getLayerSourceLabel,
 } from '../../../util/layerSources.js'
+import { LAYER_SOURCE_DETAILS_ID } from './LayerSourceDetails.jsx'
 import PinIcon from './PinIcon.jsx'
 import styles from './styles/LayerSourceRow.module.css'
 
@@ -62,7 +63,13 @@ const LayerSourceRow = ({
                 className={styles.info}
                 aria-label={i18n.t('About {{name}}', { name: label })}
                 aria-expanded={isInfoOpen}
-                onClick={(event) => onShowInfo(layer, event)}
+                aria-controls={isInfoOpen ? LAYER_SOURCE_DETAILS_ID : undefined}
+                onClick={(event) =>
+                    onShowInfo(layer, {
+                        button: event.currentTarget,
+                        item: event.currentTarget.parentElement,
+                    })
+                }
                 data-test="addlayersource-info"
             >
                 <IconInfo16 />

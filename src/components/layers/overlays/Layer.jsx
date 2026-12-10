@@ -4,6 +4,7 @@ import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getLayerSourceDataTest } from '../../../util/layerSources.js'
+import { LAYER_SOURCE_DETAILS_ID } from './LayerSourceDetails.jsx'
 import PinIcon from './PinIcon.jsx'
 import styles from './styles/Layer.module.css'
 
@@ -77,9 +78,15 @@ const Layer = ({
                                 name: label,
                             })}
                             aria-expanded={isInfoOpen}
+                            aria-controls={
+                                isInfoOpen ? LAYER_SOURCE_DETAILS_ID : undefined
+                            }
                             onClick={(event) => {
                                 event.stopPropagation()
-                                onShowInfo(layer, event)
+                                onShowInfo(layer, {
+                                    button: event.currentTarget,
+                                    item: ref.current,
+                                })
                             }}
                             data-test="addlayersource-info"
                         >

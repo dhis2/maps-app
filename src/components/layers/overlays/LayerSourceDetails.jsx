@@ -1,7 +1,7 @@
 import i18n from '@dhis2/d2-i18n'
 import { Button, IconCross16 } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
     getGroupedLayerNames,
     getLayerSourceDescription,
@@ -14,9 +14,17 @@ import styles from './styles/LayerSourceDetails.module.css'
 
 const WINDOW_MARGIN = 8
 
+export const LAYER_SOURCE_DETAILS_ID = 'addlayersource-details'
+
 const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
     const ref = useRef(null)
+    const closeRef = useRef(null)
     const [offsetTop, setOffsetTop] = useState(top)
+
+    // Keyboard and screen reader users land in the details they opened
+    useEffect(() => {
+        closeRef.current.focus({ preventScroll: true })
+    }, [])
 
     // Lined up with its row, unless that pushes it below the window
     useLayoutEffect(() => {
@@ -32,15 +40,20 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
     const link = getLayerSourceLink(layer)
     const facts = getLayerSourceFacts(layer)
     const layerNames = getGroupedLayerNames(layer)
+    const label = getLayerSourceLabel(layer)
 
     return (
         <div
             ref={ref}
+            id={LAYER_SOURCE_DETAILS_ID}
+            role="region"
+            aria-label={label}
             className={styles.details}
             style={{ top: offsetTop }}
             data-test="addlayersource-details"
         >
             <button
+                ref={closeRef}
                 type="button"
                 className={styles.close}
                 aria-label={i18n.t('Close')}
@@ -51,7 +64,7 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
             {layer.img && (
                 <img src={layer.img} className={styles.image} alt="" />
             )}
-            <div className={styles.name}>{getLayerSourceLabel(layer)}</div>
+            <div className={styles.name}>{label}</div>
             {kind && <div className={styles.kind}>{kind}</div>}
             {description && <p className={styles.description}>{description}</p>}
             {link && (

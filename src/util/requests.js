@@ -80,11 +80,19 @@ export const fetchMapSubscribers = async ({ id, engine }) =>
 export const CURRENT_USER_FIELDS =
     'id,username,displayName~rename(name),authorities,organisationUnits[id,children[id,children[id]]]'
 
-// displayDescription, descriptionUrl and image exist from 2.44; older servers leave them out
 export const EXTERNAL_MAP_LAYERS_QUERY = {
     resource: 'externalMapLayers',
     params: {
-        fields: 'id,displayName~rename(name),displayDescription~rename(description),descriptionUrl,image,service,url,attribution,mapService,layers,imageFormat,mapLayerPosition,legendSet,legendSetUrl',
+        fields: 'id,displayName~rename(name),service,url,attribution,mapService,layers,imageFormat,mapLayerPosition,legendSet,legendSetUrl',
+        paging: false,
+    },
+}
+
+// Kept out of EXTERNAL_MAP_LAYERS_QUERY: images can be large data URLs
+export const EXTERNAL_MAP_LAYER_DETAILS_QUERY = {
+    resource: 'externalMapLayers',
+    params: {
+        fields: 'id,displayDescription~rename(description),descriptionUrl,image',
         paging: false,
     },
 }
