@@ -1,12 +1,15 @@
 import i18n from '@dhis2/d2-i18n'
-import { IconInfo16, Tooltip } from '@dhis2/ui'
+import { Tooltip } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { getLayerSourceDataTest } from '../../../util/layerSources.js'
-import { LAYER_SOURCE_DETAILS_ID } from './LayerSourceDetails.jsx'
-import PinIcon from './PinIcon.jsx'
+import React, { useLayoutEffect, useRef, useState } from 'react'
+import {
+    getLayerSourceDataTest,
+    getLayerSourceLabel,
+} from '../../../util/layerSources.js'
+import LayerSourceActions from './LayerSourceActions.jsx'
 import styles from './styles/Layer.module.css'
+import actionStyles from './styles/LayerSourceActions.module.css'
 
 const Layer = ({
     layer,
@@ -16,8 +19,8 @@ const Layer = ({
     onShowInfo,
     onUnpin,
 }) => {
-    const { img, type, name } = layer
-    const label = name || i18n.t(type)
+    const { img } = layer
+    const label = getLayerSourceLabel(layer)
     const ref = useRef(null)
     const nameRef = useRef(null)
     const actionsRef = useRef(null)
@@ -28,12 +31,6 @@ const Layer = ({
         const { scrollWidth, clientWidth } = nameRef.current
         setIsTruncated(scrollWidth > clientWidth)
     }, [label])
-
-    useEffect(() => {
-        if (isHighlighted) {
-            ref.current.scrollIntoView({ block: 'nearest' })
-        }
-    }, [isHighlighted])
 
     const content = (
         <div>
@@ -52,7 +49,7 @@ const Layer = ({
         <div
             ref={ref}
             className={cx(styles.container, {
-                [styles.highlighted]: isHighlighted,
+                [actionStyles.landed]: isHighlighted,
                 [styles.infoOpen]: isInfoOpen,
             })}
             onPointerDown={(event) => {
@@ -70,45 +67,16 @@ const Layer = ({
         >
             {(onShowInfo || onUnpin) && (
                 <div ref={actionsRef} className={styles.actions}>
-                    {onShowInfo && (
-                        <button
-                            type="button"
-                            className={styles.action}
-                            aria-label={i18n.t('About {{name}}', {
-                                name: label,
-                            })}
-                            aria-expanded={isInfoOpen}
-                            aria-controls={
-                                isInfoOpen ? LAYER_SOURCE_DETAILS_ID : undefined
-                            }
-                            onClick={(event) => {
-                                event.stopPropagation()
-                                onShowInfo(layer, {
-                                    button: event.currentTarget,
-                                    item: ref.current,
-                                })
-                            }}
-                            data-test="addlayersource-info"
-                        >
-                            <IconInfo16 />
-                        </button>
-                    )}
-                    {onUnpin && (
-                        <button
-                            type="button"
-                            className={cx(styles.action, styles.pinned)}
-                            aria-label={i18n.t('Unpin {{name}}', {
-                                name: label,
-                            })}
-                            onClick={(event) => {
-                                event.stopPropagation()
-                                onUnpin(layer)
-                            }}
-                            data-test="addlayersource-unpin"
-                        >
-                            <PinIcon filled />
-                        </button>
-                    )}
+                    <LayerSourceActions
+                        layer={layer}
+                        label={label}
+                        itemRef={ref}
+                        isPinned
+                        isHighlighted={isHighlighted}
+                        isInfoOpen={isInfoOpen}
+                        onShowInfo={onShowInfo}
+                        onTogglePin={onUnpin}
+                    />
                 </div>
             )}
             {isTruncated ? (
