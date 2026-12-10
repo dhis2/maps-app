@@ -13,6 +13,7 @@ import ModalContainer from './ModalContainer.jsx'
 import './App.css'
 import styles from './styles/App.module.css'
 import { useLoadDataStore } from './useLoadDataStore.js'
+import { useLoadExternalLayerDetails } from './useLoadExternalLayerDetails.js'
 import { useLoadMap } from './useLoadMap.js'
 
 const App = () => {
@@ -30,6 +31,7 @@ const App = () => {
 
     useLoadMap()
     useLoadDataStore()
+    useLoadExternalLayerDetails()
     useLayersLoader()
 
     const [interpretationsRenderCount, setInterpretationsRenderCount] =
