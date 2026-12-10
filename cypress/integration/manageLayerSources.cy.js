@@ -135,10 +135,18 @@ describe('Manage Layer Sources', () => {
             .should('contain', 'External layer')
             .and('contain', 'Service')
             .and('contain', 'XYZ')
+        cy.focused()
+            .should('have.attr', 'aria-label', 'Close')
+            .closest('[data-test="addlayersource-details"]')
+            .should('exist')
 
         cy.get('body').type('{esc}')
         cy.getByDataTest('addlayersource-details').should('not.exist')
         cy.getByDataTest('addlayerpopover').should('be.visible')
+        cy.focused()
+            .should('have.attr', 'data-test', 'addlayersource-info')
+            .closest('[data-test="addlayeritem-labels_overlay"]')
+            .should('exist')
 
         cy.getByDataTest('addlayeritem-elevation')
             .find('[data-test="addlayersource-info"]')

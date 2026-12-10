@@ -40,22 +40,29 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         matchesLayerSourceFilter(layer, search)
     )
 
-    useKeyDown('Escape', () => (info ? setInfo(null) : onClose()))
+    // Back to the info button that opened the details
+    const closeInfo = () => {
+        info.button.focus()
+        setInfo(null)
+    }
 
-    const onShowInfo = (layer, event) => {
+    useKeyDown('Escape', () => (info ? closeInfo() : onClose()))
+
+    const onShowInfo = (layer, { button, item }) => {
         const id = getLayerSourceId(layer)
         if (info?.id === id) {
             setInfo(null)
             return
         }
-        const button = event.currentTarget.getBoundingClientRect()
-        const row = event.currentTarget.parentElement.getBoundingClientRect()
+        const buttonBox = button.getBoundingClientRect()
+        const itemBox = item.getBoundingClientRect()
         const catalog = catalogRef.current.getBoundingClientRect()
         setInfo({
             id,
             layer,
-            top: row.top - catalog.top,
-            pointerTop: button.top + button.height / 2 - catalog.top,
+            button,
+            top: itemBox.top - catalog.top,
+            pointerTop: buttonBox.top + buttonBox.height / 2 - catalog.top,
         })
     }
 
@@ -153,7 +160,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                             key={info.id}
                             layer={info.layer}
                             top={info.top}
-                            onClose={() => setInfo(null)}
+                            onClose={closeInfo}
                             onSelect={onLayerSelect}
                         />
                     )}
