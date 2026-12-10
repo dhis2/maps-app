@@ -22,10 +22,13 @@ const activeBasemap = (basemapName) => {
         .contains(basemapName)
         .scrollIntoView()
 
+    // One part at a time: browsers write the whole outline's parts in different orders
     cy.getByDataTest('basemaplistitem-name')
         .contains(basemapName)
         .siblings('[data-test=basemaplistitem-img]')
-        .should('have.css', 'outline', 'rgb(21, 101, 192) solid 3px') // TODO - could remove the actual attribute value
+        .should('have.css', 'outline-color', 'rgb(21, 101, 192)')
+        .and('have.css', 'outline-style', 'solid')
+        .and('have.css', 'outline-width', '3px')
 }
 
 const isNotVisible = () => {
