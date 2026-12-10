@@ -74,9 +74,15 @@ const AddLayerPopover = ({
             setInfo(null)
             return
         }
+        const button = event.currentTarget.getBoundingClientRect()
         const row = event.currentTarget.parentElement.getBoundingClientRect()
         const catalog = catalogRef.current.getBoundingClientRect()
-        setInfo({ id, layer, top: row.top - catalog.top })
+        setInfo({
+            id,
+            layer,
+            top: row.top - catalog.top,
+            pointerTop: button.top + button.height / 2 - catalog.top,
+        })
     }
 
     // The Manage dialog may disable the layer shown in the details
@@ -179,6 +185,13 @@ const AddLayerPopover = ({
                             onPin={onTogglePin}
                             onShowInfo={onShowInfo}
                             onScroll={() => setInfo(null)}
+                        />
+                    )}
+                    {info && (
+                        // Before the details, which paint over its inner half
+                        <span
+                            className={styles.detailsPointer}
+                            style={{ top: info.pointerTop }}
                         />
                     )}
                     {info && (

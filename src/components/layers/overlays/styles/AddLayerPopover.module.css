@@ -24,3 +24,15 @@
 .search {
     flex: 1 1 auto;
 }
+
+/* Centred on the details' left edge, pointing at the info button */
+.detailsPointer {
+    position: absolute;
+    left: calc(100% + 4px);
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    background-color: var(--colors-white);
+    box-shadow: -1px 1px 3px rgba(33, 41, 52, 0.15);
+    transform: rotate(45deg);
+}

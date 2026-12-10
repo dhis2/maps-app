@@ -1,7 +1,7 @@
 /* Inside the popover's DOM, so a click here is not a click outside the popover */
 .details {
     position: absolute;
-    left: calc(100% + 4px);
+    left: calc(100% + 10px);
     box-sizing: border-box;
     width: 320px;
     max-height: min(560px, 70vh);
