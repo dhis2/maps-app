@@ -83,6 +83,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                                     dense
                                     clearable
                                     prefixIcon={<IconSearch16 />}
+                                    ariaLabel={i18n.t('Search layers')}
                                     placeholder={i18n.t(
                                         'Search {{count}} layer',
                                         {
