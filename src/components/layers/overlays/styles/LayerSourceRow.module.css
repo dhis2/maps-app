@@ -65,7 +65,7 @@
     display: block;
     font-size: 13px;
     line-height: 16px;
-    color: var(--colors-grey600);
+    color: var(--colors-grey700);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
