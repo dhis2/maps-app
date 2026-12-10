@@ -13,6 +13,7 @@ import ModalContainer from './ModalContainer.jsx'
 import './App.css'
 import styles from './styles/App.module.css'
 import { useLoadDataStore } from './useLoadDataStore.js'
+import { useLoadExternalLayerDetails } from './useLoadExternalLayerDetails.js'
 import { useLoadMap } from './useLoadMap.js'
 import { useLoadPinnedLayerSources } from './useLoadPinnedLayerSources.js'
 
@@ -31,6 +32,7 @@ const App = () => {
 
     useLoadMap()
     useLoadDataStore()
+    useLoadExternalLayerDetails()
     useLoadPinnedLayerSources()
     useLayersLoader()
 

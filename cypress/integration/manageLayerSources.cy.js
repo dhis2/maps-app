@@ -20,6 +20,8 @@ const LAYER_SOURCES_DEFAULT_ALL =
     LAYER_SOURCES_DEFAULT_STANDARD -
     LAYER_SOURCES_DEFAULT_GROUPED
 
+const PINS_ROUTE = `**/userDataStore/${MAPS_APP_NAMESPACE}/PINNED_LAYER_SOURCES`
+
 const resetPins = () =>
     cy.request({
         method: 'DELETE',
@@ -33,10 +35,9 @@ const interceptPinRequests = () => {
         `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
         (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
     ).as('getManagedList')
-    const pinsRoute = `**/userDataStore/${MAPS_APP_NAMESPACE}/PINNED_LAYER_SOURCES`
-    cy.intercept('GET', pinsRoute).as('getPins')
-    cy.intercept('POST', pinsRoute).as('createPins')
-    cy.intercept('PUT', pinsRoute).as('updatePins')
+    cy.intercept('GET', PINS_ROUTE).as('getPins')
+    cy.intercept('POST', PINS_ROUTE).as('createPins')
+    cy.intercept('PUT', PINS_ROUTE).as('updatePins')
 }
 
 const openPopover = () => {
@@ -66,6 +67,23 @@ Cypress.Commands.add('waitForLayerContainers', (n) => {
 })
 
 describe('Manage Layer Sources', () => {
+    // Parallel runs share the user: their pins stay on the server only where a test says so
+    let usesServerPins
+
+    beforeEach(() => {
+        usesServerPins = false
+        cy.intercept('GET', PINS_ROUTE, (req) => {
+            if (!usesServerPins) {
+                req.reply({ statusCode: 404, body: { httpStatusCode: 404 } })
+            }
+        })
+        cy.intercept({ method: /POST|PUT/, url: PINS_ROUTE }, (req) => {
+            if (!usesServerPins) {
+                req.reply({ statusCode: 200, body: {} })
+            }
+        })
+    })
+
     it('admin authority is already available for current user', () => {
         cy.request({
             method: 'GET',
@@ -174,10 +192,18 @@ describe('Manage Layer Sources', () => {
             .should('contain', 'External layer')
             .and('contain', 'Service')
             .and('contain', 'XYZ')
+        cy.focused()
+            .should('have.attr', 'aria-label', 'Close')
+            .closest('[data-test="addlayersource-details"]')
+            .should('exist')
 
         cy.get('body').type('{esc}')
         cy.getByDataTest('addlayersource-details').should('not.exist')
         cy.getByDataTest('addlayerpopover').should('be.visible')
+        cy.focused()
+            .should('have.attr', 'data-test', 'addlayersource-info')
+            .closest('[data-test="addlayeritem-labels_overlay"]')
+            .should('exist')
 
         cy.getByDataTest('addlayeritem-elevation')
             .find('[data-test="addlayersource-info"]')
@@ -188,50 +214,74 @@ describe('Manage Layer Sources', () => {
             .should('be.visible')
     })
 
-    it('pins and unpins layers, and keeps the pins after a reload', () => {
-        resetPins()
-        interceptPinRequests()
+    describe('pins', () => {
+        const pinElevation = () =>
+            rows()
+                .find('[data-test="addlayeritem-elevation"]')
+                .find('[data-test="addlayersource-pin"]')
+                .click()
 
-        openPopover()
-        tiles().find('[data-test^="addlayeritem-"]').should('have.length', 5)
+        beforeEach(interceptPinRequests)
 
-        rows()
-            .find('[data-test="addlayeritem-elevation"]')
-            .find('[data-test="addlayersource-pin"]')
-            .click()
-        cy.wait('@createPins')
-        tiles().find('[data-test="addlayeritem-elevation"]').should('exist')
-        rows().find('[data-test="addlayeritem-elevation"]').should('not.exist')
+        it('pins and unpins layers, keeping focus on the moved layer', () => {
+            openPopover()
+            tiles()
+                .find('[data-test^="addlayeritem-"]')
+                .should('have.length', 5)
 
-        tiles()
-            .find('[data-test="addlayeritem-elevation"]')
-            .find('[data-test="addlayersource-info"]')
-            .click({ force: true })
-        cy.getByDataTest('addlayersource-details').should(
-            'contain',
-            'Spatial resolution'
-        )
-        cy.get('body').type('{esc}')
+            pinElevation()
+            cy.wait('@createPins')
+            tiles().find('[data-test="addlayeritem-elevation"]').should('exist')
+            rows()
+                .find('[data-test="addlayeritem-elevation"]')
+                .should('not.exist')
+            cy.focused()
+                .should('have.attr', 'data-test', 'addlayersource-unpin')
+                .closest('[data-test="addlayeritem-elevation"]')
+                .should('exist')
 
-        tiles()
-            .find('[data-test="addlayeritem-events"]')
-            .find('[data-test="addlayersource-unpin"]')
-            .click({ force: true })
-        cy.wait('@updatePins')
-        rows().find('[data-test="addlayeritem-events"]').should('exist')
+            tiles()
+                .find('[data-test="addlayeritem-elevation"]')
+                .find('[data-test="addlayersource-info"]')
+                .click({ force: true })
+            cy.getByDataTest('addlayersource-details').should(
+                'contain',
+                'Spatial resolution'
+            )
+            cy.get('body').type('{esc}')
 
-        openPopover()
-        tiles()
-            .find('[data-test^="addlayeritem-"]')
-            .should('have.length', 5)
-            .last()
-            .should('have.attr', 'data-test', 'addlayeritem-elevation')
-        rows().find('[data-test="addlayeritem-events"]').should('exist')
+            tiles()
+                .find('[data-test="addlayeritem-events"]')
+                .find('[data-test="addlayersource-unpin"]')
+                .click({ force: true })
+            cy.wait('@updatePins')
+            rows().find('[data-test="addlayeritem-events"]').should('exist')
+            cy.focused()
+                .should('have.attr', 'data-test', 'addlayersource-pin')
+                .closest('[data-test="addlayeritem-events"]')
+                .should('exist')
+        })
 
-        resetPins()
+        it('keeps the pins after a reload', () => {
+            usesServerPins = true
+            resetPins()
+
+            openPopover()
+            pinElevation()
+            cy.wait('@createPins')
+
+            openPopover()
+            tiles()
+                .find('[data-test^="addlayeritem-"]')
+                .should('have.length', 6)
+                .last()
+                .should('have.attr', 'data-test', 'addlayeritem-elevation')
+
+            resetPins()
+        })
     })
 
-    it('reorders pinned layers by dragging, without adding them, and keeps the order after a reload', () => {
+    it('reorders pinned layers by dragging, without adding them, and saves the order', () => {
         const layerTypes = [
             'thematic',
             'events',
@@ -243,7 +293,6 @@ describe('Manage Layer Sources', () => {
         const sortable = (label) =>
             tiles().find(`[data-test="addlayeritem-${label}"]`).parent()
 
-        resetPins()
         interceptPinRequests()
         openPopover()
         tilesShouldBe(layerTypes)
@@ -282,6 +331,14 @@ describe('Manage Layer Sources', () => {
         sortable('org_units').realMouseMove(-136, 0, { position: 'center' })
         sortable('org_units').realMouseUp({ position: 'center' })
         cy.wait('@updatePins')
+            .its('request.body')
+            .should('deep.equal', [
+                'event',
+                'thematic',
+                'trackedEntity',
+                'orgUnit',
+                'facility',
+            ])
         tilesShouldBe([
             'events',
             'thematic',
@@ -321,15 +378,6 @@ describe('Manage Layer Sources', () => {
             sortable('events').realMouseUp({ position: 'center' })
         })
 
-        openPopover()
-        tilesShouldBe([
-            'events',
-            'thematic',
-            'tracked_entities',
-            'org_units',
-            'facilities',
-        ])
-
         // Enter on a tile's button presses it rather than picking up the tile
         tiles()
             .find('[data-test="addlayeritem-facilities"]')
@@ -338,8 +386,6 @@ describe('Manage Layer Sources', () => {
         cy.realPress('Enter')
         cy.wait('@updatePins')
         rows().find('[data-test="addlayeritem-facilities"]').should('exist')
-
-        resetPins()
     })
 
     it('w/ admin authority: add and remove layers', () => {

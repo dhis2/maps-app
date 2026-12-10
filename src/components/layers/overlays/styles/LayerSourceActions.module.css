@@ -1,0 +1,67 @@
+.action {
+    flex: 0 0 auto;
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--colors-grey400);
+    border-radius: 3px;
+    background-color: var(--colors-white);
+    color: var(--colors-grey700);
+    cursor: pointer;
+    transition: transform 100ms ease-out, color 100ms ease-out;
+}
+
+.action:hover,
+.action[aria-expanded='true'] {
+    border-color: var(--colors-grey500);
+    color: var(--colors-grey900);
+}
+
+/* Without a frame until hovered or open, for rows */
+.quiet:not(:hover):not([aria-expanded='true']) {
+    border-color: transparent;
+    background: none;
+}
+
+/* Reversed when the pointer leaves, as the click is then cancelled */
+.action:active:hover {
+    transform: scale(0.94);
+}
+
+.pinned,
+.pinned:hover {
+    color: var(--colors-blue600);
+}
+
+/* While pressed, the pin shows the layer's state after the click */
+.pin:not(.pinned):active:hover {
+    color: var(--colors-blue600);
+}
+
+.pinned:active:hover {
+    color: var(--colors-grey700);
+}
+
+/* On the tile or row: shows where a layer lands after pinning or unpinning it */
+.landed {
+    animation: landed 1.2s ease-out;
+}
+
+@keyframes landed {
+    from {
+        background-color: var(--colors-blue100);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landed {
+        animation: none;
+    }
+
+    .action {
+        transition: none;
+    }
+
+    .action:active:hover {
+        transform: none;
+    }
+}
