@@ -239,7 +239,12 @@ describe('DHIS2-21453 pins', () => {
             'More information'
         )
         cy.wait(500)
-        mark(cy.getByDataTest('addlayersource-details'))
+        // Row and details in one box, so it doesn't cover the details' pointer
+        mark(
+            cy.get(
+                '[data-test="addlayersourcelist"] [data-test="addlayeritem-events"], [data-test="addlayersource-details"]'
+            )
+        )
         shoot(
             '3881-after-layer-type-details',
             cy.get(
