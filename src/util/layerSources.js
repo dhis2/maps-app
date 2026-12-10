@@ -170,10 +170,11 @@ const getSearchableText = (entry) =>
         ...(entry?.items ?? []).map(getSearchableText),
     ].join(' ')
 
-export const matchesLayerSourceFilter = (entry, filter) => {
-    const needle = filter?.trim().toLowerCase()
-    if (!needle) {
+export const matchesLayerSourceFilter = (entry, filter = '') => {
+    const words = filter.toLowerCase().split(/\s+/).filter(Boolean)
+    if (!words.length) {
         return true
     }
-    return getSearchableText(entry).toLowerCase().includes(needle)
+    const text = getSearchableText(entry).toLowerCase()
+    return words.every((word) => text.includes(word))
 }

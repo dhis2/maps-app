@@ -491,4 +491,22 @@ describe('matchesLayerSourceFilter', () => {
             matchesLayerSourceFilter(precipitationGroup, 'in-situ station')
         ).toBe(true)
     })
+
+    test('matches every word of the search in any order, as the DHIS2 token search does', () => {
+        expect(
+            matchesLayerSourceFilter(precipitationGroup, ' era5  precipitation')
+        ).toBe(true)
+        expect(
+            matchesLayerSourceFilter(
+                buildingsLayerSource(),
+                'satellite building'
+            )
+        ).toBe(true)
+        expect(
+            matchesLayerSourceFilter(
+                precipitationGroup,
+                'precipitation elevation'
+            )
+        ).toBe(false)
+    })
 })
