@@ -24,8 +24,9 @@ export const setExternalLayerDetails = (detailsById) => ({
     payload: detailsById,
 })
 
-// Pinned layer source ids of the current user, and whether they are stored
-export const setPinnedLayerSources = ({ ids, stored }) => ({
+// Pinned layer source ids of the current user: shown (ids), last saved
+// (savedIds), whether their key exists (stored) or failed to load (loadFailed)
+export const setPinnedLayerSources = (pinned) => ({
     type: types.PINNED_LAYER_SOURCES_SET,
-    payload: { ids, stored },
+    payload: pinned,
 })

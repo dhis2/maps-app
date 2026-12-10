@@ -19,11 +19,16 @@ const loadPinnedLayerSources = async (engine) => {
         const { pinned } = await engine.query({
             pinned: { resource: resourcePinnedLayerSources },
         })
-        return { ids: getStoredPinnedIds(pinned), stored: true }
+        const ids = getStoredPinnedIds(pinned)
+        return { ids, savedIds: ids, stored: true }
     } catch (error) {
         // Users who never changed their pins have no key
         if (error.details?.httpStatusCode === 404) {
-            return { ids: DEFAULT_PINNED_LAYER_SOURCE_IDS, stored: false }
+            return {
+                ids: DEFAULT_PINNED_LAYER_SOURCE_IDS,
+                savedIds: DEFAULT_PINNED_LAYER_SOURCE_IDS,
+                stored: false,
+            }
         }
         throw error
     }
@@ -42,9 +47,18 @@ export const useLoadPinnedLayerSources = () => {
                     dispatch(setPinnedLayerSources(pinned))
                 }
             })
-            .catch((error) =>
+            .catch((error) => {
                 log.error('Failed to load pinned layer sources', error)
-            )
+                // Pin changes are refused, so the stored pins are not overwritten
+                if (!cancelled) {
+                    dispatch(
+                        setPinnedLayerSources({
+                            ids: DEFAULT_PINNED_LAYER_SOURCE_IDS,
+                            loadFailed: true,
+                        })
+                    )
+                }
+            })
 
         return () => {
             cancelled = true
