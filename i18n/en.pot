@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-08T10:35:16.215Z\n"
-"PO-Revision-Date: 2026-12-08T10:35:16.216Z\n"
+"POT-Creation-Date: 2026-12-10T14:20:08.516Z\n"
+"PO-Revision-Date: 2026-12-10T14:20:08.517Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -677,6 +677,9 @@ msgstr "Use human-readable keys"
 
 msgid "Data download failed."
 msgstr "Data download failed."
+
+msgid "Search layers"
+msgstr "Search layers"
 
 msgid "Search {{count}} layer"
 msgid_plural "Search {{count}} layer"
