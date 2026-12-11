@@ -66,67 +66,8 @@
     display: block;
     font-size: 13px;
     line-height: 16px;
-    color: var(--colors-grey600);
+    color: var(--colors-grey700);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.info,
-.pin {
-    flex: 0 0 auto;
-    display: flex;
-    padding: 3px;
-    border: 1px solid transparent;
-    border-radius: 3px;
-    background: none;
-    color: var(--colors-grey700);
-    cursor: pointer;
-    transition: transform 100ms ease-out, color 100ms ease-out;
-}
-
-.info:hover,
-.pin:hover,
-.infoOpen .info {
-    border-color: var(--colors-grey500);
-    background-color: var(--colors-white);
-    color: var(--colors-grey900);
-}
-
-/* Reversed when the pointer leaves, as the click is then cancelled */
-.info:active:hover,
-.pin:active:hover {
-    transform: scale(0.94);
-}
-
-/* Shows the layer's state after the click: pinned */
-.pin:active:hover {
-    color: var(--colors-blue600);
-}
-
-/* Shows where a layer lands after unpinning it */
-.highlighted {
-    animation: landed 1.2s ease-out;
-}
-
-@keyframes landed {
-    from {
-        background-color: var(--colors-blue100);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .highlighted {
-        animation: none;
-    }
-
-    .info,
-    .pin {
-        transition: none;
-    }
-
-    .info:active:hover,
-    .pin:active:hover {
-        transform: none;
-    }
 }

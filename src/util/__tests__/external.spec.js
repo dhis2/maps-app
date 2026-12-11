@@ -7,6 +7,7 @@ import {
     GEOJSON_LAYER,
 } from '../../constants/layers.js'
 import {
+    addExternalLayerDetails,
     createExternalBasemapLayer,
     createExternalOverlayLayer,
 } from '../external.js'
@@ -253,27 +254,39 @@ describe('createExternalOverlayLayer', () => {
             },
         })
     })
+})
+
+describe('addExternalLayerDetails', () => {
+    const layerSource = createExternalOverlayLayer({
+        id: 'flood-overlay',
+        name: 'Flood extent',
+        url: 'https://path-to-xyz',
+        mapService: 'XYZ',
+        imageFormat: 'PNG',
+        mapLayerPosition: 'OVERLAY',
+    })
 
     test('uses the description, link and image an admin set (2.44 and later)', () => {
-        const model = {
-            id: 'flood-overlay',
-            name: 'Flood extent',
+        const details = {
             description: 'Areas flooded in the last 7 days',
             descriptionUrl: 'https://example.org/flood',
             image: 'data:image/png;base64,iVBORw0KGgo=',
-            url: 'https://path-to-xyz',
-            mapService: 'XYZ',
-            imageFormat: 'PNG',
-            mapLayerPosition: 'OVERLAY',
         }
 
-        expect(createExternalOverlayLayer(model)).toMatchObject({
+        expect(addExternalLayerDetails(layerSource, details)).toMatchObject({
             img: 'data:image/png;base64,iVBORw0KGgo=',
             description: 'Areas flooded in the last 7 days',
             descriptionUrl: 'https://example.org/flood',
+            config: layerSource.config,
         })
-        expect(createExternalOverlayLayer({ ...model, image: '' }).img).toBe(
-            'images/featurelayer.png'
+        expect(
+            addExternalLayerDetails(layerSource, { ...details, image: '' }).img
+        ).toBe('images/featurelayer.png')
+    })
+
+    test('keeps the layer source as is without details (before 2.44)', () => {
+        expect(addExternalLayerDetails(layerSource, undefined)).toBe(
+            layerSource
         )
     })
 })

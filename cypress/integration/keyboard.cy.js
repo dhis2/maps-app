@@ -56,6 +56,8 @@ describe('keyboard navigation', () => {
             'aria-expanded',
             'true'
         )
+        cy.get('[role="dialog"][aria-label="Add layer"]').should('be.visible')
+        cy.focused().should('have.attr', 'aria-label', 'Search layers')
         cy.realPress('Escape')
         cy.getByDataTest('addlayerpopover').should('not.exist')
         cy.getByDataTest('add-layer-button').should(
@@ -63,6 +65,7 @@ describe('keyboard navigation', () => {
             'aria-expanded',
             'false'
         )
+        cy.focused().should('have.attr', 'data-test', 'add-layer-button')
 
         // Manage layer sources modal
         cy.getByDataTest('add-layer-button').click()

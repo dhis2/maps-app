@@ -41,6 +41,7 @@ describe('useLoadPinnedLayerSources', () => {
             expect(mockDispatch).toHaveBeenCalledWith(
                 setPinnedLayerSources({
                     ids: ['thematic', 'elevation'],
+                    savedIds: ['thematic', 'elevation'],
                     stored: true,
                 })
             )
@@ -61,6 +62,7 @@ describe('useLoadPinnedLayerSources', () => {
             expect(mockDispatch).toHaveBeenCalledWith(
                 setPinnedLayerSources({
                     ids: DEFAULT_PINNED_LAYER_SOURCE_IDS,
+                    savedIds: DEFAULT_PINNED_LAYER_SOURCE_IDS,
                     stored: false,
                 })
             )
@@ -74,17 +76,26 @@ describe('useLoadPinnedLayerSources', () => {
 
         await waitFor(() =>
             expect(mockDispatch).toHaveBeenCalledWith(
-                setPinnedLayerSources({ ids: [newId], stored: true })
+                setPinnedLayerSources({
+                    ids: [newId],
+                    savedIds: [newId],
+                    stored: true,
+                })
             )
         )
     })
 
-    it('leaves the pins unset when the server fails, so they are not overwritten', async () => {
+    it('shows the default pins and marks them failed when the server fails, so stored pins are not overwritten', async () => {
         setupEngine(() => Promise.reject(httpError(500)))
         renderHook(() => useLoadPinnedLayerSources())
 
-        await waitFor(() => expect(mockEngine.query).toHaveBeenCalled())
-        await new Promise((resolve) => setTimeout(resolve, 0))
-        expect(mockDispatch).not.toHaveBeenCalled()
+        await waitFor(() =>
+            expect(mockDispatch).toHaveBeenCalledWith(
+                setPinnedLayerSources({
+                    ids: DEFAULT_PINNED_LAYER_SOURCE_IDS,
+                    loadFailed: true,
+                })
+            )
+        )
     })
 })

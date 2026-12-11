@@ -1,7 +1,8 @@
 import i18n from '@dhis2/d2-i18n'
 import { IconSearch16, Input, Popover } from '@dhis2/ui'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { addLayer, editLayer } from '../../../actions/layers.js'
 import { EXTERNAL_LAYER } from '../../../constants/layers.js'
@@ -38,7 +39,7 @@ const AddLayerPopover = ({
     const [search, setSearch] = useState('')
     const [info, setInfo] = useState(null)
     const [toggledId, setToggledId] = useState(null)
-    const catalogRef = useRef(null)
+    const dialogRef = useRef(null)
 
     const { pinned, unpinned } = splitPinnedLayerSources(
         groupedLayerSources,
@@ -56,32 +57,54 @@ const AddLayerPopover = ({
         togglePin(id)
     }
 
+    // Back to the info button that opened the details
+    const closeInfo = () => {
+        info.button.focus()
+        setInfo(null)
+    }
+
     useKeyDown('Escape', (event) => {
         // Already used to cancel moving a pinned tile
         if (event.defaultPrevented) {
             return
         }
         if (info) {
-            setInfo(null)
+            closeInfo()
         } else {
-            onClose()
+            onClose({ restoreFocus: true })
         }
     })
 
-    const onShowInfo = (layer, event) => {
+    // Without a search field to focus, keyboard users start in the popover
+    const setDialogRef = useCallback((node) => {
+        dialogRef.current = node
+        if (node && !node.contains(document.activeElement)) {
+            node.focus()
+        }
+    }, [])
+
+    const dialogProps = {
+        ref: setDialogRef,
+        role: 'dialog',
+        'aria-label': i18n.t('Add layer'),
+        tabIndex: -1,
+    }
+
+    const onShowInfo = (layer, { button, item }) => {
         const id = getLayerSourceId(layer)
         if (info?.id === id) {
             setInfo(null)
             return
         }
-        const button = event.currentTarget.getBoundingClientRect()
-        const row = event.currentTarget.parentElement.getBoundingClientRect()
-        const catalog = catalogRef.current.getBoundingClientRect()
+        const buttonBox = button.getBoundingClientRect()
+        const itemBox = item.getBoundingClientRect()
+        const catalog = dialogRef.current.getBoundingClientRect()
         setInfo({
             id,
             layer,
-            top: row.top - catalog.top,
-            pointerTop: button.top + button.height / 2 - catalog.top,
+            button,
+            top: itemBox.top - catalog.top,
+            pointerTop: buttonBox.top + buttonBox.height / 2 - catalog.top,
         })
     }
 
@@ -129,13 +152,18 @@ const AddLayerPopover = ({
             dataTest="addlayerpopover"
         >
             {isSplitView ? (
-                <LayerList
-                    layers={groupedLayerSources}
-                    isSplitView={isSplitView}
-                    onLayerSelect={onLayerSelect}
-                />
+                <div {...dialogProps} className={styles.dialog}>
+                    <LayerList
+                        layers={groupedLayerSources}
+                        isSplitView={isSplitView}
+                        onLayerSelect={onLayerSelect}
+                    />
+                </div>
             ) : (
-                <div className={styles.catalog} ref={catalogRef}>
+                <div
+                    {...dialogProps}
+                    className={cx(styles.dialog, styles.catalog)}
+                >
                     {pinned.length > 0 && (
                         <LayerList
                             layers={pinned}
@@ -143,6 +171,8 @@ const AddLayerPopover = ({
                             infoLayerId={info?.id}
                             onLayerSelect={onLayerSelect}
                             onReorder={movePin}
+                            // The details would stay at the tile's old place
+                            onReorderStart={() => setInfo(null)}
                             onShowInfo={onShowInfo}
                             onUnpin={onTogglePin}
                         />
@@ -154,7 +184,9 @@ const AddLayerPopover = ({
                                     <Input
                                         dense
                                         clearable
+                                        initialFocus
                                         prefixIcon={<IconSearch16 />}
+                                        ariaLabel={i18n.t('Search layers')}
                                         placeholder={i18n.t(
                                             'Search {{count}} layer',
                                             {
@@ -199,7 +231,7 @@ const AddLayerPopover = ({
                             key={info.id}
                             layer={info.layer}
                             top={info.top}
-                            onClose={() => setInfo(null)}
+                            onClose={closeInfo}
                             onSelect={onLayerSelect}
                         />
                     )}
