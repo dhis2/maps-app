@@ -26,7 +26,26 @@ Cypress.Commands.add('waitForLayerContainers', (n) => {
         .should('have.length', n)
 })
 
+const PINS_ROUTE = `**/userDataStore/${MAPS_APP_NAMESPACE}/PINNED_LAYER_SOURCES`
+
 describe('Manage Layer Sources', () => {
+    // Parallel runs share the user: their pins stay on the server only where a test says so
+    let usesServerPins
+
+    beforeEach(() => {
+        usesServerPins = false
+        cy.intercept('GET', PINS_ROUTE, (req) => {
+            if (!usesServerPins) {
+                req.reply({ statusCode: 404, body: { httpStatusCode: 404 } })
+            }
+        })
+        cy.intercept({ method: /POST|PUT/, url: PINS_ROUTE }, (req) => {
+            if (!usesServerPins) {
+                req.reply({ statusCode: 200, body: {} })
+            }
+        })
+    })
+
     it('admin authority is already available for current user', () => {
         cy.request({
             method: 'GET',
@@ -155,6 +174,98 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('layeredit', EXTENDED_TIMEOUT)
             .contains('elevation', { matchCase: false })
             .should('be.visible')
+    })
+
+    describe('pins', () => {
+        const openPopover = () => {
+            cy.visit('/')
+            cy.wait('@getManagedList', EXTENDED_TIMEOUT)
+            // Pin changes are ignored until the pins are loaded
+            cy.wait('@getPins', EXTENDED_TIMEOUT)
+            cy.getByDataTest('add-layer-button').click()
+        }
+        const tiles = () => cy.getByDataTest('addlayerlist', EXTENDED_TIMEOUT)
+        const rows = () =>
+            cy.getByDataTest('addlayersourcelist', EXTENDED_TIMEOUT)
+        const pinElevation = () =>
+            rows()
+                .find('[data-test="addlayeritem-elevation"]')
+                .find('[data-test="addlayersource-pin"]')
+                .click()
+
+        beforeEach(() => {
+            cy.intercept(
+                'GET',
+                `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+                (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+            ).as('getManagedList')
+            cy.intercept('GET', PINS_ROUTE).as('getPins')
+            cy.intercept('POST', PINS_ROUTE).as('createPins')
+            cy.intercept('PUT', PINS_ROUTE).as('updatePins')
+        })
+
+        it('pins and unpins layers, keeping focus on the moved layer', () => {
+            openPopover()
+            tiles()
+                .find('[data-test^="addlayeritem-"]')
+                .should('have.length', 5)
+
+            pinElevation()
+            cy.wait('@createPins')
+            tiles().find('[data-test="addlayeritem-elevation"]').should('exist')
+            rows()
+                .find('[data-test="addlayeritem-elevation"]')
+                .should('not.exist')
+            cy.focused()
+                .should('have.attr', 'data-test', 'addlayersource-unpin')
+                .closest('[data-test="addlayeritem-elevation"]')
+                .should('exist')
+
+            tiles()
+                .find('[data-test="addlayeritem-elevation"]')
+                .find('[data-test="addlayersource-info"]')
+                .click({ force: true })
+            cy.getByDataTest('addlayersource-details').should(
+                'contain',
+                'Spatial resolution'
+            )
+            cy.get('body').type('{esc}')
+
+            tiles()
+                .find('[data-test="addlayeritem-events"]')
+                .find('[data-test="addlayersource-unpin"]')
+                .click({ force: true })
+            cy.wait('@updatePins')
+            rows().find('[data-test="addlayeritem-events"]').should('exist')
+            cy.focused()
+                .should('have.attr', 'data-test', 'addlayersource-pin')
+                .closest('[data-test="addlayeritem-events"]')
+                .should('exist')
+        })
+
+        it('keeps the pins after a reload', () => {
+            const resetPins = () =>
+                cy.request({
+                    method: 'DELETE',
+                    url: `${getApiBaseUrl()}/api/userDataStore/${MAPS_APP_NAMESPACE}/PINNED_LAYER_SOURCES`,
+                    failOnStatusCode: false,
+                })
+            usesServerPins = true
+            resetPins()
+
+            openPopover()
+            pinElevation()
+            cy.wait('@createPins')
+
+            openPopover()
+            tiles()
+                .find('[data-test^="addlayeritem-"]')
+                .should('have.length', 6)
+                .last()
+                .should('have.attr', 'data-test', 'addlayeritem-elevation')
+
+            resetPins()
+        })
     })
 
     it('w/ admin authority: add and remove layers', () => {

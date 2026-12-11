@@ -1,13 +1,19 @@
 import i18n from '@dhis2/d2-i18n'
 import getEarthEngineLayers, {
+    earthEngineLayersUpdates,
     getEarthEngineLayer,
 } from '../constants/earthEngineLayers/index.js'
 import {
     EARTH_ENGINE_LAYER,
+    EVENT_LAYER,
     EXTERNAL_LAYER,
+    FACILITY_LAYER,
     GEOJSON_LAYER,
     GEOJSON_URL_LAYER,
+    ORG_UNIT_LAYER,
+    THEMATIC_LAYER,
     TILE_LAYER,
+    TRACKED_ENTITY_LAYER,
     VECTOR_STYLE,
     WMS_LAYER,
 } from '../constants/layers.js'
@@ -15,6 +21,15 @@ import {
 export const KIND_BUILT_IN = 'builtIn'
 export const KIND_EARTH_ENGINE = 'earthEngine'
 export const KIND_EXTERNAL = 'external'
+
+// Pinned for users who never changed their pins
+export const DEFAULT_PINNED_LAYER_SOURCE_IDS = [
+    THEMATIC_LAYER,
+    EVENT_LAYER,
+    TRACKED_ENTITY_LAYER,
+    FACILITY_LAYER,
+    ORG_UNIT_LAYER,
+]
 
 export const resolveGroupKey = (layer) => {
     return (
@@ -129,6 +144,32 @@ export const includeEarthEngineLayers = (
 // Id of an entry in the Add layer list, where Earth Engine layers are grouped
 export const getLayerSourceId = (entry) => entry?.id ?? resolveGroupKey(entry)
 
+// Earth Engine datasets keep their pins when an app update renames them
+export const getStoredPinnedIds = (storedIds) =>
+    Array.isArray(storedIds)
+        ? storedIds.map((id) => earthEngineLayersUpdates[id] ?? id)
+        : DEFAULT_PINNED_LAYER_SOURCE_IDS
+
+// Pinned layer sources in pin order, the others in catalogue order.
+// Pins of layer sources that are not available are left out.
+export const splitPinnedLayerSources = (layerSources, pinnedIds) => {
+    const layerSourcesById = new Map(
+        layerSources.map((layer) => [getLayerSourceId(layer), layer])
+    )
+    const pinnedIdSet = new Set(pinnedIds)
+    return {
+        pinned: pinnedIds.map((id) => layerSourcesById.get(id)).filter(Boolean),
+        unpinned: layerSources.filter(
+            (layer) => !pinnedIdSet.has(getLayerSourceId(layer))
+        ),
+    }
+}
+
+export const togglePinnedId = (pinnedIds, id) =>
+    pinnedIds.includes(id)
+        ? pinnedIds.filter((pinnedId) => pinnedId !== id)
+        : [...pinnedIds, id]
+
 // Id of a single layer source, as stored in the managed layer sources
 export const getManagedLayerSourceId = (entry) =>
     entry?.layerId ?? entry?.config?.id ?? entry?.layer ?? entry?.id
@@ -191,6 +232,7 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
 
 export const getLayerSourceKindLabel = (entry) =>
     ({
+        [KIND_BUILT_IN]: i18n.t('DHIS2'),
         [KIND_EARTH_ENGINE]: i18n.t('Earth Engine'),
         [KIND_EXTERNAL]: i18n.t('External'),
     }[getLayerSourceKind(entry)])

@@ -7,8 +7,10 @@ import styles from './styles/LayerSourceList.module.css'
 
 const LayerSourceList = ({
     layers,
+    highlightedLayerId,
     infoLayerId,
     onLayerSelect,
+    onPin,
     onShowInfo,
     onScroll,
 }) => (
@@ -24,8 +26,10 @@ const LayerSourceList = ({
                     <LayerSourceRow
                         key={id}
                         layer={layer}
+                        isHighlighted={id === highlightedLayerId}
                         isInfoOpen={id === infoLayerId}
                         onClick={onLayerSelect}
+                        onPin={onPin}
                         onShowInfo={onShowInfo}
                     />
                 )
@@ -41,8 +45,10 @@ const LayerSourceList = ({
 LayerSourceList.propTypes = {
     layers: PropTypes.array.isRequired,
     onLayerSelect: PropTypes.func.isRequired,
+    onPin: PropTypes.func.isRequired,
     onScroll: PropTypes.func.isRequired,
     onShowInfo: PropTypes.func.isRequired,
+    highlightedLayerId: PropTypes.string,
     infoLayerId: PropTypes.string,
 }
 

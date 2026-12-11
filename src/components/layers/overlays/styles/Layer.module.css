@@ -1,4 +1,5 @@
 .container {
+    position: relative;
     float: left;
     width: 128px;
     margin-right: var(--spacers-dp4);
@@ -10,7 +11,8 @@
     background-color: transparent;
     border-radius: 3px;
 }
-.container:hover {
+.container:hover,
+.container.infoOpen {
     background-color: var(--colors-grey100);
 }
 
@@ -44,6 +46,7 @@
 
 .name {
     font-size: 14px;
+    font-weight: 500;
     color: var(--colors-grey800);
     padding-bottom: var(--spacers-dp4);
     white-space: nowrap;
@@ -56,4 +59,20 @@
 }
 .tooltip {
     transform: translate(0px, -26px);
+}
+
+.actions {
+    position: absolute;
+    top: var(--spacers-dp8);
+    right: var(--spacers-dp8);
+    z-index: 1;
+    display: flex;
+    gap: var(--spacers-dp4);
+    opacity: 0;
+}
+
+.container:hover .actions,
+.container.infoOpen .actions,
+.actions:focus-within {
+    opacity: 1;
 }

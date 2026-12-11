@@ -24,6 +24,10 @@ import {
     getLayerSourceKindLabel,
     getGroupedLayerNames,
     getLayerSourceLink,
+    DEFAULT_PINNED_LAYER_SOURCE_IDS,
+    getStoredPinnedIds,
+    splitPinnedLayerSources,
+    togglePinnedId,
     KIND_BUILT_IN,
     KIND_EARTH_ENGINE,
     KIND_EXTERNAL,
@@ -539,6 +543,9 @@ describe('matchesLayerSourceFilter', () => {
         expect(
             matchesLayerSourceFilter(externalLayerSource, 'earth engine')
         ).toBe(false)
+        expect(matchesLayerSourceFilter(standardLayerSource, 'dhis2')).toBe(
+            true
+        )
     })
 
     test('matches every word of the search in any order, as the DHIS2 token search does', () => {
@@ -657,7 +664,8 @@ describe('getLayerSourceFacts', () => {
 })
 
 describe('getLayerSourceKindLabel', () => {
-    test('names where an Earth Engine or external layer comes from', () => {
+    test('names where a layer comes from', () => {
+        expect(getLayerSourceKindLabel(standardLayerSource)).toBe('DHIS2')
         expect(getLayerSourceKindLabel(buildingsLayerSource())).toBe(
             'Earth Engine'
         )
@@ -691,5 +699,85 @@ describe('getLayerSourceLink', () => {
             getLayerSourceLink({ descriptionUrl: 'javascript:alert(1)' })
         ).toBeUndefined()
         expect(getLayerSourceLink(externalLayerSource)).toBeUndefined()
+    })
+
+    test('links each layer type to its section of the Maps user guide', () => {
+        getDefaultLayerTypes().forEach((layerType) => {
+            expect(getLayerSourceLink(layerType)).toMatch(
+                /^https:\/\/docs\.dhis2\.org\/.+\/maps\.html#using_maps_\w+_layer$/
+            )
+            expect(getLayerSourceDescription(layerType)).not.toBe('')
+        })
+    })
+})
+
+describe('pinned layer sources', () => {
+    const layerTypes = getDefaultLayerTypes()
+    const populationGroup = groupLayerSources([
+        populationTotalLayerSource(),
+        populationAgeSexLayerSource(),
+    ])[0]
+    const layerSources = [
+        ...layerTypes,
+        populationGroup,
+        buildingsLayerSource(),
+        externalLayerSource,
+    ]
+
+    test('pins the layer types for users who never changed their pins', () => {
+        expect(DEFAULT_PINNED_LAYER_SOURCE_IDS).toEqual(
+            layerTypes.map(({ layer }) => layer)
+        )
+    })
+
+    test('getStoredPinnedIds keeps pins of Earth Engine datasets renamed by an app update', () => {
+        expect(
+            getStoredPinnedIds([
+                'thematic',
+                legacyPopulationTotalLayerSource().layerId,
+            ])
+        ).toEqual(['thematic', populationTotalLayerSource().layerId])
+        expect(getStoredPinnedIds({ broken: true })).toEqual(
+            DEFAULT_PINNED_LAYER_SOURCE_IDS
+        )
+    })
+
+    test('splitPinnedLayerSources gives the pinned in pin order and the others in catalogue order', () => {
+        const { pinned, unpinned } = splitPinnedLayerSources(layerSources, [
+            'suB1SFdc6RD',
+            'thematic',
+            'population',
+        ])
+        expect(pinned.map(getLayerSourceId)).toEqual([
+            'suB1SFdc6RD',
+            'thematic',
+            'population',
+        ])
+        expect(unpinned.map(getLayerSourceId)).toEqual([
+            'event',
+            'trackedEntity',
+            'facility',
+            'orgUnit',
+            buildingsLayerSource().layerId,
+        ])
+    })
+
+    test('splitPinnedLayerSources leaves out pins of layer sources that are not available', () => {
+        const { pinned, unpinned } = splitPinnedLayerSources(layerSources, [
+            'deletedExternalLayer',
+            'thematic',
+        ])
+        expect(pinned.map(getLayerSourceId)).toEqual(['thematic'])
+        expect(unpinned).toHaveLength(layerSources.length - 1)
+    })
+
+    test('togglePinnedId adds a pin last and removes an existing one', () => {
+        expect(togglePinnedId(['thematic'], 'population')).toEqual([
+            'thematic',
+            'population',
+        ])
+        expect(togglePinnedId(['thematic', 'population'], 'thematic')).toEqual([
+            'population',
+        ])
     })
 })

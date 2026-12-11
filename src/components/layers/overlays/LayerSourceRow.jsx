@@ -1,24 +1,35 @@
-import i18n from '@dhis2/d2-i18n'
-import { IconInfo16 } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useRef } from 'react'
 import {
     getLayerSourceDataTest,
     getLayerSourceDescription,
     getLayerSourceLabel,
 } from '../../../util/layerSources.js'
-import { LAYER_SOURCE_DETAILS_ID } from './LayerSourceDetails.jsx'
+import LayerSourceActions from './LayerSourceActions.jsx'
 import LayerSourceKindTag from './LayerSourceKindTag.jsx'
+import actionStyles from './styles/LayerSourceActions.module.css'
 import styles from './styles/LayerSourceRow.module.css'
 
-const LayerSourceRow = ({ layer, isInfoOpen, onClick, onShowInfo }) => {
+const LayerSourceRow = ({
+    layer,
+    isHighlighted,
+    isInfoOpen,
+    onClick,
+    onPin,
+    onShowInfo,
+}) => {
     const label = getLayerSourceLabel(layer)
     const description = getLayerSourceDescription(layer)
+    const ref = useRef(null)
 
     return (
         <div
-            className={cx(styles.row, { [styles.infoOpen]: isInfoOpen })}
+            ref={ref}
+            className={cx(styles.row, {
+                [actionStyles.landed]: isHighlighted,
+                [styles.infoOpen]: isInfoOpen,
+            })}
             data-test={getLayerSourceDataTest(label)}
         >
             <button
@@ -43,22 +54,16 @@ const LayerSourceRow = ({ layer, isInfoOpen, onClick, onShowInfo }) => {
                     )}
                 </span>
             </button>
-            <button
-                type="button"
-                className={styles.info}
-                aria-label={i18n.t('About {{name}}', { name: label })}
-                aria-expanded={isInfoOpen}
-                aria-controls={isInfoOpen ? LAYER_SOURCE_DETAILS_ID : undefined}
-                onClick={(event) =>
-                    onShowInfo(layer, {
-                        button: event.currentTarget,
-                        item: event.currentTarget.parentElement,
-                    })
-                }
-                data-test="addlayersource-info"
-            >
-                <IconInfo16 />
-            </button>
+            <LayerSourceActions
+                layer={layer}
+                label={label}
+                itemRef={ref}
+                isHighlighted={isHighlighted}
+                isInfoOpen={isInfoOpen}
+                quiet
+                onShowInfo={onShowInfo}
+                onTogglePin={onPin}
+            />
         </div>
     )
 }
@@ -67,7 +72,9 @@ LayerSourceRow.propTypes = {
     isInfoOpen: PropTypes.bool.isRequired,
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
+    onPin: PropTypes.func.isRequired,
     onShowInfo: PropTypes.func.isRequired,
+    isHighlighted: PropTypes.bool,
 }
 
 export default LayerSourceRow
