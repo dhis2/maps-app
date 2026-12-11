@@ -4,15 +4,6 @@ import { getColormap } from '../../../../util/openGeoService.js'
 // Implements the layer interface that the maps-gl map expects (addTo, removeFrom,
 // move, setIndex, ...), as maps-gl does not have a Zarr layer type.
 // It could move to maps-gl as a layer type.
-// Readers open the published version: the `published` branch, or `main` on an instance that
-// publishes on `main` (Open Geo Service CLIM-2024), where `published` no longer exists.
-const openIcechunkStore = async (IcechunkStore, href) => {
-    try {
-        return await IcechunkStore.open(href, { branch: 'published' })
-    } catch {
-        return IcechunkStore.open(href, { branch: 'main' })
-    }
-}
 
 class ZarrLayer {
     constructor(options) {
@@ -32,7 +23,10 @@ class ZarrLayer {
                 import('@carbonplan/zarr-layer'),
                 import('icechunk-js'),
             ])
-        const store = await openIcechunkStore(IcechunkStore, render.source)
+        // `main` is the published version; the instance's writer syncs on another branch
+        const store = await IcechunkStore.open(render.source, {
+            branch: 'main',
+        })
 
         // Removed while loading
         if (this._map !== map) {

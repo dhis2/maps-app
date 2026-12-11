@@ -20,7 +20,9 @@ const collection = {
             nodata: -9999,
         },
     },
-    assets: { zarr: { href: 'http://ocs/zarr/normal' } },
+    assets: {
+        icechunk: { href: 'http://ocs/stac/rasters/normal/normal.icechunk/' },
+    },
 }
 
 const engine = (settings) => ({
@@ -49,7 +51,7 @@ describe('openGeoServiceLoader', () => {
         })
 
         expect(global.fetch).toHaveBeenCalledWith(
-            'http://ocs/stac/chirps3_precipitation_monthly_normal_1991_2020/collection.json'
+            'http://ocs/collections/chirps3_precipitation_monthly_normal_1991_2020'
         )
         expect(result.name).toBe('Precipitation monthly normal')
         expect(result.render.selector).toEqual({ month: 2 })
@@ -76,7 +78,7 @@ describe('openGeoServiceLoader', () => {
             engine: { query: jest.fn().mockRejectedValue(new Error()) },
         })
         expect(global.fetch).toHaveBeenCalledWith(
-            'https://geoservice.dhis2.org/nepal/stac/chirps3_precipitation_monthly_normal_1991_2020/collection.json'
+            'https://geoservice.dhis2.org/nepal/collections/chirps3_precipitation_monthly_normal_1991_2020'
         )
         expect(result.isLoaded).toBe(true)
         expect(result.alerts).toBeUndefined()
