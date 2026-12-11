@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-08T10:46:46.023Z\n"
-"PO-Revision-Date: 2026-12-08T10:46:46.024Z\n"
+"POT-Creation-Date: 2026-12-10T14:38:29.312Z\n"
+"PO-Revision-Date: 2026-12-10T14:38:29.312Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -678,6 +678,9 @@ msgstr "Use human-readable keys"
 msgid "Data download failed."
 msgstr "Data download failed."
 
+msgid "Search layers"
+msgstr "Search layers"
+
 msgid "Search {{count}} layer"
 msgid_plural "Search {{count}} layer"
 msgstr[0] "Search {{count}} layer"
@@ -686,11 +689,33 @@ msgstr[1] "Search {{count}} layers"
 msgid "External layer"
 msgstr "External layer"
 
+msgid ""
+"Press Enter to add this layer, or Space to move it. While moving, use the "
+"arrow keys to choose its place, Space to drop it, or Escape to cancel."
+msgstr ""
+"Press Enter to add this layer, or Space to move it. While moving, use the "
+"arrow keys to choose its place, Space to drop it, or Escape to cancel."
+
+msgid "Moving {{name}}."
+msgstr "Moving {{name}}."
+
+msgid "{{name}} is at place {{position}} of {{total}}."
+msgstr "{{name}} is at place {{position}} of {{total}}."
+
+msgid "{{name}} was dropped at place {{position}} of {{total}}."
+msgstr "{{name}} was dropped at place {{position}} of {{total}}."
+
+msgid "Moving {{name}} was cancelled."
+msgstr "Moving {{name}} was cancelled."
+
 msgid "About {{name}}"
 msgstr "About {{name}}"
 
 msgid "Unpin {{name}}"
 msgstr "Unpin {{name}}"
+
+msgid "Pin {{name}}"
+msgstr "Pin {{name}}"
 
 msgid "More information"
 msgstr "More information"
@@ -700,9 +725,6 @@ msgstr "Includes"
 
 msgid "No layers match the search"
 msgstr "No layers match the search"
-
-msgid "Pin {{name}}"
-msgstr "Pin {{name}}"
 
 msgid "Loading layer"
 msgstr "Loading layer"
@@ -1860,6 +1882,9 @@ msgstr "Cancelled"
 
 msgid "Pinned layers could not be saved"
 msgstr "Pinned layers could not be saved"
+
+msgid "Pinned layers could not be loaded. Reload the page to try again."
+msgstr "Pinned layers could not be loaded. Reload the page to try again."
 
 msgid "Could not count org units without coordinates"
 msgstr "Could not count org units without coordinates"

@@ -1,22 +1,19 @@
 import i18n from '@dhis2/d2-i18n'
-import { IconInfo16, Tooltip } from '@dhis2/ui'
+import { Tooltip } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { getLayerSourceDataTest } from '../../../util/layerSources.js'
-import PinIcon from './PinIcon.jsx'
+import React, { useLayoutEffect, useRef, useState } from 'react'
+import {
+    getLayerSourceDataTest,
+    getLayerSourceLabel,
+} from '../../../util/layerSources.js'
+import LayerSourceActions from './LayerSourceActions.jsx'
 import styles from './styles/Layer.module.css'
-
-const stopPropagation = (event) => event.stopPropagation()
-
-// A press on a tile's button never starts moving the tile
-const keepTileStill = {
-    onMouseDown: stopPropagation,
-    onTouchStart: stopPropagation,
-}
+import actionStyles from './styles/LayerSourceActions.module.css'
 
 const Layer = ({
     layer,
+    dragHandle,
     isHighlighted,
     isInfoOpen,
     isReordering,
@@ -24,12 +21,10 @@ const Layer = ({
     onShowInfo,
     onUnpin,
 }) => {
-    const { img, type, name } = layer
-    const label = name || i18n.t(type)
+    const { img } = layer
+    const label = getLayerSourceLabel(layer)
     const ref = useRef(null)
     const nameRef = useRef(null)
-    const actionsRef = useRef(null)
-    const isPressOnActionRef = useRef(false)
     const [isTruncated, setIsTruncated] = useState(false)
 
     useLayoutEffect(() => {
@@ -37,97 +32,66 @@ const Layer = ({
         setIsTruncated(scrollWidth > clientWidth)
     }, [label])
 
-    useEffect(() => {
-        if (isHighlighted) {
-            ref.current.scrollIntoView({ block: 'nearest' })
-        }
-    }, [isHighlighted])
-
     const content = (
-        <div>
+        <span className={styles.content}>
             {img ? (
                 <img src={img} className={styles.image} alt="" />
             ) : (
-                <div className={styles.noImage}>{i18n.t('External layer')}</div>
+                <span className={styles.noImage}>
+                    {i18n.t('External layer')}
+                </span>
             )}
-            <div ref={nameRef} className={styles.name}>
+            <span ref={nameRef} className={styles.name}>
                 {label}
-            </div>
-        </div>
+            </span>
+        </span>
     )
 
     return (
         <div
             ref={ref}
             className={cx(styles.container, {
-                [styles.highlighted]: isHighlighted,
+                [actionStyles.landed]: isHighlighted,
                 [styles.infoOpen]: isInfoOpen,
             })}
-            onPointerDown={(event) => {
-                isPressOnActionRef.current = Boolean(
-                    actionsRef.current?.contains(event.target)
-                )
-            }}
-            onClick={() => {
-                // A press on a button released over the tile is not a click on the tile
-                if (!isPressOnActionRef.current) {
-                    onClick(layer)
-                }
-            }}
             data-test={getLayerSourceDataTest(label)}
         >
             {(onShowInfo || onUnpin) && (
-                <div ref={actionsRef} className={styles.actions}>
-                    {onShowInfo && (
-                        <button
-                            type="button"
-                            {...keepTileStill}
-                            className={styles.action}
-                            aria-label={i18n.t('About {{name}}', {
-                                name: label,
-                            })}
-                            aria-expanded={isInfoOpen}
-                            onClick={(event) => {
-                                event.stopPropagation()
-                                onShowInfo(layer, event)
-                            }}
-                            data-test="addlayersource-info"
-                        >
-                            <IconInfo16 />
-                        </button>
-                    )}
-                    {onUnpin && (
-                        <button
-                            type="button"
-                            {...keepTileStill}
-                            className={cx(styles.action, styles.pinned)}
-                            aria-label={i18n.t('Unpin {{name}}', {
-                                name: label,
-                            })}
-                            onClick={(event) => {
-                                event.stopPropagation()
-                                onUnpin(layer)
-                            }}
-                            data-test="addlayersource-unpin"
-                        >
-                            <PinIcon filled />
-                        </button>
-                    )}
+                <div className={styles.actions}>
+                    <LayerSourceActions
+                        layer={layer}
+                        label={label}
+                        itemRef={ref}
+                        isPinned
+                        isHighlighted={isHighlighted}
+                        isInfoOpen={isInfoOpen}
+                        onShowInfo={onShowInfo}
+                        onTogglePin={onUnpin}
+                    />
                 </div>
             )}
-            {isTruncated && !isReordering ? (
-                <Tooltip
-                    placement="bottom"
-                    content={label}
-                    openDelay={300}
-                    closeDelay={100}
-                    className={styles.tooltip}
-                >
-                    {content}
-                </Tooltip>
-            ) : (
-                content
-            )}
+            <button
+                type="button"
+                {...dragHandle?.props}
+                ref={dragHandle?.ref}
+                className={styles.select}
+                onClick={() => onClick(layer)}
+                data-test="addlayersource-select"
+            >
+                {isTruncated && !isReordering ? (
+                    <Tooltip
+                        placement="bottom"
+                        content={label}
+                        openDelay={300}
+                        closeDelay={100}
+                        className={styles.tooltip}
+                    >
+                        {content}
+                    </Tooltip>
+                ) : (
+                    content
+                )}
+            </button>
         </div>
     )
 }
@@ -135,6 +99,11 @@ const Layer = ({
 Layer.propTypes = {
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
+    // Moves the tile by mouse, touch or Space
+    dragHandle: PropTypes.shape({
+        props: PropTypes.object,
+        ref: PropTypes.func,
+    }),
     isHighlighted: PropTypes.bool,
     isInfoOpen: PropTypes.bool,
     isReordering: PropTypes.bool,

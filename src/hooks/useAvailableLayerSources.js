@@ -1,5 +1,7 @@
+import { useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { useCachedData } from '../components/cachedDataProvider/CachedDataProvider.jsx'
+import { addExternalLayerDetails } from '../util/external.js'
 import {
     groupLayerSources,
     includeEarthEngineLayers,
@@ -8,9 +10,24 @@ import {
 const useAvailableLayerSources = () => {
     const { defaultLayerSources } = useCachedData()
     const managedLayerSources = useSelector((state) => state.layerSources)
+    const externalLayerDetails = useSelector(
+        (state) => state.externalLayerDetails
+    )
 
-    return groupLayerSources(
-        includeEarthEngineLayers(defaultLayerSources, managedLayerSources)
+    return useMemo(
+        () =>
+            groupLayerSources(
+                includeEarthEngineLayers(
+                    defaultLayerSources.map((layerSource) =>
+                        addExternalLayerDetails(
+                            layerSource,
+                            externalLayerDetails[layerSource.config?.id]
+                        )
+                    ),
+                    managedLayerSources
+                )
+            ),
+        [defaultLayerSources, managedLayerSources, externalLayerDetails]
     )
 }
 

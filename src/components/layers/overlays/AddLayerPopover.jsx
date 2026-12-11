@@ -47,32 +47,39 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         togglePin(id)
     }
 
+    // Back to the info button that opened the details
+    const closeInfo = () => {
+        info.button.focus()
+        setInfo(null)
+    }
+
     useKeyDown('Escape', (event) => {
         // Already used to cancel moving a pinned tile
         if (event.defaultPrevented) {
             return
         }
         if (info) {
-            setInfo(null)
+            closeInfo()
         } else {
             onClose()
         }
     })
 
-    const onShowInfo = (layer, event) => {
+    const onShowInfo = (layer, { button, item }) => {
         const id = getLayerSourceId(layer)
         if (info?.id === id) {
             setInfo(null)
             return
         }
-        const button = event.currentTarget.getBoundingClientRect()
-        const row = event.currentTarget.parentElement.getBoundingClientRect()
+        const buttonBox = button.getBoundingClientRect()
+        const itemBox = item.getBoundingClientRect()
         const catalog = catalogRef.current.getBoundingClientRect()
         setInfo({
             id,
             layer,
-            top: row.top - catalog.top,
-            pointerTop: button.top + button.height / 2 - catalog.top,
+            button,
+            top: itemBox.top - catalog.top,
+            pointerTop: buttonBox.top + buttonBox.height / 2 - catalog.top,
         })
     }
 
@@ -129,6 +136,8 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                             infoLayerId={info?.id}
                             onLayerSelect={onLayerSelect}
                             onReorder={movePin}
+                            // The details would stay at the tile's old place
+                            onReorderStart={() => setInfo(null)}
                             onShowInfo={onShowInfo}
                             onUnpin={onTogglePin}
                         />
@@ -140,6 +149,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                                     dense
                                     clearable
                                     prefixIcon={<IconSearch16 />}
+                                    ariaLabel={i18n.t('Search layers')}
                                     placeholder={i18n.t(
                                         'Search {{count}} layer',
                                         {
@@ -179,7 +189,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                             key={info.id}
                             layer={info.layer}
                             top={info.top}
-                            onClose={() => setInfo(null)}
+                            onClose={closeInfo}
                             onSelect={onLayerSelect}
                         />
                     )}

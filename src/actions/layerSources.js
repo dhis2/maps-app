@@ -18,8 +18,15 @@ export const removeLayerSource = (id) => ({
     payload: id,
 })
 
-// Pinned layer source ids of the current user, and whether they are stored
-export const setPinnedLayerSources = ({ ids, stored }) => ({
+// Description, link and image of external layers, by external layer id
+export const setExternalLayerDetails = (detailsById) => ({
+    type: types.EXTERNAL_LAYER_DETAILS_SET,
+    payload: detailsById,
+})
+
+// Pinned layer source ids of the current user: shown (ids), last saved
+// (savedIds), whether their key exists (stored) or failed to load (loadFailed)
+export const setPinnedLayerSources = (pinned) => ({
     type: types.PINNED_LAYER_SOURCES_SET,
-    payload: { ids, stored },
+    payload: pinned,
 })
