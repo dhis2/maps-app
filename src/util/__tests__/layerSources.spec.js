@@ -28,6 +28,7 @@ import {
     getStoredPinnedIds,
     splitPinnedLayerSources,
     togglePinnedId,
+    movePinnedId,
     KIND_BUILT_IN,
     KIND_EARTH_ENGINE,
     KIND_EXTERNAL,
@@ -779,5 +780,29 @@ describe('pinned layer sources', () => {
         expect(togglePinnedId(['thematic', 'population'], 'thematic')).toEqual([
             'population',
         ])
+    })
+})
+
+describe('movePinnedId', () => {
+    const ids = ['thematic', 'events', 'facility', 'population']
+
+    test('puts a pin in the place of the pin it is dropped on, both ways', () => {
+        expect(movePinnedId(ids, 'population', 'events')).toEqual([
+            'thematic',
+            'population',
+            'events',
+            'facility',
+        ])
+        expect(movePinnedId(ids, 'thematic', 'facility')).toEqual([
+            'events',
+            'facility',
+            'thematic',
+            'population',
+        ])
+    })
+
+    test('keeps the pins as they are when either pin is unknown', () => {
+        expect(movePinnedId(ids, 'elevation', 'events')).toBe(ids)
+        expect(movePinnedId(ids, 'events', 'elevation')).toBe(ids)
     })
 })

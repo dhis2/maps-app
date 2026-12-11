@@ -13,8 +13,10 @@ import actionStyles from './styles/LayerSourceActions.module.css'
 
 const Layer = ({
     layer,
+    dragHandle,
     isHighlighted,
     isInfoOpen,
+    isReordering,
     onClick,
     onShowInfo,
     onUnpin,
@@ -23,8 +25,6 @@ const Layer = ({
     const label = getLayerSourceLabel(layer)
     const ref = useRef(null)
     const nameRef = useRef(null)
-    const actionsRef = useRef(null)
-    const isPressOnActionRef = useRef(false)
     const [isTruncated, setIsTruncated] = useState(false)
 
     useLayoutEffect(() => {
@@ -33,16 +33,18 @@ const Layer = ({
     }, [label])
 
     const content = (
-        <div>
+        <span className={styles.content}>
             {img ? (
                 <img src={img} className={styles.image} alt="" />
             ) : (
-                <div className={styles.noImage}>{i18n.t('External layer')}</div>
+                <span className={styles.noImage}>
+                    {i18n.t('External layer')}
+                </span>
             )}
-            <div ref={nameRef} className={styles.name}>
+            <span ref={nameRef} className={styles.name}>
                 {label}
-            </div>
-        </div>
+            </span>
+        </span>
     )
 
     return (
@@ -52,21 +54,10 @@ const Layer = ({
                 [actionStyles.landed]: isHighlighted,
                 [styles.infoOpen]: isInfoOpen,
             })}
-            onPointerDown={(event) => {
-                isPressOnActionRef.current = Boolean(
-                    actionsRef.current?.contains(event.target)
-                )
-            }}
-            onClick={() => {
-                // A press on a button released over the tile is not a click on the tile
-                if (!isPressOnActionRef.current) {
-                    onClick(layer)
-                }
-            }}
             data-test={getLayerSourceDataTest(label)}
         >
             {(onShowInfo || onUnpin) && (
-                <div ref={actionsRef} className={styles.actions}>
+                <div className={styles.actions}>
                     <LayerSourceActions
                         layer={layer}
                         label={label}
@@ -79,19 +70,28 @@ const Layer = ({
                     />
                 </div>
             )}
-            {isTruncated ? (
-                <Tooltip
-                    placement="bottom"
-                    content={label}
-                    openDelay={300}
-                    closeDelay={100}
-                    className={styles.tooltip}
-                >
-                    {content}
-                </Tooltip>
-            ) : (
-                content
-            )}
+            <button
+                type="button"
+                {...dragHandle?.props}
+                ref={dragHandle?.ref}
+                className={styles.select}
+                onClick={() => onClick(layer)}
+                data-test="addlayersource-select"
+            >
+                {isTruncated && !isReordering ? (
+                    <Tooltip
+                        placement="bottom"
+                        content={label}
+                        openDelay={300}
+                        closeDelay={100}
+                        className={styles.tooltip}
+                    >
+                        {content}
+                    </Tooltip>
+                ) : (
+                    content
+                )}
+            </button>
         </div>
     )
 }
@@ -99,8 +99,14 @@ const Layer = ({
 Layer.propTypes = {
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
+    // Moves the tile by mouse, touch or Space
+    dragHandle: PropTypes.shape({
+        props: PropTypes.object,
+        ref: PropTypes.func,
+    }),
     isHighlighted: PropTypes.bool,
     isInfoOpen: PropTypes.bool,
+    isReordering: PropTypes.bool,
     onShowInfo: PropTypes.func,
     onUnpin: PropTypes.func,
 }

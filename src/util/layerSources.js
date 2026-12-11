@@ -170,6 +170,17 @@ export const togglePinnedId = (pinnedIds, id) =>
         ? pinnedIds.filter((pinnedId) => pinnedId !== id)
         : [...pinnedIds, id]
 
+// Dropping a tile on another puts it in that tile's place
+export const movePinnedId = (pinnedIds, id, targetId) => {
+    const targetIndex = pinnedIds.indexOf(targetId)
+    if (!pinnedIds.includes(id) || targetIndex === -1) {
+        return pinnedIds
+    }
+    const ids = pinnedIds.filter((pinnedId) => pinnedId !== id)
+    ids.splice(targetIndex, 0, id)
+    return ids
+}
+
 // Id of a single layer source, as stored in the managed layer sources
 export const getManagedLayerSourceId = (entry) =>
     entry?.layerId ?? entry?.config?.id ?? entry?.layer ?? entry?.id
