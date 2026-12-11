@@ -1,5 +1,6 @@
 import i18n from '@dhis2/d2-i18n'
-import { IconAddCircle24 } from '@dhis2/ui'
+import { IconAdd16 } from '@dhis2/ui'
+import cx from 'classnames'
 import React, { useState, useRef } from 'react'
 import ManageLayerSourcesModal from '../../layerSources/ManageLayerSourcesModal.jsx'
 import AddLayerPopover from './AddLayerPopover.jsx'
@@ -9,13 +10,18 @@ const AddLayerButton = () => {
     const [isOpen, setIsOpen] = useState(false)
     const [isManaging, setIsManaging] = useState(false)
     const buttonRef = useRef()
+    const toggleRef = useRef()
 
     const toggleDialog = () => setIsOpen(!isOpen)
 
     // The Manage dialog takes Escape and outside clicks while it is open
-    const closePopover = () => {
-        if (!isManaging) {
-            setIsOpen(false)
+    const closePopover = ({ restoreFocus } = {}) => {
+        if (isManaging) {
+            return
+        }
+        setIsOpen(false)
+        if (restoreFocus) {
+            toggleRef.current.focus()
         }
     }
 
@@ -25,12 +31,15 @@ const AddLayerButton = () => {
         <>
             <div className={styles.container} ref={buttonRef}>
                 <button
-                    className={styles.button}
+                    ref={toggleRef}
+                    className={cx(styles.button, { [styles.open]: isOpen })}
                     onClick={toggleDialog}
+                    aria-expanded={isOpen}
+                    aria-haspopup="dialog"
                     data-test="add-layer-button"
                 >
                     <span className={styles.content}>
-                        <IconAddCircle24 />
+                        <IconAdd16 />
                         <span>{i18n.t('Add layer')}</span>
                     </span>
                 </button>

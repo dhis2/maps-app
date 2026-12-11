@@ -1,7 +1,8 @@
 import i18n from '@dhis2/d2-i18n'
 import { IconSearch16, Input, Popover } from '@dhis2/ui'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { addLayer, editLayer } from '../../../actions/layers.js'
 import { EXTERNAL_LAYER } from '../../../constants/layers.js'
@@ -30,7 +31,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const [search, setSearch] = useState('')
     const [info, setInfo] = useState(null)
     const [toggledId, setToggledId] = useState(null)
-    const catalogRef = useRef(null)
+    const dialogRef = useRef(null)
 
     const { pinned, unpinned } = splitPinnedLayerSources(
         groupedLayerSources,
@@ -61,9 +62,24 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         if (info) {
             closeInfo()
         } else {
-            onClose()
+            onClose({ restoreFocus: true })
         }
     })
+
+    // Without a search field to focus, keyboard users start in the popover
+    const setDialogRef = useCallback((node) => {
+        dialogRef.current = node
+        if (node && !node.contains(document.activeElement)) {
+            node.focus()
+        }
+    }, [])
+
+    const dialogProps = {
+        ref: setDialogRef,
+        role: 'dialog',
+        'aria-label': i18n.t('Add layer'),
+        tabIndex: -1,
+    }
 
     const onShowInfo = (layer, { button, item }) => {
         const id = getLayerSourceId(layer)
@@ -73,7 +89,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         }
         const buttonBox = button.getBoundingClientRect()
         const itemBox = item.getBoundingClientRect()
-        const catalog = catalogRef.current.getBoundingClientRect()
+        const catalog = dialogRef.current.getBoundingClientRect()
         setInfo({
             id,
             layer,
@@ -122,13 +138,18 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
             dataTest="addlayerpopover"
         >
             {isSplitView ? (
-                <LayerList
-                    layers={groupedLayerSources}
-                    isSplitView={isSplitView}
-                    onLayerSelect={onLayerSelect}
-                />
+                <div {...dialogProps} className={styles.dialog}>
+                    <LayerList
+                        layers={groupedLayerSources}
+                        isSplitView={isSplitView}
+                        onLayerSelect={onLayerSelect}
+                    />
+                </div>
             ) : (
-                <div className={styles.catalog} ref={catalogRef}>
+                <div
+                    {...dialogProps}
+                    className={cx(styles.dialog, styles.catalog)}
+                >
                     {pinned.length > 0 && (
                         <LayerList
                             layers={pinned}
@@ -148,6 +169,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                                 <Input
                                     dense
                                     clearable
+                                    initialFocus
                                     prefixIcon={<IconSearch16 />}
                                     ariaLabel={i18n.t('Search layers')}
                                     placeholder={i18n.t(
