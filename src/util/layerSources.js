@@ -189,7 +189,7 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
 export const getLayerSourceKindLabel = (entry) =>
     ({
         [KIND_EARTH_ENGINE]: i18n.t('Earth Engine'),
-        [KIND_EXTERNAL]: i18n.t('External layer'),
+        [KIND_EXTERNAL]: i18n.t('External'),
     }[getLayerSourceKind(entry)])
 
 const getMapServiceLabel = ({ type, tms }) =>

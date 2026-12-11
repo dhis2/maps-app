@@ -649,9 +649,7 @@ describe('getLayerSourceKindLabel', () => {
         expect(getLayerSourceKindLabel(buildingsLayerSource())).toBe(
             'Earth Engine'
         )
-        expect(getLayerSourceKindLabel(externalLayerSource)).toBe(
-            'External layer'
-        )
+        expect(getLayerSourceKindLabel(externalLayerSource)).toBe('External')
     })
 })
 

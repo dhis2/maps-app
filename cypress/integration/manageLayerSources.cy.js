@@ -132,7 +132,7 @@ describe('Manage Layer Sources', () => {
             .find('[data-test="addlayersource-info"]')
             .click()
         cy.getByDataTest('addlayersource-details')
-            .should('contain', 'External layer')
+            .should('contain', 'External')
             .and('contain', 'Service')
             .and('contain', 'XYZ')
         cy.focused()
