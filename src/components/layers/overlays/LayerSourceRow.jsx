@@ -7,6 +7,7 @@ import {
     getLayerSourceLabel,
 } from '../../../util/layerSources.js'
 import LayerSourceActions from './LayerSourceActions.jsx'
+import LayerSourceKindTag from './LayerSourceKindTag.jsx'
 import actionStyles from './styles/LayerSourceActions.module.css'
 import styles from './styles/LayerSourceRow.module.css'
 
@@ -42,7 +43,10 @@ const LayerSourceRow = ({
                     <span className={styles.noImage} />
                 )}
                 <span className={styles.text}>
-                    <span className={styles.name}>{label}</span>
+                    <span className={styles.title}>
+                        <span className={styles.name}>{label}</span>
+                        <LayerSourceKindTag layer={layer} />
+                    </span>
                     {description && (
                         <span className={styles.description}>
                             {description}

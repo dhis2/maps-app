@@ -54,10 +54,8 @@
 }
 
 .kind {
-    margin-top: var(--spacers-dp2);
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--colors-grey600);
+    display: flex;
+    margin-top: var(--spacers-dp4);
 }
 
 .description {
