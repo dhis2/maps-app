@@ -12,7 +12,6 @@ const LayerSourceActions = ({
     layer,
     label,
     itemRef,
-    buttonProps,
     isPinned,
     isHighlighted,
     isInfoOpen,
@@ -37,7 +36,6 @@ const LayerSourceActions = ({
             {onShowInfo && (
                 <button
                     type="button"
-                    {...buttonProps}
                     className={actionClassName}
                     aria-label={i18n.t('About {{name}}', { name: label })}
                     aria-expanded={isInfoOpen}
@@ -60,7 +58,6 @@ const LayerSourceActions = ({
                 <button
                     ref={pinRef}
                     type="button"
-                    {...buttonProps}
                     className={cx(actionClassName, styles.pin, {
                         [styles.pinned]: isPinned,
                     })}
@@ -88,7 +85,6 @@ LayerSourceActions.propTypes = {
     itemRef: PropTypes.object.isRequired,
     label: PropTypes.string.isRequired,
     layer: PropTypes.object.isRequired,
-    buttonProps: PropTypes.object,
     isHighlighted: PropTypes.bool,
     isInfoOpen: PropTypes.bool,
     isPinned: PropTypes.bool,

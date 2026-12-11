@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-10T14:32:18.667Z\n"
-"PO-Revision-Date: 2026-12-10T14:32:18.667Z\n"
+"POT-Creation-Date: 2026-12-10T14:38:29.312Z\n"
+"PO-Revision-Date: 2026-12-10T14:38:29.312Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -688,6 +688,25 @@ msgstr[1] "Search {{count}} layers"
 
 msgid "External layer"
 msgstr "External layer"
+
+msgid ""
+"Press Enter to add this layer, or Space to move it. While moving, use the "
+"arrow keys to choose its place, Space to drop it, or Escape to cancel."
+msgstr ""
+"Press Enter to add this layer, or Space to move it. While moving, use the "
+"arrow keys to choose its place, Space to drop it, or Escape to cancel."
+
+msgid "Moving {{name}}."
+msgstr "Moving {{name}}."
+
+msgid "{{name}} is at place {{position}} of {{total}}."
+msgstr "{{name}} is at place {{position}} of {{total}}."
+
+msgid "{{name}} was dropped at place {{position}} of {{total}}."
+msgstr "{{name}} was dropped at place {{position}} of {{total}}."
+
+msgid "Moving {{name}} was cancelled."
+msgstr "Moving {{name}} was cancelled."
 
 msgid "About {{name}}"
 msgstr "About {{name}}"

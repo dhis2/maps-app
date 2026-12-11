@@ -289,17 +289,29 @@ describe('Manage Layer Sources', () => {
             'facilities',
             'org_units',
         ]
-        // The drag handle wraps the tile
+        // The sortable element wraps the tile
         const sortable = (label) =>
             tiles().find(`[data-test="addlayeritem-${label}"]`).parent()
+        const tileButton = (label) =>
+            tiles().find(
+                `[data-test="addlayeritem-${label}"] [data-test="addlayersource-select"]`
+            )
 
         interceptPinRequests()
         openPopover()
         tilesShouldBe(layerTypes)
 
+        // Starting a move closes the details
+        tiles()
+            .find('[data-test="addlayeritem-thematic"]')
+            .find('[data-test="addlayersource-info"]')
+            .click({ force: true })
+        cy.getByDataTest('addlayersource-details').should('be.visible')
+
         // Keyboard: pick up (Space), move right, drop (Space)
-        sortable('thematic').focus()
+        tileButton('thematic').focus()
         cy.realPress('Space')
+        cy.getByDataTest('addlayersource-details').should('not.exist')
         cy.realPress('ArrowRight')
         cy.realPress('Space')
         cy.wait('@createPins')
@@ -310,13 +322,29 @@ describe('Manage Layer Sources', () => {
             'facilities',
             'org_units',
         ])
+        cy.getByDataTest('layeredit').should('not.exist')
 
         // Escape cancels a keyboard move and keeps the popover open
-        sortable('events').focus()
+        tileButton('events').focus()
         cy.realPress('Space')
         cy.realPress('ArrowRight')
         cy.realPress('Escape')
         cy.getByDataTest('addlayerpopover').should('be.visible')
+        tilesShouldBe([
+            'events',
+            'thematic',
+            'tracked_entities',
+            'facilities',
+            'org_units',
+        ])
+
+        // Escape cancels a mouse move and keeps the popover open
+        sortable('facilities').realMouseDown({ position: 'center' })
+        sortable('facilities').realMouseMove(-70, 0, { position: 'center' })
+        cy.realPress('Escape')
+        sortable('facilities').realMouseUp({ position: 'center' })
+        cy.getByDataTest('addlayerpopover').should('be.visible')
+        cy.getByDataTest('layeredit').should('not.exist')
         tilesShouldBe([
             'events',
             'thematic',
@@ -386,6 +414,11 @@ describe('Manage Layer Sources', () => {
         cy.realPress('Enter')
         cy.wait('@updatePins')
         rows().find('[data-test="addlayeritem-facilities"]').should('exist')
+
+        // Enter on a tile adds its layer
+        tileButton('thematic').focus()
+        cy.realPress('Enter')
+        cy.getByDataTest('layeredit', EXTENDED_TIMEOUT).should('be.visible')
     })
 
     it('w/ admin authority: add and remove layers', () => {

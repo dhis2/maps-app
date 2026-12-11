@@ -136,6 +136,8 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                             infoLayerId={info?.id}
                             onLayerSelect={onLayerSelect}
                             onReorder={movePin}
+                            // The details would stay at the tile's old place
+                            onReorderStart={() => setInfo(null)}
                             onShowInfo={onShowInfo}
                             onUnpin={onTogglePin}
                         />
