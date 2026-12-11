@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-11T11:09:05.798Z\n"
-"PO-Revision-Date: 2026-12-11T11:09:05.798Z\n"
+"POT-Creation-Date: 2026-12-11T12:25:55.971Z\n"
+"PO-Revision-Date: 2026-12-11T12:25:55.971Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -2072,6 +2072,9 @@ msgstr ""
 
 msgid "DHIS2 data"
 msgstr "DHIS2 data"
+
+msgid "External"
+msgstr "External"
 
 msgid "Vector style"
 msgstr "Vector style"

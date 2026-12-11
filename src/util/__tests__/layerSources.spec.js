@@ -533,6 +533,18 @@ describe('matchesLayerSourceFilter', () => {
         ).toBe(false)
     })
 
+    test('matches the kind shown in the tag of each layer source', () => {
+        expect(
+            matchesLayerSourceFilter(precipitationGroup, 'earth engine')
+        ).toBe(true)
+        expect(matchesLayerSourceFilter(externalLayerSource, 'external')).toBe(
+            true
+        )
+        expect(
+            matchesLayerSourceFilter(externalLayerSource, 'earth engine')
+        ).toBe(false)
+    })
+
     test('matches every word of the search in any order, as the DHIS2 token search does', () => {
         expect(
             matchesLayerSourceFilter(precipitationGroup, ' era5  precipitation')
@@ -654,9 +666,7 @@ describe('getLayerSourceKindLabel', () => {
         expect(getLayerSourceKindLabel(buildingsLayerSource())).toBe(
             'Earth Engine'
         )
-        expect(getLayerSourceKindLabel(externalLayerSource)).toBe(
-            'External layer'
-        )
+        expect(getLayerSourceKindLabel(externalLayerSource)).toBe('External')
     })
 })
 
