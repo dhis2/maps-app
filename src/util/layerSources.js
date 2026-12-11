@@ -153,6 +153,11 @@ export const getLayerSourceDescription = (entry) => {
     return firstDescribed?.description ?? ''
 }
 
+export const getLayerSourceDescriptionWithComplement = (entry) =>
+    [getLayerSourceDescription(entry), entry?.descriptionComplement]
+        .filter(Boolean)
+        .join(' ')
+
 const findFirstLayer = (entry, predicate) => {
     for (const item of entry?.items ?? []) {
         if (predicate(item)) {

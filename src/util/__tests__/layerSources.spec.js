@@ -17,6 +17,7 @@ import {
     getLayerSourceKind,
     getLayerSourceLabel,
     getLayerSourceDescription,
+    getLayerSourceDescriptionWithComplement,
     matchesLayerSourceFilter,
     getLayerSourceDataTest,
     getLayerSourceFacts,
@@ -461,6 +462,33 @@ describe('getLayerSourceDescription', () => {
 
     test('is empty for a layer source without description', () => {
         expect(getLayerSourceDescription(externalLayerSource)).toBe('')
+    })
+})
+
+describe('getLayerSourceDescriptionWithComplement', () => {
+    test('joins the description and its complement', () => {
+        const chirps = precipitationMonthlyCHIRPSLayerSource()
+
+        expect(getLayerSourceDescriptionWithComplement(chirps)).toBe(
+            `${chirps.description} ${chirps.descriptionComplement}`
+        )
+    })
+
+    test('gives a group the description of its first layer, without the complement that only applies to that layer', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+        ])[0]
+
+        expect(getLayerSourceDescriptionWithComplement(group)).toBe(
+            precipitationMonthlyCHIRPSLayerSource().description
+        )
+    })
+
+    test('is empty for a layer source without description', () => {
+        expect(
+            getLayerSourceDescriptionWithComplement(externalLayerSource)
+        ).toBe('')
     })
 })
 
