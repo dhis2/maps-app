@@ -1,3 +1,4 @@
+import i18n from '@dhis2/d2-i18n'
 import {
     DndContext,
     closestCenter,
@@ -15,7 +16,6 @@ import {
     useSortable,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import i18n from '@dhis2/d2-i18n'
 import PropTypes from 'prop-types'
 import React, { useEffect, useRef, useState } from 'react'
 import { THEMATIC_LAYER } from '../../../constants/layers.js'
