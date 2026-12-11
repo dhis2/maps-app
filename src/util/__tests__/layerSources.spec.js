@@ -543,6 +543,9 @@ describe('matchesLayerSourceFilter', () => {
         expect(
             matchesLayerSourceFilter(externalLayerSource, 'earth engine')
         ).toBe(false)
+        expect(matchesLayerSourceFilter(standardLayerSource, 'dhis2')).toBe(
+            true
+        )
     })
 
     test('matches every word of the search in any order, as the DHIS2 token search does', () => {
@@ -662,7 +665,7 @@ describe('getLayerSourceFacts', () => {
 
 describe('getLayerSourceKindLabel', () => {
     test('names where a layer comes from', () => {
-        expect(getLayerSourceKindLabel(standardLayerSource)).toBe('DHIS2 data')
+        expect(getLayerSourceKindLabel(standardLayerSource)).toBe('DHIS2')
         expect(getLayerSourceKindLabel(buildingsLayerSource())).toBe(
             'Earth Engine'
         )
