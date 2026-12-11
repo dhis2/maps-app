@@ -241,6 +241,26 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
     return words.every((word) => text.includes(word))
 }
 
+// The catalogue lists layer types, then Earth Engine, then external layers
+export const SORT_BY_TYPE = 'type'
+export const SORT_BY_NAME_ASC = 'nameAsc'
+export const SORT_BY_NAME_DESC = 'nameDesc'
+
+const nameCollator = new Intl.Collator(undefined, {
+    numeric: true,
+    sensitivity: 'base',
+})
+
+export const sortLayerSources = (layers, sortBy = SORT_BY_TYPE) => {
+    if (sortBy === SORT_BY_TYPE) {
+        return layers
+    }
+    const sorted = [...layers].sort((a, b) =>
+        nameCollator.compare(getLayerSourceLabel(a), getLayerSourceLabel(b))
+    )
+    return sortBy === SORT_BY_NAME_DESC ? sorted.reverse() : sorted
+}
+
 export const getLayerSourceKindLabel = (entry) =>
     ({
         [KIND_BUILT_IN]: i18n.t('DHIS2'),

@@ -19,6 +19,10 @@ import {
     getLayerSourceDescription,
     getLayerSourceDescriptionWithComplement,
     matchesLayerSourceFilter,
+    sortLayerSources,
+    SORT_BY_NAME_ASC,
+    SORT_BY_NAME_DESC,
+    SORT_BY_TYPE,
     getLayerSourceDataTest,
     getLayerSourceFacts,
     getLayerSourceKindLabel,
@@ -565,6 +569,40 @@ describe('matchesLayerSourceFilter', () => {
                 'precipitation elevation'
             )
         ).toBe(false)
+    })
+})
+
+describe('sortLayerSources', () => {
+    const layers = [
+        { type: 'Thematic' },
+        { name: 'Precipitation weekly' },
+        { name: 'elevation' },
+        { name: 'Layer 10' },
+        { name: 'Layer 2' },
+    ]
+    const labels = (sorted) => sorted.map(getLayerSourceLabel)
+
+    test('keeps the catalogue order when sorting by type', () => {
+        expect(sortLayerSources(layers, SORT_BY_TYPE)).toBe(layers)
+        expect(sortLayerSources(layers)).toBe(layers)
+    })
+
+    test('sorts by name ignoring case, with numbers in numeric order', () => {
+        expect(labels(sortLayerSources(layers, SORT_BY_NAME_ASC))).toEqual([
+            'elevation',
+            'Layer 2',
+            'Layer 10',
+            'Precipitation weekly',
+            'Thematic',
+        ])
+        expect(labels(sortLayerSources(layers, SORT_BY_NAME_DESC))).toEqual([
+            'Thematic',
+            'Precipitation weekly',
+            'Layer 10',
+            'Layer 2',
+            'elevation',
+        ])
+        expect(labels(layers)[0]).toBe('Thematic')
     })
 })
 

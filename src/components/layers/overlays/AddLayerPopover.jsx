@@ -13,15 +13,23 @@ import { isSplitViewMap } from '../../../util/helpers.js'
 import {
     getLayerSourceId,
     matchesLayerSourceFilter,
+    sortLayerSources,
     splitPinnedLayerSources,
 } from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
 import LayerList from './LayerList.jsx'
 import LayerSourceDetails from './LayerSourceDetails.jsx'
 import LayerSourceList from './LayerSourceList.jsx'
+import LayerSourceSort from './LayerSourceSort.jsx'
 import styles from './styles/AddLayerPopover.module.css'
 
-const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
+const AddLayerPopover = ({
+    anchorEl,
+    sortBy,
+    onClose,
+    onManaging,
+    onSortChange,
+}) => {
     const isSplitView = useSelector((state) =>
         isSplitViewMap(state.map.mapViews)
     )
@@ -37,8 +45,9 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         groupedLayerSources,
         pinnedIds
     )
-    const matchingLayerSources = unpinned.filter((layer) =>
-        matchesLayerSourceFilter(layer, search)
+    const matchingLayerSources = sortLayerSources(
+        unpinned.filter((layer) => matchesLayerSourceFilter(layer, search)),
+        sortBy
     )
 
     const onTogglePin = (layer) => {
@@ -111,6 +120,11 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         setToggledId(null)
     }
 
+    const onSortByChange = (value) => {
+        onSortChange(value)
+        setInfo(null)
+    }
+
     const onLayerSelect = (layer) => {
         let selectedLayer = layer
         if (layer.items) {
@@ -165,26 +179,32 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                     )}
                     <div className={styles.listHeader}>
                         {unpinned.length > 0 && (
-                            <div className={styles.search}>
-                                <Input
-                                    dense
-                                    clearable
-                                    initialFocus
-                                    prefixIcon={<IconSearch16 />}
-                                    ariaLabel={i18n.t('Search layers')}
-                                    placeholder={i18n.t(
-                                        'Search {{count}} layer',
-                                        {
-                                            count: unpinned.length,
-                                            defaultValue_plural:
-                                                'Search {{count}} layers',
-                                        }
-                                    )}
-                                    value={search}
-                                    onChange={onSearchChange}
-                                    dataTest="addlayersearch"
+                            <>
+                                <div className={styles.search}>
+                                    <Input
+                                        dense
+                                        clearable
+                                        initialFocus
+                                        prefixIcon={<IconSearch16 />}
+                                        ariaLabel={i18n.t('Search layers')}
+                                        placeholder={i18n.t(
+                                            'Search {{count}} layer',
+                                            {
+                                                count: unpinned.length,
+                                                defaultValue_plural:
+                                                    'Search {{count}} layers',
+                                            }
+                                        )}
+                                        value={search}
+                                        onChange={onSearchChange}
+                                        dataTest="addlayersearch"
+                                    />
+                                </div>
+                                <LayerSourceSort
+                                    sortBy={sortBy}
+                                    onChange={onSortByChange}
                                 />
-                            </div>
+                            </>
                         )}
                         <ManageLayerSourcesButton onClick={onManageClick} />
                     </div>
@@ -222,8 +242,10 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
 }
 
 AddLayerPopover.propTypes = {
+    sortBy: PropTypes.string.isRequired,
     onClose: PropTypes.func.isRequired,
     onManaging: PropTypes.func.isRequired,
+    onSortChange: PropTypes.func.isRequired,
     anchorEl: PropTypes.object,
 }
 

@@ -167,6 +167,52 @@ describe('Manage Layer Sources', () => {
         )
     })
 
+    it('sorts the layers listed below the tiles by name, until the app reloads', () => {
+        const rowNames = (order) =>
+            rows()
+                .find('[data-test^="addlayeritem-"]')
+                .should(($rows) => {
+                    const names = [...$rows].map((row) =>
+                        row.dataset.test.replace('addlayeritem-', '')
+                    )
+                    const sorted = [...names].sort((a, b) =>
+                        a.localeCompare(b, undefined, { numeric: true })
+                    )
+                    expect(names).to.deep.equal(
+                        order === 'desc' ? sorted.reverse() : sorted
+                    )
+                })
+        const sortBy = (label) => {
+            cy.getByDataTest('addlayersort').click()
+            cy.getByDataTest('dhis2-uicore-singleselectoption')
+                .contains(label)
+                .click()
+        }
+
+        interceptPinRequests()
+        openPopover()
+        rows().find('[data-test="addlayeritem-elevation"]').should('be.visible')
+
+        sortBy('Name Z to A')
+        rowNames('desc')
+        sortBy('Name A to Z')
+        rowNames('asc')
+
+        // Escape closes the open menu only
+        cy.getByDataTest('addlayersort').click()
+        cy.getByDataTest('dhis2-uicore-singleselectoption').should('exist')
+        cy.realPress('Escape')
+        cy.getByDataTest('dhis2-uicore-singleselectoption').should('not.exist')
+        cy.getByDataTest('addlayerpopover').should('be.visible')
+
+        // The choice stays when the popover opens again
+        cy.realPress('Escape')
+        cy.getByDataTest('addlayerpopover').should('not.exist')
+        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('addlayersort').should('contain', 'Name A to Z')
+        rowNames('asc')
+    })
+
     it('shows the details of a layer next to the list and adds the layer from there', () => {
         cy.intercept(
             'GET',
