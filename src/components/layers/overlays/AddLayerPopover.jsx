@@ -1,14 +1,24 @@
-import { Popover } from '@dhis2/ui'
+import i18n from '@dhis2/d2-i18n'
+import { IconSearch16, Input, Popover } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { addLayer, editLayer } from '../../../actions/layers.js'
 import { EXTERNAL_LAYER } from '../../../constants/layers.js'
 import useAvailableLayerSources from '../../../hooks/useAvailableLayerSources.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import { isSplitViewMap } from '../../../util/helpers.js'
+import {
+    getLayerSourceKind,
+    KIND_BUILT_IN,
+    matchesLayerSourceFilter,
+} from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
 import LayerList from './LayerList.jsx'
+import LayerSourceList from './LayerSourceList.jsx'
+import styles from './styles/AddLayerPopover.module.css'
+
+const isBuiltIn = (layer) => getLayerSourceKind(layer) === KIND_BUILT_IN
 
 const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const isSplitView = useSelector((state) =>
@@ -16,6 +26,15 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     )
     const dispatch = useDispatch()
     const groupedLayerSources = useAvailableLayerSources()
+    const [search, setSearch] = useState('')
+
+    const builtInLayerTypes = groupedLayerSources.filter(isBuiltIn)
+    const listedLayerSources = groupedLayerSources.filter(
+        (layer) => !isBuiltIn(layer)
+    )
+    const matchingLayerSources = listedLayerSources.filter((layer) =>
+        matchesLayerSourceFilter(layer, search)
+    )
 
     useKeyDown('Escape', onClose)
 
@@ -45,12 +64,50 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
             onClickOutside={onClose}
             dataTest="addlayerpopover"
         >
-            <LayerList
-                layers={groupedLayerSources}
-                isSplitView={isSplitView}
-                onLayerSelect={onLayerSelect}
-            />
-            {!isSplitView && <ManageLayerSourcesButton onClick={onManaging} />}
+            {isSplitView ? (
+                <LayerList
+                    layers={groupedLayerSources}
+                    isSplitView={isSplitView}
+                    onLayerSelect={onLayerSelect}
+                />
+            ) : (
+                <div className={styles.catalog}>
+                    <LayerList
+                        layers={builtInLayerTypes}
+                        onLayerSelect={onLayerSelect}
+                    />
+                    <div className={styles.listHeader}>
+                        {listedLayerSources.length > 0 && (
+                            <div className={styles.search}>
+                                <Input
+                                    dense
+                                    clearable
+                                    prefixIcon={<IconSearch16 />}
+                                    ariaLabel={i18n.t('Search layers')}
+                                    placeholder={i18n.t(
+                                        'Search {{count}} layer',
+                                        {
+                                            count: listedLayerSources.length,
+                                            defaultValue_plural:
+                                                'Search {{count}} layers',
+                                        }
+                                    )}
+                                    value={search}
+                                    onChange={({ value }) => setSearch(value)}
+                                    dataTest="addlayersearch"
+                                />
+                            </div>
+                        )}
+                        <ManageLayerSourcesButton onClick={onManaging} />
+                    </div>
+                    {listedLayerSources.length > 0 && (
+                        <LayerSourceList
+                            layers={matchingLayerSources}
+                            onLayerSelect={onLayerSelect}
+                        />
+                    )}
+                </div>
+            )}
         </Popover>
     )
 }

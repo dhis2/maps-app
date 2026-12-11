@@ -18,6 +18,7 @@ import {
     getLayerSourceLabel,
     getLayerSourceDescription,
     matchesLayerSourceFilter,
+    getLayerSourceDataTest,
     KIND_BUILT_IN,
     KIND_EARTH_ENGINE,
     KIND_EXTERNAL,
@@ -512,5 +513,13 @@ describe('matchesLayerSourceFilter', () => {
                 'precipitation elevation'
             )
         ).toBe(false)
+    })
+})
+
+describe('getLayerSourceDataTest', () => {
+    test('lowercases the label and replaces white space with underscores', () => {
+        expect(getLayerSourceDataTest('Precipitation monthly ERA5')).toBe(
+            'addlayeritem-precipitation_monthly_era5'
+        )
     })
 })

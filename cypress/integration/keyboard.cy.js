@@ -58,6 +58,9 @@ describe('keyboard navigation', () => {
         cy.getByDataTest('managelayersourcesmodal').should('be.visible')
         cy.realPress('Escape')
         cy.getByDataTest('managelayersourcesmodal').should('not.exist')
+        cy.getByDataTest('addlayerpopover').should('be.visible')
+        cy.realPress('Escape')
+        cy.getByDataTest('addlayerpopover').should('not.exist')
 
         // Download mode
         cy.getByDataTest('dhis2-analytics-hovermenubar')

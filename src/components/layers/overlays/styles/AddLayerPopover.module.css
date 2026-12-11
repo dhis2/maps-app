@@ -1,0 +1,25 @@
+.catalog {
+    display: flex;
+    flex-direction: column;
+    width: 684px;
+    max-height: calc(100vh - 120px);
+}
+
+.listHeader {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--spacers-dp8);
+    padding: var(--spacers-dp8) var(--spacers-dp16);
+    border-top: 1px solid var(--colors-grey300);
+    background-color: var(--colors-grey050);
+}
+
+/* Empty for users who can't manage layer sources and have nothing to search */
+.listHeader:empty {
+    display: none;
+}
+
+.search {
+    flex: 1 1 auto;
+}

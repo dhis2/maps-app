@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-11-03T09:39:28.361Z\n"
-"PO-Revision-Date: 2026-11-03T09:39:28.362Z\n"
+"POT-Creation-Date: 2026-12-10T14:19:26.011Z\n"
+"PO-Revision-Date: 2026-12-10T14:19:26.012Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -631,8 +631,8 @@ msgstr "Group set"
 msgid "Style by group set"
 msgstr "Style by group set"
 
-msgid "Manage available layer sources"
-msgstr "Manage available layer sources"
+msgid "Manage"
+msgstr "Manage"
 
 msgid "Configure available layer sources"
 msgstr "Configure available layer sources"
@@ -678,8 +678,19 @@ msgstr "Use human-readable keys"
 msgid "Data download failed."
 msgstr "Data download failed."
 
+msgid "Search layers"
+msgstr "Search layers"
+
+msgid "Search {{count}} layer"
+msgid_plural "Search {{count}} layer"
+msgstr[0] "Search {{count}} layer"
+msgstr[1] "Search {{count}} layers"
+
 msgid "External layer"
 msgstr "External layer"
+
+msgid "No layers match the search"
+msgstr "No layers match the search"
 
 msgid "Loading layer"
 msgstr "Loading layer"

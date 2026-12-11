@@ -175,3 +175,6 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
     const text = getSearchableText(entry).toLowerCase()
     return words.every((word) => text.includes(word))
 }
+
+export const getLayerSourceDataTest = (label) =>
+    `addlayeritem-${label.toLowerCase().replaceAll(/\s/g, '_')}`
