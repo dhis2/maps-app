@@ -1,3 +1,8 @@
+/* Focused only when it has no search field */
+.dialog:focus {
+    outline: none;
+}
+
 .catalog {
     position: relative;
     display: flex;

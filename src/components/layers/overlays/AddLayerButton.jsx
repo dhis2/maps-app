@@ -13,13 +13,18 @@ const AddLayerButton = () => {
     // Kept while the app is open, as the popover closes after each layer
     const [sortBy, setSortBy] = useState(SORT_BY_TYPE)
     const buttonRef = useRef()
+    const toggleRef = useRef()
 
     const toggleDialog = () => setIsOpen(!isOpen)
 
     // The Manage dialog takes Escape and outside clicks while it is open
-    const closePopover = () => {
-        if (!isManaging) {
-            setIsOpen(false)
+    const closePopover = ({ restoreFocus } = {}) => {
+        if (isManaging) {
+            return
+        }
+        setIsOpen(false)
+        if (restoreFocus) {
+            toggleRef.current.focus()
         }
     }
 
@@ -29,6 +34,7 @@ const AddLayerButton = () => {
         <>
             <div className={styles.container} ref={buttonRef}>
                 <button
+                    ref={toggleRef}
                     className={cx(styles.button, { [styles.open]: isOpen })}
                     onClick={toggleDialog}
                     aria-expanded={isOpen}
