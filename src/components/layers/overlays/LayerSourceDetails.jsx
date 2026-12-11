@@ -6,10 +6,10 @@ import {
     getGroupedLayerNames,
     getLayerSourceDescriptionWithComplement,
     getLayerSourceFacts,
-    getLayerSourceKindLabel,
     getLayerSourceLabel,
     getLayerSourceLink,
 } from '../../../util/layerSources.js'
+import LayerSourceKindTag from './LayerSourceKindTag.jsx'
 import styles from './styles/LayerSourceDetails.module.css'
 
 const WINDOW_MARGIN = 8
@@ -35,7 +35,6 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
         }
     }, [top])
 
-    const kind = getLayerSourceKindLabel(layer)
     const description = getLayerSourceDescriptionWithComplement(layer)
     const link = getLayerSourceLink(layer)
     const facts = getLayerSourceFacts(layer)
@@ -64,7 +63,9 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
                 <img src={layer.img} className={styles.image} alt="" />
             )}
             <div className={styles.name}>{label}</div>
-            {kind && <div className={styles.kind}>{kind}</div>}
+            <div className={styles.kind}>
+                <LayerSourceKindTag layer={layer} />
+            </div>
             {description && <p className={styles.description}>{description}</p>}
             {link && (
                 <a href={link} target="_blank" rel="noreferrer">
