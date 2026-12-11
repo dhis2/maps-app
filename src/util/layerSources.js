@@ -173,9 +173,12 @@ const findFirstLayer = (entry, predicate) => {
 const getSearchableText = (entry) =>
     [
         getLayerSourceLabel(entry),
+        getLayerSourceKindLabel(entry),
         getLayerSourceDescription(entry),
         ...(entry?.items ?? []).map(getSearchableText),
-    ].join(' ')
+    ]
+        .filter(Boolean)
+        .join(' ')
 
 export const matchesLayerSourceFilter = (entry, filter = '') => {
     const words = filter.toLowerCase().split(/\s+/).filter(Boolean)
