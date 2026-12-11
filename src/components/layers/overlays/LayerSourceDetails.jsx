@@ -43,10 +43,9 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
     const label = getLayerSourceLabel(layer)
 
     return (
-        <div
+        <section
             ref={ref}
             id={LAYER_SOURCE_DETAILS_ID}
-            role="region"
             aria-label={label}
             className={styles.details}
             style={{ top: offsetTop }}
@@ -114,7 +113,7 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
                     {i18n.t('Add layer')}
                 </Button>
             </div>
-        </div>
+        </section>
     )
 }
 
