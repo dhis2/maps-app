@@ -48,8 +48,14 @@
     min-width: 0;
 }
 
+.title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp8);
+}
+
 .name {
-    display: block;
+    min-width: 0;
     font-size: 14px;
     line-height: 20px;
     color: var(--colors-grey800);

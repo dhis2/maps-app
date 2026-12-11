@@ -198,15 +198,17 @@ export const getLayerSourceKind = (entry) => {
 export const getLayerSourceLabel = (entry) => entry?.name || entry?.type || ''
 
 export const getLayerSourceDescription = (entry) => {
-    const own = [entry?.description, entry?.descriptionComplement]
-        .filter(Boolean)
-        .join(' ')
-    if (own) {
-        return own
+    if (entry?.description) {
+        return entry.description
     }
     const firstDescribed = findFirstLayer(entry, (layer) => layer.description)
     return firstDescribed?.description ?? ''
 }
+
+export const getLayerSourceDescriptionWithComplement = (entry) =>
+    [getLayerSourceDescription(entry), entry?.descriptionComplement]
+        .filter(Boolean)
+        .join(' ')
 
 const findFirstLayer = (entry, predicate) => {
     for (const item of entry?.items ?? []) {
@@ -223,9 +225,12 @@ const findFirstLayer = (entry, predicate) => {
 const getSearchableText = (entry) =>
     [
         getLayerSourceLabel(entry),
+        getLayerSourceKindLabel(entry),
         getLayerSourceDescription(entry),
         ...(entry?.items ?? []).map(getSearchableText),
-    ].join(' ')
+    ]
+        .filter(Boolean)
+        .join(' ')
 
 export const matchesLayerSourceFilter = (entry, filter = '') => {
     const words = filter.toLowerCase().split(/\s+/).filter(Boolean)
@@ -238,9 +243,9 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
 
 export const getLayerSourceKindLabel = (entry) =>
     ({
-        [KIND_BUILT_IN]: i18n.t('DHIS2 data'),
+        [KIND_BUILT_IN]: i18n.t('DHIS2'),
         [KIND_EARTH_ENGINE]: i18n.t('Earth Engine'),
-        [KIND_EXTERNAL]: i18n.t('External layer'),
+        [KIND_EXTERNAL]: i18n.t('External'),
     }[getLayerSourceKind(entry)])
 
 const getMapServiceLabel = ({ type, tms }) =>

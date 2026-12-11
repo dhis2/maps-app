@@ -16,11 +16,9 @@ export const getDefaultLayerTypes = () => [
         type: i18n.t('Thematic'),
         img: 'images/thematic.png',
         opacity: 0.9,
-        description: i18n.t(
-            'Aggregated data values for a data item, period and organisation unit level.'
-        ),
+        description: i18n.t('Aggregated data by organisation unit.'),
         descriptionComplement: i18n.t(
-            'Organisation units with coordinates and matching data values appear on the map.'
+            'Works with indicators, data elements, reporting rates, program indicators, event data items and calculations. Shown as colored areas or sized bubbles, for one period, a timeline or periods side by side. Values come from the analytics tables.'
         ),
         descriptionUrl: `${DOCS_URL}#using_maps_thematic_layer`,
     },
@@ -30,11 +28,9 @@ export const getDefaultLayerTypes = () => [
         img: 'images/events.png',
         opacity: 0.8,
         eventClustering: true,
-        description: i18n.t(
-            'The location of events recorded in DHIS2 programs.'
-        ),
+        description: i18n.t('Locations of individual program events.'),
         descriptionComplement: i18n.t(
-            'Shows the individual events that have their own point or polygon coordinates.'
+            'Events can be placed at their own location or their organisation unit, or, depending on the program, at their enrollment, tracked entity, or a data element or attribute holding a location. Show every event or group nearby ones, color them by a data item and filter them by data values. Events come from the analytics tables.'
         ),
         descriptionUrl: `${DOCS_URL}#using_maps_event_layer`,
     },
@@ -43,11 +39,9 @@ export const getDefaultLayerTypes = () => [
         type: i18n.t('Tracked entities'),
         img: 'images/trackedentities.png',
         opacity: 0.5,
-        description: i18n.t(
-            'The location of tracked entities registered in DHIS2.'
-        ),
+        description: i18n.t('Locations of individual tracked entities.'),
         descriptionComplement: i18n.t(
-            'Tracked entities with point or polygon coordinates appear on the map.'
+            'Choose a tracked entity type, optionally narrowed by program, enrollment status, follow-up, and enrollment or last updated date. Each tracked entity can have a buffer around it, and relationships between tracked entities can be drawn as lines.'
         ),
         descriptionUrl: `${DOCS_URL}#using_maps_tracked_entity_layer`,
     },
@@ -56,9 +50,9 @@ export const getDefaultLayerTypes = () => [
         type: i18n.t('Facilities'),
         img: 'images/facilities.png',
         opacity: 1,
-        description: i18n.t('Icons representing types of facilities.'),
+        description: i18n.t('Locations of facilities, by type.'),
         descriptionComplement: i18n.t(
-            'Only point-type organisation units are shown.'
+            'Shows organisation units that have a point location. Icons come from an organisation unit group set, such as facility type or ownership; without one, facilities are circles. Catchment areas can be shown from associated geometry, or a buffer drawn around each facility.'
         ),
         descriptionUrl: `${DOCS_URL}#using_maps_facility_layer`,
     },
@@ -67,11 +61,9 @@ export const getDefaultLayerTypes = () => [
         type: i18n.t('Org units'),
         img: 'images/orgunits.png',
         opacity: 1,
-        description: i18n.t(
-            'The borders and locations of your organisation units.'
-        ),
+        description: i18n.t('Borders and locations of organisation units.'),
         descriptionComplement: i18n.t(
-            'Useful when offline, without access to background maps.'
+            'Choose them by level, group or user organisation unit. Color them by an organisation unit group set, label them with their names, or show associated geometry such as catchment areas. Needs no data, and gives context when no basemap is available, for example offline.'
         ),
         descriptionUrl: `${DOCS_URL}#using_maps_org_unit_layer`,
     },
