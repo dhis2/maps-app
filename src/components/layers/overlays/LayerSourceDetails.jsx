@@ -4,7 +4,7 @@ import PropTypes from 'prop-types'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
     getGroupedLayerNames,
-    getLayerSourceDescription,
+    getLayerSourceDescriptionWithComplement,
     getLayerSourceFacts,
     getLayerSourceKindLabel,
     getLayerSourceLabel,
@@ -36,7 +36,7 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
     }, [top])
 
     const kind = getLayerSourceKindLabel(layer)
-    const description = getLayerSourceDescription(layer)
+    const description = getLayerSourceDescriptionWithComplement(layer)
     const link = getLayerSourceLink(layer)
     const facts = getLayerSourceFacts(layer)
     const layerNames = getGroupedLayerNames(layer)

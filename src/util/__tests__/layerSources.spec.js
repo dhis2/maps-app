@@ -17,6 +17,7 @@ import {
     getLayerSourceKind,
     getLayerSourceLabel,
     getLayerSourceDescription,
+    getLayerSourceDescriptionWithComplement,
     matchesLayerSourceFilter,
     getLayerSourceDataTest,
     getLayerSourceFacts,
@@ -446,15 +447,13 @@ describe('getLayerSourceLabel', () => {
 })
 
 describe('getLayerSourceDescription', () => {
-    test('joins the description and its complement', () => {
+    test('leaves out the complement, which only the layer details show', () => {
         const chirps = precipitationMonthlyCHIRPSLayerSource()
 
-        expect(getLayerSourceDescription(chirps)).toBe(
-            `${chirps.description} ${chirps.descriptionComplement}`
-        )
+        expect(getLayerSourceDescription(chirps)).toBe(chirps.description)
     })
 
-    test('gives a group the description of its first layer, without the complement that only applies to that layer', () => {
+    test('gives a group the description of its first layer', () => {
         const group = groupLayerSources([
             precipitationMonthlyCHIRPSLayerSource(),
             precipitationMonthlyERA5LayerSource(),
@@ -467,6 +466,33 @@ describe('getLayerSourceDescription', () => {
 
     test('is empty for a layer source without description', () => {
         expect(getLayerSourceDescription(externalLayerSource)).toBe('')
+    })
+})
+
+describe('getLayerSourceDescriptionWithComplement', () => {
+    test('joins the description and its complement', () => {
+        const chirps = precipitationMonthlyCHIRPSLayerSource()
+
+        expect(getLayerSourceDescriptionWithComplement(chirps)).toBe(
+            `${chirps.description} ${chirps.descriptionComplement}`
+        )
+    })
+
+    test('gives a group the description of its first layer, without the complement that only applies to that layer', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+        ])[0]
+
+        expect(getLayerSourceDescriptionWithComplement(group)).toBe(
+            precipitationMonthlyCHIRPSLayerSource().description
+        )
+    })
+
+    test('is empty for a layer source without description', () => {
+        expect(
+            getLayerSourceDescriptionWithComplement(externalLayerSource)
+        ).toBe('')
     })
 })
 
@@ -496,9 +522,15 @@ describe('matchesLayerSourceFilter', () => {
 
     test('matches a group on the names and descriptions of the layers it holds', () => {
         expect(matchesLayerSourceFilter(precipitationGroup, 'ERA5')).toBe(true)
+        expect(matchesLayerSourceFilter(precipitationGroup, 'gridded')).toBe(
+            true
+        )
+    })
+
+    test('does not match words found only in the complement', () => {
         expect(
             matchesLayerSourceFilter(precipitationGroup, 'in-situ station')
-        ).toBe(true)
+        ).toBe(false)
     })
 
     test('matches every word of the search in any order, as the DHIS2 token search does', () => {
