@@ -146,11 +146,8 @@ export const getLayerSourceKind = (entry) => {
 export const getLayerSourceLabel = (entry) => entry?.name || entry?.type || ''
 
 export const getLayerSourceDescription = (entry) => {
-    const own = [entry?.description, entry?.descriptionComplement]
-        .filter(Boolean)
-        .join(' ')
-    if (own) {
-        return own
+    if (entry?.description) {
+        return entry.description
     }
     const firstDescribed = findFirstLayer(entry, (layer) => layer.description)
     return firstDescribed?.description ?? ''
