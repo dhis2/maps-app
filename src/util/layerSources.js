@@ -1,4 +1,15 @@
-import { getEarthEngineLayer } from '../constants/earthEngineLayers/index.js'
+import getEarthEngineLayers, {
+    getEarthEngineLayer,
+} from '../constants/earthEngineLayers/index.js'
+import {
+    EARTH_ENGINE_LAYER,
+    EXTERNAL_LAYER,
+    GEOJSON_URL_LAYER,
+} from '../constants/layers.js'
+
+export const KIND_BUILT_IN = 'builtIn'
+export const KIND_EARTH_ENGINE = 'earthEngine'
+export const KIND_EXTERNAL = 'external'
 
 export const resolveGroupKey = (layer) => {
     return (
@@ -90,4 +101,77 @@ export const groupLayerSources = (layers) => {
     groupedArray = simplifyDefaultSubGroups(groupedArray)
 
     return groupedArray
+}
+
+export const includeEarthEngineLayers = (
+    defaultLayerSources,
+    managedLayerSources
+) => {
+    // Earth Engine layers that are added to this DHIS2 instance
+    const managedEarthEngineLayers = getEarthEngineLayers().filter(
+        (l) => !l.legacy && managedLayerSources.includes(l.layerId)
+    )
+
+    // Make copy before slicing below
+    const layerSources = [...defaultLayerSources]
+
+    // Insert Earth Engine layers before external layers
+    layerSources.splice(5, 0, ...managedEarthEngineLayers)
+
+    return layerSources
+}
+
+// Id of an entry in the Add layer list, where Earth Engine layers are grouped
+export const getLayerSourceId = (entry) => entry?.id ?? resolveGroupKey(entry)
+
+// Id of a single layer source, as stored in the managed layer sources
+export const getManagedLayerSourceId = (entry) =>
+    entry?.layerId ?? entry?.config?.id ?? entry?.layer ?? entry?.id
+
+export const getLayerSourceKind = (entry) => {
+    if (entry?.items || entry?.layer === EARTH_ENGINE_LAYER) {
+        return KIND_EARTH_ENGINE
+    }
+    if (entry?.layer === EXTERNAL_LAYER || entry?.layer === GEOJSON_URL_LAYER) {
+        return KIND_EXTERNAL
+    }
+    return KIND_BUILT_IN
+}
+
+export const getLayerSourceLabel = (entry) => entry?.name || entry?.type || ''
+
+export const getLayerSourceDescription = (entry) => {
+    if (entry?.description) {
+        return entry.description
+    }
+    const firstDescribed = findFirstLayer(entry, (layer) => layer.description)
+    return firstDescribed?.description ?? ''
+}
+
+const findFirstLayer = (entry, predicate) => {
+    for (const item of entry?.items ?? []) {
+        if (predicate(item)) {
+            return item
+        }
+        const nested = findFirstLayer(item, predicate)
+        if (nested) {
+            return nested
+        }
+    }
+}
+
+const getSearchableText = (entry) =>
+    [
+        getLayerSourceLabel(entry),
+        getLayerSourceDescription(entry),
+        ...(entry?.items ?? []).map(getSearchableText),
+    ].join(' ')
+
+export const matchesLayerSourceFilter = (entry, filter = '') => {
+    const words = filter.toLowerCase().split(/\s+/).filter(Boolean)
+    if (!words.length) {
+        return true
+    }
+    const text = getSearchableText(entry).toLowerCase()
+    return words.every((word) => text.includes(word))
 }

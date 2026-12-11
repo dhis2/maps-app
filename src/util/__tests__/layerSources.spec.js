@@ -1,14 +1,26 @@
 import buildingsLayerSource from '../../constants/earthEngineLayers/buildings_GOOGLE.js' // Grouping: none
+import legacyPopulationTotalLayerSource from '../../constants/earthEngineLayers/legacy/population_total_Worldpop.js'
 import populationAgeSexLayerSource from '../../constants/earthEngineLayers/population_age_sex_Worldpop-Global2.js' // Grouping: population
 import populationTotalLayerSource from '../../constants/earthEngineLayers/population_total_Worldpop-Global2.js' // Grouping: population
 import precipitationMonthlyCHIRPSLayerSource from '../../constants/earthEngineLayers/precipitation_monthly_CHIRPS.js' // Grouping: precipitation & precipitation_chirps
 import precipitationMonthlyERA5LayerSource from '../../constants/earthEngineLayers/precipitation_monthly_ERA5-Land.js' // Grouping: precipitation & precipitation_era5
 import precipitationWeeklyERA5LayerSource from '../../constants/earthEngineLayers/precipitation_weekly_ERA5-Land.js' // Grouping: precipitation & precipitation_era5
 import vegetationMonthlyLayerSource from '../../constants/earthEngineLayers/vegetation_monthly_MOD13Q1.js' // Grouping: vegetation
+import { getDefaultLayerTypes } from '../getDefaultLayerTypes.js'
 import {
     resolveGroupKey,
     groupLayerSources,
     getLayerSourceGrouping,
+    includeEarthEngineLayers,
+    getLayerSourceId,
+    getManagedLayerSourceId,
+    getLayerSourceKind,
+    getLayerSourceLabel,
+    getLayerSourceDescription,
+    matchesLayerSourceFilter,
+    KIND_BUILT_IN,
+    KIND_EARTH_ENGINE,
+    KIND_EXTERNAL,
 } from '../layerSources.js'
 
 const standardLayerSource = {
@@ -321,5 +333,184 @@ describe('getLayerSourceGrouping', () => {
             groupId: 'precipitation_era5',
             expectedIds: [precipitationMonthlyERA5LayerSource().layerId],
         })
+    })
+})
+
+describe('includeEarthEngineLayers', () => {
+    const defaultLayerSources = [...getDefaultLayerTypes(), externalLayerSource]
+
+    test('inserts the managed Earth Engine layers between the built-in layer types and the external layers', () => {
+        const managedIds = [buildingsLayerSource().layerId]
+
+        const layerSources = includeEarthEngineLayers(
+            defaultLayerSources,
+            managedIds
+        )
+
+        expect(layerSources.map(getManagedLayerSourceId)).toEqual([
+            'thematic',
+            'event',
+            'trackedEntity',
+            'facility',
+            'orgUnit',
+            buildingsLayerSource().layerId,
+            'suB1SFdc6RD',
+        ])
+    })
+
+    test('leaves out Earth Engine layers that are not managed, and legacy ones even when managed', () => {
+        const layerSources = includeEarthEngineLayers(defaultLayerSources, [
+            legacyPopulationTotalLayerSource().layerId,
+        ])
+
+        expect(layerSources).toEqual(defaultLayerSources)
+    })
+
+    test('does not change the default layer sources it is given', () => {
+        const copy = [...defaultLayerSources]
+
+        includeEarthEngineLayers(defaultLayerSources, [
+            buildingsLayerSource().layerId,
+        ])
+
+        expect(defaultLayerSources).toEqual(copy)
+    })
+})
+
+describe('layer source ids', () => {
+    const precipitationGroup = groupLayerSources([
+        precipitationMonthlyCHIRPSLayerSource(),
+        precipitationMonthlyERA5LayerSource(),
+    ])[0]
+    const builtInBasemap = {
+        id: 'osmLight',
+        name: 'OSM Light',
+        config: { type: 'tileLayer', url: 'https://example.org/{z}/{x}/{y}' },
+    }
+
+    test('getLayerSourceId gives one id per entry of the Add layer list, an Earth Engine group being one entry', () => {
+        expect(getLayerSourceId(standardLayerSource)).toBe('standard')
+        expect(getLayerSourceId(externalLayerSource)).toBe('suB1SFdc6RD')
+        expect(getLayerSourceId(buildingsLayerSource())).toBe(
+            buildingsLayerSource().layerId
+        )
+        expect(getLayerSourceId(precipitationGroup)).toBe('precipitation')
+    })
+
+    test('getManagedLayerSourceId gives one id per layer source, an Earth Engine layer in a group keeping its own', () => {
+        expect(getManagedLayerSourceId(standardLayerSource)).toBe('standard')
+        expect(getManagedLayerSourceId(externalLayerSource)).toBe('suB1SFdc6RD')
+        expect(
+            getManagedLayerSourceId(precipitationMonthlyERA5LayerSource())
+        ).toBe(precipitationMonthlyERA5LayerSource().layerId)
+        expect(getManagedLayerSourceId(builtInBasemap)).toBe('osmLight')
+    })
+})
+
+describe('getLayerSourceKind', () => {
+    test('sorts layer sources into built-in, Earth Engine and external', () => {
+        expect(getLayerSourceKind(standardLayerSource)).toBe(KIND_BUILT_IN)
+        expect(getLayerSourceKind({ id: 'osmLight', config: {} })).toBe(
+            KIND_BUILT_IN
+        )
+        expect(getLayerSourceKind(buildingsLayerSource())).toBe(
+            KIND_EARTH_ENGINE
+        )
+        expect(
+            getLayerSourceKind(
+                groupLayerSources([precipitationMonthlyERA5LayerSource()])[0]
+            )
+        ).toBe(KIND_EARTH_ENGINE)
+        expect(getLayerSourceKind(externalLayerSource)).toBe(KIND_EXTERNAL)
+        expect(getLayerSourceKind({ layer: 'geoJsonUrl', name: 'Roads' })).toBe(
+            KIND_EXTERNAL
+        )
+    })
+})
+
+describe('getLayerSourceLabel', () => {
+    test('uses the type of built-in layer types and the name of other layer sources', () => {
+        expect(getLayerSourceLabel(standardLayerSource)).toBe('Standard')
+        expect(getLayerSourceLabel(externalLayerSource)).toBe('Labels overlay')
+        expect(getLayerSourceLabel({})).toBe('')
+    })
+})
+
+describe('getLayerSourceDescription', () => {
+    test('leaves out the complement, which only the layer details show', () => {
+        const chirps = precipitationMonthlyCHIRPSLayerSource()
+
+        expect(getLayerSourceDescription(chirps)).toBe(chirps.description)
+    })
+
+    test('gives a group the description of its first layer', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+        ])[0]
+
+        expect(getLayerSourceDescription(group)).toBe(
+            precipitationMonthlyCHIRPSLayerSource().description
+        )
+    })
+
+    test('is empty for a layer source without description', () => {
+        expect(getLayerSourceDescription(externalLayerSource)).toBe('')
+    })
+})
+
+describe('matchesLayerSourceFilter', () => {
+    const precipitationGroup = groupLayerSources([
+        precipitationMonthlyCHIRPSLayerSource(),
+        precipitationMonthlyERA5LayerSource(),
+    ])[0]
+
+    test('matches every layer source when the filter is empty', () => {
+        expect(matchesLayerSourceFilter(externalLayerSource, '')).toBe(true)
+        expect(matchesLayerSourceFilter(externalLayerSource, '  ')).toBe(true)
+        expect(matchesLayerSourceFilter(externalLayerSource)).toBe(true)
+    })
+
+    test('matches the name and the description, ignoring case', () => {
+        expect(matchesLayerSourceFilter(externalLayerSource, 'LABELS')).toBe(
+            true
+        )
+        expect(
+            matchesLayerSourceFilter(buildingsLayerSource(), 'outlines')
+        ).toBe(true)
+        expect(matchesLayerSourceFilter(externalLayerSource, 'rain')).toBe(
+            false
+        )
+    })
+
+    test('matches a group on the names and descriptions of the layers it holds', () => {
+        expect(matchesLayerSourceFilter(precipitationGroup, 'ERA5')).toBe(true)
+        expect(matchesLayerSourceFilter(precipitationGroup, 'gridded')).toBe(
+            true
+        )
+    })
+
+    test('does not match words found only in the complement', () => {
+        expect(
+            matchesLayerSourceFilter(precipitationGroup, 'in-situ station')
+        ).toBe(false)
+    })
+
+    test('matches every word of the search in any order, as the DHIS2 token search does', () => {
+        expect(
+            matchesLayerSourceFilter(precipitationGroup, ' era5  precipitation')
+        ).toBe(true)
+        expect(
+            matchesLayerSourceFilter(
+                buildingsLayerSource(),
+                'satellite building'
+            )
+        ).toBe(true)
+        expect(
+            matchesLayerSourceFilter(
+                precipitationGroup,
+                'precipitation elevation'
+            )
+        ).toBe(false)
     })
 })
