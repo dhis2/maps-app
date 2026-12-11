@@ -5,7 +5,8 @@
     padding: var(--spacers-dp8) var(--spacers-dp16);
 }
 
-.row:hover {
+.row:hover,
+.row.infoOpen {
     background-color: var(--colors-grey100);
 }
 
@@ -47,8 +48,14 @@
     min-width: 0;
 }
 
+.title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp8);
+}
+
 .name {
-    display: block;
+    min-width: 0;
     font-size: 14px;
     line-height: 20px;
     color: var(--colors-grey800);
@@ -69,4 +76,22 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.info {
+    flex: 0 0 auto;
+    display: flex;
+    padding: 5px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: none;
+    color: var(--colors-grey600);
+    cursor: pointer;
+}
+
+.info:hover,
+.infoOpen .info {
+    border-color: var(--colors-grey400);
+    background-color: var(--colors-white);
+    color: var(--colors-grey900);
 }

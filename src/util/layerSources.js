@@ -1,10 +1,15 @@
+import i18n from '@dhis2/d2-i18n'
 import getEarthEngineLayers, {
     getEarthEngineLayer,
 } from '../constants/earthEngineLayers/index.js'
 import {
     EARTH_ENGINE_LAYER,
     EXTERNAL_LAYER,
+    GEOJSON_LAYER,
     GEOJSON_URL_LAYER,
+    TILE_LAYER,
+    VECTOR_STYLE,
+    WMS_LAYER,
 } from '../constants/layers.js'
 
 export const KIND_BUILT_IN = 'builtIn'
@@ -148,6 +153,11 @@ export const getLayerSourceDescription = (entry) => {
     return firstDescribed?.description ?? ''
 }
 
+export const getLayerSourceDescriptionWithComplement = (entry) =>
+    [getLayerSourceDescription(entry), entry?.descriptionComplement]
+        .filter(Boolean)
+        .join(' ')
+
 const findFirstLayer = (entry, predicate) => {
     for (const item of entry?.items ?? []) {
         if (predicate(item)) {
@@ -163,9 +173,12 @@ const findFirstLayer = (entry, predicate) => {
 const getSearchableText = (entry) =>
     [
         getLayerSourceLabel(entry),
+        getLayerSourceKindLabel(entry),
         getLayerSourceDescription(entry),
         ...(entry?.items ?? []).map(getSearchableText),
-    ].join(' ')
+    ]
+        .filter(Boolean)
+        .join(' ')
 
 export const matchesLayerSourceFilter = (entry, filter = '') => {
     const words = filter.toLowerCase().split(/\s+/).filter(Boolean)
@@ -175,6 +188,86 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
     const text = getSearchableText(entry).toLowerCase()
     return words.every((word) => text.includes(word))
 }
+
+export const getLayerSourceKindLabel = (entry) =>
+    ({
+        [KIND_EARTH_ENGINE]: i18n.t('Earth Engine'),
+        [KIND_EXTERNAL]: i18n.t('External'),
+    }[getLayerSourceKind(entry)])
+
+const getMapServiceLabel = ({ type, tms }) =>
+    ({
+        [WMS_LAYER]: 'WMS',
+        [TILE_LAYER]: tms ? 'TMS' : 'XYZ',
+        [VECTOR_STYLE]: i18n.t('Vector style'),
+        [GEOJSON_LAYER]: 'GeoJSON',
+    }[type])
+
+const isWebLink = (url) => /^https?:\/\//i.test(url ?? '')
+
+// The attribution is HTML for the map; a parsed document runs none of it
+const parseAttribution = (html) => {
+    if (!html) {
+        return {}
+    }
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const href = doc.querySelector('a')?.getAttribute('href')
+    return {
+        text: doc.body.textContent.trim(),
+        url: isWebLink(href) ? href : undefined,
+    }
+}
+
+const getEarthEngineFacts = ({ unit, resolution = {}, source, sourceUrl }) => [
+    // Same labels as the Earth Engine layer dialog
+    { label: i18n.t('Unit'), value: unit },
+    { label: i18n.t('Spatial resolution'), value: resolution.spatial },
+    { label: i18n.t('Temporal resolution'), value: resolution.temporal },
+    {
+        label: i18n.t('Temporal coverage'),
+        value: resolution.temporalCoverage,
+    },
+    { label: i18n.t('Source'), value: source, url: sourceUrl },
+]
+
+const getUrlHost = (url) => {
+    try {
+        return new URL(url).host
+    } catch {
+        return undefined
+    }
+}
+
+const getExternalFacts = ({ config = {} }) => {
+    const attribution = parseAttribution(config.attribution)
+    return [
+        { label: i18n.t('Service'), value: getMapServiceLabel(config) },
+        {
+            label: i18n.t('Source'),
+            value: attribution.text || getUrlHost(config.url),
+            url: attribution.url,
+        },
+    ]
+}
+
+export const getLayerSourceFacts = (entry) => {
+    let facts = []
+    if (entry?.layer === EARTH_ENGINE_LAYER) {
+        facts = getEarthEngineFacts(entry)
+    } else if (getLayerSourceKind(entry) === KIND_EXTERNAL) {
+        facts = getExternalFacts(entry)
+    }
+    return facts.filter(({ value }) => value)
+}
+
+export const getGroupedLayerNames = (entry) =>
+    (entry?.items ?? []).flatMap((item) =>
+        item.items ? getGroupedLayerNames(item) : [item.name]
+    )
+
+// The link is typed by an admin: only web pages may open from it
+export const getLayerSourceLink = (entry) =>
+    isWebLink(entry?.descriptionUrl) ? entry.descriptionUrl : undefined
 
 export const getLayerSourceDataTest = (label) =>
     `addlayeritem-${label.toLowerCase().replaceAll(/\s/g, '_')}`

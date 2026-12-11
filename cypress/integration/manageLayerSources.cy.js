@@ -110,6 +110,53 @@ describe('Manage Layer Sources', () => {
         )
     })
 
+    it('shows the details of a layer next to the list and adds the layer from there', () => {
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+        ).as('getManagedList')
+
+        cy.visit('/')
+        cy.wait('@getManagedList', EXTENDED_TIMEOUT)
+        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('addlayeritem-elevation', EXTENDED_TIMEOUT)
+            .find('[data-test="addlayersource-info"]')
+            .click()
+        cy.getByDataTest('addlayersource-details')
+            .should('contain', 'Earth Engine')
+            .and('contain', 'Spatial resolution')
+            .and('contain', '~30 meters')
+
+        cy.getByDataTest('addlayeritem-labels_overlay')
+            .find('[data-test="addlayersource-info"]')
+            .click()
+        cy.getByDataTest('addlayersource-details')
+            .should('contain', 'External')
+            .and('contain', 'Service')
+            .and('contain', 'XYZ')
+        cy.focused()
+            .should('have.attr', 'aria-label', 'Close')
+            .closest('[data-test="addlayersource-details"]')
+            .should('exist')
+
+        cy.get('body').type('{esc}')
+        cy.getByDataTest('addlayersource-details').should('not.exist')
+        cy.getByDataTest('addlayerpopover').should('be.visible')
+        cy.focused()
+            .should('have.attr', 'data-test', 'addlayersource-info')
+            .closest('[data-test="addlayeritem-labels_overlay"]')
+            .should('exist')
+
+        cy.getByDataTest('addlayeritem-elevation')
+            .find('[data-test="addlayersource-info"]')
+            .click()
+        cy.getByDataTest('addlayersource-details-add').click()
+        cy.getByDataTest('layeredit', EXTENDED_TIMEOUT)
+            .contains('elevation', { matchCase: false })
+            .should('be.visible')
+    })
+
     it('w/ admin authority: add and remove layers', () => {
         Cypress.Commands.add('waitForCheckbox', (index, assertion) => {
             cy.getByDataTest('layersource-checkbox', EXTENDED_TIMEOUT)

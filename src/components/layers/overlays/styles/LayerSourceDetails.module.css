@@ -1,0 +1,92 @@
+/* Inside the popover's DOM, so a click here is not a click outside the popover */
+.details {
+    position: absolute;
+    left: calc(100% + 10px);
+    box-sizing: border-box;
+    width: 320px;
+    max-height: min(560px, 70vh);
+    overflow-y: auto;
+    padding: var(--spacers-dp16);
+    border-radius: 4px;
+    background-color: var(--colors-white);
+    box-shadow: var(--elevations-e300);
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--colors-grey800);
+}
+
+.close {
+    position: absolute;
+    top: var(--spacers-dp4);
+    right: var(--spacers-dp4);
+    z-index: 1;
+    display: flex;
+    padding: var(--spacers-dp4);
+    border: none;
+    border-radius: 3px;
+    background-color: var(--colors-white);
+    color: var(--colors-grey700);
+    cursor: pointer;
+}
+
+.close:hover {
+    background-color: var(--colors-grey200);
+    color: var(--colors-grey900);
+}
+
+.image {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 160px;
+    border: 1px solid var(--colors-grey400);
+    border-radius: 3px;
+    object-fit: cover;
+}
+
+.name {
+    margin-top: var(--spacers-dp12);
+    padding-right: var(--spacers-dp24);
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.kind {
+    display: flex;
+    margin-top: var(--spacers-dp4);
+}
+
+.description {
+    margin: var(--spacers-dp4) 0;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--spacers-dp4) var(--spacers-dp12);
+    margin: var(--spacers-dp12) 0 0;
+}
+
+.facts dt {
+    color: var(--colors-grey600);
+}
+
+.facts dd {
+    margin: 0;
+}
+
+.includes {
+    margin-top: var(--spacers-dp12);
+    color: var(--colors-grey600);
+}
+
+.layerNames {
+    margin: var(--spacers-dp4) 0 0;
+    padding-left: 18px;
+}
+
+.actions {
+    margin-top: var(--spacers-dp16);
+}

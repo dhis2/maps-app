@@ -17,8 +17,13 @@ import {
     getLayerSourceKind,
     getLayerSourceLabel,
     getLayerSourceDescription,
+    getLayerSourceDescriptionWithComplement,
     matchesLayerSourceFilter,
     getLayerSourceDataTest,
+    getLayerSourceFacts,
+    getLayerSourceKindLabel,
+    getGroupedLayerNames,
+    getLayerSourceLink,
     KIND_BUILT_IN,
     KIND_EARTH_ENGINE,
     KIND_EXTERNAL,
@@ -460,6 +465,33 @@ describe('getLayerSourceDescription', () => {
     })
 })
 
+describe('getLayerSourceDescriptionWithComplement', () => {
+    test('joins the description and its complement', () => {
+        const chirps = precipitationMonthlyCHIRPSLayerSource()
+
+        expect(getLayerSourceDescriptionWithComplement(chirps)).toBe(
+            `${chirps.description} ${chirps.descriptionComplement}`
+        )
+    })
+
+    test('gives a group the description of its first layer, without the complement that only applies to that layer', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+        ])[0]
+
+        expect(getLayerSourceDescriptionWithComplement(group)).toBe(
+            precipitationMonthlyCHIRPSLayerSource().description
+        )
+    })
+
+    test('is empty for a layer source without description', () => {
+        expect(
+            getLayerSourceDescriptionWithComplement(externalLayerSource)
+        ).toBe('')
+    })
+})
+
 describe('matchesLayerSourceFilter', () => {
     const precipitationGroup = groupLayerSources([
         precipitationMonthlyCHIRPSLayerSource(),
@@ -497,6 +529,18 @@ describe('matchesLayerSourceFilter', () => {
         ).toBe(false)
     })
 
+    test('matches the kind shown in the tag of each layer source', () => {
+        expect(
+            matchesLayerSourceFilter(precipitationGroup, 'earth engine')
+        ).toBe(true)
+        expect(matchesLayerSourceFilter(externalLayerSource, 'external')).toBe(
+            true
+        )
+        expect(
+            matchesLayerSourceFilter(externalLayerSource, 'earth engine')
+        ).toBe(false)
+    })
+
     test('matches every word of the search in any order, as the DHIS2 token search does', () => {
         expect(
             matchesLayerSourceFilter(precipitationGroup, ' era5  precipitation')
@@ -521,5 +565,131 @@ describe('getLayerSourceDataTest', () => {
         expect(getLayerSourceDataTest('Precipitation monthly ERA5')).toBe(
             'addlayeritem-precipitation_monthly_era5'
         )
+    })
+})
+
+describe('getLayerSourceFacts', () => {
+    test('lists the facts of an Earth Engine layer that it has, with a link to its source', () => {
+        const buildings = buildingsLayerSource()
+
+        expect(getLayerSourceFacts(buildings)).toEqual([
+            { label: 'Unit', value: 'Number of buildings' },
+            { label: 'Spatial resolution', value: '~0.5 meter' },
+            { label: 'Temporal resolution', value: 'Single point in time' },
+            { label: 'Temporal coverage', value: 'May 2023' },
+            {
+                label: 'Source',
+                value: 'Google Research',
+                url: buildings.sourceUrl,
+            },
+        ])
+        expect(
+            getLayerSourceFacts({ ...buildings, unit: undefined }).map(
+                ({ label }) => label
+            )
+        ).not.toContain('Unit')
+    })
+
+    test('lists the service of an external layer and the text of its attribution, linked to its first web link', () => {
+        const withAttribution = (attribution) => ({
+            ...externalLayerSource,
+            config: { ...externalLayerSource.config, attribution },
+        })
+
+        expect(
+            getLayerSourceFacts(
+                withAttribution(
+                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://carto.com/attributions">CARTO</a>'
+                )
+            )
+        ).toEqual([
+            { label: 'Service', value: 'XYZ' },
+            {
+                label: 'Source',
+                value: '© OpenStreetMap, CARTO',
+                url: 'https://www.openstreetmap.org/copyright',
+            },
+        ])
+        expect(
+            getLayerSourceFacts(
+                withAttribution(
+                    '<a href="javascript:alert(1)">Flood data</a><img src=x onerror=alert(1)>'
+                )
+            )[1]
+        ).toEqual({ label: 'Source', value: 'Flood data', url: undefined })
+    })
+
+    test('gives the host of an external layer as its source when it has no attribution', () => {
+        const wms = {
+            ...externalLayerSource,
+            config: {
+                type: 'wmsLayer',
+                url: 'https://ows.globalfloods.eu/glofas-ows/ows.py',
+            },
+        }
+
+        expect(getLayerSourceFacts(wms)).toEqual([
+            { label: 'Service', value: 'WMS' },
+            { label: 'Source', value: 'ows.globalfloods.eu', url: undefined },
+        ])
+    })
+
+    test('tells TMS from XYZ tiles, which share a layer type', () => {
+        const tms = {
+            ...externalLayerSource,
+            config: { type: 'tileLayer', tms: true },
+        }
+
+        expect(getLayerSourceFacts(tms)).toEqual([
+            { label: 'Service', value: 'TMS' },
+        ])
+    })
+
+    test('lists no facts for a group, whose layers differ, or for a layer type', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+        ])[0]
+
+        expect(getLayerSourceFacts(group)).toEqual([])
+        expect(getLayerSourceFacts(standardLayerSource)).toEqual([])
+    })
+})
+
+describe('getLayerSourceKindLabel', () => {
+    test('names where an Earth Engine or external layer comes from', () => {
+        expect(getLayerSourceKindLabel(buildingsLayerSource())).toBe(
+            'Earth Engine'
+        )
+        expect(getLayerSourceKindLabel(externalLayerSource)).toBe('External')
+    })
+})
+
+describe('getGroupedLayerNames', () => {
+    test('lists the names of the layers in a group and its sub-groups', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+            precipitationWeeklyERA5LayerSource(),
+        ])[0]
+
+        expect(getGroupedLayerNames(group)).toEqual([
+            'Precipitation monthly CHIRPS',
+            'Precipitation monthly ERA5',
+            'Precipitation weekly ERA5',
+        ])
+        expect(getGroupedLayerNames(buildingsLayerSource())).toEqual([])
+    })
+})
+
+describe('getLayerSourceLink', () => {
+    test('only gives web page links, since an admin types them', () => {
+        expect(
+            getLayerSourceLink({ descriptionUrl: 'https://example.org/flood' })
+        ).toBe('https://example.org/flood')
+        expect(
+            getLayerSourceLink({ descriptionUrl: 'javascript:alert(1)' })
+        ).toBeUndefined()
+        expect(getLayerSourceLink(externalLayerSource)).toBeUndefined()
     })
 })

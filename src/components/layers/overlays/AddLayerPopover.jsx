@@ -1,7 +1,7 @@
 import i18n from '@dhis2/d2-i18n'
 import { IconSearch16, Input, Popover } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { addLayer, editLayer } from '../../../actions/layers.js'
 import { EXTERNAL_LAYER } from '../../../constants/layers.js'
@@ -9,12 +9,14 @@ import useAvailableLayerSources from '../../../hooks/useAvailableLayerSources.js
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import { isSplitViewMap } from '../../../util/helpers.js'
 import {
+    getLayerSourceId,
     getLayerSourceKind,
     KIND_BUILT_IN,
     matchesLayerSourceFilter,
 } from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
 import LayerList from './LayerList.jsx'
+import LayerSourceDetails from './LayerSourceDetails.jsx'
 import LayerSourceList from './LayerSourceList.jsx'
 import styles from './styles/AddLayerPopover.module.css'
 
@@ -27,6 +29,8 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const dispatch = useDispatch()
     const groupedLayerSources = useAvailableLayerSources()
     const [search, setSearch] = useState('')
+    const [info, setInfo] = useState(null)
+    const catalogRef = useRef(null)
 
     const builtInLayerTypes = groupedLayerSources.filter(isBuiltIn)
     const listedLayerSources = groupedLayerSources.filter(
@@ -36,7 +40,42 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         matchesLayerSourceFilter(layer, search)
     )
 
-    useKeyDown('Escape', onClose)
+    // Back to the info button that opened the details
+    const closeInfo = () => {
+        info.button.focus()
+        setInfo(null)
+    }
+
+    useKeyDown('Escape', () => (info ? closeInfo() : onClose()))
+
+    const onShowInfo = (layer, { button, item }) => {
+        const id = getLayerSourceId(layer)
+        if (info?.id === id) {
+            setInfo(null)
+            return
+        }
+        const buttonBox = button.getBoundingClientRect()
+        const itemBox = item.getBoundingClientRect()
+        const catalog = catalogRef.current.getBoundingClientRect()
+        setInfo({
+            id,
+            layer,
+            button,
+            top: itemBox.top - catalog.top,
+            pointerTop: buttonBox.top + buttonBox.height / 2 - catalog.top,
+        })
+    }
+
+    // The Manage dialog may disable the layer shown in the details
+    const onManageClick = () => {
+        setInfo(null)
+        onManaging()
+    }
+
+    const onSearchChange = ({ value }) => {
+        setSearch(value)
+        setInfo(null)
+    }
 
     const onLayerSelect = (layer) => {
         let selectedLayer = layer
@@ -71,7 +110,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                     onLayerSelect={onLayerSelect}
                 />
             ) : (
-                <div className={styles.catalog}>
+                <div className={styles.catalog} ref={catalogRef}>
                     <LayerList
                         layers={builtInLayerTypes}
                         onLayerSelect={onLayerSelect}
@@ -93,17 +132,36 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                                         }
                                     )}
                                     value={search}
-                                    onChange={({ value }) => setSearch(value)}
+                                    onChange={onSearchChange}
                                     dataTest="addlayersearch"
                                 />
                             </div>
                         )}
-                        <ManageLayerSourcesButton onClick={onManaging} />
+                        <ManageLayerSourcesButton onClick={onManageClick} />
                     </div>
                     {listedLayerSources.length > 0 && (
                         <LayerSourceList
                             layers={matchingLayerSources}
+                            infoLayerId={info?.id}
                             onLayerSelect={onLayerSelect}
+                            onShowInfo={onShowInfo}
+                            onScroll={() => setInfo(null)}
+                        />
+                    )}
+                    {info && (
+                        // Before the details, which paint over its inner half
+                        <span
+                            className={styles.detailsPointer}
+                            style={{ top: info.pointerTop }}
+                        />
+                    )}
+                    {info && (
+                        <LayerSourceDetails
+                            key={info.id}
+                            layer={info.layer}
+                            top={info.top}
+                            onClose={closeInfo}
+                            onSelect={onLayerSelect}
                         />
                     )}
                 </div>

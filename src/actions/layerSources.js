@@ -17,3 +17,9 @@ export const removeLayerSource = (id) => ({
     type: types.LAYER_SOURCE_REMOVE,
     payload: id,
 })
+
+// Description, link and image of external layers, by external layer id
+export const setExternalLayerDetails = (detailsById) => ({
+    type: types.EXTERNAL_LAYER_DETAILS_SET,
+    payload: detailsById,
+})
