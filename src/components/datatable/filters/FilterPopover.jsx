@@ -6,6 +6,7 @@ import { useDispatch } from 'react-redux'
 import { clearDataFilter, setDataFilter } from '../../../actions/dataFilters.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import {
+    getFilterError,
     isEmptyFilter,
     isSameFilter,
     normalizeFilter,
@@ -33,12 +34,17 @@ const FilterPopover = ({
 }) => {
     const { name, dataKey } = header
     const dispatch = useDispatch()
-    const [draft, setDraft] = useState(() => getDraft(filterType, filter))
+    // The filter keeps the column's rounding, so the map filters on the numbers the cells show
+    const [draft, setDraft] = useState(() => ({
+        ...getDraft(filterType, filter),
+        ...(header.decimals === undefined ? {} : { decimals: header.decimals }),
+    }))
 
     useKeyDown('Escape', onClose)
 
     const applied = normalizeFilter(draft)
-    const canApply = !isSameFilter(applied, filter)
+    const error = getFilterError(draft)
+    const canApply = !isSameFilter(applied, filter) && !error
 
     const updateCondition = (changes) =>
         setDraft((previous) =>
@@ -132,6 +138,7 @@ FilterPopover.propTypes = {
     header: PropTypes.shape({
         dataKey: PropTypes.string.isRequired,
         name: PropTypes.string.isRequired,
+        decimals: PropTypes.number,
     }).isRequired,
     layerId: PropTypes.string.isRequired,
     onClose: PropTypes.func.isRequired,

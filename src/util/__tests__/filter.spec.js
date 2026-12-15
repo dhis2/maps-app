@@ -2,8 +2,11 @@ import { SENTINEL_ANY_VALUE } from '../../constants/dataTable.js'
 import {
     filterData,
     getConditionTest,
+    getFilterError,
+    getFilterMessage,
     isEmptyFilter,
     isSameFilter,
+    normalizeFilter,
     toFilterKey,
     updateNoValueForCondition,
 } from '../filter.js'
@@ -240,6 +243,43 @@ describe('filterData with column filters', () => {
     })
 })
 
+describe('filterData on a column whose cells round their numbers', () => {
+    const rows = [{ mean: 0.1601 }, { mean: 0.1449 }, { mean: null }]
+    const keep = (filter) => filterData(rows, { mean: filter })
+
+    test('a condition compares the number as the cell shows it', () => {
+        const equal = { type: 'number', operator: 'eq', value: '0.16' }
+        expect(keep({ ...equal, excluded: [''] })).toEqual([])
+        expect(keep({ ...equal, excluded: [''], decimals: 2 })).toEqual([
+            rows[0],
+        ])
+    })
+
+    test('an unchecked value leaves out the numbers that show as it', () => {
+        expect(
+            keep({ type: 'number', excluded: ['0.16'], decimals: 2 })
+        ).toEqual([rows[1], rows[2]])
+    })
+
+    test('the stored filter keeps the number of decimals', () => {
+        expect(
+            normalizeFilter({
+                type: 'number',
+                operator: 'gt',
+                value: '0.1',
+                excluded: [''],
+                decimals: 2,
+            })
+        ).toEqual({
+            type: 'number',
+            operator: 'gt',
+            value: '0.1',
+            excluded: [''],
+            decimals: 2,
+        })
+    })
+})
+
 describe('column filter helpers', () => {
     test.each([
         [null, ''],
@@ -263,6 +303,36 @@ describe('column filter helpers', () => {
     ])('isEmptyFilter(%j) is %s', (filter, isEmpty) => {
         expect(isEmptyFilter(filter)).toBe(isEmpty)
     })
+
+    const between = (type, value, value2) => ({
+        type,
+        operator: 'between',
+        value,
+        value2,
+    })
+
+    test.each([
+        [{ type: 'number', operator: 'gt', value: 'abc' }, 'Enter a number'],
+        [between('number', 1, ''), 'Fill in both values'],
+        [
+            between('number', 5, 1),
+            'The second number must be greater than the first',
+        ],
+        [between('number', 5, 5), null],
+        [{ type: 'text', operator: 'contains', value: '' }, null],
+    ])('getFilterError(%j) is %j', (filter, error) => {
+        expect(getFilterError(filter)).toBe(error)
+    })
+
+    test.each([
+        [between('number', '', 4), false],
+        [{ type: 'number', operator: 'gt', value: 'abc' }, true],
+    ])(
+        'getFilterMessage(%j): a missing value is a hint, not an error',
+        (filter, isError) => {
+            expect(getFilterMessage(filter).isError).toBe(isError)
+        }
+    )
 
     test('getConditionTest tests one value, or is null without a condition', () => {
         const test = getConditionTest({
