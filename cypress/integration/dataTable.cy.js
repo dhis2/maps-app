@@ -4,6 +4,7 @@ import {
     IFRAME_HEADER_HEIGHT,
     GLOBAL_HEADER_HEIGHT,
     assertMapPosition,
+    getMaps,
 } from '../elements/map_canvas.js'
 import { ThematicLayer } from '../elements/thematic_layer.js'
 import { CURRENT_YEAR, EXTENDED_TIMEOUT } from '../support/util.js'
@@ -229,6 +230,100 @@ describe('data table', () => {
 
         // Check that the map resizes properly
         assertMapPosition(expectedBottoms1, expectedHeights1)
+    })
+
+    it('opens the data table from the View menu, with filter chips and the columns modal', () => {
+        const rows = () =>
+            cy
+                .getByDataTest('bottom-panel')
+                .findByDataTest('dhis2-uicore-tablebody')
+                .findByDataTest('dhis2-uicore-datatablerow')
+        const toggleFromViewMenu = () => {
+            cy.getByDataTest('view-menu').click()
+            cy.getByDataTest('view-menu-toggle-data-table')
+                .should('not.have.class', 'disabled')
+                .click()
+        }
+        const columnHeader = (name) =>
+            cy.get(`[data-test="data-table-column-sort-button-${name}"]`)
+        const updateColumns = () =>
+            cy.getByDataTest('columns-modal-apply').click()
+
+        cy.visit(`/#/${map.id}`)
+        cy.get('canvas', EXTENDED_TIMEOUT).should('be.visible')
+        cy.getByDataTest('layercard')
+            .contains(map.cardTitle, EXTENDED_TIMEOUT)
+            .should('be.visible')
+
+        toggleFromViewMenu()
+        cy.getByDataTest('bottom-panel').should('be.visible')
+        cy.getByDataTest('layer-data-table-button')
+            .first()
+            .should('have.attr', 'aria-pressed', 'true')
+
+        // A filter shows as a chip; removing the chip clears it
+        filterContaining('Org unit', 'bar')
+        rows().should('have.length', 7)
+        cy.getByDataTest('data-table-filter-chip-orgUnitOwn').should(
+            'contain',
+            'Org unit'
+        )
+        cy.getByDataTest('data-table-filter-chip-orgUnitOwn-remove').click()
+        cy.getByDataTest('data-table-filters-bar').should('not.exist')
+
+        // The columns modal hides a column, and resets to the default ones
+        cy.getByDataTest('data-table-column-picker-button').click()
+        cy.getByDataTest('dhis2-uicore-transfer-pickedoptions')
+            .contains('Value')
+            .click()
+        cy.getByDataTest(
+            'dhis2-uicore-transfer-actions-removeindividual'
+        ).click()
+        updateColumns()
+        columnHeader('Value').should('not.exist')
+
+        cy.getByDataTest('data-table-column-picker-button').click()
+        cy.getByDataTest('columns-modal-reset').click()
+        updateColumns()
+        columnHeader('Value').should('exist')
+
+        // The View menu hides the table and brings it back
+        toggleFromViewMenu()
+        cy.getByDataTest('bottom-panel').should('not.exist')
+        toggleFromViewMenu()
+        cy.getByDataTest('bottom-panel').should('be.visible')
+    })
+
+    it('zooms the map to a row, and shows a popup feature in the table', () => {
+        const orgUnit = 'Upper Bambara'
+        const rows = () =>
+            cy
+                .getByDataTest('bottom-panel')
+                .findByDataTest('dhis2-uicore-tablebody')
+                .findByDataTest('dhis2-uicore-datatablerow')
+
+        cy.visit(`/#/${map.id}`)
+        cy.get('canvas', EXTENDED_TIMEOUT).should('be.visible')
+        cy.getByDataTest('layercard')
+            .contains(map.cardTitle, EXTENDED_TIMEOUT)
+            .should('be.visible')
+        cy.getByDataTest('layer-data-table-button').first().click()
+
+        // Zoom to feature fits the map to the row's org unit: the map centre is in it
+        filterContaining('Org unit', orgUnit)
+        rows().should('have.length', 1)
+        cy.getByDataTest('data-table-row-zoom').click()
+        // eslint-disable-next-line cypress/no-unnecessary-waiting
+        cy.wait(1500)
+        getMaps().click('center')
+        cy.get('.maplibregl-popup', EXTENDED_TIMEOUT).should('contain', orgUnit)
+
+        // Without the filter the row is far down the list: the table scrolls to it
+        cy.getByDataTest('data-table-filter-chip-orgUnitOwn-remove').click()
+        rows().should('have.length.greaterThan', 10)
+        rows().contains(orgUnit).should('not.exist')
+        cy.getByDataTest('popup-show-in-data-table').click()
+        rows().contains(orgUnit, EXTENDED_TIMEOUT).should('be.visible')
     })
 
     it('opens data table for an Event layer', () => {
