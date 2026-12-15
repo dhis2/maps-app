@@ -1,3 +1,4 @@
+// Reading, formatting and checking dates; calendars and typing dates or times are in date.js
 import i18n from '@dhis2/d2-i18n'
 
 const DEFAULT_LOCALE = 'en'
@@ -5,6 +6,9 @@ const DEFAULT_LOCALE = 'en'
 // BCP 47 locale format
 const dateLocale = (locale) =>
     locale?.includes('_') ? locale.replaceAll('_', '-') : locale
+
+// Dates as yyyy-mm-dd
+// -----
 
 /**
  * Trims the time part from an ISO date-time string, returning only the date (YYYY-MM-DD).
@@ -49,6 +53,9 @@ export const formatDate = (date) => {
     const day = ('0' + dateObj.getDate()).slice(-2)
     return `${year}-${month}-${day}` // xxxx-xx-xx
 }
+
+// Dates shown to users (13 Aug 2018)
+// -----
 
 /**
  * Simple fallback date format if Intl is not supported
@@ -99,6 +106,9 @@ export const formatStartEndDate = (startDate, endDate, locale, showYear) => {
         showYear
     )}`
 }
+
+// Years, months and days; start and end date checks
+// -----
 
 /**
  * @param {String} dateString

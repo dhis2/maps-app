@@ -8,6 +8,9 @@ import {
 export const DEFAULT_CALENDAR = 'iso8601'
 export const DEFAULT_PLACEHOLDER = 'yyyy-mm-dd'
 
+// Calendars
+// -----
+
 const JULIAN_CALENDAR_NAME = 'julian'
 const NEPALI_CALENDAR_NAME = 'nepali'
 const GREGORIAN_CALENDAR_NAME = 'gregory'
@@ -72,6 +75,9 @@ export const getCurrentYearInCalendar = (calendar) => {
     // eraYear is undefined for calendars without eras (e.g. islamic)
     return today.eraYear ?? today.year
 }
+
+// Typing a date (yyyy-mm-dd)
+// -----
 
 export function replaceAt(str, index, replacement) {
     const cleanReplacement = replacement.replaceAll(/\D/g, '')
@@ -217,4 +223,110 @@ export const nextCharIsManualHyphen = ({ date, prevDate, caret }) => {
     const insertedCharIsHyphen = date[caret - 1] === '-'
 
     return atHyphenPosition && insertedCharIsHyphen
+}
+
+const getCaretAfterTyping = (dateInfo) => {
+    const { date, caret } = dateInfo
+    if (nextCharIsAutoHyphen(dateInfo)) {
+        return caret + 1
+    }
+    if (nextCharIsManualHyphen(dateInfo)) {
+        return caret
+    }
+    return /\D/.test(date?.[caret - 1] || '') ? caret - 1 : caret
+}
+
+// A typed date formatted as yyyy-mm-dd, and where the caret goes in it
+export const typeDate = ({ date, prevDate, caret }) => {
+    const dateInfo = { date, prevDate, caret }
+    return {
+        date: formatDateInput(dateInfo),
+        caret: getCaretAfterTyping(dateInfo),
+    }
+}
+
+// Typing a time (hh:mm, 24-hour)
+// -----
+
+export const TIME_PLACEHOLDER = 'hh:mm'
+
+const capTimePart = (digits, max) =>
+    digits.length === 2
+        ? String(Math.min(Number(digits), max)).padStart(2, '0')
+        : digits
+
+const splitTime = (time) => {
+    const [hour, ...rest] = time.split(':')
+    if (rest.length > 0) {
+        return {
+            hour: hour.slice(0, 2),
+            minute: rest.join('').slice(0, 2),
+            hasColon: true,
+        }
+    }
+    // A first digit above 2 can only be a one-digit hour
+    const hourLength = Number(hour[0]) > 2 ? 1 : 2
+    const minute = hour.slice(hourLength, hourLength + 2)
+    return { hour: hour.slice(0, hourLength), minute, hasColon: minute !== '' }
+}
+
+// Times are typed as HH:MM (24-hour): digits only, hour and minute capped like months and days
+export const formatTimeInput = (time) => {
+    const typed = time?.replaceAll(/[^\d:]/g, '')
+    if (!typed) {
+        return ''
+    }
+    const { hour, minute, hasColon } = splitTime(typed)
+    const cappedHour = capTimePart(hour, 23)
+    return hasColon ? `${cappedHour}:${capTimePart(minute, 59)}` : cappedHour
+}
+
+const getPositionAfterDigits = (text, count) => {
+    let seen = 0
+    let position = 0
+    while (position < text.length && seen < count) {
+        if (/\d/.test(text[position])) {
+            seen += 1
+        }
+        position += 1
+    }
+    return position
+}
+
+// Like dates: a digit typed inside the time replaces the next one, past the colon,
+// and a deletion inside it only moves the caret
+const overtypeTime = ({ time, prevTime, caret }) => {
+    if (!prevTime || time.length <= caret) {
+        return time
+    }
+    if (time.length <= prevTime.length) {
+        return prevTime
+    }
+    const index = time[caret] === ':' ? caret : caret - 1
+    return replaceAt(prevTime, index, time[caret - 1])
+}
+
+// A typed time formatted as HH:MM, and the caret kept after the digits typed before it
+export const typeTime = ({ time = '', prevTime, caret = time.length }) => {
+    const formatted = formatTimeInput(overtypeTime({ time, prevTime, caret }))
+    const digitsBefore = time.slice(0, caret).replaceAll(/\D/g, '').length
+    const position = getPositionAfterDigits(formatted, digitsBefore)
+    const isAfterTypedColon =
+        time[caret - 1] === ':' && formatted[position] === ':'
+    return {
+        time: formatted,
+        caret: isAfterTypedColon ? position + 1 : position,
+    }
+}
+
+export const formatTimeOnBlur = (time) => {
+    const match = /^(\d{0,2}):?(\d{0,2})$/.exec(time ?? '')
+    if (!match) {
+        return time
+    }
+    const [, hour, minute] = match
+    if (!hour && !minute) {
+        return ''
+    }
+    return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`
 }

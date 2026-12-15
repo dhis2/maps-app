@@ -3,28 +3,46 @@ import { Help, Input, SingleSelectField, SingleSelectOption } from '@dhis2/ui'
 import PropTypes from 'prop-types'
 import React, { useState } from 'react'
 import {
+    FILTER_DATE,
     FILTER_NUMBER,
-    OPERATOR_BETWEEN,
+    FILTER_TIME,
 } from '../../../constants/dataTable.js'
-import { getFilterMessage, hasFilterMessages } from '../../../util/filter.js'
+import { DEFAULT_CALENDAR } from '../../../util/date.js'
+import {
+    getFilterMessage,
+    hasFilterMessages,
+    needsSecondValue,
+} from '../../../util/filter.js'
+import { useCachedData } from '../../cachedDataProvider/CachedDataProvider.jsx'
+import DateInput from './DateInput.jsx'
 import { getOperators } from './filterOperators.js'
 import styles from './styles/Filters.module.css'
+import TimeInput from './TimeInput.jsx'
 
 const INPUT_TYPES = {
     [FILTER_NUMBER]: 'number',
 }
 
-// A condition value
-const ValueInput = ({ inputType, onChange, ...props }) => (
-    <Input
-        dense
-        type={inputType}
-        {...props}
-        onChange={({ value }) => onChange(value)}
-    />
-)
+// A condition value: the app's date picker for dates, a masked text input for times
+const ValueInput = ({ filterType, inputType, onChange, ...props }) => {
+    if (filterType === FILTER_DATE) {
+        return <DateInput {...props} onChange={onChange} />
+    }
+    if (filterType === FILTER_TIME) {
+        return <TimeInput {...props} onChange={onChange} />
+    }
+    return (
+        <Input
+            dense
+            type={inputType}
+            {...props}
+            onChange={({ value }) => onChange(value)}
+        />
+    )
+}
 
 ValueInput.propTypes = {
+    filterType: PropTypes.string.isRequired,
     onChange: PropTypes.func.isRequired,
     inputType: PropTypes.string,
 }
@@ -36,7 +54,13 @@ const getPlaceholders = (filterType) =>
 
 // The condition of a column filter: an operator for the column's kind of values, and its value
 const ConditionRow = ({ filterType, draft, onChange }) => {
-    const isBetween = draft.operator === OPERATOR_BETWEEN
+    const { periodsSettings } = useCachedData()
+    const isBetween = needsSecondValue(draft)
+    // As in the layer dialogs, where the instance uses another calendar
+    const showsIsoDateNote =
+        filterType === FILTER_DATE &&
+        !!periodsSettings?.calendar &&
+        periodsSettings.calendar !== DEFAULT_CALENDAR
     const inputType = INPUT_TYPES[filterType] ?? 'text'
     const placeholders = getPlaceholders(filterType)
     const message = getFilterMessage(draft)
@@ -77,6 +101,7 @@ const ConditionRow = ({ filterType, draft, onChange }) => {
             </SingleSelectField>
             <div className={styles.conditionInputs}>
                 <ValueInput
+                    filterType={filterType}
                     inputType={inputType}
                     initialFocus
                     placeholder={
@@ -91,6 +116,7 @@ const ConditionRow = ({ filterType, draft, onChange }) => {
                     <>
                         <span className={styles.and}>{i18n.t('and')}</span>
                         <ValueInput
+                            filterType={filterType}
                             inputType={inputType}
                             placeholder={placeholders.to}
                             value={draft.value2 ?? ''}
@@ -110,6 +136,13 @@ const ConditionRow = ({ filterType, draft, onChange }) => {
                     dataTest="data-table-filter-note"
                 >
                     {error ?? hint ?? '\u00a0'}
+                </Help>
+            )}
+            {showsIsoDateNote && (
+                <Help className={styles.conditionError}>
+                    {i18n.t(
+                        'Dates must be entered using the ISO 8601 (Gregorian) date format.'
+                    )}
                 </Help>
             )}
         </div>

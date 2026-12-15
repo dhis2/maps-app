@@ -17,11 +17,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { TableVirtuoso } from 'react-virtuoso'
 import { highlightFeature } from '../../actions/feature.js'
 import { editLayer, setForceClientCluster } from '../../actions/layers.js'
-import {
-    FILTER_NUMBER,
-    FILTER_TEXT,
-    SORT_ASCENDING,
-} from '../../constants/dataTable.js'
+import { SORT_ASCENDING } from '../../constants/dataTable.js'
 import { GEOJSON_URL_LAYER } from '../../constants/layers.js'
 import {
     getFilterType,
@@ -34,7 +30,6 @@ import {
 import { getVisibleHeaders } from '../../util/tableColumns.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
 import ColumnHeader from './ColumnHeader.jsx'
-import FilterInput from './FilterInput.jsx'
 import FilterButton from './filters/FilterButton.jsx'
 import RowCells from './RowCells.jsx'
 import styles from './styles/DataTable.module.css'
@@ -42,12 +37,6 @@ import TableMessage from './TableMessage.jsx'
 import TableComponents from './TableVirtuosoComponents.jsx'
 import { useColumnWidths } from './useColumnWidths.js'
 import { useTableData } from './useTableData.js'
-
-// Conditions the popover offers so far; the other columns keep FilterInput
-const POPOVER_FILTER_TYPES = new Set([FILTER_TEXT, FILTER_NUMBER])
-
-const hasFilterPopover = (header) =>
-    POPOVER_FILTER_TYPES.has(getFilterType(header))
 
 const TABLE_STYLE = { height: '100%', width: '100%' }
 const VIEWPORT_OVERSCAN = { top: 400, bottom: 400 }
@@ -129,7 +118,6 @@ const Table = ({
         noDataMessage,
         totalCount,
         filteredCount,
-        columnOptions,
         orgUnitIdToName,
         filterRows,
     } = useTableData({ layer, sortField, sortDirection })
@@ -239,10 +227,7 @@ const Table = ({
         () => (
             <DataTableRow ref={headerRowRef}>
                 {visibleHeaders.map((header, index) => {
-                    const { name, dataKey, type, optionSet, renderer } = header
-                    const canFilter = isFilterable(dataKey, type)
-                    const hasPopover = canFilter && hasFilterPopover(header)
-                    const hasFilterInput = canFilter && !hasPopover
+                    const { name, dataKey, type } = header
 
                     return (
                         <ColumnHeader
@@ -256,7 +241,7 @@ const Table = ({
                             onSort={sortData}
                             disabled={areControlsDisabled}
                             filterButton={
-                                hasPopover && (
+                                isFilterable(dataKey, type) && (
                                     <FilterButton
                                         layerId={layerId}
                                         header={header}
@@ -264,23 +249,6 @@ const Table = ({
                                         column={filterColumn}
                                         filter={dataFilters?.[dataKey]}
                                         disabled={areControlsDisabled}
-                                    />
-                                )
-                            }
-                            onFilterIconClick={
-                                hasFilterInput && Function.prototype
-                            }
-                            showFilter={hasFilterInput}
-                            filter={
-                                hasFilterInput && (
-                                    <FilterInput
-                                        type={type}
-                                        dataKey={dataKey}
-                                        name={name}
-                                        options={columnOptions[dataKey]}
-                                        optionSetId={optionSet?.id}
-                                        renderer={renderer}
-                                        orgUnitIdToName={orgUnitIdToName}
                                     />
                                 )
                             }
@@ -300,9 +268,7 @@ const Table = ({
             sortDirection,
             visibleHeaders,
             columnWidths,
-            columnOptions,
             headerRowRef,
-            orgUnitIdToName,
             layerId,
             dataFilters,
             filterColumn,
