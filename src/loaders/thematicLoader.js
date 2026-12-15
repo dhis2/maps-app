@@ -38,13 +38,11 @@ import {
     getPredefinedLegendItems,
     getAutomaticLegendItems,
     buildIsolatedLegendItem,
+    getLegendTextFormatter,
     isRegularLegendItem,
 } from '../util/legend.js'
 import { toGeoJson } from '../util/map.js'
-import {
-    formatRangeWithSeparator,
-    formatWithSeparator,
-} from '../util/numbers.js'
+import { formatWithSeparator } from '../util/numbers.js'
 import {
     getCoordinateField,
     addAssociatedGeometries,
@@ -420,18 +418,14 @@ const thematicLoader = async ({
         return { color: colorScale }
     }
 
+    const getLegendText = getLegendTextFormatter(legend.items, {
+        decimalPlaces: config.legendDecimalPlaces,
+        separator: keyAnalysisDigitGroupSeparator,
+    })
+
     const getFeatureLegend = (legendItem, { isNoData, isUnclassified }) => {
         if (legendItem) {
-            return {
-                legend: legendItem.name,
-                range: formatRangeWithSeparator(
-                    legendItem,
-                    keyAnalysisDigitGroupSeparator,
-                    {
-                        precision: config.legendDecimalPlaces,
-                    }
-                ),
-            }
+            return getLegendText(legendItem)
         }
         if (isNoData) {
             return { legend: noDataLegendItem.name }

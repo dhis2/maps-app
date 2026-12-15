@@ -452,6 +452,46 @@ describe('getStyledOrgUnits', () => {
         )
     })
 
+    it('names each feature’s legend class as the layer card does: its group, or the unclassified name', () => {
+        const features = [
+            {
+                geometry: { type: 'Point' },
+                properties: { dimensions: { gs1: 'g1' } },
+            },
+            {
+                geometry: { type: 'Point' },
+                properties: { dimensions: {} },
+            },
+        ]
+        const groupSet = {
+            id: 'gs1',
+            name: 'Facility Type',
+            organisationUnitGroups: [
+                { id: 'g1', name: 'CHC', color: '#ff0000', symbol: '21.png' },
+            ],
+        }
+        const result = getStyledOrgUnits({
+            features,
+            groupSet,
+            config: {
+                radiusLow: 10,
+                unclassifiedLegend: { color: '#cccccc', name: 'Unknown' },
+            },
+            baseUrl: '/baseUrl',
+        })
+
+        expect(
+            result.styledFeatures.map(({ properties }) => [
+                properties.legend,
+                properties.group,
+                properties.icon,
+            ])
+        ).toEqual([
+            ['CHC', 'CHC', '/baseUrl/images/orgunitgroup/21.png'],
+            ['Unknown', undefined, 'unclassified'],
+        ])
+    })
+
     it('should use custom name from unclassifiedLegend when provided', () => {
         const features = [
             {
@@ -565,6 +605,54 @@ describe('getStyledOrgUnits', () => {
                 color: unclassifiedColor,
             })
         )
+    })
+
+    it('colors org units by group, in the default color where they have another geometry, and gives none an icon', () => {
+        const features = [
+            {
+                geometry: { type: 'Polygon' },
+                properties: { level: 1, dimensions: { gs1: 'g1' } },
+            },
+            {
+                geometry: { type: 'Point' },
+                properties: {
+                    level: 1,
+                    dimensions: { gs1: 'g1' },
+                    hasAdditionalGeometry: true,
+                },
+            },
+            {
+                geometry: { type: 'Polygon' },
+                properties: { level: 1, dimensions: {} },
+            },
+        ]
+        const groupSet = {
+            id: 'gs1',
+            name: 'GroupSet1',
+            organisationUnitGroups: [
+                { id: 'g1', name: 'Group1', color: '#ff0000' },
+            ],
+        }
+        const result = getStyledOrgUnits({
+            features,
+            groupSet,
+            config: { unclassifiedLegend: { color: '#aabbcc' } },
+            baseUrl: '/baseUrl',
+            orgUnitLevels: { 1: 'Level1' },
+        })
+
+        expect(
+            result.styledFeatures.map(({ properties }) => [
+                properties.color,
+                properties.legend,
+                properties.icon,
+                properties.iconUrl,
+            ])
+        ).toEqual([
+            ['#ff0000', 'Group1', undefined, undefined],
+            ['#333333', 'Group1', undefined, undefined],
+            ['#aabbcc', 'Unclassified', undefined, undefined],
+        ])
     })
 })
 

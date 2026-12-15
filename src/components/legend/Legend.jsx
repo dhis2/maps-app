@@ -2,16 +2,11 @@ import i18n from '@dhis2/d2-i18n'
 import PropTypes from 'prop-types'
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
-    extractLabel,
-    legendNamesContainRange,
+    getLegendCardItems,
+    getLegendNumberFormat,
+    getShowRange,
     parseRange,
-    sortLegendItems,
 } from '../../util/legend.js'
-import {
-    formatWithSeparator,
-    getCompactScale,
-    MAX_LEGEND_VALUE_LENGTH,
-} from '../../util/numbers.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
 import Bubbles from './Bubbles.jsx'
 import LegendDataQuality from './LegendDataQuality.jsx'
@@ -22,27 +17,6 @@ const NAME_OVERFLOW_THRESHOLD = 0.33
 
 // Range formatting helpers
 // -----
-
-const countDecimals = (value) => {
-    const dot = String(value).indexOf('.')
-    return dot === -1 ? 0 : String(value).length - dot - 1
-}
-
-// Infer decimal places from the data when not explicitly provided.
-// Returns undefined for all-integer data so compact formatting can apply its own default.
-const inferDecimalPlaces = (rangeItems) => {
-    if (rangeItems.length === 0) {
-        return undefined
-    }
-    const max = Math.max(
-        ...rangeItems.flatMap(({ startValue, endValue }) =>
-            endValue === undefined
-                ? [countDecimals(startValue)]
-                : [countDecimals(startValue), countDecimals(endValue)]
-        )
-    )
-    return max > 0 ? max : undefined
-}
 
 // True when the name already encodes the range (e.g. "100 – 200") — avoids showing numbers twice.
 const nameEncodesRange = (name, startValue, endValue) => {
@@ -107,52 +81,7 @@ const Legend = ({
     // -----
 
     const sortedItems = useMemo(
-        () =>
-            Array.isArray(items)
-                ? sortLegendItems(items)
-                      .map((item) => {
-                          if ('startValue' in item) {
-                              return item
-                          }
-                          if (
-                              Number.isFinite(item.from) &&
-                              Number.isFinite(item.to)
-                          ) {
-                              return {
-                                  ...item,
-                                  startValue: item.from,
-                                  endValue: item.to,
-                              }
-                          }
-                          if (Number.isFinite(item.from)) {
-                              // Open-end high (e.g. "> max" from Earth Engine) - no endValue
-                              return { ...item, startValue: item.from }
-                          }
-                          if (Number.isFinite(item.to)) {
-                              // Open-end low (e.g. "< min" from Earth Engine) - no startValue
-                              return { ...item, endValue: item.to }
-                          }
-                          return item
-                      })
-                      .map((item) => {
-                          if (
-                              !item.isIsolated &&
-                              item.name &&
-                              item.startValue !== undefined &&
-                              item.endValue !== undefined
-                          ) {
-                              const label = extractLabel(
-                                  item.name,
-                                  item.startValue,
-                                  item.endValue
-                              )
-                              if (label !== item.name) {
-                                  return { ...item, name: label }
-                              }
-                          }
-                          return item
-                      })
-                : [],
+        () => (Array.isArray(items) ? getLegendCardItems(items) : []),
         [items]
     )
 
@@ -221,69 +150,21 @@ const Legend = ({
     // Range & scale computations
     // -----
 
-    // Suppress range columns when all names already encode the range; isolated
-    // items are checked individually as they may differ from the rest.
-    const showRange =
-        sortedItems.length > 0 && !legendNamesContainRange(sortedItems)
-    const getShowRange = (item) =>
-        item.isIsolated
-            ? !legendNamesContainRange([item])
-            : !item.name || showRange
-
-    // Include open-end items (one bound only) for decimal/compact inference
-    const rangeItems = sortedItems.filter(
-        (item) => item.startValue !== undefined || item.endValue !== undefined
-    )
-    const effectiveDecimalPlaces =
-        decimalPlaces ?? inferDecimalPlaces(rangeItems)
-
-    const allRangeValues = rangeItems.flatMap(({ startValue, endValue }) => {
-        const vals = []
-        if (startValue !== undefined) {
-            vals.push(startValue)
-        }
-        if (endValue !== undefined) {
-            vals.push(endValue)
-        }
-        return vals
+    const getItemShowRange = getShowRange(sortedItems)
+    const {
+        decimalPlaces: effectiveDecimalPlaces,
+        useCompact,
+        forceScientific,
+    } = getLegendNumberFormat(sortedItems, {
+        decimalPlaces,
+        separator: keyAnalysisDigitGroupSeparator,
     })
-    // Named ranges make the row tight — prefer compact even if values aren't long individually.
-    const hasNamedRanges = rangeItems
-        .filter((item) => !item.isIsolated)
-        .some((item) => getShowRange(item) && item.name)
-    // Compact (1.2M, 4.5k…): only when a scale applies and space is tight or a value overflows.
-    const useCompact =
-        getCompactScale(allRangeValues) !== null &&
-        (hasNamedRanges ||
-            allRangeValues.some(
-                (v) =>
-                    formatWithSeparator(v, keyAnalysisDigitGroupSeparator, {
-                        precision: effectiveDecimalPlaces,
-                    }).length > MAX_LEGEND_VALUE_LENGTH
-            ))
-
-    // If scientific notation is needed for any non-extreme value, force it for
-    // all values so the legend stays visually consistent. When it only appears at
-    // the global max/min (fake-infinity placeholders), per-value SI notation is
-    // kept and the mixing at those boundary rows is accepted.
-    const globalMax =
-        allRangeValues.length > 0 ? Math.max(...allRangeValues) : undefined
-    const globalMin =
-        allRangeValues.length > 0 ? Math.min(...allRangeValues) : undefined
-    const forceScientific =
-        useCompact &&
-        allRangeValues.some(
-            (v) =>
-                v !== globalMax &&
-                v !== globalMin &&
-                getCompactScale([v])?.scientific
-        )
 
     // Row rendering
     // -----
 
     const renderRow = (item, index) => {
-        const itemShowRange = getShowRange(item)
+        const itemShowRange = getItemShowRange(item)
         const { startValue, endValue } = resolveRangeValues(item, itemShowRange)
         return (
             <LegendItem

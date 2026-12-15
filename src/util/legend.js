@@ -12,7 +12,15 @@ import {
 } from '../constants/layers.js'
 import { getLegendItems } from '../util/classify.js'
 import { defaultClasses, defaultColorScale } from '../util/colors.js'
-import { parseWithSeparator } from './numbers.js'
+import {
+    formatCompact,
+    formatRangeWithSeparator,
+    formatWithSeparator,
+    getCompactScale,
+    MAX_LEGEND_VALUE_LENGTH,
+    parseWithSeparator,
+    resolveScale,
+} from './numbers.js'
 
 const INDICATOR_QUERY = {
     dimension: {
@@ -288,4 +296,155 @@ export const legendNamesContainRange = (items) => {
     )
 
     return itemsWithRange.length / numericItems.length >= 0.5
+}
+
+const withStartEndValues = (item) => {
+    if ('startValue' in item) {
+        return item
+    }
+    if (Number.isFinite(item.from) && Number.isFinite(item.to)) {
+        return { ...item, startValue: item.from, endValue: item.to }
+    }
+    if (Number.isFinite(item.from)) {
+        // Open-end high (e.g. "> max" from Earth Engine) - no endValue
+        return { ...item, startValue: item.from }
+    }
+    if (Number.isFinite(item.to)) {
+        // Open-end low (e.g. "< min" from Earth Engine) - no startValue
+        return { ...item, endValue: item.to }
+    }
+    return item
+}
+
+const withLabelAsName = (item) => {
+    if (
+        !item.isIsolated &&
+        item.name &&
+        item.startValue !== undefined &&
+        item.endValue !== undefined
+    ) {
+        const label = extractLabel(item.name, item.startValue, item.endValue)
+        if (label !== item.name) {
+            return { ...item, name: label }
+        }
+    }
+    return item
+}
+
+// A legend's classes as the layer card lists them
+export const getLegendCardItems = (items) =>
+    sortLegendItems(items).map(withStartEndValues).map(withLabelAsName)
+
+const countDecimals = (value) => {
+    const dot = String(value).indexOf('.')
+    return dot === -1 ? 0 : String(value).length - dot - 1
+}
+
+// Infer decimal places from the data when not explicitly provided.
+// Returns undefined for all-integer data so compact formatting can apply its own default.
+const inferDecimalPlaces = (rangeItems) => {
+    if (rangeItems.length === 0) {
+        return undefined
+    }
+    const max = Math.max(
+        ...rangeItems.flatMap(({ startValue, endValue }) =>
+            endValue === undefined
+                ? [countDecimals(startValue)]
+                : [countDecimals(startValue), countDecimals(endValue)]
+        )
+    )
+    return max > 0 ? max : undefined
+}
+
+// Whether the layer card shows a class's range: not when the class names already hold the ranges.
+// Isolated items are checked individually as they may differ from the rest.
+export const getShowRange = (cardItems) => {
+    const showRange =
+        cardItems.length > 0 && !legendNamesContainRange(cardItems)
+    return (item) =>
+        item.isIsolated
+            ? !legendNamesContainRange([item])
+            : !item.name || showRange
+}
+
+const getBounds = (rangeItems) =>
+    rangeItems.flatMap(({ startValue, endValue }) =>
+        [startValue, endValue].filter((value) => value !== undefined)
+    )
+
+// If scientific notation is needed for any non-extreme value, force it for
+// all values so the legend stays visually consistent. When it only appears at
+// the global max/min (fake-infinity placeholders), per-value SI notation is
+// kept and the mixing at those boundary rows is accepted.
+const needsScientific = (bounds) => {
+    const max = Math.max(...bounds)
+    const min = Math.min(...bounds)
+    return bounds.some(
+        (value) =>
+            value !== max &&
+            value !== min &&
+            getCompactScale([value])?.scientific
+    )
+}
+
+// How the layer card writes a legend's bounds: its decimal places, and whether it
+// shortens them (1.2M, 4.5k) or writes them all in scientific notation
+export const getLegendNumberFormat = (
+    cardItems,
+    { decimalPlaces, separator }
+) => {
+    const showRange = getShowRange(cardItems)
+    // Include open-end items (one bound only) for decimal/compact inference
+    const rangeItems = cardItems.filter(
+        (item) => item.startValue !== undefined || item.endValue !== undefined
+    )
+    const effectiveDecimalPlaces =
+        decimalPlaces ?? inferDecimalPlaces(rangeItems)
+    const bounds = getBounds(rangeItems)
+    // Named ranges make the row tight — prefer compact even if values aren't long individually.
+    const hasNamedRanges = rangeItems
+        .filter((item) => !item.isIsolated)
+        .some((item) => showRange(item) && item.name)
+    // Compact (1.2M, 4.5k…): only when a scale applies and space is tight or a value overflows.
+    const useCompact =
+        getCompactScale(bounds) !== null &&
+        (hasNamedRanges ||
+            bounds.some(
+                (value) =>
+                    formatWithSeparator(value, separator, {
+                        precision: effectiveDecimalPlaces,
+                    }).length > MAX_LEGEND_VALUE_LENGTH
+            ))
+    return {
+        decimalPlaces: effectiveDecimalPlaces,
+        useCompact,
+        forceScientific: useCompact && needsScientific(bounds),
+    }
+}
+
+// A class's Legend and Range text in the data table, with the layer card's decimal places.
+// Legend names a class without a name by its range, shortened where the layer card shortens it.
+export const getLegendTextFormatter = (items, { decimalPlaces, separator }) => {
+    const format = getLegendNumberFormat(getLegendCardItems(items), {
+        decimalPlaces,
+        separator,
+    })
+    const formatBound = (value) =>
+        formatCompact(
+            value,
+            resolveScale(value, format.useCompact, format.forceScientific),
+            { decimalPlaces: format.decimalPlaces, separator }
+        )
+    return (item) => {
+        if (!('startValue' in item)) {
+            return { legend: item.name }
+        }
+        const range = formatRangeWithSeparator(item, separator, {
+            precision: format.decimalPlaces,
+        })
+        const shortenedRange = `${formatBound(item.startValue)} – ${formatBound(
+            item.endValue
+        )}`
+        return { legend: item.name || shortenedRange, range }
+    }
 }

@@ -100,6 +100,13 @@ export const getCompactScale = (values) => {
     return null
 }
 
+export const resolveScale = (value, useCompact, forceScientific) => {
+    if (forceScientific) {
+        return SCIENTIFIC_SCALE
+    }
+    return useCompact ? getCompactScale([value]) : null
+}
+
 const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 const toSuperscript = (n) =>
     String(Math.abs(n))
