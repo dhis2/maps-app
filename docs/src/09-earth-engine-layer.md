@@ -10,8 +10,9 @@ System administrators can set up the key by following
 The layers from Google Earth Engine let you show and aggregate external data for your organisation
 units. Aggregated values can be viewed either in popups or in the data table.
 
-Earth Engine layers are represented by layer cards in the layer panel. The more actions (three dots)
-button includes options to show or hide the data table and to download the data.
+Earth Engine layers are represented by layer cards in the layer panel. The table button shows or
+hides the data table, and the more actions (three dots) button includes an option to download the
+data.
 
 ![](../resources/images/maps_ee_layer_types.png)
 
@@ -188,21 +189,14 @@ Click an organisation unit or facility on the map to see the aggregation result.
 
 ### Filter values in an Earth Engine layer
 
-Earth Engine layers have a **Show data table** option in the more actions (three dots) menu of the
-layer card. When the table is open, the option changes to **Hide data table**.
+Earth Engine layers have a data table: click the table button on the layer card to show it.
 
 ![](../resources/images/maps_ee_layer_data_table.png)
 
-The data table shows all the aggregated values for the selected organisation units. Click the arrow
-buttons in a column header to sort by that column. Type in the filter fields below each column
-header to filter the rows shown.
-
-There is one column for each selected aggregation type. These numeric columns support comparison
-operators: `>`, `<`, `>=`, and `<=`, with `,` for OR and `&` for AND logic. For example: `2,>3&<8`.
-
-> **Note**
->
-> Data table filters are temporary and are not saved with the map.
+The data table lists the aggregated values for the selected organisation units, with one column for
+each selected aggregation type. With several bands selected, such as age groups, each band also has
+a column for each aggregation type, hidden until you choose it in **Columns**. See
+[Data table](#using_maps_data_table) to sort and filter the rows and to choose the columns.
 
 ### Open organisation unit profile
 
@@ -212,7 +206,7 @@ You can open the [organisation unit profile](#using_maps_org_unit_profile) in th
 
 2. Right-click one of the organisation units on the map, and choose **View profile** from the menu.
 
-3. Click an organisation unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an organisation unit row.
 
 ### Remove an Earth Engine layer
 

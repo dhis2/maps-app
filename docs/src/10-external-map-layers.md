@@ -50,7 +50,8 @@ actions (three dots) menu. The menu also has an option to download the data.
 
 ![](../resources/images/maps_geojson_external_layer_data_table.png)
 
-As with other layers, you can sort and filter the data. If you want to view the data for one row,
-click the row to open the **Feature Profile**:
+As with other layers, you can sort and filter the data (see [Data table](#using_maps_data_table)).
+To view the data of one row, click **View profile** at the end of the row to open the **Feature
+Profile**:
 
 ![](../resources/images/maps_geojson_external_layer_feature_profile.png)
