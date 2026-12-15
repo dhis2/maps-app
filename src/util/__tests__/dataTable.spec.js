@@ -4,7 +4,13 @@ import {
     FILTER_TEXT,
     FILTER_TIME,
     ORG_UNIT_ID_DATA_KEY,
+    RENDERER_BOOLEAN,
     RENDERER_COLOR,
+    RENDERER_EVENT_STATUS,
+    RENDERER_DATE,
+    RENDERER_ICON,
+    RENDERER_ORG_UNIT,
+    RENDERER_ORG_UNIT_NAME,
     TYPE_DATE,
     TYPE_DATETIME,
     TYPE_NUMBER,
@@ -22,6 +28,7 @@ import {
     hasActiveDataTableFilters,
     isFilterable,
     isMonospaceColumn,
+    isNamedValueColumn,
     shouldClearFeatureHighlight,
 } from '../dataTable.js'
 
@@ -237,6 +244,21 @@ describe('getFilterType', () => {
         [TYPE_ORG_UNIT, FILTER_TEXT],
     ])('gives a %s column a %s condition', (type, filterType) => {
         expect(getFilterType({ type })).toBe(filterType)
+    })
+})
+
+describe('isNamedValueColumn', () => {
+    test.each([
+        [{ renderer: RENDERER_ORG_UNIT }, true],
+        [{ renderer: RENDERER_ORG_UNIT_NAME }, true],
+        [{ renderer: RENDERER_BOOLEAN }, true],
+        [{ renderer: RENDERER_EVENT_STATUS }, true],
+        [{ renderer: RENDERER_ICON }, true],
+        [{ optionSet: { id: 'os1' } }, true],
+        [{ renderer: RENDERER_DATE }, false],
+        [{}, false],
+    ])('%j is %s', (header, isNamed) => {
+        expect(isNamedValueColumn(header)).toBe(isNamed)
     })
 })
 
