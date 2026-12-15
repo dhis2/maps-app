@@ -266,7 +266,7 @@ const hasUnfinishedValue = (filter) =>
     (isUnfinished(filter.value, filter.type) ||
         (needsSecondValue(filter) && isUnfinished(filter.value2, filter.type)))
 
-const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER])
+const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER, FILTER_DATE, FILTER_TIME])
 
 // The filter types getFilterMessage can say something about
 export const hasFilterMessages = (type) => TYPES_WITH_MESSAGES.has(type)
