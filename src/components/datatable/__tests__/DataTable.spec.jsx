@@ -74,6 +74,7 @@ const TABLE_DATA = {
     filteredCount: 0,
     columnOptions: {},
     orgUnitIdToName: new Map(),
+    filterRows: [],
 }
 
 beforeEach(() => {
