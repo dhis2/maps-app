@@ -42,25 +42,36 @@ const layer = (id, name) => ({
     isLoaded: true,
 })
 
-const renderBottomPanel = ({
-    dataTable = openTable('layer1'),
-    mapViews = [layer('layer1', 'Layer 1')],
-} = {}) => {
-    const store = mockStore({
+const createStore = ({ dataTable, mapViews }) =>
+    mockStore({
         ui: {
             dataTableHeight: DATA_TABLE_HEIGHT,
         },
         dataTable,
         map: { mapViews },
     })
-    const { container } = render(
-        <Provider store={store}>
-            <WindowDimensionsProvider>
-                <BottomPanel />
-            </WindowDimensionsProvider>
-        </Provider>
-    )
-    return { handle: container.querySelector('.resizeHandle'), store }
+
+const panel = (store) => (
+    <Provider store={store}>
+        <WindowDimensionsProvider>
+            <BottomPanel />
+        </WindowDimensionsProvider>
+    </Provider>
+)
+
+const renderBottomPanel = ({
+    dataTable = openTable('layer1'),
+    mapViews = [layer('layer1', 'Layer 1')],
+} = {}) => {
+    const store = createStore({ dataTable, mapViews })
+    const { container, rerender } = render(panel(store))
+    const rerenderWithLayers = (newMapViews) =>
+        rerender(panel(createStore({ dataTable, mapViews: newMapViews })))
+    return {
+        handle: container.querySelector('.resizeHandle'),
+        store,
+        rerenderWithLayers,
+    }
 }
 
 const getDisplayHeight = () =>
@@ -154,6 +165,28 @@ describe('BottomPanel layer dropdown', () => {
         ])
         expect(items[0].querySelector('svg')).toBeNull()
         expect(items[1].querySelector('svg')).not.toBeNull()
+    })
+
+    test('follows the layers panel when the layers are reordered, and keeps the tick on the same layer', async () => {
+        const anc = layer('layer1', 'ANC coverage')
+        const malaria = layer('layer2', 'Malaria cases')
+        const { rerenderWithLayers } = renderBottomPanel({
+            mapViews: [anc, malaria],
+        })
+
+        rerenderWithLayers([malaria, anc])
+
+        fireEvent.click(screen.getByTestId('data-table-layer-selector'))
+        const items = within(
+            await screen.findByTestId('data-table-layer-menu')
+        ).getAllByRole('menuitem')
+
+        expect(items.map((item) => item.textContent)).toEqual([
+            'ANC coverage',
+            'Malaria cases',
+        ])
+        expect(items[0].querySelector('svg')).not.toBeNull()
+        expect(items[1].querySelector('svg')).toBeNull()
     })
 
     test('switches to the table of the layer chosen in the dropdown', async () => {
