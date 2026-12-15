@@ -982,3 +982,110 @@ describe('eventLoader - isExtended vs serverCluster', () => {
         expect(result.legend.items[0].count).toBe(0)
     })
 })
+
+describe('eventLoader - data table columns', () => {
+    const AGE = 'qrur9Dvnyt5'
+    const WEIGHT = 'GieVkTxp4HH'
+
+    const response = {
+        headers: [
+            { name: 'psi', column: 'Event' },
+            { name: 'geometry', column: 'Geometry' },
+            { name: 'ou', column: 'Organisation unit' },
+            { name: AGE, column: 'Age', valueType: 'INTEGER' },
+        ],
+        metaData: { items: {}, pager: { total: 1 } },
+        rows: [['ev1', '{"type":"Point","coordinates":[-11,8]}', 'ou1', '12']],
+    }
+
+    const makeArgs = ({ loadExtended }) => {
+        const addDimension = jest.fn(function () {
+            return this
+        })
+        class Request extends FakeAnalyticsRequest {}
+        Request.prototype.addDimension = addDimension
+
+        return {
+            addDimension,
+            args: {
+                config: {
+                    program: { id: 'prog1' },
+                    programStage: { id: 'stage1', name: 'Stage 1' },
+                    columns: [{ dimension: WEIGHT }],
+                    filters: [],
+                    rows: [],
+                    startDate: '2024-01-01',
+                    endDate: '2024-01-31',
+                },
+                engine: {
+                    query: jest.fn((query, { variables } = {}) =>
+                        Promise.resolve(
+                            variables?.id === 'stage1'
+                                ? {
+                                      programStage: {
+                                          programStageDataElements: [
+                                              {
+                                                  displayInReports: true,
+                                                  dataElement: {
+                                                      id: AGE,
+                                                      name: 'Age',
+                                                  },
+                                              },
+                                          ],
+                                      },
+                                  }
+                                : {
+                                      organisationUnits: {
+                                          organisationUnits: [],
+                                      },
+                                  }
+                        )
+                    ),
+                },
+                keyAnalysisDisplayProperty: 'name',
+                keyAnalysisDigitGroupSeparator: 'NONE',
+                analyticsEngine: {
+                    request: Request,
+                    events: {
+                        getCount: jest
+                            .fn()
+                            .mockResolvedValue({ count: 1, extent: null }),
+                        getQuery: jest.fn().mockResolvedValue(response),
+                    },
+                },
+                loadExtended,
+                spatialSupport: true,
+            },
+        }
+    }
+
+    const requestedDimensions = (addDimension) =>
+        addDimension.mock.calls.map(([dimension]) => dimension)
+
+    test('with the data table open, also requests the data elements displayed in reports', async () => {
+        const { args, addDimension } = makeArgs({ loadExtended: true })
+
+        const result = await eventLoader(args)
+
+        expect(requestedDimensions(addDimension)).toEqual([WEIGHT, AGE])
+        expect(result.isExtended).toBe(true)
+    })
+
+    test('without the data table, requests only the layer’s own data items', async () => {
+        const { args, addDimension } = makeArgs({ loadExtended: false })
+
+        const result = await eventLoader(args)
+
+        expect(requestedDimensions(addDimension)).toEqual([WEIGHT])
+        expect(result.isExtended).toBe(false)
+    })
+
+    test('turns number data element values into numbers for the table', async () => {
+        const { args } = makeArgs({ loadExtended: true })
+
+        const result = await eventLoader(args)
+
+        expect(result.headers).toEqual(response.headers)
+        expect(result.data[0].properties[AGE]).toBe(12)
+    })
+})
