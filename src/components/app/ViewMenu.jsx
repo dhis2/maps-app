@@ -23,13 +23,14 @@ const ViewMenu = () => {
     const isOpen = isDataTableOpen(dataTable)
     const tableLayers = getDataTableLayers(mapViews)
 
-    // Reopens the last table shown, else the first layer's
+    // Reopens the last table shown, else the top layer's in the layers panel
     const onToggleDataTable = () =>
         dispatch(
             isOpen
                 ? closeDataTable()
                 : setActiveDataTableLayer(
-                      getActiveDataTableLayerId(dataTable) ?? tableLayers[0].id
+                      getActiveDataTableLayerId(dataTable) ??
+                          tableLayers.at(-1).id
                   )
         )
 
