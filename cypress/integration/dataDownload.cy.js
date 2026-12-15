@@ -49,7 +49,7 @@ describe('Data Download', () => {
             .find('h2')
             .contains(mapWithThematicLayer.cardTitle, EXTENDED_TIMEOUT)
 
-        openMoreMenuWithOptions(7)
+        openMoreMenuWithOptions(6)
 
         cy.get('[data-test="data-download-modal"]')
             .find('button')
@@ -82,7 +82,7 @@ describe('Data Download', () => {
             .find('h2')
             .contains(mapWithEventLayer.cardTitle, EXTENDED_TIMEOUT)
 
-        openMoreMenuWithOptions(6)
+        openMoreMenuWithOptions(5)
 
         cy.get('[data-test="data-download-modal"]')
             .find('button')
@@ -111,7 +111,7 @@ describe('Data Download', () => {
             .find('h2')
             .contains(mapWithEventLayer.cardTitle, EXTENDED_TIMEOUT)
 
-        openMoreMenuWithOptions(6)
+        openMoreMenuWithOptions(5)
 
         cy.intercept('GET', '**/programStages/**', {
             statusCode: 400,

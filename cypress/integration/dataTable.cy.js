@@ -126,12 +126,10 @@ describe('data table', () => {
         cy.getByDataTest('more-menu')
             .find('li')
             .not('.disabled')
-            .should('have.length', 7)
+            .should('have.length', 6)
 
-        cy.getByDataTest('more-menu')
-            .find('li')
-            .contains('Show data table')
-            .click()
+        cy.get('.backdrop').last().click()
+        cy.getByDataTest('layer-data-table-button').first().click()
 
         // Check that the bottom panel is present
         cy.getByDataTest('bottom-panel').should('be.visible')
@@ -224,11 +222,7 @@ describe('data table', () => {
         cy.getByDataTest('layers-toggle-button').click()
 
         // Close the datatable
-        cy.getByDataTest('moremenubutton').first().click()
-        cy.getByDataTest('more-menu')
-            .find('li')
-            .contains('Hide data table')
-            .click()
+        cy.getByDataTest('layer-data-table-button').first().click()
 
         // Check that the bottom panel is closed
         cy.getByDataTest('bottom-panel').should('not.exist')
@@ -255,13 +249,7 @@ describe('data table', () => {
 
         EvenLayer.validateCardTitle('Inpatient morbidity and mortality')
 
-        cy.getByDataTest('moremenubutton').first().click()
-
-        cy.getByDataTest('more-menu')
-            .find('li')
-            .contains('Show data table')
-            .not('disabled')
-            .click()
+        cy.getByDataTest('layer-data-table-button').first().click()
 
         cy.getByDataTest('bottom-panel').should('be.visible')
 
@@ -364,11 +352,7 @@ describe('data table', () => {
         ThemLayer.validateCardTitle(INDICATOR_NAME)
 
         // Open the data table
-        cy.getByDataTest('moremenubutton').first().click()
-        cy.getByDataTest('more-menu')
-            .find('li')
-            .contains('Show data table')
-            .click()
+        cy.getByDataTest('layer-data-table-button').first().click()
 
         // Check that the bottom panel is present
         cy.getByDataTest('bottom-panel').should('be.visible')

@@ -1076,6 +1076,26 @@ describe('useTableData headers', () => {
     })
 })
 
+describe('useTableData load error', () => {
+    test('shows the error of a layer that failed to load, not a wait for its statistics', () => {
+        const { result } = renderTableData(
+            {
+                id: 'ee1',
+                layer: 'earthEngine',
+                aggregationType: ['sum'],
+                loadError: 'Earth Engine is not available',
+            },
+            { aggregations: {} }
+        )
+
+        expect(result.current.error).toEqual({
+            title: 'Data table not available',
+            description: 'Earth Engine is not available',
+        })
+        expect(result.current.isLoading).toBeFalsy()
+    })
+})
+
 describe('useTableData shown columns', () => {
     const store = { aggregations: {} }
     const layer = {

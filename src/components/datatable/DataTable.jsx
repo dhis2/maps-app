@@ -310,8 +310,26 @@ const Table = ({
         ]
     )
 
+    const loadingCover = isBusy && (
+        <ComponentCover translucent>
+            <CenteredContent>
+                <div className={styles.loadingContent}>
+                    <CircularLoader invert />
+                    {loadingReason && (
+                        <span className={styles.loadingReason}>
+                            {loadingReason}
+                        </span>
+                    )}
+                </div>
+            </CenteredContent>
+        </ComponentCover>
+    )
+
+    // A loading layer has no rows yet: its message waits for the end of the load
     if (error) {
-        return (
+        return isBusy ? (
+            loadingCover
+        ) : (
             <TableMessage
                 {...error}
                 action={
@@ -348,20 +366,7 @@ const Table = ({
                     />
                 </div>
             </div>
-            {isBusy && (
-                <ComponentCover translucent>
-                    <CenteredContent>
-                        <div className={styles.loadingContent}>
-                            <CircularLoader invert />
-                            {loadingReason && (
-                                <span className={styles.loadingReason}>
-                                    {loadingReason}
-                                </span>
-                            )}
-                        </div>
-                    </CenteredContent>
-                </ComponentCover>
-            )}
+            {loadingCover}
         </>
     )
 }

@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-07T14:16:04.571Z\n"
-"PO-Revision-Date: 2026-12-07T14:16:04.572Z\n"
+"POT-Creation-Date: 2026-12-07T15:21:39.919Z\n"
+"PO-Revision-Date: 2026-12-07T15:21:39.919Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -25,6 +25,15 @@ msgstr "Rename failed"
 
 msgid "Rename successful"
 msgstr "Rename successful"
+
+msgid "View"
+msgstr "View"
+
+msgid "Hide data table"
+msgstr "Hide data table"
+
+msgid "Show data table"
+msgstr "Show data table"
 
 msgid "This app could not retrieve required data."
 msgstr "This app could not retrieve required data."
@@ -860,12 +869,6 @@ msgstr "More actions"
 
 msgid "Toggle layer menu"
 msgstr "Toggle layer menu"
-
-msgid "Hide data table"
-msgstr "Hide data table"
-
-msgid "Show data table"
-msgstr "Show data table"
 
 msgid "Open in Data Visualizer app"
 msgstr "Open in Data Visualizer app"
