@@ -135,7 +135,7 @@ describe('BottomPanel layer dropdown', () => {
         expect(selector.tagName).not.toBe('BUTTON')
     })
 
-    test('ticks the layer whose table is on screen in the menu', async () => {
+    test('lists the layers top first as the layers panel does, and ticks the one on screen', async () => {
         renderBottomPanel({
             mapViews: [
                 layer('layer1', 'ANC coverage'),
@@ -149,11 +149,11 @@ describe('BottomPanel layer dropdown', () => {
         ).getAllByRole('menuitem')
 
         expect(items.map((item) => item.textContent)).toEqual([
-            'ANC coverage',
             'Malaria cases',
+            'ANC coverage',
         ])
-        expect(items[0].querySelector('svg')).not.toBeNull()
-        expect(items[1].querySelector('svg')).toBeNull()
+        expect(items[0].querySelector('svg')).toBeNull()
+        expect(items[1].querySelector('svg')).not.toBeNull()
     })
 
     test('switches to the table of the layer chosen in the dropdown', async () => {
