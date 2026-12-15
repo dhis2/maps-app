@@ -11,6 +11,7 @@ const ColumnHeader = ({
     dataKey,
     sortDirection,
     onSort,
+    disabled,
     ...columnHeaderProps
 }) => {
     const sortLabel = i18n.t('Sort by {{column}}', { column: name })
@@ -24,6 +25,7 @@ const ColumnHeader = ({
                         type="button"
                         className={styles.sortButton}
                         aria-label={sortLabel}
+                        disabled={disabled}
                         data-test={`data-table-column-sort-button-${name}`}
                         onClick={() => onSort({ name: dataKey })}
                     >
@@ -39,6 +41,7 @@ ColumnHeader.propTypes = {
     dataKey: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,
     onSort: PropTypes.func.isRequired,
+    disabled: PropTypes.bool,
     sortDirection: PropTypes.string,
 }
 
