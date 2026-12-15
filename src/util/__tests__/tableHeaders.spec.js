@@ -19,6 +19,7 @@ import {
 } from '../../constants/layers.js'
 import {
     ERROR_NON_HOMOGENOUS_FEATURES,
+    getFilterKeysWithoutColumn,
     getHeadersForLayer,
 } from '../tableHeaders.js'
 
@@ -66,6 +67,17 @@ describe('getHeadersForLayer - thematic', () => {
                 'period_p1_rawValue',
                 'period_p2_rawValue',
             ])
+        )
+    })
+
+    test('names the period columns after the periods as they are, not as HTML entities', () => {
+        const result = getHeadersForLayer(THEMATIC_LAYER, {
+            isMultiPeriodThematic: true,
+            isTimelineThematic: false,
+            periods: [{ id: 'p1', name: "Jan/Feb d'été" }],
+        })
+        expect(result.headers.map((h) => h.name)).toContain(
+            "Value (Jan/Feb d'été)"
         )
     })
 
@@ -296,7 +308,7 @@ describe('getHeadersForLayer - org unit / facility', () => {
         ])
     })
 
-    test('facility: the Color column, holding only the unclassified dot’s color, starts hidden; the Icon column shows the dot', () => {
+    test('facility: Color and Icon start hidden beside the Legend, which shows the icon; without a Legend, Color shows', () => {
         const result = getHeadersForLayer(FACILITY_LAYER, {
             data: [
                 { legend: 'Unclassified', color: '#ccc', icon: 'unclassified' },
@@ -305,10 +317,10 @@ describe('getHeadersForLayer - org unit / facility', () => {
         const header = (dataKey) =>
             result.headers.find((h) => h.dataKey === dataKey)
         expect(header('color').defaultHidden).toBe(true)
-        expect(header('icon')).toBeDefined()
+        expect(header('icon').defaultHidden).toBe(true)
         expect(
             getHeadersForLayer(ORG_UNIT_LAYER, {
-                data: [{ legend: 'Unclassified', color: '#ccc' }],
+                data: [{ color: '#ccc' }],
             }).headers.find((h) => h.dataKey === 'color').defaultHidden
         ).toBeUndefined()
     })
@@ -409,5 +421,123 @@ describe('getHeadersForLayer - unknown layer type', () => {
         expect(getHeadersForLayer('somethingElse', {})).toEqual({
             headers: null,
         })
+    })
+})
+
+describe('getHeadersForLayer - columns shown by default', () => {
+    const shown = (result) =>
+        result.headers.filter((h) => !h.defaultHidden).map((h) => h.name)
+
+    test('a thematic layer shows the org unit, its value and its class; the rest is in the columns modal', () => {
+        expect(shown(getHeadersForLayer(THEMATIC_LAYER, {}))).toEqual([
+            'Org unit',
+            'Value',
+            'Legend',
+        ])
+    })
+
+    test.each([
+        [false, ['Org unit', 'Value (2023)', 'Value (2024)']],
+        [
+            true,
+            ['Org unit', 'Value (current period)', 'Legend (current period)'],
+        ],
+    ])(
+        'a thematic layer by period (timeline: %s) shows its current period, else its value for each period',
+        (isTimelineThematic, expected) => {
+            const periods = [
+                { id: '2023', name: '2023' },
+                { id: '2024', name: '2024' },
+            ]
+            const result = getHeadersForLayer(THEMATIC_LAYER, {
+                isMultiPeriodThematic: true,
+                isTimelineThematic,
+                periods,
+            })
+            expect(shown(result)).toEqual(expected)
+        }
+    )
+
+    test('an org unit layer styled by a group set shows the org unit and its class', () => {
+        const data = [{ legend: 'CHC', group: 'CHC', color: '#ff0000' }]
+        expect(shown(getHeadersForLayer(ORG_UNIT_LAYER, { data }))).toEqual([
+            'Org unit',
+            'Legend',
+        ])
+    })
+
+    test('an event layer shows the data elements it is styled or labelled by, not the others', () => {
+        const dataElement = (name, column) => ({
+            name,
+            column,
+            valueType: 'NUMBER',
+        })
+        const result = getHeadersForLayer(EVENT_LAYER, {
+            layerHeaders: [
+                { name: 'eventstatus', column: 'Event status' },
+                dataElement('deStyle0001', 'Weight'),
+                dataElement('deLabel0001', 'Height'),
+                dataElement('deOther0001', 'Age'),
+            ],
+            styleDataItem: { id: 'deStyle0001' },
+            labelDataItem: { id: 'deLabel0001' },
+        })
+        expect(shown(result)).toEqual([
+            'Org unit',
+            'Event date',
+            'Event status',
+            'Weight',
+            'Height',
+            'Legend',
+        ])
+    })
+})
+
+describe('getFilterKeysWithoutColumn', () => {
+    const AGE = 'w75KJ2mc4zz'
+    const WEIGHT = 'oZg33kd9taw'
+    const dataFilters = { [AGE]: { excluded: [] }, legend: { excluded: [] } }
+    const eventLayer = (props) => ({
+        layer: EVENT_LAYER,
+        isLoaded: true,
+        data: [{ properties: { id: 'e1' } }],
+        headers: [
+            { name: AGE, column: 'Age', valueType: 'INTEGER' },
+            { name: WEIGHT, column: 'Weight', valueType: 'NUMBER' },
+        ],
+        styleDataItem: { id: AGE },
+        dataFilters,
+        ...props,
+    })
+
+    test('keeps every filter while the layer still has their columns, styled by another data element', () => {
+        const layer = eventLayer({ styleDataItem: { id: WEIGHT } })
+        expect(getFilterKeysWithoutColumn(layer)).toEqual([])
+    })
+
+    test('lists the filters of columns the layer no longer has, which would hide every feature', () => {
+        const layer = eventLayer({ headers: [], styleDataItem: undefined })
+        expect(getFilterKeysWithoutColumn(layer)).toEqual([AGE, 'legend'])
+    })
+
+    test('lists the filter of an Earth Engine statistic no longer calculated', () => {
+        const layer = {
+            layer: EARTH_ENGINE_LAYER,
+            isLoaded: true,
+            data: [{ properties: { id: 'ou1' } }],
+            aggregationType: ['max'],
+            legend: { title: 'Population', items: [] },
+            dataFilters: { mean: { excluded: [] }, max: { excluded: [] } },
+        }
+        expect(getFilterKeysWithoutColumn(layer)).toEqual(['mean'])
+    })
+
+    test.each([
+        ['is loading', { isLoaded: false }],
+        ['failed to load', { loadError: 'Failed' }],
+        ['has no features', { data: [] }],
+    ])('keeps the filters while the layer %s', (_, props) => {
+        const layer = eventLayer({ headers: [], ...props })
+        expect(getFilterKeysWithoutColumn(layer)).toEqual([])
     })
 })

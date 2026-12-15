@@ -1,4 +1,3 @@
-import { arrayMoveImmutable } from 'array-move'
 import { SENTINEL_NO_VALUE, TYPE_NUMBER } from '../constants/dataTable.js'
 
 export const getDefaultVisibleKeys = (headers) =>
@@ -24,28 +23,72 @@ export const getOrderedHeaders = (headers, config) => {
     return result
 }
 
-export const getVisibleHeaders = (headers, columnConfig) => {
+// The layer's default columns, plus the ones the user ticked, filters or
+// sorts by, minus the ones the user unticked
+export const getVisibleHeaders = (
+    headers,
+    columnConfig,
+    filteredOrSortedKeys = []
+) => {
     if (!headers) {
         return headers
     }
 
-    const visibleKeys =
-        columnConfig?.visibleKeys ?? getDefaultVisibleKeys(headers)
-
-    return getOrderedHeaders(headers, columnConfig).filter((h) =>
-        visibleKeys.includes(h.dataKey)
+    const hidden = new Set(columnConfig?.hiddenKeys ?? [])
+    const shown = new Set([
+        ...(columnConfig?.shownKeys ?? []),
+        ...filteredOrSortedKeys,
+    ])
+    const visible = getOrderedHeaders(headers, columnConfig).filter(
+        ({ dataKey, defaultHidden }) =>
+            !hidden.has(dataKey) && (!defaultHidden || shown.has(dataKey))
     )
+
+    // An edit can remove every column the user chose
+    return visible.length
+        ? visible
+        : headers.filter(({ defaultHidden }) => !defaultHidden)
 }
 
-export const toggleVisibleKey = (visibleKeys, dataKey, checked) =>
-    checked
-        ? [...visibleKeys, dataKey]
-        : visibleKeys.filter((k) => k !== dataKey)
+// The shown columns, in their order, as the columns modal lists them
+export const getSelectedColumnKeys = (
+    headers,
+    columnConfig,
+    filteredOrSortedKeys
+) =>
+    getVisibleHeaders(headers, columnConfig, filteredOrSortedKeys).map(
+        (h) => h.dataKey
+    )
 
-export const reverseVisibleKeys = (headers, visibleKeys) =>
-    headers
-        .filter((h) => !visibleKeys.includes(h.dataKey))
+// The user's changes to the default columns, so the columns a layer edit adds
+// or removes follow the layer; the order is kept only when the user changed it
+export const getColumnConfig = (headers, selectedKeys) => {
+    const defaultKeys = getDefaultVisibleKeys(headers)
+    const defaults = new Set(defaultKeys)
+    const selected = new Set(selectedKeys)
+    const shownKeys = selectedKeys.filter((key) => !defaults.has(key))
+    const hiddenKeys = defaultKeys.filter((key) => !selected.has(key))
+    const isLayerOrder = headers
         .map((h) => h.dataKey)
+        .filter((key) => selected.has(key))
+        .every((key, index) => key === selectedKeys[index])
+
+    if (!shownKeys.length && !hiddenKeys.length && isLayerOrder) {
+        return undefined
+    }
+
+    return {
+        shownKeys,
+        hiddenKeys,
+        ...(!isLayerOrder && { orderedKeys: selectedKeys }),
+    }
+}
+
+// Filtered and sorted columns stay shown when a layer edit would hide them
+export const getFilteredOrSortedKeys = ({ dataFilters, dataTableSort }) => [
+    ...Object.keys(dataFilters ?? {}),
+    ...(dataTableSort?.sortField ? [dataTableSort.sortField] : []),
+]
 
 // Expensive: scans every row once per column
 export const getColumnDistinctValues = (headers, data) => {
@@ -86,29 +129,3 @@ export const buildRowCells = (item, headers) =>
             itemId: item.id,
         }
     })
-
-export const filterHeadersByName = (headers, search) => {
-    const normalizedSearch = search.trim().toLowerCase()
-    return headers.filter((h) =>
-        h.name.toLowerCase().includes(normalizedSearch)
-    )
-}
-
-export const reorderHeaderKeys = (
-    orderedHeaders,
-    activeDataKey,
-    overDataKey
-) => {
-    const oldIndex = orderedHeaders.findIndex(
-        (h) => h.dataKey === activeDataKey
-    )
-    const newIndex = orderedHeaders.findIndex((h) => h.dataKey === overDataKey)
-
-    if (oldIndex === -1 || newIndex === -1) {
-        return null
-    }
-
-    return arrayMoveImmutable(orderedHeaders, oldIndex, newIndex).map(
-        (h) => h.dataKey
-    )
-}

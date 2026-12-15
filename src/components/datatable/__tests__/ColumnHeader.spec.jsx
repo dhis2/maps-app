@@ -46,4 +46,11 @@ describe('ColumnHeader', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Sort by Value' }))
         expect(onSort).toHaveBeenCalledWith({ name: 'rawValue' })
     })
+
+    test('names a column with slashes and ampersands as it is, not as HTML entities', () => {
+        renderHeader({ name: 'Malaria/RDT & ANC' })
+        expect(
+            screen.getByRole('button', { name: 'Sort by Malaria/RDT & ANC' })
+        ).toBeInTheDocument()
+    })
 })

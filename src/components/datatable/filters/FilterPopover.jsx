@@ -160,7 +160,7 @@ const FilterPopover = ({
             <form
                 className={styles.popover}
                 onSubmit={apply}
-                aria-label={i18n.t('Filter by {{column}}', { column: name })}
+                aria-label={i18n.t('Filter by {{- column}}', { column: name })}
             >
                 <div className={styles.popoverHeader}>
                     <span className={styles.popoverTitle}>

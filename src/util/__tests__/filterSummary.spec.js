@@ -57,6 +57,27 @@ describe('getFilterSummary', () => {
         ).toBe('not Bo, Kono +1')
     })
 
+    test('shows names with slashes, ampersands and quotes as they are, not as HTML entities', () => {
+        const names = {
+            yakaji: 'Sierra Leone / Bo / Baoma / Yakaji MCHP',
+            mary: "Mary's Clinic & Lab",
+            tugbebu: 'Sierra Leone / Bo / Baoma / Tugbebu CHP',
+        }
+        const formatKey = (key) => names[key]
+
+        expect(
+            summary(
+                { type: 'text', excluded: ['yakaji', 'mary', 'tugbebu'] },
+                formatKey
+            )
+        ).toBe(
+            "not Sierra Leone / Bo / Baoma / Yakaji MCHP, Mary's Clinic & Lab +1"
+        )
+        expect(
+            summary({ type: 'text', operator: 'is', value: 'A/B & "C"' })
+        ).toBe('is "A/B & "C""')
+    })
+
     test('names "No value" only where it differs from what the condition sets', () => {
         const condition = { type: 'number', operator: 'gt', value: '5' }
 

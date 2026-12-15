@@ -7,11 +7,8 @@ import {
 } from '../../constants/dataTable.js'
 import {
     EVENT_LAYER,
-    THEMATIC_LAYER,
     EARTH_ENGINE_LAYER,
     GEOJSON_URL_LAYER,
-    RENDERING_STRATEGY_SINGLE,
-    RENDERING_STRATEGY_TIMELINE,
 } from '../../constants/layers.js'
 import useOrgUnitAncestorNames from '../../hooks/useOrgUnitAncestorNames.js'
 import { filterData } from '../../util/filter.js'
@@ -19,10 +16,13 @@ import { buildKnownOrgUnitNames } from '../../util/orgUnits.js'
 import {
     buildRowCells,
     getColumnDistinctValues,
+    getFilteredOrSortedKeys,
+    getVisibleHeaders,
 } from '../../util/tableColumns.js'
 import {
     ERROR_NON_HOMOGENOUS_FEATURES,
-    getHeadersForLayer,
+    getLayerHeaders,
+    getThematicPeriodDisplay,
 } from '../../util/tableHeaders.js'
 import { ERROR_NO_VALID_DATA, buildTableData } from '../../util/tableRows.js'
 import {
@@ -67,6 +67,7 @@ const getErrorMessage = (code, layerType) => {
 }
 
 const EMPTY_AGGREGATIONS = {}
+const ROW_CELL_KEYS = new Set(['id', 'color', 'icon'])
 
 export const useTableData = ({ layer, sortField, sortDirection }) => {
     const allAggregations = useSelector((state) => state.aggregations)
@@ -82,24 +83,21 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         aggregationType,
         legend,
         styleDataItem,
+        labelDataItem,
         countEventsOutsideOrgUnits,
         data,
         dataWithoutCoords,
         dataFilters,
+        dataTableColumnConfig: columnConfig,
+        dataTableSort,
         headers: layerHeaders,
         serverCluster,
-        renderingStrategy,
         valuesByPeriod,
         periods,
     } = layer
 
-    const isMultiPeriodThematic =
-        layerType === THEMATIC_LAYER &&
-        renderingStrategy &&
-        renderingStrategy !== RENDERING_STRATEGY_SINGLE
-    const isTimelineThematic =
-        isMultiPeriodThematic &&
-        renderingStrategy === RENDERING_STRATEGY_TIMELINE
+    const { isMultiPeriodThematic, isTimelineThematic } =
+        getThematicPeriodDisplay(layer)
 
     // Period inputs only count for the layers that show them, so other
     // layers don't recompute the memos below when they change
@@ -147,20 +145,9 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
             return null
         }
 
-        const { headers, errorCode: headersErrorCode } = getHeadersForLayer(
-            layerType,
-            {
-                isMultiPeriodThematic,
-                isTimelineThematic,
-                periods,
-                layerHeaders,
-                styleDataItem,
-                countEventsOutsideOrgUnits,
-                aggregationType,
-                legend,
-                data: dataWithAggregations,
-                rawData: data,
-            }
+        const { headers, errorCode: headersErrorCode } = getLayerHeaders(
+            layer,
+            { data: dataWithAggregations, rawData: data }
         )
 
         if (headersErrorCode) {
@@ -180,6 +167,7 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         aggregationType,
         legend,
         styleDataItem,
+        labelDataItem,
         countEventsOutsideOrgUnits,
         dataWithAggregations,
         data,
@@ -189,25 +177,43 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         periodsDependency,
     ])
 
+    const visibleHeaders = useMemo(
+        () =>
+            getVisibleHeaders(
+                headers,
+                columnConfig,
+                getFilteredOrSortedKeys({ dataFilters, dataTableSort })
+            ) ?? [],
+        [headers, columnConfig, dataFilters, dataTableSort]
+    )
+    // Every row also reads its id, and the color and icon its Legend cell draws
+    const cellHeaders = useMemo(() => {
+        const visibleKeys = new Set(visibleHeaders.map((h) => h.dataKey))
+        return (headers ?? []).filter(
+            (h) => visibleKeys.has(h.dataKey) || ROW_CELL_KEYS.has(h.dataKey)
+        )
+    }, [headers, visibleHeaders])
+    const orgUnitHeaders = useMemo(
+        () =>
+            visibleHeaders.filter((h) =>
+                [RENDERER_ORG_UNIT, RENDERER_ORG_UNIT_NAME].includes(h.renderer)
+            ),
+        [visibleHeaders]
+    )
+
     // Expensive: scans every row once per column
     const deferredDataForOptions = useDeferredValue(dataWithAggregations)
     const columnDistinctValues = useMemo(
-        () => getColumnDistinctValues(headers, deferredDataForOptions),
-        [headers, deferredDataForOptions]
+        () => getColumnDistinctValues(orgUnitHeaders, deferredDataForOptions),
+        [orgUnitHeaders, deferredDataForOptions]
     )
 
     const orgUnitPathValues = useMemo(
         () =>
-            (headers ?? [])
-                .filter((h) =>
-                    [RENDERER_ORG_UNIT, RENDERER_ORG_UNIT_NAME].includes(
-                        h.renderer
-                    )
-                )
-                .flatMap(
-                    (h) => columnDistinctValues?.[h.dataKey]?.values ?? []
-                ),
-        [headers, columnDistinctValues]
+            orgUnitHeaders.flatMap(
+                (h) => columnDistinctValues?.[h.dataKey]?.values ?? []
+            ),
+        [orgUnitHeaders, columnDistinctValues]
     )
     const knownOrgUnitNames = useMemo(
         () => buildKnownOrgUnitNames(dataWithAggregations),
@@ -241,9 +247,10 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
             })
         )
 
-        return filteredData.map((item) => buildRowCells(item, headers))
+        return filteredData.map((item) => buildRowCells(item, cellHeaders))
     }, [
         headers,
+        cellHeaders,
         dataWithAggregations,
         dataFilters,
         sortField,
@@ -286,6 +293,7 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
 
     return {
         headers,
+        visibleHeaders,
         rows,
         isLoading,
         loadingReason,
