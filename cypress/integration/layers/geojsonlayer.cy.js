@@ -73,6 +73,10 @@ describe('GeoJSON URL Layer', () => {
             .find('tbody')
             .find('tr')
             .should('have.length', 1)
+
+        // the row's View profile button opens the Feature profile
+        cy.getByDataTest('data-table-row-profile').first().click()
+        cy.getByDataTest('feature-profile-header').should('be.visible')
     })
 
     it('handles a 404 error', () => {

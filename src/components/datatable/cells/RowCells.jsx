@@ -6,7 +6,11 @@ import {
     ICON_UNCLASSIFIED,
     RENDERER_ICON,
 } from '../../../constants/dataTable.js'
-import { getRowId, isMonospaceColumn } from '../../../util/dataTable.js'
+import {
+    getRowId,
+    isHighlightedRow,
+    isMonospaceColumn,
+} from '../../../util/dataTable.js'
 import CellValue from './CellValue.jsx'
 import styles from './styles/Cells.module.css'
 
@@ -20,11 +24,11 @@ const RowCells = ({
     keyAnalysisDigitGroupSeparator,
     orgUnitIdToName,
 }) => {
-    const rowId = getRowId(row)
-    const isHovered =
-        !!rowId &&
-        hoveredFeature?.id === rowId &&
-        hoveredFeature?.layerId === layerId
+    const isHovered = isHighlightedRow({
+        feature: hoveredFeature,
+        rowId: getRowId(row),
+        layerId,
+    })
 
     const cellsByDataKey = new Map(row.map((cell) => [cell.dataKey, cell]))
     // Legend and Icon cells show the class icon or color, as the legend in the layer card

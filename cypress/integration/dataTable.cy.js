@@ -149,10 +149,10 @@ describe('data table', () => {
         // Collapse the Layers Panel to give the table more width
         cy.getByDataTest('layers-toggle-button').click()
 
-        // Org unit, Value and Legend show by default
+        // Org unit, Value and Legend show by default, then the row actions
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
-            .should('have.length', 3)
+            .should('have.length', 4)
 
         // Filter by Org unit
         filterContaining('Org unit', 'bar')
@@ -263,7 +263,7 @@ describe('data table', () => {
         showAllColumns()
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
-            .should('have.length', 12)
+            .should('have.length', 13)
 
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
