@@ -39,25 +39,25 @@ const openMenu = ({ dataTable, mapViews = LAYERS }) => {
 const menuItem = () => screen.getByTestId('view-menu-toggle-data-table')
 
 describe('ViewMenu', () => {
-    test('shows the table of the first layer when none is open', () => {
+    test('shows the table of the top layer in the layers panel when none is open', () => {
         const store = openMenu({})
 
         fireEvent.click(screen.getByText('Show data table'))
 
         expect(store.getActions()).toEqual([
-            { type: DATA_TABLE_ACTIVE_LAYER_SET, id: 'a' },
+            { type: DATA_TABLE_ACTIVE_LAYER_SET, id: 'b' },
         ])
     })
 
     test('reopens the table that was on screen when the panel closed', () => {
         const store = openMenu({
-            dataTable: { activeLayerId: 'b' },
+            dataTable: { activeLayerId: 'a' },
         })
 
         fireEvent.click(screen.getByText('Show data table'))
 
         expect(store.getActions()).toEqual([
-            { type: DATA_TABLE_ACTIVE_LAYER_SET, id: 'b' },
+            { type: DATA_TABLE_ACTIVE_LAYER_SET, id: 'a' },
         ])
     })
 
