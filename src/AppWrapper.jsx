@@ -11,6 +11,7 @@ import {
     CachedDataProvider,
     useCachedData,
 } from './components/cachedDataProvider/CachedDataProvider.jsx'
+import MapObjectProvider from './components/MapObjectProvider.jsx'
 import OrgUnitsProvider from './components/OrgUnitsProvider.jsx'
 import WindowDimensionsProvider from './components/WindowDimensionsProvider.jsx'
 import store from './store/index.js'
@@ -72,8 +73,15 @@ const AppWrapper = () => {
                     <WindowDimensionsProvider>
                         <OrgUnitsProvider>
                             <InterpretationsProvider>
-                                <CssVariables colors elevations spacers theme />
-                                <App />
+                                <MapObjectProvider>
+                                    <CssVariables
+                                        colors
+                                        elevations
+                                        spacers
+                                        theme
+                                    />
+                                    <App />
+                                </MapObjectProvider>
                             </InterpretationsProvider>
                         </OrgUnitsProvider>
                     </WindowDimensionsProvider>
