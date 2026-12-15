@@ -58,6 +58,18 @@ describe('DataTableToggleButton', () => {
         expect(button).toHaveAttribute('aria-pressed', 'false')
     })
 
+    test('says the layer’s table is filtered, since the filters also hide features on the map', () => {
+        const filtered = {
+            ...thematic,
+            dataFilters: { rawValue: { type: 'number', excluded: [''] } },
+        }
+
+        expect(renderButton(filtered)).toHaveAttribute(
+            'aria-label',
+            'Show data table (filtered)'
+        )
+    })
+
     test('is enabled for a server-clustered event layer with no data yet', () => {
         const button = renderButton({
             id: 'a',
