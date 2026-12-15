@@ -1,7 +1,7 @@
 import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React from 'react'
-import { isDarkColor } from '../../util/colors.js'
+import { isDarkColor } from '../../../util/colors.js'
 import styles from './styles/ColorChip.module.css'
 
 // A color code painted in its own color, in table cells and in filter lists

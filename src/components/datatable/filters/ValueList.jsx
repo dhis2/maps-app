@@ -11,9 +11,9 @@ import {
     SENTINEL_NO_VALUE,
 } from '../../../constants/dataTable.js'
 import { isNoValueEntry } from '../../../util/filterValues.js'
-import ColorChip from '../ColorChip.jsx'
-import GeometrySymbol from '../GeometrySymbol.jsx'
-import LegendSymbol from '../LegendSymbol.jsx'
+import ColorChip from '../cells/ColorChip.jsx'
+import GeometrySymbol from '../cells/GeometrySymbol.jsx'
+import LegendSymbol from '../cells/LegendSymbol.jsx'
 import styles from './styles/Filters.module.css'
 
 // Long lists show their first values; a condition or "Find in list" narrows them

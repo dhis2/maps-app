@@ -67,7 +67,6 @@ const getErrorMessage = (code, layerType) => {
 }
 
 const EMPTY_AGGREGATIONS = {}
-const EMPTY_LAYER = {}
 
 export const useTableData = ({ layer, sortField, sortDirection }) => {
     const allAggregations = useSelector((state) => state.aggregations)
@@ -92,7 +91,7 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         renderingStrategy,
         valuesByPeriod,
         periods,
-    } = layer || EMPTY_LAYER
+    } = layer
 
     const isMultiPeriodThematic =
         layerType === THEMATIC_LAYER &&
@@ -222,11 +221,6 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
 
     const rows = useMemo(() => {
         if (errorCode.current) {
-            return null
-        }
-
-        if (!headers.length) {
-            errorCode.current = ERROR_NO_HEADERS
             return null
         }
 
