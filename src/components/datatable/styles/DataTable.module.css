@@ -128,3 +128,14 @@ td.hovered {
     font-size: 12px;
     color: var(--colors-white);
 }
+
+.tableLayout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.tableBody {
+    flex: 1;
+    min-height: 0;
+}
