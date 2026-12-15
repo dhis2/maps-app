@@ -3,6 +3,7 @@ import {
     getConditionTest,
     getFilterError,
     getFilterMessage,
+    hasFilterMessages,
     isEmptyFilter,
     isSameFilter,
     normalizeFilter,
@@ -333,6 +334,18 @@ describe('column filter helpers', () => {
             expect(getFilterMessage(filter)?.isError ?? false).toBe(false)
             expect(getFilterMessage(filter)?.text ?? null).toBe(hint)
             expect(!!getFilterError(filter)).toBe(!!hint)
+        }
+    )
+
+    test.each([
+        ['number', true],
+        ['date', true],
+        ['time', true],
+        ['text', false],
+    ])(
+        'hasFilterMessages(%s) is %s: the filters that can show a note keep a line for it',
+        (type, expected) => {
+            expect(hasFilterMessages(type)).toBe(expected)
         }
     )
 
