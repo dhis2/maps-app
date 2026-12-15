@@ -1,3 +1,10 @@
+## [101.18.1](https://github.com/dhis2/maps-app/compare/v101.18.0...v101.18.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **translations:** sync translations from transifex (master) ([#3841](https://github.com/dhis2/maps-app/issues/3841)) ([1abfcfa](https://github.com/dhis2/maps-app/commit/1abfcfa52f5d3df7c17d8fc99d1040b7b673a5d2))
+
 # [101.18.0](https://github.com/dhis2/maps-app/compare/v101.17.7...v101.18.0) (2026-11-09)
 
 
