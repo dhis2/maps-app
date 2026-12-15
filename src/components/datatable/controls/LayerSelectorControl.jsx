@@ -67,7 +67,8 @@ const LayerSelectorControl = ({ layers, activeLayerId }) => {
                 >
                     <div className={styles.menu}>
                         <Menu dense dataTest="data-table-layer-menu">
-                            {layers.map(({ id, name }) => (
+                            {/* Top layer first, as in the layers panel */}
+                            {[...layers].reverse().map(({ id, name }) => (
                                 <MenuItem
                                     key={id}
                                     label={name}
