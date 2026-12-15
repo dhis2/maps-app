@@ -1,4 +1,3 @@
-import { IconCross16 } from '@dhis2/ui'
 import React, {
     useRef,
     useCallback,
@@ -7,41 +6,121 @@ import React, {
     useLayoutEffect,
 } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
+import { clearDataFilters } from '../../actions/dataFilters.js'
 import { closeDataTable, resizeDataTable } from '../../actions/dataTable.js'
 import useKeyDown from '../../hooks/useKeyDown.js'
-import { getCssVar } from '../../util/helpers.js'
-import { useWindowDimensions } from '../WindowDimensionsProvider.jsx'
+import { hasActiveDataTableFilters } from '../../util/dataTable.js'
+import ActiveLayerControl from './controls/ActiveLayerControl.jsx'
+import ClearFiltersControl from './controls/ClearFiltersControl.jsx'
+import CloseControl from './controls/CloseControl.jsx'
+import CollapseControl from './controls/CollapseControl.jsx'
+import ColumnPickerControl from './controls/ColumnPickerControl.jsx'
+import ResizeHandleControl from './controls/ResizeHandleControl.jsx'
+import RowCountControl from './controls/RowCountControl.jsx'
 import DataTable from './DataTable.jsx'
 import ErrorBoundary from './ErrorBoundary.jsx'
-import ResizeHandle from './ResizeHandle.jsx'
 import styles from './styles/BottomPanel.module.css'
+import { usePanelHeights } from './usePanelHeights.js'
 
-// Container for DataTable
+const MIN_HEIGHT = 50
+const EMPTY_FILTERS = {}
+
 const BottomPanel = () => {
-    const dataTableHeight = useSelector((state) => state.ui.dataTableHeight)
+    const activeLayerId = useSelector((state) => state.dataTable)
+    const activeLayer = useSelector((state) =>
+        state.map.mapViews.find((l) => l.id === activeLayerId)
+    )
+    const dataFilters = activeLayer?.dataFilters ?? EMPTY_FILTERS
 
     const dispatch = useDispatch()
-    const { height } = useWindowDimensions()
     const panelRef = useRef(null)
+    const isDraggingRef = useRef(false)
+    const preDragCollapsedRef = useRef(false)
     const [panelWidth, setPanelWidth] = useState(0)
+    const [totalCount, setTotalCount] = useState(null)
+    const [filteredCount, setFilteredCount] = useState(null)
+    const [isCollapsed, setIsCollapsed] = useState(false)
+    const [headersByLayer, setHeadersByLayer] = useState(null)
 
-    const maxHeight =
-        height - getCssVar('--header-height') - getCssVar('--toolbar-height')
-    const tableHeight =
-        dataTableHeight < maxHeight ? dataTableHeight : maxHeight
-    const onResize = useCallback((h) => {
+    const hasActiveFilters = hasActiveDataTableFilters({ dataFilters })
+
+    const { maxHeight, collapsedHeight, displayHeight } =
+        usePanelHeights(isCollapsed)
+
+    const toggleCollapsed = useCallback(
+        () => setIsCollapsed((collapsed) => !collapsed),
+        []
+    )
+
+    const onResizeStart = useCallback(() => {
+        isDraggingRef.current = true
+        preDragCollapsedRef.current = isCollapsed
+    }, [isCollapsed])
+
+    const onResize = useCallback(
+        (h) => {
+            setIsCollapsed(h <= MIN_HEIGHT)
+            document.documentElement.style.setProperty(
+                '--data-table-height',
+                `${h <= MIN_HEIGHT ? collapsedHeight : h}px`
+            )
+        },
+        [collapsedHeight]
+    )
+
+    const onResizeEnd = useCallback(
+        (h) => {
+            isDraggingRef.current = false
+            if (h <= MIN_HEIGHT) {
+                setIsCollapsed(true)
+            } else {
+                setIsCollapsed(false)
+                dispatch(resizeDataTable(h))
+            }
+        },
+        [dispatch]
+    )
+
+    const onResizeCancel = useCallback(() => {
+        isDraggingRef.current = false
+        setIsCollapsed(preDragCollapsedRef.current)
         document.documentElement.style.setProperty(
             '--data-table-height',
-            `${h}px`
+            `${displayHeight}px`
         )
+    }, [displayHeight])
+
+    const onCountChange = useCallback((total, filtered) => {
+        setTotalCount(total)
+        setFilteredCount(filtered)
     }, [])
 
+    const onHeadersChange = useCallback((headers, layerId) => {
+        setHeadersByLayer({ layerId, headers })
+    }, [])
+
+    const allHeaders =
+        headersByLayer?.layerId === activeLayerId
+            ? headersByLayer.headers
+            : null
+
+    const onClearFilters = useCallback(() => {
+        dispatch(clearDataFilters(activeLayerId))
+    }, [dispatch, activeLayerId])
+
+    const onCloseDataTable = useCallback(() => {
+        dispatch(closeDataTable())
+    }, [dispatch])
+
     useLayoutEffect(() => {
+        if (isDraggingRef.current) {
+            return
+        }
         document.documentElement.style.setProperty(
             '--data-table-height',
-            `${tableHeight}px`
+            `${displayHeight}px`
         )
-    }, [tableHeight])
+    }, [displayHeight])
 
     useLayoutEffect(
         () => () =>
@@ -63,7 +142,7 @@ const BottomPanel = () => {
         return () => observer.disconnect()
     }, [])
 
-    useKeyDown('Escape', () => dispatch(closeDataTable()), true)
+    useKeyDown('Escape', onCloseDataTable, true)
 
     return (
         <div
@@ -72,21 +151,47 @@ const BottomPanel = () => {
             data-test="bottom-panel"
         >
             <div className={styles.dataTableControls}>
-                <ResizeHandle
-                    maxHeight={maxHeight}
-                    onResize={onResize}
-                    onResizeEnd={(height) => dispatch(resizeDataTable(height))}
+                <CollapseControl
+                    isCollapsed={isCollapsed}
+                    onClick={toggleCollapsed}
                 />
-                <button
-                    className={styles.closeIcon}
-                    onClick={() => dispatch(closeDataTable())}
-                >
-                    <IconCross16 />
-                </button>
+                <span className={styles.divider} />
+                <ActiveLayerControl name={activeLayer?.name} />
+                <span className={styles.divider} />
+                <ColumnPickerControl
+                    layerId={activeLayerId}
+                    allHeaders={allHeaders}
+                    columnConfig={activeLayer?.dataTableColumnConfig}
+                />
+                <span className={styles.divider} />
+                <ResizeHandleControl
+                    maxHeight={maxHeight}
+                    minHeight={MIN_HEIGHT}
+                    onResizeStart={onResizeStart}
+                    onResize={onResize}
+                    onResizeEnd={onResizeEnd}
+                    onResizeCancel={onResizeCancel}
+                />
+                <RowCountControl
+                    totalCount={totalCount}
+                    filteredCount={filteredCount}
+                />
+                <span className={styles.divider} />
+                <ClearFiltersControl
+                    disabled={!hasActiveFilters}
+                    onClick={onClearFilters}
+                />
+                <span className={styles.divider} />
+                <CloseControl onClick={onCloseDataTable} />
             </div>
             <div className={styles.tableContainer}>
                 <ErrorBoundary>
-                    <DataTable availableWidth={panelWidth} />
+                    <DataTable
+                        availableWidth={panelWidth}
+                        onCountChange={onCountChange}
+                        onHeadersChange={onHeadersChange}
+                        onClearFilters={onClearFilters}
+                    />
                 </ErrorBoundary>
             </div>
         </div>

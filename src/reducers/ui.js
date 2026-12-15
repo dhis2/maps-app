@@ -9,6 +9,7 @@ const defaultState = {
     mapContextMenu: true,
     downloadMode: false,
     layersSorting: false,
+    activeTimelinePeriod: null,
 }
 
 const ui = (state = defaultState, action) => {
@@ -70,6 +71,12 @@ const ui = (state = defaultState, action) => {
             return {
                 ...state,
                 layersSorting: false,
+            }
+
+        case types.ACTIVE_TIMELINE_PERIOD_SET:
+            return {
+                ...state,
+                activeTimelinePeriod: action.period,
             }
 
         default:

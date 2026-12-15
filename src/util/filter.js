@@ -1,3 +1,15 @@
+import {
+    SENTINEL_ANY_VALUE,
+    SENTINEL_NO_VALUE,
+} from '../constants/dataTable.js'
+
+export const isOrgUnitValueFilter = (filter) =>
+    filter != null &&
+    typeof filter === 'object' &&
+    !Array.isArray(filter) &&
+    Array.isArray(filter.values) &&
+    filter.searchDerived === true
+
 // Filters an array of object with a set of filters
 export const filterData = (data, filters) => {
     if (!filters) {
@@ -14,6 +26,23 @@ export const filterData = (data, filters) => {
             // Loop through all data items
             const props = d.properties || d // GeoJSON or plain object
             const value = props[field]
+
+            const stringValue =
+                value == null ? SENTINEL_NO_VALUE : String(value)
+
+            if (isOrgUnitValueFilter(filter)) {
+                return filter.values.includes(stringValue)
+            }
+
+            if (Array.isArray(filter)) {
+                // Multi-select: OR match against the raw stored value
+                return (
+                    filter.length === 0 ||
+                    filter.includes(stringValue) ||
+                    (stringValue !== SENTINEL_NO_VALUE &&
+                        filter.includes(SENTINEL_ANY_VALUE))
+                )
+            }
 
             return typeof value === 'number'
                 ? numericFilter(value, filter)

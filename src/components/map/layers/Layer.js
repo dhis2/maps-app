@@ -21,6 +21,7 @@ class Layer extends PureComponent {
         editCounter: PropTypes.number,
         externalPeriod: PropTypes.object, // eslint-disable-line react/no-unused-prop-types
         feature: PropTypes.object,
+        highlightFeature: PropTypes.func,
         index: PropTypes.number,
         isVisible: PropTypes.bool,
         opacity: PropTypes.number,
@@ -41,50 +42,62 @@ class Layer extends PureComponent {
     }
 
     componentDidUpdate(prevProps, prevState = {}) {
-        const {
-            id,
-            data,
-            index,
-            opacity,
-            isVisible,
-            editCounter,
-            dataFilters,
-            feature,
-        } = this.props
+        this.syncDefinition(prevProps, prevState)
+        this.syncOrder(prevProps)
+        this.syncOpacity(prevProps)
+        this.syncVisibility(prevProps)
+        this.syncHighlightedFeature(prevProps)
+    }
+
+    syncDefinition(prevProps, prevState = {}) {
+        const { id, data, dataFilters, editCounter } = this.props
         const { period } = this.state
         const { period: prevPeriod } = prevState || {}
         const isEdited = editCounter !== prevProps.editCounter
 
-        // Create new map if new id of editCounter is increased
         if (
-            id !== prevProps.id ||
-            data !== prevProps.data ||
-            period?.id !== prevPeriod?.id ||
-            dataFilters !== prevProps.dataFilters ||
-            isEdited
+            id === prevProps.id &&
+            data === prevProps.data &&
+            period?.id === prevPeriod?.id &&
+            dataFilters === prevProps.dataFilters &&
+            !isEdited
         ) {
-            // Reset period if edited
-            if (isEdited) {
-                this.setPeriod(this.updateLayer.bind(this))
-            } else {
-                this.updateLayer(dataFilters !== prevProps.dataFilters)
-            }
+            return
         }
 
+        // Reset period if edited
+        if (isEdited) {
+            this.setPeriod(this.updateLayer.bind(this))
+        } else {
+            this.updateLayer(dataFilters !== prevProps.dataFilters)
+        }
+    }
+
+    syncOrder(prevProps) {
+        const { index } = this.props
         if (index !== undefined && index !== prevProps.index) {
             this.setLayerOrder()
         }
+    }
 
-        if (opacity !== prevProps.opacity) {
+    syncOpacity(prevProps) {
+        if (this.props.opacity !== prevProps.opacity) {
             this.setLayerOpacity()
         }
+    }
 
-        if (isVisible !== prevProps.isVisible) {
+    syncVisibility(prevProps) {
+        if (this.props.isVisible !== prevProps.isVisible) {
             this.setLayerVisibility()
         }
+    }
 
-        if (feature !== prevProps.feature) {
-            this.highlightFeature(feature)
+    syncHighlightedFeature(prevProps) {
+        if (
+            this.getHighlightedId(prevProps.feature) !==
+            this.getHighlightedId(this.props.feature)
+        ) {
+            this.drawHighlight()
         }
     }
 
@@ -114,6 +127,7 @@ class Layer extends PureComponent {
         await this.createLayer(true)
         this.setLayerOrder()
         this.setLayerVisibility()
+        this.drawHighlight()
     }
 
     // Override in subclass if needed
@@ -182,10 +196,28 @@ class Layer extends PureComponent {
         }
     }
 
-    highlightFeature(feature) {
-        if (this.layer.highlight) {
-            this.layer.highlight(feature ? feature.id : null)
+    getHighlightedId(feature) {
+        return feature?.layerId === this.props.id ? feature.id : null
+    }
+
+    drawHighlight() {
+        this.layer?.highlight?.(this.getHighlightedId(this.props.feature))
+    }
+
+    onFeatureMouseEnter(evt) {
+        const id = evt.feature?.properties?.id
+
+        if (id) {
+            this.props.highlightFeature?.({
+                id,
+                layerId: this.props.id,
+                origin: 'map',
+            })
         }
+    }
+
+    onFeatureMouseLeave() {
+        this.props.highlightFeature?.(null)
     }
 
     render() {

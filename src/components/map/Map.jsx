@@ -45,6 +45,7 @@ class Map extends Component {
         coordinatePopup: PropTypes.array,
         engine: PropTypes.object,
         feature: PropTypes.object,
+        highlightFeature: PropTypes.func,
         isFullscreen: PropTypes.bool,
         isPlugin: PropTypes.bool,
         latitude: PropTypes.number,
@@ -53,6 +54,7 @@ class Map extends Component {
         longitude: PropTypes.number,
         nameProperty: PropTypes.string,
         resizeCount: PropTypes.number,
+        setActiveTimelinePeriod: PropTypes.func,
         setAggregations: PropTypes.func,
         setFeatureProfile: PropTypes.func,
         setMapObject: PropTypes.func,
@@ -176,9 +178,11 @@ class Map extends Component {
             nameProperty,
             layers,
             feature,
+            highlightFeature,
             coordinatePopup: coordinates,
             closeCoordinatePopup,
             openContextMenu,
+            setActiveTimelinePeriod,
             setAggregations,
             setFeatureProfile,
             resizeCount,
@@ -203,9 +207,10 @@ class Map extends Component {
                                     periodId={period.id}
                                     period={period}
                                     periods={timelineOverlay?.periods}
-                                    onChange={(period) =>
+                                    onChange={(period) => {
                                         this.setState({ period })
-                                    }
+                                        setActiveTimelinePeriod?.(period)
+                                    }}
                                     resizeCount={resizeCount}
                                 />
                             </Fragment>
@@ -222,6 +227,7 @@ class Map extends Component {
                                     key={config.id}
                                     index={layers.length - index}
                                     feature={highlight}
+                                    highlightFeature={highlightFeature}
                                     openContextMenu={openContextMenu}
                                     setAggregations={setAggregations}
                                     setFeatureProfile={setFeatureProfile}
@@ -302,6 +308,7 @@ class Map extends Component {
 
             if (initialPeriod) {
                 this.setState({ period: initialPeriod })
+                this.props.setActiveTimelinePeriod?.(initialPeriod)
             }
         }
     }

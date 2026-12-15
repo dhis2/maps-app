@@ -1,10 +1,12 @@
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useCallback } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { setAggregations } from '../../actions/aggregations.js'
-import { setFeatureProfile } from '../../actions/feature.js'
+import { setActiveTimelinePeriod } from '../../actions/dataTable.js'
+import { highlightFeature, setFeatureProfile } from '../../actions/feature.js'
 import { openContextMenu, closeCoordinatePopup } from '../../actions/map.js'
 import useBasemapConfig from '../../hooks/useBasemapConfig.js'
+import useDebouncedHighlightFeature from '../../hooks/useDebouncedHighlightFeature.js'
 import MapLoadingMask from './MapLoadingMask.jsx'
 import MapName from './MapName.jsx'
 import MapView from './MapView.jsx'
@@ -21,6 +23,14 @@ const MapContainer = ({ resizeCount, setMap }) => {
     const basemapConfig = useBasemapConfig(basemap)
     const dispatch = useDispatch()
 
+    const dispatchHighlightFeature = useCallback(
+        (payload) => dispatch(highlightFeature(payload)),
+        [dispatch]
+    )
+    const debouncedHighlightFeature = useDebouncedHighlightFeature(
+        dispatchHighlightFeature
+    )
+
     const loadedMapViews = mapViews.filter((layer) => layer.isLoaded)
     const isLoading = loadedMapViews.length !== mapViews.length
 
@@ -33,12 +43,16 @@ const MapContainer = ({ resizeCount, setMap }) => {
                 layers={loadedMapViews}
                 bounds={bounds}
                 feature={feature}
+                highlightFeature={debouncedHighlightFeature}
                 openContextMenu={(config) => dispatch(openContextMenu(config))}
                 coordinatePopup={coordinatePopup}
                 interpretationModalOpen={interpretationModalOpen}
                 closeCoordinatePopup={() => dispatch(closeCoordinatePopup())}
                 setAggregations={(data) => dispatch(setAggregations(data))}
                 setFeatureProfile={(val) => dispatch(setFeatureProfile(val))}
+                setActiveTimelinePeriod={(period) =>
+                    dispatch(setActiveTimelinePeriod(period))
+                }
                 resizeCount={resizeCount}
                 setMapObject={setMap}
                 layersSorting={layersSorting}

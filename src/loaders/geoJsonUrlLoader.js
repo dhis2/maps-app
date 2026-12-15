@@ -1,4 +1,5 @@
 import i18n from '@dhis2/d2-i18n'
+import { WARNING_EXTERNAL_LAYER_NOT_FOUND } from '../constants/alerts.js'
 import { parseLayerConfig } from '../util/external.js'
 import {
     buildGeoJsonFeatures,
@@ -6,6 +7,18 @@ import {
     GEO_TYPE_POINT,
     GEO_TYPE_POLYGON,
 } from '../util/geojson.js'
+
+// Stamps each feature with its geometry type's legend color, unless the feature already has its own
+// (maps-gl's colorExpr prefers a per-feature color, so the data table must match).
+export const stampFeatureColors = (features, legendItemsByType) =>
+    features.map((f) => {
+        if (f.properties.color != null) {
+            return f
+        }
+        const nonMultiType = f.geometry.type.replaceAll('Multi', '')
+        const color = legendItemsByType[nonMultiType]?.color
+        return color ? { ...f, properties: { ...f.properties, color } } : f
+    })
 
 const fetchData = async (url, engine, baseUrl) => {
     if (url.includes(baseUrl)) {
@@ -59,10 +72,18 @@ const geoJsonUrlLoader = async ({
 
     let newConfig
     let featureStyle
+    const alerts = []
     // keep featureStyle property outside of config while in app
     if (typeof config === 'string') {
         // External layer is loaded in analytical object
-        newConfig = await parseLayerConfig(config, engine)
+        const parsed = await parseLayerConfig(config, engine)
+        newConfig = parsed.config
+        if (parsed.notFound) {
+            alerts.push({
+                code: WARNING_EXTERNAL_LAYER_NOT_FOUND,
+                message: layer.name,
+            })
+        }
         featureStyle = { ...newConfig.featureStyle } || EMPTY_FEATURE_STYLE
         delete newConfig.featureStyle
     } else {
@@ -88,9 +109,9 @@ const geoJsonUrlLoader = async ({
     }
     if (!loadError) {
         const { featureCollection, types } = buildGeoJsonFeatures(geoJson)
-        data = featureCollection
 
         const oneType = types.length === 1
+        const legendItemsByType = {}
 
         types.forEach((type) => {
             let legendItem
@@ -118,7 +139,10 @@ const geoJsonUrlLoader = async ({
                 }
             }
             legend.items.push(legendItem)
+            legendItemsByType[type] = legendItem
         })
+
+        data = stampFeatureColors(featureCollection, legendItemsByType)
     }
 
     return {
@@ -133,6 +157,7 @@ const geoJsonUrlLoader = async ({
         isLoading: false,
         isExpanded: true,
         loadError,
+        ...(alerts.length ? { alerts } : {}),
     }
 }
 

@@ -1,16 +1,10 @@
 import i18n from '@dhis2/d2-i18n'
 import {
-    DataTable,
     DataTableRow,
-    DataTableCell,
-    DataTableColumnHeader,
-    DataTableHead,
-    DataTableBody,
     ComponentCover,
     CenteredContent,
     CircularLoader,
 } from '@dhis2/ui'
-import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React, {
     useReducer,
@@ -18,94 +12,42 @@ import React, {
     useMemo,
     useEffect,
     useRef,
-    useState,
 } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { TableVirtuoso } from 'react-virtuoso'
-import { highlightFeature, setFeatureProfile } from '../../actions/feature.js'
-import { setOrgUnitProfile } from '../../actions/orgUnits.js'
-import { EVENT_LAYER, GEOJSON_URL_LAYER } from '../../constants/layers.js'
-import { isDarkColor } from '../../util/colors.js'
-import { formatWithSeparator } from '../../util/numbers.js'
+import { highlightFeature } from '../../actions/feature.js'
+import { editLayer, setForceClientCluster } from '../../actions/layers.js'
+import { SORT_ASCENDING } from '../../constants/dataTable.js'
+import {
+    getNextSorting,
+    getRowId,
+    hasActiveDataTableFilters,
+    isFilterable,
+    shouldClearFeatureHighlight,
+} from '../../util/dataTable.js'
+import { getVisibleHeaders } from '../../util/tableColumns.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
+import ColumnHeader from './ColumnHeader.jsx'
 import FilterInput from './FilterInput.jsx'
+import RowCells from './RowCells.jsx'
 import styles from './styles/DataTable.module.css'
+import TableComponents from './TableVirtuosoComponents.jsx'
+import { useColumnWidths } from './useColumnWidths.js'
 import { useTableData } from './useTableData.js'
 
-const ASCENDING = 'asc'
-const DESCENDING = 'desc'
+const TABLE_STYLE = { height: '100%', width: '100%' }
+const VIEWPORT_OVERSCAN = { top: 400, bottom: 400 }
 
-// Decides whether a row's highlight should be cleared on mouse leave.
-// When hovering to the next row the next element is a `TD`, in which case
-// `setFeatureHighlight` fires and the highlight does not need to be cleared.
-// When leaving to no element (e.g. the cursor exits the browser window)
-// `relatedTarget` is null, so the optional chaining guards against a crash.
-// Exported for testing.
-export const shouldClearFeatureHighlight = (event) =>
-    event.relatedTarget?.tagName !== 'TD'
-
-const DataTableWithVirtuosoContext = ({ context, ...props }) => (
-    <DataTable
-        {...props}
-        layout={context.layout}
-        className={styles.dataTable}
-    />
-)
-
-DataTableWithVirtuosoContext.propTypes = {
-    context: PropTypes.shape({
-        layout: PropTypes.string,
-    }),
-}
-
-const DataTableRowWithVirtuosoContext = ({ context, item, ...props }) => (
-    <DataTableRow
-        onClick={() => context.onClick(item)}
-        onMouseEnter={() => context.onMouseEnter(item)}
-        onMouseLeave={context.onMouseLeave}
-        {...props}
-    />
-)
-
-DataTableRowWithVirtuosoContext.propTypes = {
-    context: PropTypes.shape({
-        onClick: PropTypes.func,
-        onMouseEnter: PropTypes.func,
-        onMouseLeave: PropTypes.func,
-    }),
-    item: PropTypes.arrayOf(
-        PropTypes.shape({
-            dataKey: PropTypes.string,
-            itemId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-            value: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-        })
-    ),
-}
-
-const TableComponents = {
-    Table: DataTableWithVirtuosoContext,
-    TableBody: DataTableBody,
-    TableHead: DataTableHead,
-    TableRow: DataTableRowWithVirtuosoContext,
-    EmptyPlaceholder: () => (
-        <tr>
-            <td colSpan={99999}>
-                <div className={styles.noResults}>
-                    {i18n.t('No results found')}
-                </div>
-            </td>
-        </tr>
-    ),
-}
-
-const Table = ({ availableWidth }) => {
+const Table = ({
+    availableWidth,
+    onCountChange,
+    onHeadersChange,
+    onClearFilters,
+}) => {
     const {
         systemSettings: { keyAnalysisDigitGroupSeparator },
     } = useCachedData()
 
-    const headerRowRef = useRef(null)
-    const [columnWidths, setColumnWidths] = useState([])
-    const minColumnWidthsRef = useRef([])
     const { mapViews } = useSelector((state) => state.map)
     const activeLayerId = useSelector((state) => state.dataTable)
 
@@ -115,7 +57,7 @@ const Table = ({ availableWidth }) => {
         (sorting, newSorting) => ({ ...sorting, ...newSorting }),
         {
             sortField: 'name',
-            sortDirection: ASCENDING,
+            sortDirection: SORT_ASCENDING,
         }
     )
 
@@ -123,49 +65,22 @@ const Table = ({ availableWidth }) => {
 
     const sortData = useCallback(
         ({ name }) => {
-            setSorting({
-                sortField: name,
-                sortDirection:
-                    sortDirection === ASCENDING ? DESCENDING : ASCENDING,
-            })
+            setSorting(getNextSorting(name, { sortField, sortDirection }))
         },
-        [sortDirection]
+        [sortField, sortDirection]
     )
 
-    const showDetailView = useCallback(
-        (row) => {
-            if (layer.layer === EVENT_LAYER) {
-                return
-            }
-
-            if (layer.layer === GEOJSON_URL_LAYER) {
-                const { name } = layer
-
-                const data = row.reduce((acc, { dataKey, value }) => {
-                    acc[dataKey] = value
-                    return acc
-                }, {})
-
-                dispatch(
-                    setFeatureProfile({
-                        name,
-                        data,
-                    })
-                )
-            } else {
-                const id = row.find((r) => r.dataKey === 'id')?.value
-                id && dispatch(setOrgUnitProfile(id))
-            }
-        },
-        [dispatch, layer]
-    )
+    // Read via ref rather than a dependency, so this callback stays stable
+    // across hovers instead of getting a new identity on every single mouse-enter
+    const featureRef = useRef(feature)
+    featureRef.current = feature
 
     const setFeatureHighlight = useCallback(
         (row) => {
-            const id =
-                row.find((r) => r.dataKey === 'id')?.value || row[0].itemId
+            const id = getRowId(row)
+            const currentFeature = featureRef.current
 
-            if (!id || !feature || id !== feature.id) {
+            if (!id || !currentFeature || id !== currentFeature.id) {
                 dispatch(
                     highlightFeature(
                         id
@@ -179,7 +94,7 @@ const Table = ({ availableWidth }) => {
                 )
             }
         },
-        [feature, dispatch, layer.id]
+        [dispatch, layer.id]
     )
     const clearFeatureHighlight = useCallback(
         (event) => {
@@ -190,112 +105,124 @@ const Table = ({ availableWidth }) => {
         [dispatch]
     )
 
-    const tableContext = useMemo(
-        () => ({
-            onClick: showDetailView,
-            onMouseEnter: setFeatureHighlight,
-            onMouseLeave: clearFeatureHighlight,
-            layout: columnWidths.length > 0 ? 'fixed' : 'auto',
-        }),
-        [
-            showDetailView,
-            setFeatureHighlight,
-            clearFeatureHighlight,
-            columnWidths,
-        ]
-    )
-
-    const { headers, rows, isLoading, error } = useTableData({
+    const {
+        headers,
+        rows,
+        isLoading,
+        loadingReason,
+        error,
+        totalCount,
+        filteredCount,
+        columnOptions,
+        orgUnitIdToName,
+    } = useTableData({
         layer,
         sortField,
         sortDirection,
+        keyAnalysisDigitGroupSeparator,
     })
 
     useEffect(() => {
-        // Measure column widths in auto layout, then switch to fixed to prevent content shift during virtual scrolling
-        if (columnWidths.length === 0 && headerRowRef.current) {
-            requestAnimationFrame(() => {
-                const measuredColumnWidths = []
+        onHeadersChange?.(headers, layer.id)
+    }, [onHeadersChange, headers, layer.id])
 
-                for (const cell of headerRowRef.current.cells) {
-                    const rect = cell.getBoundingClientRect()
-                    measuredColumnWidths.push(Math.floor(rect.width))
-                }
+    const columnConfig = layer.dataTableColumnConfig
 
-                minColumnWidthsRef.current = measuredColumnWidths
-                setColumnWidths(measuredColumnWidths)
-            })
-        }
-    }, [columnWidths])
+    const visibleHeaders = useMemo(
+        () => getVisibleHeaders(headers, columnConfig) ?? [],
+        [headers, columnConfig]
+    )
+
+    const rendererByDataKey = useMemo(
+        () => new Map(visibleHeaders.map((h) => [h.dataKey, h.renderer])),
+        [visibleHeaders]
+    )
+
+    const typeByDataKey = useMemo(
+        () => new Map(visibleHeaders.map((h) => [h.dataKey, h.type])),
+        [visibleHeaders]
+    )
+
+    const { headerRowRef, columnWidths } = useColumnWidths({
+        availableWidth,
+        headers: visibleHeaders,
+        error,
+    })
 
     useEffect(() => {
-        // Reset to auto layout for re-measurement when headers change
-        if (!error) {
-            minColumnWidthsRef.current = []
-            setColumnWidths([])
-        }
-    }, [headers, error])
+        onCountChange?.(totalCount, filteredCount)
+    }, [onCountChange, totalCount, filteredCount])
 
-    useEffect(() => {
-        // Scale column widths proportionally on resize, clamped to initial measured widths
-        if (!error) {
-            setColumnWidths((prev) => {
-                if (prev.length === 0) {
-                    return prev
-                }
-                const prevTotal = prev.reduce((sum, w) => sum + w, 0)
-                if (prevTotal === 0 || availableWidth === 0) {
-                    return []
-                }
-                const minWidths = minColumnWidthsRef.current
-                return prev.map((w, i) =>
-                    Math.max(
-                        minWidths[i] ?? 0,
-                        Math.round((w / prevTotal) * availableWidth)
-                    )
-                )
-            })
-        }
-    }, [availableWidth, error])
+    const hasActiveFilters = hasActiveDataTableFilters({
+        dataFilters: layer.dataFilters,
+    })
 
-    if (error) {
-        return <p className={styles.noSupport}>{error}</p>
-    }
+    const showServerClusterAction =
+        layer.serverCluster && !layer.forceClientCluster
 
-    return (
-        <>
-            <TableVirtuoso
-                context={tableContext}
-                components={TableComponents}
-                style={{
-                    height: '100%',
-                    width: '100%',
-                }}
-                data={rows}
-                fixedHeaderContent={() => (
-                    <DataTableRow ref={headerRowRef}>
-                        {headers.map(({ name, dataKey, type }, index) => (
-                            <DataTableColumnHeader
+    const onForceClientCluster = useCallback(
+        () => dispatch(setForceClientCluster(layer.id)),
+        [dispatch, layer.id]
+    )
+
+    const tableContext = useMemo(
+        () => ({
+            onMouseEnter: setFeatureHighlight,
+            onMouseLeave: clearFeatureHighlight,
+            layout: columnWidths.length > 0 ? 'fixed' : 'auto',
+            totalCount,
+            hasActiveFilters,
+            onClearFilters,
+            showServerClusterAction,
+            onForceClientCluster,
+        }),
+        [
+            setFeatureHighlight,
+            clearFeatureHighlight,
+            columnWidths,
+            totalCount,
+            hasActiveFilters,
+            onClearFilters,
+            showServerClusterAction,
+            onForceClientCluster,
+        ]
+    )
+
+    const computeItemKey = useCallback(
+        (index, row) => getRowId(row) ?? index,
+        []
+    )
+
+    const fixedHeaderContent = useCallback(
+        () => (
+            <DataTableRow ref={headerRowRef}>
+                {visibleHeaders.map(
+                    ({ name, dataKey, type, optionSet, renderer }, index) => {
+                        return (
+                            <ColumnHeader
                                 className={styles.columnHeader}
                                 key={`${dataKey}-${index}`}
-                                onSortIconClick={sortData}
+                                name={name}
+                                dataKey={dataKey}
                                 sortDirection={
-                                    dataKey === sortField
-                                        ? sortDirection
-                                        : 'default'
+                                    dataKey === sortField ? sortDirection : null
                                 }
-                                sortIconTitle={i18n.t('Sort by {{column}}', {
-                                    column: name,
-                                })}
-                                onFilterIconClick={type && Function.prototype}
-                                showFilter={!!type && dataKey !== 'index'}
-                                name={dataKey}
+                                onSort={sortData}
+                                onFilterIconClick={
+                                    isFilterable(dataKey, type) &&
+                                    Function.prototype
+                                }
+                                showFilter={isFilterable(dataKey, type)}
                                 filter={
-                                    type && (
+                                    isFilterable(dataKey, type) && (
                                         <FilterInput
                                             type={type}
                                             dataKey={dataKey}
                                             name={name}
+                                            options={columnOptions[dataKey]}
+                                            optionSetId={optionSet?.id}
+                                            renderer={renderer}
+                                            orgUnitIdToName={orgUnitIdToName}
                                         />
                                     )
                                 }
@@ -304,37 +231,86 @@ const Table = ({ availableWidth }) => {
                                         ? `${columnWidths[index]}px`
                                         : 'auto'
                                 }
-                            >
-                                {name}
-                            </DataTableColumnHeader>
-                        ))}
-                    </DataTableRow>
+                            />
+                        )
+                    }
                 )}
-                itemContent={(_, row) =>
-                    row.map(({ dataKey, value, align }) => (
-                        <DataTableCell
-                            key={`dtcell-${dataKey}`}
-                            className={cx(styles.dataCell, {
-                                [styles.lightText]:
-                                    dataKey === 'color' && isDarkColor(value),
-                            })}
-                            backgroundColor={dataKey === 'color' ? value : null}
-                            align={align}
-                        >
-                            {dataKey === 'color'
-                                ? value?.toLowerCase()
-                                : formatWithSeparator(
-                                      value,
-                                      keyAnalysisDigitGroupSeparator
-                                  )}
-                        </DataTableCell>
-                    ))
-                }
+            </DataTableRow>
+        ),
+        [
+            sortData,
+            sortField,
+            sortDirection,
+            visibleHeaders,
+            columnWidths,
+            columnOptions,
+            headerRowRef,
+            orgUnitIdToName,
+        ]
+    )
+
+    const itemContent = useCallback(
+        (_, row) => (
+            <RowCells
+                row={row}
+                visibleHeaders={visibleHeaders}
+                hoveredFeature={feature}
+                layerId={layer.id}
+                rendererByDataKey={rendererByDataKey}
+                typeByDataKey={typeByDataKey}
+                keyAnalysisDigitGroupSeparator={keyAnalysisDigitGroupSeparator}
+                orgUnitIdToName={orgUnitIdToName}
             />
-            {isLoading && (
-                <ComponentCover>
+        ),
+        [
+            visibleHeaders,
+            feature,
+            layer.id,
+            rendererByDataKey,
+            typeByDataKey,
+            keyAnalysisDigitGroupSeparator,
+            orgUnitIdToName,
+        ]
+    )
+
+    if (error) {
+        return (
+            <p className={styles.noSupport}>
+                {error}
+                <button
+                    type="button"
+                    className={styles.editLayerLink}
+                    onClick={() => dispatch(editLayer(layer))}
+                >
+                    {i18n.t('Edit layer')}
+                </button>
+            </p>
+        )
+    }
+
+    return (
+        <>
+            <TableVirtuoso
+                context={tableContext}
+                components={TableComponents}
+                style={TABLE_STYLE}
+                data={rows}
+                computeItemKey={computeItemKey}
+                increaseViewportBy={VIEWPORT_OVERSCAN}
+                fixedHeaderContent={fixedHeaderContent}
+                itemContent={itemContent}
+            />
+            {(isLoading || layer?.isLoaded === false || layer?.isLoading) && (
+                <ComponentCover translucent>
                     <CenteredContent>
-                        <CircularLoader />
+                        <div className={styles.loadingContent}>
+                            <CircularLoader invert />
+                            {loadingReason && (
+                                <span className={styles.loadingReason}>
+                                    {loadingReason}
+                                </span>
+                            )}
+                        </div>
                     </CenteredContent>
                 </ComponentCover>
             )}
@@ -344,6 +320,9 @@ const Table = ({ availableWidth }) => {
 
 Table.propTypes = {
     availableWidth: PropTypes.number,
+    onClearFilters: PropTypes.func,
+    onCountChange: PropTypes.func,
+    onHeadersChange: PropTypes.func,
 }
 
 export default Table

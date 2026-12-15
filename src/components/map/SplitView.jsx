@@ -13,6 +13,7 @@ const SplitView = ({
     basemap,
     layers,
     feature,
+    highlightFeature,
     controls,
     openContextMenu = Function.prototype,
     isFullscreen,
@@ -92,6 +93,7 @@ const SplitView = ({
                                 index={layers.length - index}
                                 externalPeriod={period}
                                 feature={feature}
+                                highlightFeature={highlightFeature}
                                 openContextMenu={openContextMenu}
                             />
                         )
@@ -115,6 +117,7 @@ SplitView.propTypes = {
     basemap: PropTypes.object,
     controls: PropTypes.array,
     feature: PropTypes.object,
+    highlightFeature: PropTypes.func,
     interpretationModalOpen: PropTypes.bool,
     isFullscreen: PropTypes.bool,
     isPlugin: PropTypes.bool,

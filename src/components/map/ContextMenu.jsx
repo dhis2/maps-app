@@ -11,6 +11,7 @@ import {
 import PropTypes from 'prop-types'
 import React, { Fragment, useRef } from 'react'
 import { connect } from 'react-redux'
+import { setFeatureProfile } from '../../actions/feature.js'
 import { updateLayer } from '../../actions/layers.js'
 import {
     closeContextMenu,
@@ -20,14 +21,20 @@ import {
 import { setOrgUnitProfile } from '../../actions/orgUnits.js'
 import {
     FACILITY_LAYER,
+    GEOJSON_URL_LAYER,
     EARTH_ENGINE_LAYER,
     RENDERING_STRATEGY_SPLIT_BY_PERIOD,
 } from '../../constants/layers.js'
+import { getGeojsonFeatureProfile } from '../../util/geojson.js'
 import { drillUpDown } from '../../util/map.js'
+import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
 import styles from './styles/ContextMenu.module.css'
 
 const ContextMenu = (props) => {
     const anchorRef = useRef()
+    const {
+        systemSettings: { keyAnalysisDigitGroupSeparator },
+    } = useCachedData()
 
     const {
         feature,
@@ -41,6 +48,7 @@ const ContextMenu = (props) => {
         openCoordinatePopup,
         showEarthEngineValue,
         setOrgUnitProfile,
+        setFeatureProfile,
         updateLayer,
     } = props
 
@@ -81,7 +89,17 @@ const ContextMenu = (props) => {
                 )
                 break
             case 'show_info':
-                setOrgUnitProfile(attr.id)
+                if (layerType === GEOJSON_URL_LAYER) {
+                    setFeatureProfile(
+                        getGeojsonFeatureProfile(
+                            { properties: attr },
+                            layerConfig.name,
+                            keyAnalysisDigitGroupSeparator
+                        )
+                    )
+                } else {
+                    setOrgUnitProfile(attr.id)
+                }
                 break
             case 'show_coordinate':
                 openCoordinatePopup(coordinates)
@@ -109,25 +127,29 @@ const ContextMenu = (props) => {
             >
                 <div className={styles.menu}>
                     <Menu dense dataTest="context-menu">
-                        {layerType !== FACILITY_LAYER && feature && (
-                            <MenuItem
-                                dataTest="context-menu-drill-up"
-                                label={i18n.t('Drill up one level')}
-                                icon={<IconArrowUp16 />}
-                                disabled={!attr.hasCoordinatesUp}
-                                onClick={() => onClick('drill_up')}
-                            />
-                        )}
+                        {layerType !== FACILITY_LAYER &&
+                            layerType !== GEOJSON_URL_LAYER &&
+                            feature && (
+                                <MenuItem
+                                    dataTest="context-menu-drill-up"
+                                    label={i18n.t('Drill up one level')}
+                                    icon={<IconArrowUp16 />}
+                                    disabled={!attr.hasCoordinatesUp}
+                                    onClick={() => onClick('drill_up')}
+                                />
+                            )}
 
-                        {layerType !== FACILITY_LAYER && feature && (
-                            <MenuItem
-                                dataTest="context-menu-drill-down"
-                                label={i18n.t('Drill down one level')}
-                                icon={<IconArrowDown16 />}
-                                disabled={!attr.hasCoordinatesDown}
-                                onClick={() => onClick('drill_down')}
-                            />
-                        )}
+                        {layerType !== FACILITY_LAYER &&
+                            layerType !== GEOJSON_URL_LAYER &&
+                            feature && (
+                                <MenuItem
+                                    dataTest="context-menu-drill-down"
+                                    label={i18n.t('Drill down one level')}
+                                    icon={<IconArrowDown16 />}
+                                    disabled={!attr.hasCoordinatesDown}
+                                    onClick={() => onClick('drill_down')}
+                                />
+                            )}
 
                         {feature && (
                             <MenuItem
@@ -170,6 +192,7 @@ const ContextMenu = (props) => {
 ContextMenu.propTypes = {
     closeContextMenu: PropTypes.func.isRequired,
     openCoordinatePopup: PropTypes.func.isRequired,
+    setFeatureProfile: PropTypes.func.isRequired,
     setOrgUnitProfile: PropTypes.func.isRequired,
     showEarthEngineValue: PropTypes.func.isRequired,
     updateLayer: PropTypes.func.isRequired,
@@ -194,6 +217,7 @@ export default connect(
         closeContextMenu,
         openCoordinatePopup,
         showEarthEngineValue,
+        setFeatureProfile,
         setOrgUnitProfile,
         updateLayer,
     }

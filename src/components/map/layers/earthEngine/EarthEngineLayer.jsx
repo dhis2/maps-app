@@ -45,6 +45,7 @@ export default class EarthEngineLayer extends Layer {
             await this.removeLayer()
             await this.createLayer(true)
             this.setLayerOrder()
+            this.drawHighlight()
         }
     }
 
@@ -115,6 +116,8 @@ export default class EarthEngineLayer extends Layer {
             preload: !isPlugin && this.hasAggregations(),
             onClick: this.onFeatureClick.bind(this),
             onRightClick: this.onFeatureRightClick.bind(this),
+            onMouseEnter: this.onFeatureMouseEnter.bind(this),
+            onMouseLeave: this.onFeatureMouseLeave.bind(this),
             onLoad: this.onLoad.bind(this),
         }
 

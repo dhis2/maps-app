@@ -1,15 +1,9 @@
-.dataTable {
-    height: 1px;
-}
-
-.dataTable > :global(thead) {
-    user-select: none;
-}
-
 td.dataCell {
     padding-top: var(--spacers-dp8);
     padding-bottom: var(--spacers-dp8);
     font-size: 11px;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
 }
 
 td.dataCell:hover {
@@ -20,40 +14,115 @@ td.lightText {
     color: var(--colors-white);
 }
 
+td.monoCell {
+    font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Consolas', monospace;
+}
+
+.iconCell {
+    display: block;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+td.hovered {
+    background-color: var(--colors-blue100);
+}
+
 .columnHeader > :global(span.container) {
     justify-content: space-between;
 }
 
+.headerContent {
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 2px;
+}
+
+.headerTitle {
+    padding-top: var(--spacers-dp4);
+}
+
+.sortButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.sortButton:hover:not(:disabled),
+.sortButton:focus-visible:not(:disabled) {
+    background: var(--colors-grey400);
+}
+
+.sortButton:focus {
+    outline: none;
+}
+
+.sortButton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 .columnHeader :global(input.dense) {
     padding: 4px 6px;
+    font-size: 11px;
 }
 
 .columnHeader :global(input::placeholder) {
     color: var(--colors-grey400);
 }
 
-/* Hide the filter icon */
 .columnHeader
     > :global(span.container)
     > :global(span.top)
     > button:last-of-type {
-    visibility: hidden;
+    display: none;
 }
 
-.noResults {
+.loadingContent {
     display: flex;
-    color: var(--colors-grey600);
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    font-style: italic;
-    min-height: 40px;
+    gap: var(--spacers-dp8);
+}
+
+.loadingReason {
+    font-size: 12px;
+    color: var(--colors-white);
 }
 
 .noSupport {
     position: absolute;
-    top: 50%;
     left: 50%;
-    transform: translateX(-50%) translateY(-50%);
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp8);
     color: var(--colors-grey600);
     font-style: italic;
+    font-size: 12px;
+}
+
+.editLayerLink {
+    font-size: 12px;
+    font-style: normal;
+    color: var(--colors-blue600);
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.editLayerLink:hover {
+    color: var(--colors-blue700);
 }

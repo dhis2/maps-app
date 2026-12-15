@@ -17,6 +17,7 @@ const MapView = (props) => {
         layers,
         controls,
         feature,
+        highlightFeature,
         bounds,
         coordinatePopup,
         interpretationModalOpen,
@@ -57,6 +58,7 @@ const MapView = (props) => {
                             layers={splitViewLayers.reverse()}
                             controls={mapControls}
                             feature={feature}
+                            highlightFeature={highlightFeature}
                             interpretationModalOpen={interpretationModalOpen}
                             openContextMenu={openContextMenu}
                             resizeCount={resizeCount}
@@ -72,6 +74,7 @@ const MapView = (props) => {
                             bounds={bounds}
                             controls={mapControls}
                             feature={feature}
+                            highlightFeature={highlightFeature}
                             coordinatePopup={coordinatePopup}
                             openContextMenu={openContextMenu}
                             resizeCount={resizeCount}
@@ -95,6 +98,7 @@ MapView.propTypes = {
     controls: PropTypes.array,
     coordinatePopup: PropTypes.array,
     feature: PropTypes.object,
+    highlightFeature: PropTypes.func,
     interpretationModalOpen: PropTypes.bool,
     isFullscreen: PropTypes.bool,
     isPlugin: PropTypes.bool,

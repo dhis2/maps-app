@@ -63,6 +63,8 @@ class FacilityLayer extends Layer {
             },
             onClick: this.onFeatureClick.bind(this),
             onRightClick: this.onFeatureRightClick.bind(this),
+            onMouseEnter: this.onFeatureMouseEnter.bind(this),
+            onMouseLeave: this.onFeatureMouseLeave.bind(this),
             onError: this.onError.bind(this),
         }
 
@@ -90,6 +92,8 @@ class FacilityLayer extends Layer {
                 },
                 onClick: this.onAssociatedGeometryClick.bind(this),
                 onRightClick: this.onFeatureRightClick.bind(this),
+                onMouseEnter: this.onFeatureMouseEnter.bind(this),
+                onMouseLeave: this.onFeatureMouseLeave.bind(this),
             })
         }
 

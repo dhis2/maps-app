@@ -1,7 +1,43 @@
+import PropTypes from 'prop-types'
 import React from 'react'
+
+export const SortIcon = ({ direction }) => (
+    <svg
+        aria-hidden="true"
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        style={{ display: 'block' }}
+    >
+        <g fill="none" fillRule="evenodd">
+            <polygon
+                fill={
+                    direction === 'desc'
+                        ? 'var(--colors-teal600)'
+                        : 'var(--colors-grey500)'
+                }
+                points="4 9 12 9 8 14"
+            />
+            <polygon
+                fill={
+                    direction === 'asc'
+                        ? 'var(--colors-teal600)'
+                        : 'var(--colors-grey500)'
+                }
+                points="4 7 12 7 8 2"
+            />
+        </g>
+    </svg>
+)
+
+SortIcon.propTypes = {
+    direction: PropTypes.string,
+}
 
 export const IconDrag = () => (
     <svg
+        aria-hidden="true"
         height="8"
         viewBox="0 0 15 8"
         width="15"

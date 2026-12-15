@@ -13,3 +13,14 @@ export const resizeDataTable = (height) => ({
     type: types.DATA_TABLE_RESIZE,
     height,
 })
+
+export const setDataTableColumnConfig = (layerId, config) => ({
+    type: types.DATA_TABLE_COLUMN_CONFIG_SET,
+    layerId,
+    config,
+})
+
+export const setActiveTimelinePeriod = (period) => ({
+    type: types.ACTIVE_TIMELINE_PERIOD_SET,
+    period,
+})
