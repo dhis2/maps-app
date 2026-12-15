@@ -10,7 +10,7 @@ layers.
     the table.
 
 -   Select **View** > **Show data table** to show the table again after closing it, or the table of
-    the bottom layer in the layers panel when no table has been opened.
+    the top layer in the layers panel when no table has been opened.
 
 The table opens at the bottom of the map. Drag the handle in its toolbar to change its height, or
 click **Collapse** to reduce it to its toolbar and **Restore** to bring it back.
