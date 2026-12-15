@@ -79,7 +79,10 @@ describe('useLayersLoader - data table reload trigger', () => {
                     { ...baseLayer, serverCluster: true, isExtended: false },
                 ],
             },
-            dataTable: 'a',
+            dataTable: {
+                activeLayerId: 'a',
+                isPanelVisible: true,
+            },
         })
 
         expect(store.getActions()).toEqual([])
@@ -97,7 +100,10 @@ describe('useLayersLoader - data table reload trigger', () => {
                     },
                 ],
             },
-            dataTable: 'a',
+            dataTable: {
+                activeLayerId: 'a',
+                isPanelVisible: true,
+            },
         })
 
         expect(store.getActions()).toEqual([
@@ -117,7 +123,10 @@ describe('useLayersLoader - data table reload trigger', () => {
                     },
                 ],
             },
-            dataTable: 'a',
+            dataTable: {
+                activeLayerId: 'a',
+                isPanelVisible: true,
+            },
         })
 
         expect(store.getActions()).toEqual([])
@@ -130,7 +139,65 @@ describe('useLayersLoader - data table reload trigger', () => {
                     { ...baseLayer, serverCluster: false, isExtended: false },
                 ],
             },
-            dataTable: 'a',
+            dataTable: {
+                activeLayerId: 'a',
+                isPanelVisible: true,
+            },
+        })
+
+        expect(store.getActions()).toEqual([
+            { type: 'LAYER_LOADING_SET', id: 'a' },
+        ])
+    })
+})
+
+describe('useLayersLoader - which event layers get the data table columns', () => {
+    const otherLayer = { ...baseLayer, id: 'b', isExtended: false }
+    const loadedFor = (layer, dataTable) => {
+        renderWithStore({
+            map: { mapViews: [{ ...layer, isLoaded: false }, otherLayer] },
+            dataTable,
+        })
+        return eventLoader.mock.calls[0][0].loadExtended
+    }
+    const tableOf = (id, isPanelVisible = true) => ({
+        activeLayerId: id,
+        isPanelVisible,
+    })
+    const NO_TABLE = { activeLayerId: null, isPanelVisible: false }
+
+    test('the layer whose table is on screen', () => {
+        expect(loadedFor(baseLayer, tableOf('a'))).toBe(true)
+    })
+
+    test('not a layer while another layer’s table is on screen', () => {
+        expect(loadedFor(baseLayer, tableOf('b'))).toBe(false)
+    })
+
+    test('not a layer whose table panel is closed', () => {
+        expect(loadedFor(baseLayer, tableOf('a', false))).toBe(false)
+    })
+
+    test('a layer with table filters, whose map features follow them', () => {
+        const layer = {
+            ...baseLayer,
+            dataFilters: { deNumber001: { excluded: [''] } },
+        }
+        expect(loadedFor(layer, NO_TABLE)).toBe(true)
+    })
+
+    test('a loaded layer with table filters gets its missing columns', () => {
+        const { store } = renderWithStore({
+            map: {
+                mapViews: [
+                    {
+                        ...baseLayer,
+                        isExtended: false,
+                        dataFilters: { deNumber001: { excluded: [''] } },
+                    },
+                ],
+            },
+            dataTable: NO_TABLE,
         })
 
         expect(store.getActions()).toEqual([
@@ -154,7 +221,10 @@ describe('useLayersLoader - data table filters after a load', () => {
             map: {
                 mapViews: [{ ...baseLayer, isLoaded: false, dataFilters }],
             },
-            dataTable: null,
+            dataTable: {
+                activeLayerId: null,
+                isPanelVisible: false,
+            },
         })
 
         await waitFor(() =>
@@ -178,7 +248,10 @@ describe('useLayersLoader - spatialSupport plumbing', () => {
             map: {
                 mapViews: [{ ...baseLayer, isLoaded: false }],
             },
-            dataTable: null,
+            dataTable: {
+                activeLayerId: null,
+                isPanelVisible: false,
+            },
         })
 
         expect(eventLoader).toHaveBeenCalledWith(
@@ -193,7 +266,10 @@ describe('useLayersLoader - spatialSupport plumbing', () => {
             map: {
                 mapViews: [{ ...baseLayer, isLoaded: false }],
             },
-            dataTable: null,
+            dataTable: {
+                activeLayerId: null,
+                isPanelVisible: false,
+            },
         })
 
         expect(eventLoader).toHaveBeenCalledWith(

@@ -16,6 +16,11 @@ import geoJsonUrlLoader from '../loaders/geoJsonUrlLoader.js'
 import orgUnitLoader from '../loaders/orgUnitLoader.js'
 import thematicLoader from '../loaders/thematicLoader.js'
 import trackedEntityLoader from '../loaders/trackedEntityLoader.js'
+import {
+    getActiveDataTableLayerId,
+    hasActiveDataTableFilters,
+    isDataTableOpen,
+} from '../util/dataTable.js'
 import { getFilterKeysWithoutColumn } from '../util/tableHeaders.js'
 
 const loaders = {
@@ -44,7 +49,11 @@ export const useLayersLoader = () => {
     } = useCachedData()
     const { showAlerts } = useLoaderAlerts()
     const allLayers = useSelector((state) => state.map.mapViews)
-    const dataTable = useSelector((state) => state.dataTable)
+    const shownTableId = useSelector((state) =>
+        isDataTableOpen(state.dataTable)
+            ? getActiveDataTableLayerId(state.dataTable)
+            : null
+    )
     const dispatch = useDispatch()
     const { show: showLoaderAlert } = useAlert(
         ({ layer }) => `Could not load layer ${layer}`,
@@ -59,6 +68,10 @@ export const useLayersLoader = () => {
     } = currentUser
 
     useEffect(() => {
+        // The event table's extra columns: for the table on screen, and kept while table filters may use them
+        const needsTableColumns = (layer) =>
+            layer.id === shownTableId || hasActiveDataTableFilters(layer)
+
         async function loadLayer(config, loader) {
             const result = await loader({
                 config,
@@ -73,7 +86,7 @@ export const useLayersLoader = () => {
                 serverVersion, // Tracked entity loader
                 KeyTrackedEntityInstanceMaxLimit, // Tracked entity loader (2.40)
                 KeyTrackedEntityMaxLimit, // Tracked entity loader
-                loadExtended: !!dataTable, // Event loader
+                loadExtended: needsTableColumns(config), // Event loader
                 spatialSupport, // Event loader
             })
             if (result.alerts) {
@@ -98,7 +111,7 @@ export const useLayersLoader = () => {
                 // event extended data hasn't been loaded yet - so load it
                 if (
                     layer.layer === EVENT_LAYER &&
-                    layer.id === dataTable &&
+                    needsTableColumns(layer) &&
                     !layer.isExtended &&
                     (!layer.serverCluster || layer.forceClientCluster)
                 ) {
@@ -139,7 +152,7 @@ export const useLayersLoader = () => {
         showAlerts,
         showLoaderAlert,
         baseUrl,
-        dataTable,
+        shownTableId,
         serverVersion,
         spatialSupport,
         KeyTrackedEntityInstanceMaxLimit,

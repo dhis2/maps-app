@@ -20,11 +20,14 @@ import {
 } from '../../constants/dataTable.js'
 import {
     buildFeatureIndex,
+    getActiveDataTableLayerId,
+    getDataTableLayers,
     getFilterType,
     getNextSorting,
     getPanelHeights,
     getRowId,
     hasActiveDataTableFilters,
+    isDataTableOpen,
     isFilterable,
     isMonospaceColumn,
     isNamedValueColumn,
@@ -215,5 +218,47 @@ describe('isMonospaceColumn', () => {
         [{ dataKey: 'name' }, false],
     ])('%j is %s', (header, isMonospace) => {
         expect(isMonospaceColumn(header)).toBe(isMonospace)
+    })
+})
+
+describe('data table state', () => {
+    const state = (activeLayerId, isPanelVisible = true) => ({
+        activeLayerId,
+        isPanelVisible,
+    })
+
+    test('the panel is open while it is visible with a table in it', () => {
+        expect(isDataTableOpen(state('a'))).toBe(true)
+        expect(isDataTableOpen(state('a', false))).toBe(false)
+        expect(isDataTableOpen(state(null))).toBe(false)
+    })
+
+    test('the table on screen is the one shown last', () => {
+        expect(getActiveDataTableLayerId(state('a'))).toBe('a')
+        expect(getActiveDataTableLayerId(state(null, false))).toBe(null)
+    })
+
+    test('lists the loaded layers that can have a table', () => {
+        const mapViews = [
+            { id: 'a', layer: 'thematic', isLoaded: true },
+            { id: 'b', layer: 'thematic', isLoaded: false },
+            { id: 'c', layer: 'trackedEntity', isLoaded: true },
+            { id: 'd', layer: 'event', isLoaded: true },
+        ]
+        expect(getDataTableLayers(mapViews, null).map((l) => l.id)).toEqual([
+            'a',
+            'd',
+        ])
+    })
+
+    test('keeps listing the layer whose table is on screen while it reloads, so the dropdown keeps its name', () => {
+        const mapViews = [
+            { id: 'a', layer: 'thematic', isLoaded: true },
+            { id: 'b', layer: 'thematic', isLoaded: false },
+        ]
+        expect(getDataTableLayers(mapViews, 'b').map((l) => l.id)).toEqual([
+            'a',
+            'b',
+        ])
     })
 })
