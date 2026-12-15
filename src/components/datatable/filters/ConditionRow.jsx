@@ -6,7 +6,7 @@ import {
     FILTER_NUMBER,
     OPERATOR_BETWEEN,
 } from '../../../constants/dataTable.js'
-import { getFilterMessage } from '../../../util/filter.js'
+import { getFilterMessage, hasFilterMessages } from '../../../util/filter.js'
 import { getOperators } from './filterOperators.js'
 import styles from './styles/Filters.module.css'
 
@@ -102,12 +102,16 @@ const ConditionRow = ({ filterType, draft, onChange }) => {
                     </>
                 )}
             </div>
-            {error && (
-                <Help error className={styles.conditionError}>
-                    {error}
+            {/* The line stays empty until a note shows, so the popover keeps its size */}
+            {hasFilterMessages(filterType) && (
+                <Help
+                    error={!!error}
+                    className={styles.conditionError}
+                    dataTest="data-table-filter-note"
+                >
+                    {error ?? hint ?? '\u00a0'}
                 </Help>
             )}
-            {hint && <Help className={styles.conditionError}>{hint}</Help>}
         </div>
     )
 }
