@@ -94,6 +94,8 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         serverCluster,
         valuesByPeriod,
         periods,
+        band,
+        bands,
     } = layer
 
     const { isMultiPeriodThematic, isTimelineThematic } =
@@ -175,6 +177,8 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         isMultiPeriodThematic,
         isTimelineThematic,
         periodsDependency,
+        band,
+        bands,
     ])
 
     const visibleHeaders = useMemo(
