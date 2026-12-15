@@ -71,6 +71,14 @@ describe('FilterButton', () => {
         ).not.toBeInTheDocument()
     })
 
+    test('a text filter, which has no note, keeps no line for one', async () => {
+        await renderButton(CONTAINS_BO)
+
+        expect(
+            screen.queryByTestId('data-table-filter-note')
+        ).not.toBeInTheDocument()
+    })
+
     test('cannot apply the filter the column already has', async () => {
         await renderButton(CONTAINS_BO)
 
@@ -162,6 +170,16 @@ describe('FilterButton on a number column', () => {
     const value2Input = () =>
         screen.getByTestId('data-table-filter-value2').querySelector('input')
     const REVERSED = 'The second number must be greater than the first'
+
+    test('keeps the line of the note from the start, so the popover does not grow when a note shows', async () => {
+        await renderButton(range('1', '5'), NUMBER_COLUMN)
+
+        const note = screen.getByTestId('data-table-filter-note')
+        expect(note).toHaveTextContent(/^\s*$/)
+
+        typeInto('data-table-filter-value2', '')
+        expect(note).toHaveTextContent('Fill in both values')
+    })
 
     test('"Between" needs both numbers before it can be applied, said as a hint while typing', async () => {
         await renderButton(range('1', '5'), NUMBER_COLUMN)

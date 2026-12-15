@@ -249,6 +249,11 @@ const areBoundsReversed = ({ type, value, value2 }) => {
     return false
 }
 
+const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER])
+
+// The filter types getFilterMessage can say something about
+export const hasFilterMessages = (type) => TYPES_WITH_MESSAGES.has(type)
+
 // Shown under the inputs: a missing value is a hint, the rest are errors
 export const getFilterMessage = (filter) => {
     if (!filter?.operator) {
