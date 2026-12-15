@@ -9,11 +9,6 @@ const defaultState = {
     mapContextMenu: true,
     downloadMode: false,
     layersSorting: false,
-    mapBounds: null,
-    showOnlyFeaturesInView: false,
-    selectionFilter: [],
-    highlightColor: null,
-    lastClickedFeature: null,
     activeTimelinePeriod: null,
 }
 
@@ -42,25 +37,11 @@ const ui = (state = defaultState, action) => {
         case types.INTERPRETATIONS_PANEL_CLOSE:
         case types.ORGANISATION_UNIT_PROFILE_CLOSE:
         case types.FEATURE_PROFILE_CLOSE:
-            return {
-                ...state,
-                rightPanelOpen: false,
-            }
-
         case types.MAP_NEW:
         case types.MAP_SET:
             return {
                 ...state,
                 rightPanelOpen: false,
-                selectionFilter: [],
-                lastClickedFeature: null,
-            }
-
-        case types.DATA_TABLE_CLOSE:
-        case types.DATA_TABLE_TOGGLE:
-            return {
-                ...state,
-                selectionFilter: [],
             }
 
         case types.DOWNLOAD_MODE_OPEN:
@@ -90,36 +71,6 @@ const ui = (state = defaultState, action) => {
             return {
                 ...state,
                 layersSorting: false,
-            }
-
-        case types.MAP_BOUNDS_CHANGED:
-            return {
-                ...state,
-                mapBounds: action.bounds,
-            }
-
-        case types.TOGGLE_SHOW_ONLY_IN_VIEW:
-            return {
-                ...state,
-                showOnlyFeaturesInView: !state.showOnlyFeaturesInView,
-            }
-
-        case types.SELECTION_FILTER_SET:
-            return {
-                ...state,
-                selectionFilter: action.value,
-            }
-
-        case types.HIGHLIGHT_COLOR_SET:
-            return {
-                ...state,
-                highlightColor: action.color,
-            }
-
-        case types.MAP_FEATURE_CLICKED:
-            return {
-                ...state,
-                lastClickedFeature: action.payload,
             }
 
         case types.ACTIVE_TIMELINE_PERIOD_SET:

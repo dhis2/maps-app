@@ -1,65 +1,93 @@
+import {
+    DURATION_DEFAULT,
+    PADDING_DEFAULT,
+} from '../../../../constants/layers.js'
 import Layer from '../Layer.js'
 
-const createLayer = (props) => {
+const LAYER_BOUNDS = [
+    [-13, 7],
+    [-10, 10],
+]
+
+const createLayer = () => {
     const instance = Object.create(Layer.prototype)
-    instance.props = props
+    instance.props = { id: 'layer1' }
+    instance.context = { map: { fitBounds: jest.fn() } }
+    instance.layer = { highlight: jest.fn() }
     return instance
 }
 
-describe('Layer#getVisibleIds', () => {
-    const data = [
-        { properties: { id: 'a' } },
-        { properties: { id: 'b' } },
-        { properties: { id: 'c' } },
-    ]
-
-    test('returns null (show everything) when selectionFilter is empty', () => {
-        const layer = createLayer({
-            id: 'layer1',
-            data,
-            selection: { layerId: 'layer1', ids: ['a'] },
-            selectionFilter: [],
+describe('Layer fitBounds', () => {
+    test('fits the layer and keeps the map rotation', () => {
+        const layer = createLayer()
+        layer.layer.getBounds = () => LAYER_BOUNDS
+        layer.context.map.getMapGL = () => ({ getBearing: () => 15 })
+        layer.fitBounds()
+        expect(layer.context.map.fitBounds).toHaveBeenCalledWith(LAYER_BOUNDS, {
+            padding: PADDING_DEFAULT,
+            duration: DURATION_DEFAULT,
+            essential: true,
+            bearing: 15,
         })
-        expect(layer.getVisibleIds()).toBe(null)
+    })
+})
+
+const createHighlightLayer = () => {
+    const instance = Object.create(Layer.prototype)
+    instance.props = { id: 'layer1', feature: null }
+    instance.state = {}
+    instance.context = { map: { fitBounds: jest.fn() } }
+    instance.layer = { highlight: jest.fn() }
+    return instance
+}
+
+const highlight = (instance, feature) => {
+    const prevProps = instance.props
+    instance.props = { ...prevProps, feature }
+    instance.componentDidUpdate(prevProps)
+}
+
+describe('Layer highlighted feature', () => {
+    test('outlines the highlighted feature of this layer', () => {
+        const layer = createHighlightLayer()
+        highlight(layer, { id: 'a', layerId: 'layer1' })
+        expect(layer.layer.highlight).toHaveBeenCalledWith('a')
     })
 
-    test('returns null when the selection belongs to a different layer', () => {
-        const layer = createLayer({
-            id: 'layer1',
-            data,
-            selection: { layerId: 'other-layer', ids: ['a'] },
-            selectionFilter: ['selected'],
-        })
-        expect(layer.getVisibleIds()).toBe(null)
+    test.each([
+        ['the highlight ends', null],
+        ['another layer is highlighted', { id: 'b', layerId: 'layer2' }],
+    ])('clears the outline when %s', (_, next) => {
+        const layer = createHighlightLayer()
+        highlight(layer, { id: 'a', layerId: 'layer1' })
+        highlight(layer, next)
+        expect(layer.layer.highlight).toHaveBeenLastCalledWith(null)
     })
 
-    test('returns only the selected ids when filtered to "selected"', () => {
-        const layer = createLayer({
-            id: 'layer1',
-            data,
-            selection: { layerId: 'layer1', ids: ['a', 'c'] },
-            selectionFilter: ['selected'],
-        })
-        expect(layer.getVisibleIds()).toEqual(['a', 'c'])
+    test('does not redraw when the same feature is highlighted again', () => {
+        const layer = createHighlightLayer()
+        highlight(layer, { id: 'a', layerId: 'layer1', origin: 'table' })
+        highlight(layer, { id: 'a', layerId: 'layer1', origin: 'map' })
+        expect(layer.layer.highlight).toHaveBeenCalledTimes(1)
     })
 
-    test('returns only the non-selected ids when filtered to "not-selected"', () => {
-        const layer = createLayer({
-            id: 'layer1',
-            data,
-            selection: { layerId: 'layer1', ids: ['a'] },
-            selectionFilter: ['not-selected'],
-        })
-        expect(layer.getVisibleIds()).toEqual(['b', 'c'])
+    test('never moves the map', () => {
+        const layer = createHighlightLayer()
+        highlight(layer, { id: 'a', layerId: 'layer1' })
+        expect(layer.context.map.fitBounds).not.toHaveBeenCalled()
     })
 
-    test('returns null (show everything) when both options are checked', () => {
-        const layer = createLayer({
-            id: 'layer1',
-            data,
-            selection: { layerId: 'layer1', ids: ['a'] },
-            selectionFilter: ['selected', 'not-selected'],
+    test('outlines the highlighted feature again after the layer is rebuilt', async () => {
+        const layer = createHighlightLayer()
+        highlight(layer, { id: 'a', layerId: 'layer1' })
+        const rebuilt = { highlight: jest.fn() }
+        layer.removeLayer = jest.fn()
+        layer.createLayer = jest.fn(() => {
+            layer.layer = rebuilt
         })
-        expect(layer.getVisibleIds()).toBe(null)
+        layer.setLayerOrder = jest.fn()
+        layer.setLayerVisibility = jest.fn()
+        await layer.updateLayer()
+        expect(rebuilt.highlight).toHaveBeenCalledWith('a')
     })
 })

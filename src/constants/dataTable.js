@@ -1,6 +1,5 @@
 export const SENTINEL_NO_VALUE = '' // Matches filterData's existing null/undefined -> empty-string coercion (src/util/filter.js)
 export const SENTINEL_ANY_VALUE = '__any_value__'
-export const SENTINEL_SELECTED_ROW = '__selected__'
 
 export const SORT_ASCENDING = 'asc'
 export const SORT_DESCENDING = 'desc'
@@ -18,9 +17,6 @@ export const TYPE_DATE = 'date'
 export const TYPE_DATETIME = 'datetime'
 export const TYPE_TIME = 'time'
 export const TYPE_ORG_UNIT = 'orgUnit'
-
-export const DATE_GROUPS_GRANULARITY = 'date-groups'
-export const ORG_UNIT_GROUPS_GRANULARITY = 'org-unit-groups'
 
 export const ORG_UNIT_PATH_DATA_KEY = 'orgUnitPath'
 export const ORG_UNIT_DATA_KEY = 'orgUnitOwn'

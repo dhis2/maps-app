@@ -29,9 +29,6 @@ const DataTableRowWithVirtuosoContext = React.memo(
             <DataTableRow
                 onMouseEnter={() => context.onMouseEnter(item)}
                 onMouseLeave={context.onMouseLeave}
-                onContextMenu={(e) => context.onContextMenu(e, item)}
-                onClick={(e) => context.onRowClick(item, e)}
-                onDoubleClick={() => context.onRowDoubleClick(item)}
                 {...props}
             />
         )
@@ -40,11 +37,8 @@ const DataTableRowWithVirtuosoContext = React.memo(
 
 DataTableRowWithVirtuosoContext.propTypes = {
     context: PropTypes.shape({
-        onContextMenu: PropTypes.func,
         onMouseEnter: PropTypes.func,
         onMouseLeave: PropTypes.func,
-        onRowClick: PropTypes.func,
-        onRowDoubleClick: PropTypes.func,
     }),
     item: PropTypes.arrayOf(
         PropTypes.shape({

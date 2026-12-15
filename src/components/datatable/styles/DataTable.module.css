@@ -1,5 +1,4 @@
-td.dataCell,
-th.dataCell {
+td.dataCell {
     padding-top: var(--spacers-dp8);
     padding-bottom: var(--spacers-dp8);
     font-size: 11px;
@@ -7,18 +6,15 @@ th.dataCell {
     vertical-align: middle;
 }
 
-td.dataCell:hover,
-th.dataCell:hover {
+td.dataCell:hover {
     cursor: default;
 }
 
-td.lightText,
-th.lightText {
+td.lightText {
     color: var(--colors-white);
 }
 
-td.monoCell,
-th.monoCell {
+td.monoCell {
     font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Consolas', monospace;
 }
 
@@ -29,44 +25,11 @@ th.monoCell {
     object-fit: contain;
 }
 
-th.checkboxCell,
-td.checkboxCell {
-    width: 76px;
-    min-width: 76px;
-    max-width: 76px;
-    text-align: center;
-    padding: 0;
-    padding-top: 3px;
-    vertical-align: middle;
-}
-
-.checkboxCell input[type='checkbox'] {
-    accent-color: var(--colors-teal600);
-}
-
-.checkboxHeaderContent {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-}
-
-td.selected,
-th.selected {
-    background-color: var(--colors-blue050);
-}
-
-td.hovered,
-th.hovered {
+td.hovered {
     background-color: var(--colors-blue100);
 }
 
-.pinnedColumnShadow {
-    box-shadow: 2px 0 4px -2px rgba(12, 14, 16, 0.15);
-}
-
-.columnHeader > :global(span.container),
-.checkboxCell > :global(span.container) {
+.columnHeader > :global(span.container) {
     justify-content: space-between;
 }
 
@@ -79,29 +42,6 @@ th.hovered {
 
 .headerTitle {
     padding-top: var(--spacers-dp4);
-}
-
-.reverseButton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 26px;
-    height: 26px;
-    padding-top: 1px;
-    margin-right: -8px;
-    border: none;
-    border-radius: 4px;
-    background: transparent;
-    cursor: pointer;
-}
-
-.reverseButton svg {
-    flex-shrink: 0;
-}
-
-.reverseButton:hover:not(:disabled) {
-    background: var(--colors-grey400);
 }
 
 .sortButton {
@@ -142,10 +82,6 @@ th.hovered {
 }
 
 .columnHeader
-    > :global(span.container)
-    > :global(span.top)
-    > button:last-of-type,
-.checkboxCell
     > :global(span.container)
     > :global(span.top)
     > button:last-of-type {

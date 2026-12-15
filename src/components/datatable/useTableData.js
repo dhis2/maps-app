@@ -2,9 +2,7 @@ import i18n from '@dhis2/d2-i18n'
 import { useDeferredValue, useMemo, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import {
-    SENTINEL_SELECTED_ROW,
     SORT_ASCENDING,
-    TYPE_ORG_UNIT,
     RENDERER_ORG_UNIT,
     RENDERER_ORG_UNIT_NAME,
 } from '../../constants/dataTable.js'
@@ -15,19 +13,14 @@ import {
     RENDERING_STRATEGY_SINGLE,
     RENDERING_STRATEGY_TIMELINE,
 } from '../../constants/layers.js'
-import {
-    SELECTION_FILTER_SELECTED,
-    SELECTION_FILTER_NOT_SELECTED,
-} from '../../constants/selection.js'
 import useOrgUnitAncestorNames from '../../hooks/useOrgUnitAncestorNames.js'
-import { filterByGlobalSearch, filterData } from '../../util/filter.js'
+import { filterData } from '../../util/filter.js'
 import { buildKnownOrgUnitNames } from '../../util/orgUnits.js'
 import {
     buildRowCells,
     getColumnDistinctValues,
 } from '../../util/tableColumns.js'
 import {
-    TYPE_STRING,
     ERROR_NON_HOMOGENOUS_FEATURES,
     getHeadersForLayer,
 } from '../../util/tableHeaders.js'
@@ -61,11 +54,6 @@ export const useTableData = ({
     layer,
     sortField,
     sortDirection,
-    showOnlyFeaturesInView,
-    mapBounds,
-    selectionFilter,
-    selectedIdSet,
-    globalSearch,
     keyAnalysisDigitGroupSeparator,
 }) => {
     const allAggregations = useSelector((state) => state.aggregations)
@@ -102,13 +90,8 @@ export const useTableData = ({
         renderingStrategy === RENDERING_STRATEGY_TIMELINE
     const isStyledEvent = layerType === EVENT_LAYER && !!styleDataItem
 
-    // Only depend on mapBounds while the toggle is on, so panning/zooming
-    // doesn't recompute dataWithAggregations below when it's off
-    const boundsDependency = showOnlyFeaturesInView ? mapBounds : null
-    const selectedIdSetDependency =
-        sortField === SENTINEL_SELECTED_ROW || selectionFilter?.length
-            ? selectedIdSet
-            : null
+    // Period inputs only count for the layers that show them, so other
+    // layers don't recompute the memos below when they change
     const periodsDependency = isMultiPeriodThematic ? periods : null
     const valuesByPeriodDependency = isMultiPeriodThematic
         ? valuesByPeriod
@@ -122,8 +105,6 @@ export const useTableData = ({
                 data,
                 dataWithoutCoords,
                 serverCluster,
-                showOnlyFeaturesInView,
-                mapBounds,
                 aggregations,
                 isStyledEvent,
                 isMultiPeriodThematic,
@@ -147,8 +128,6 @@ export const useTableData = ({
         aggregations,
         serverCluster,
         layerType,
-        showOnlyFeaturesInView,
-        boundsDependency,
         isMultiPeriodThematic,
         isTimelineThematic,
         valuesByPeriodDependency,
@@ -274,36 +253,7 @@ export const useTableData = ({
             return null
         }
 
-        let filteredData = filterData(dataWithAggregations, dataFilters)
-
-        if (globalSearch?.trim()) {
-            const stringDataKeys = headers
-                .filter((h) => h.type === TYPE_STRING)
-                .map((h) => h.dataKey)
-            const orgUnitDataKeys = headers
-                .filter((h) => h.type === TYPE_ORG_UNIT)
-                .map((h) => h.dataKey)
-            filteredData = filterByGlobalSearch(filteredData, globalSearch, {
-                stringDataKeys,
-                orgUnitDataKeys,
-                idToName: orgUnitIdToName,
-            })
-        }
-
-        if (selectionFilter?.length) {
-            const wantSelected = selectionFilter.includes(
-                SELECTION_FILTER_SELECTED
-            )
-            const wantNotSelected = selectionFilter.includes(
-                SELECTION_FILTER_NOT_SELECTED
-            )
-            // Both (or neither) checked means "show everything"
-            if (wantSelected !== wantNotSelected) {
-                filteredData = filteredData.filter(
-                    (item) => !!selectedIdSet?.has(item.id) === wantSelected
-                )
-            }
-        }
+        const filteredData = filterData(dataWithAggregations, dataFilters)
 
         // Sort
         const sortFieldRenderer = headers.find(
@@ -313,24 +263,18 @@ export const useTableData = ({
             compareRows(a, b, {
                 sortField,
                 sortDirection,
-                selectedIdSet,
                 orgUnitRenderer: sortFieldRenderer,
                 idToName: orgUnitIdToName,
             })
         )
 
         return filteredData.map((item) => buildRowCells(item, headers))
-        // *Dependency vars proxy their raw counterparts (see above)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         headers,
         dataWithAggregations,
         dataFilters,
-        globalSearch,
         sortField,
         sortDirection,
-        selectionFilter,
-        selectedIdSetDependency,
         orgUnitIdToName,
     ])
 

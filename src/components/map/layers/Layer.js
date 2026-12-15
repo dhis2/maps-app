@@ -1,4 +1,3 @@
-import { bbox } from '@turf/bbox'
 import log from 'loglevel'
 import PropTypes from 'prop-types'
 import { PureComponent } from 'react'
@@ -7,13 +6,6 @@ import {
     PADDING_DEFAULT,
     DURATION_DEFAULT,
 } from '../../../constants/layers.js'
-import {
-    SELECTION_FILTER_SELECTED,
-    SELECTION_FILTER_NOT_SELECTED,
-} from '../../../constants/selection.js'
-
-export const idsEqual = (a, b) =>
-    a.length === b.length && a.every((id, i) => id === b[i])
 
 class Layer extends PureComponent {
     static contextTypes = {
@@ -23,22 +15,17 @@ class Layer extends PureComponent {
 
     static propTypes = {
         id: PropTypes.string.isRequired,
-        clickFeature: PropTypes.func,
         config: PropTypes.object,
         data: PropTypes.array,
         dataFilters: PropTypes.object,
         editCounter: PropTypes.number,
         externalPeriod: PropTypes.object, // eslint-disable-line react/no-unused-prop-types
         feature: PropTypes.object,
-        highlightColor: PropTypes.string,
         highlightFeature: PropTypes.func,
         index: PropTypes.number,
         isVisible: PropTypes.bool,
         opacity: PropTypes.number,
         openContextMenu: PropTypes.func,
-        selection: PropTypes.object,
-        selectionFilter: PropTypes.array,
-        toggleFeatureSelection: PropTypes.func,
     }
 
     static defaultProps = {
@@ -59,10 +46,7 @@ class Layer extends PureComponent {
         this.syncOrder(prevProps)
         this.syncOpacity(prevProps)
         this.syncVisibility(prevProps)
-        this.syncFocusedFeature(prevProps)
-        this.syncSelectedFeatures(prevProps)
-        this.syncHighlightColor(prevProps)
-        this.syncVisibleIds(prevProps)
+        this.syncHighlightedFeature(prevProps)
     }
 
     syncDefinition(prevProps, prevState = {}) {
@@ -108,57 +92,12 @@ class Layer extends PureComponent {
         }
     }
 
-    syncFocusedFeature(prevProps) {
-        const { feature } = this.props
-        if (feature === prevProps.feature) {
-            return
-        }
-
-        this.zoomToFocusedFeature(feature)
-
-        if (this.getHoverId(prevProps.feature) !== this.getHoverId(feature)) {
-            this.highlightFeature()
-        }
-    }
-
-    syncSelectedFeatures(prevProps) {
-        const { selection } = this.props
+    syncHighlightedFeature(prevProps) {
         if (
-            selection !== prevProps.selection &&
-            !idsEqual(
-                this.getSelectedIds(prevProps.selection),
-                this.getSelectedIds(selection)
-            )
+            this.getHighlightedId(prevProps.feature) !==
+            this.getHighlightedId(this.props.feature)
         ) {
-            this.selectFeatures()
-        }
-    }
-
-    syncHighlightColor(prevProps) {
-        if (this.props.highlightColor === prevProps.highlightColor) {
-            return
-        }
-
-        if (this.getHoverId()) {
-            this.highlightFeature()
-        }
-        if (this.getSelectedIds().length) {
-            this.selectFeatures()
-        }
-    }
-
-    syncVisibleIds(prevProps) {
-        const { selection, selectionFilter } = this.props
-        if (
-            !idsEqual(
-                this.getVisibleIds(
-                    prevProps.selection,
-                    prevProps.selectionFilter
-                ) ?? [],
-                this.getVisibleIds(selection, selectionFilter) ?? []
-            )
-        ) {
-            this.updateVisibleIds()
+            this.drawHighlight()
         }
     }
 
@@ -188,9 +127,7 @@ class Layer extends PureComponent {
         await this.createLayer(true)
         this.setLayerOrder()
         this.setLayerVisibility()
-        this.highlightFeature()
-        this.selectFeatures()
-        this.updateVisibleIds()
+        this.drawHighlight()
     }
 
     // Override in subclass if needed
@@ -259,85 +196,12 @@ class Layer extends PureComponent {
         }
     }
 
-    zoomToFocusedFeature(feature) {
-        if (feature?.zoom && feature?.layerId === this.props.id) {
-            if (feature.ids?.length) {
-                this.panToFeature(feature.ids)
-            } else if (feature.id != null) {
-                this.panToFeature(feature.id)
-            } else {
-                this.fitBounds()
-            }
-        }
-    }
-
-    getHoverId(feature = this.props.feature) {
+    getHighlightedId(feature) {
         return feature?.layerId === this.props.id ? feature.id : null
     }
 
-    getSelectedIds(selection = this.props.selection) {
-        return selection?.layerId === this.props.id ? selection.ids : []
-    }
-
-    highlightFeature() {
-        this.layer?.highlight?.(this.getHoverId(), this.props.highlightColor)
-    }
-
-    selectFeatures() {
-        this.layer?.select?.(this.getSelectedIds(), this.props.highlightColor)
-    }
-
-    getVisibleIds(
-        selection = this.props.selection,
-        selectionFilter = this.props.selectionFilter
-    ) {
-        if (!selectionFilter?.length || selection?.layerId !== this.props.id) {
-            return null
-        }
-
-        const wantSelected = selectionFilter.includes(SELECTION_FILTER_SELECTED)
-        const wantNotSelected = selectionFilter.includes(
-            SELECTION_FILTER_NOT_SELECTED
-        )
-
-        // Both (or neither, though that's already handled above) checked
-        // means "show everything" - same as no filter at all.
-        if (wantSelected === wantNotSelected) {
-            return null
-        }
-
-        const selectedIds = this.getSelectedIds(selection)
-
-        if (wantSelected) {
-            return selectedIds
-        }
-
-        const selectedIdSet = new Set(selectedIds)
-        return (this.props.data ?? [])
-            .map((feature) => feature.properties?.id ?? feature.id)
-            .filter((id) => id != null && !selectedIdSet.has(id))
-    }
-
-    updateVisibleIds() {
-        this.layer?.setVisibleIds?.(this.getVisibleIds())
-    }
-
-    onFeatureLeftClick(evt) {
-        const id = evt.feature?.properties?.id
-
-        if (!id) {
-            return
-        }
-
-        this.props.clickFeature?.({ id, layerId: this.props.id })
-
-        if (this.isMultiSelectClick(evt)) {
-            this.props.toggleFeatureSelection?.(id, this.props.id)
-        }
-    }
-
-    isMultiSelectClick(evt) {
-        return Boolean(evt.ctrlKey || evt.metaKey)
+    drawHighlight() {
+        this.layer?.highlight?.(this.getHighlightedId(this.props.feature))
     }
 
     onFeatureMouseEnter(evt) {
@@ -356,42 +220,6 @@ class Layer extends PureComponent {
         this.props.highlightFeature?.(null)
     }
 
-    panToFeature(featureIds) {
-        if (!this.layer?.getFeaturesById) {
-            return
-        }
-        const ids = Array.isArray(featureIds) ? featureIds : [featureIds]
-        const features = ids
-            .flatMap((id) => this.layer.getFeaturesById(id) ?? [])
-            .filter((f) => f.geometry)
-        if (!features.length) {
-            return
-        }
-
-        const [minLng, minLat, maxLng, maxLat] = bbox({
-            type: 'FeatureCollection',
-            features,
-        })
-
-        if (!Number.isFinite(minLng)) {
-            return
-        }
-
-        const { map } = this.context
-        map.fitBounds(
-            [
-                [minLng, minLat],
-                [maxLng, maxLat],
-            ],
-            {
-                padding: PADDING_DEFAULT,
-                duration: DURATION_DEFAULT,
-                essential: true,
-                maxZoom: 17,
-            }
-        )
-    }
-
     render() {
         return null
     }
@@ -405,11 +233,6 @@ class Layer extends PureComponent {
         const { left, top } = container.getBoundingClientRect()
         const isSplitView =
             renderingStrategy === RENDERING_STRATEGY_SPLIT_BY_PERIOD
-        const id = evt.feature?.properties?.id
-
-        if (id) {
-            this.props.clickFeature?.({ id, layerId: this.props.id })
-        }
 
         this.props.openContextMenu({
             ...evt,

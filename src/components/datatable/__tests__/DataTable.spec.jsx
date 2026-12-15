@@ -1,31 +1,144 @@
-import { getReversedSelection } from '../useRowSelection.js'
+import { render, screen, fireEvent } from '@testing-library/react'
+import React from 'react'
+import { Provider } from 'react-redux'
+import configureMockStore from 'redux-mock-store'
+import DataTable from '../DataTable.jsx'
+import { useTableData } from '../useTableData.js'
 
-describe('getReversedSelection', () => {
-    test('selects every visible row when nothing is currently selected', () => {
-        expect(getReversedSelection([], ['a', 'b', 'c'])).toEqual([
-            'a',
-            'b',
-            'c',
-        ])
+jest.mock('../useTableData.js', () => ({ useTableData: jest.fn() }))
+jest.mock('../useColumnWidths.js', () => ({
+    useColumnWidths: () => ({
+        headerRowRef: { current: null },
+        columnWidths: [],
+    }),
+}))
+jest.mock('../../cachedDataProvider/CachedDataProvider.jsx', () => ({
+    useCachedData: () => ({ systemSettings: {} }),
+}))
+jest.mock('../FilterInput.jsx', () => {
+    const PropTypes = require('prop-types')
+    const FilterInputMock = ({ dataKey }) => (
+        <span data-test={`filter-${dataKey}`} />
+    )
+    FilterInputMock.displayName = 'FilterInputMock'
+    FilterInputMock.propTypes = { dataKey: PropTypes.string }
+    return FilterInputMock
+})
+
+const mockStore = configureMockStore()
+
+const ACTIVE_FILL = 'var(--colors-teal600)'
+
+const HEADERS = [
+    { name: 'Org unit', dataKey: 'orgUnitOwn', type: 'string' },
+    { name: 'Value', dataKey: 'rawValue', type: 'number' },
+    { name: 'Untyped', dataKey: 'untyped' },
+]
+
+const renderTable = () =>
+    render(
+        <Provider
+            store={mockStore({
+                map: { mapViews: [{ id: 'layer1', layer: 'thematic' }] },
+                dataTable: 'layer1',
+                feature: null,
+            })}
+        >
+            <DataTable availableWidth={800} />
+        </Provider>
+    )
+
+const lastSorting = () => {
+    const { sortField, sortDirection } = useTableData.mock.lastCall[0]
+    return { sortField, sortDirection }
+}
+
+const sortButton = (name) =>
+    screen.getByRole('button', { name: `Sort by ${name}` })
+
+const activeArrows = (name) =>
+    [...sortButton(name).querySelectorAll('polygon')]
+        .filter((p) => p.getAttribute('fill') === ACTIVE_FILL)
+        .map((p) => p.getAttribute('points'))
+
+const UP_ARROW = '4 7 12 7 8 2'
+const DOWN_ARROW = '4 9 12 9 8 14'
+
+beforeEach(() => {
+    useTableData.mockReturnValue({
+        headers: HEADERS,
+        rows: [],
+        isLoading: false,
+        error: null,
+        totalCount: 0,
+        filteredCount: 0,
+        columnOptions: {},
+        orgUnitIdToName: new Map(),
+    })
+})
+
+describe('DataTable column headers', () => {
+    test('show each column name with a sort button', () => {
+        renderTable()
+        HEADERS.forEach(({ name }) => {
+            expect(screen.getByText(name)).toBeInTheDocument()
+            expect(sortButton(name)).toHaveAttribute(
+                'data-test',
+                `data-table-column-sort-button-${name}`
+            )
+        })
     })
 
-    test('deselects every visible row when all are currently selected', () => {
-        expect(getReversedSelection(['a', 'b', 'c'], ['a', 'b', 'c'])).toEqual(
-            []
-        )
+    test('show a filter input for the columns that have a type', () => {
+        renderTable()
+        expect(screen.getByTestId('filter-orgUnitOwn')).toBeInTheDocument()
+        expect(screen.getByTestId('filter-rawValue')).toBeInTheDocument()
+        expect(screen.queryByTestId('filter-untyped')).not.toBeInTheDocument()
     })
 
-    test('flips only the visible rows, keeping the rest of the selection as-is', () => {
-        expect(getReversedSelection(['a'], ['a', 'b', 'c'])).toEqual(['b', 'c'])
+    test('highlight the arrow of the sort direction on the sorted column only', () => {
+        renderTable()
+        expect(activeArrows('Value')).toEqual([])
+
+        fireEvent.click(sortButton('Value'))
+        expect(activeArrows('Value')).toEqual([UP_ARROW])
+        expect(activeArrows('Org unit')).toEqual([])
+
+        fireEvent.click(sortButton('Value'))
+        expect(activeArrows('Value')).toEqual([DOWN_ARROW])
+
+        fireEvent.click(sortButton('Value'))
+        expect(activeArrows('Value')).toEqual([])
     })
 
-    test('preserves ids selected outside the current filtered view untouched', () => {
-        // "z" was selected before a column filter narrowed the visible rows
-        // down to just a/b/c - reversing must not drop it.
-        expect(getReversedSelection(['a', 'z'], ['a', 'b', 'c'])).toEqual([
-            'z',
-            'b',
-            'c',
-        ])
+    test('sorting starts by the name field, ascending', () => {
+        renderTable()
+        expect(lastSorting()).toEqual({
+            sortField: 'name',
+            sortDirection: 'asc',
+        })
+    })
+
+    test('the sort button sorts by its column, ascending then descending, then back to layer order', () => {
+        renderTable()
+        const button = sortButton('Value')
+
+        fireEvent.click(button)
+        expect(lastSorting()).toEqual({
+            sortField: 'rawValue',
+            sortDirection: 'asc',
+        })
+
+        fireEvent.click(button)
+        expect(lastSorting()).toEqual({
+            sortField: 'rawValue',
+            sortDirection: 'desc',
+        })
+
+        fireEvent.click(button)
+        expect(lastSorting()).toEqual({
+            sortField: null,
+            sortDirection: 'asc',
+        })
     })
 })

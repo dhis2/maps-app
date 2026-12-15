@@ -40,13 +40,11 @@ class Map extends Component {
         openContextMenu: PropTypes.func.isRequired,
         basemap: PropTypes.object,
         bounds: PropTypes.array,
-        clickFeature: PropTypes.func,
         closeCoordinatePopup: PropTypes.func,
         controls: PropTypes.array,
         coordinatePopup: PropTypes.array,
         engine: PropTypes.object,
         feature: PropTypes.object,
-        highlightColor: PropTypes.string,
         highlightFeature: PropTypes.func,
         isFullscreen: PropTypes.bool,
         isPlugin: PropTypes.bool,
@@ -56,13 +54,10 @@ class Map extends Component {
         longitude: PropTypes.number,
         nameProperty: PropTypes.string,
         resizeCount: PropTypes.number,
-        selection: PropTypes.object,
-        selectionFilter: PropTypes.array,
         setActiveTimelinePeriod: PropTypes.func,
         setAggregations: PropTypes.func,
         setFeatureProfile: PropTypes.func,
         setMapObject: PropTypes.func,
-        toggleFeatureSelection: PropTypes.func,
         zoom: PropTypes.number,
     }
 
@@ -183,12 +178,7 @@ class Map extends Component {
             nameProperty,
             layers,
             feature,
-            selection,
             highlightFeature,
-            highlightColor,
-            selectionFilter,
-            clickFeature,
-            toggleFeatureSelection,
             coordinatePopup: coordinates,
             closeCoordinatePopup,
             openContextMenu,
@@ -237,14 +227,7 @@ class Map extends Component {
                                     key={config.id}
                                     index={layers.length - index}
                                     feature={highlight}
-                                    selection={selection}
                                     highlightFeature={highlightFeature}
-                                    highlightColor={highlightColor}
-                                    selectionFilter={selectionFilter}
-                                    clickFeature={clickFeature}
-                                    toggleFeatureSelection={
-                                        toggleFeatureSelection
-                                    }
                                     openContextMenu={openContextMenu}
                                     setAggregations={setAggregations}
                                     setFeatureProfile={setFeatureProfile}

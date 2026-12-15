@@ -14,25 +14,6 @@ export const resizeDataTable = (height) => ({
     height,
 })
 
-export const setMapBounds = (bounds) => ({
-    type: types.MAP_BOUNDS_CHANGED,
-    bounds,
-})
-
-export const toggleShowOnlyFeaturesInView = () => ({
-    type: types.TOGGLE_SHOW_ONLY_IN_VIEW,
-})
-
-export const setSelectionFilter = (value) => ({
-    type: types.SELECTION_FILTER_SET,
-    value,
-})
-
-export const setHighlightColor = (color) => ({
-    type: types.HIGHLIGHT_COLOR_SET,
-    color,
-})
-
 export const setDataTableColumnConfig = (layerId, config) => ({
     type: types.DATA_TABLE_COLUMN_CONFIG_SET,
     layerId,
