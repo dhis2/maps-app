@@ -8,7 +8,11 @@ import {
     FILTER_TIME,
 } from '../../../constants/dataTable.js'
 import { DEFAULT_CALENDAR } from '../../../util/date.js'
-import { getFilterMessage, needsSecondValue } from '../../../util/filter.js'
+import {
+    getFilterMessage,
+    hasFilterMessages,
+    needsSecondValue,
+} from '../../../util/filter.js'
 import { useCachedData } from '../../cachedDataProvider/CachedDataProvider.jsx'
 import DateInput from './DateInput.jsx'
 import { getOperators } from './filterOperators.js'
@@ -124,12 +128,16 @@ const ConditionRow = ({ filterType, draft, onChange }) => {
                     </>
                 )}
             </div>
-            {error && (
-                <Help error className={styles.conditionError}>
-                    {error}
+            {/* The line stays empty until a note shows, so the popover keeps its size */}
+            {hasFilterMessages(filterType) && (
+                <Help
+                    error={!!error}
+                    className={styles.conditionError}
+                    dataTest="data-table-filter-note"
+                >
+                    {error ?? hint ?? '\u00a0'}
                 </Help>
             )}
-            {hint && <Help className={styles.conditionError}>{hint}</Help>}
             {showsIsoDateNote && (
                 <Help className={styles.conditionError}>
                     {i18n.t(
