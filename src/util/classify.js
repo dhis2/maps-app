@@ -176,7 +176,7 @@ const getQuantiles = (values, { numClasses, precision }) => {
             .filter((item) => item !== undefined)
             .map((value, index) => ({
                 startValue: valueFormat(value),
-                endValue: valueFormat(items[index + 1] || maxValue),
+                endValue: valueFormat(items[index + 1] ?? maxValue),
             })),
         valueFormat,
     }
