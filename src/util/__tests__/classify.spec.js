@@ -219,6 +219,20 @@ describe('getLegendItems', () => {
         ])
     })
 
+    it('keeps a class boundary of 0 for CLASSIFICATION_EQUAL_COUNTS', () => {
+        const values = [0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        const { items } = getLegendItems(values, CLASSIFICATION_EQUAL_COUNTS, {
+            numClasses: 5,
+        })
+        expect(items).toEqual([
+            { startValue: 0, endValue: 0 },
+            { startValue: 0, endValue: 1 },
+            { startValue: 1, endValue: 5 },
+            { startValue: 5, endValue: 8 },
+            { startValue: 8, endValue: 10 },
+        ])
+    })
+
     it('returns undefined if method is unknown', () => {
         const { items } = getLegendItems([0, 100], 'UNKNOWN', { numClasses: 3 })
         expect(items).toBeUndefined()
