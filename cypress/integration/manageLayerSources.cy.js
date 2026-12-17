@@ -231,6 +231,14 @@ describe('Manage Layer Sources', () => {
             .and('contain', 'Spatial resolution')
             .and('contain', '~30 meters')
 
+        cy.getByDataTest('addlayeritem-thematic').realHover()
+        cy.getByDataTest('addlayeritem-thematic')
+            .find('[data-test="addlayersource-info"]')
+            .click()
+        cy.getByDataTest('addlayersource-details')
+            .find('img')
+            .should('have.attr', 'src', 'images/thematic-details.png')
+
         cy.getByDataTest('addlayeritem-labels_overlay')
             .find('[data-test="addlayersource-info"]')
             .click()
@@ -242,14 +250,6 @@ describe('Manage Layer Sources', () => {
             .should('have.attr', 'aria-label', 'Close')
             .closest('[data-test="addlayersource-details"]')
             .should('exist')
-
-        cy.getByDataTest('addlayeritem-thematic').realHover()
-        cy.getByDataTest('addlayeritem-thematic')
-            .find('[data-test="addlayersource-info"]')
-            .click()
-        cy.getByDataTest('addlayersource-details')
-            .find('img')
-            .should('have.attr', 'src', 'images/thematic-details.png')
 
         cy.get('body').type('{esc}')
         cy.getByDataTest('addlayersource-details').should('not.exist')

@@ -40,7 +40,7 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
     const facts = getLayerSourceFacts(layer)
     const layerNames = getGroupedLayerNames(layer)
     const label = getLayerSourceLabel(layer)
-    // Built-in layer types have a wider picture of what they can draw
+    // DHIS2 layer types have a wider picture of what they can draw
     const image = layer.detailsImg || layer.img
 
     return (
