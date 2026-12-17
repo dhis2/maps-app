@@ -14,13 +14,13 @@ import {
     includeEarthEngineLayers,
     getLayerSourceId,
     getManagedLayerSourceId,
-    getLayerSourceKind,
+    getLayerSourceOrigin,
     getLayerSourceLabel,
     getLayerSourceDescription,
     matchesLayerSourceFilter,
-    KIND_BUILT_IN,
-    KIND_EARTH_ENGINE,
-    KIND_EXTERNAL,
+    LAYER_SOURCE_ORIGIN_DHIS2,
+    LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
+    LAYER_SOURCE_ORIGIN_EXTERNAL,
 } from '../layerSources.js'
 
 const standardLayerSource = {
@@ -407,24 +407,28 @@ describe('layer source ids', () => {
     })
 })
 
-describe('getLayerSourceKind', () => {
-    test('sorts layer sources into built-in, Earth Engine and external', () => {
-        expect(getLayerSourceKind(standardLayerSource)).toBe(KIND_BUILT_IN)
-        expect(getLayerSourceKind({ id: 'osmLight', config: {} })).toBe(
-            KIND_BUILT_IN
+describe('getLayerSourceOrigin', () => {
+    test('sorts layer sources by where their data comes from: DHIS2, Earth Engine or external', () => {
+        expect(getLayerSourceOrigin(standardLayerSource)).toBe(
+            LAYER_SOURCE_ORIGIN_DHIS2
         )
-        expect(getLayerSourceKind(buildingsLayerSource())).toBe(
-            KIND_EARTH_ENGINE
+        expect(getLayerSourceOrigin({ id: 'osmLight', config: {} })).toBe(
+            LAYER_SOURCE_ORIGIN_DHIS2
+        )
+        expect(getLayerSourceOrigin(buildingsLayerSource())).toBe(
+            LAYER_SOURCE_ORIGIN_EARTH_ENGINE
         )
         expect(
-            getLayerSourceKind(
+            getLayerSourceOrigin(
                 groupLayerSources([precipitationMonthlyERA5LayerSource()])[0]
             )
-        ).toBe(KIND_EARTH_ENGINE)
-        expect(getLayerSourceKind(externalLayerSource)).toBe(KIND_EXTERNAL)
-        expect(getLayerSourceKind({ layer: 'geoJsonUrl', name: 'Roads' })).toBe(
-            KIND_EXTERNAL
+        ).toBe(LAYER_SOURCE_ORIGIN_EARTH_ENGINE)
+        expect(getLayerSourceOrigin(externalLayerSource)).toBe(
+            LAYER_SOURCE_ORIGIN_EXTERNAL
         )
+        expect(
+            getLayerSourceOrigin({ layer: 'geoJsonUrl', name: 'Roads' })
+        ).toBe(LAYER_SOURCE_ORIGIN_EXTERNAL)
     })
 })
 
