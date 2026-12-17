@@ -12,7 +12,7 @@ const NorthArrow = ({
     height = 90,
     northLetter = 'N',
 }) => {
-    const [rotation, setRotation] = useState(map.getBearing())
+    const [rotation, setRotation] = useState(-map.getBearing())
     const position = useSelector((state) => state.download.northArrowPosition)
     const basemap = useSelector((state) => state.map.basemap)
     const { isDark } = useBasemapConfig(basemap)
