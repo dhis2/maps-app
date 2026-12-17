@@ -8,7 +8,7 @@ import useAvailableLayerSources from '../../../hooks/useAvailableLayerSources.js
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import { isSplitViewMap } from '../../../util/helpers.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
-import LayerList from './LayerList.jsx'
+import LayerSourceTileList from './LayerSourceTileList.jsx'
 
 const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const isSplitView = useSelector((state) =>
@@ -45,7 +45,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
             onClickOutside={onClose}
             dataTest="addlayerpopover"
         >
-            <LayerList
+            <LayerSourceTileList
                 layers={groupedLayerSources}
                 isSplitView={isSplitView}
                 onLayerSelect={onLayerSelect}

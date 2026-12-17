@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types'
 import React from 'react'
 import { THEMATIC_LAYER } from '../../../constants/layers.js'
-import Layer from './Layer.jsx'
-import styles from './styles/LayerList.module.css'
+import LayerSourceTile from './LayerSourceTile.jsx'
+import styles from './styles/LayerSourceTileList.module.css'
 
-const LayerList = ({ layers, isSplitView, onLayerSelect }) => {
+const LayerSourceTileList = ({ layers, isSplitView, onLayerSelect }) => {
     const displayedLayers = isSplitView
         ? layers.filter((layer) => layer.layer === THEMATIC_LAYER)
         : layers
@@ -12,7 +12,7 @@ const LayerList = ({ layers, isSplitView, onLayerSelect }) => {
         <div className={styles.layerList}>
             <div className={styles.list} data-test="addlayerlist">
                 {displayedLayers.map((layer, index) => (
-                    <Layer
+                    <LayerSourceTile
                         key={`layer-${index}`}
                         onClick={onLayerSelect}
                         layer={layer}
@@ -23,10 +23,10 @@ const LayerList = ({ layers, isSplitView, onLayerSelect }) => {
     )
 }
 
-LayerList.propTypes = {
+LayerSourceTileList.propTypes = {
     layers: PropTypes.array.isRequired,
     onLayerSelect: PropTypes.func.isRequired,
     isSplitView: PropTypes.bool,
 }
 
-export default LayerList
+export default LayerSourceTileList
