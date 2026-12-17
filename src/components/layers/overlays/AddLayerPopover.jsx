@@ -18,7 +18,7 @@ import LayerList from './LayerList.jsx'
 import LayerSourceList from './LayerSourceList.jsx'
 import styles from './styles/AddLayerPopover.module.css'
 
-const isBuiltIn = (layer) =>
+const isDhis2LayerSource = (layer) =>
     getLayerSourceOrigin(layer) === LAYER_SOURCE_ORIGIN_DHIS2
 
 const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
@@ -29,9 +29,9 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const groupedLayerSources = useAvailableLayerSources()
     const [search, setSearch] = useState('')
 
-    const builtInLayerTypes = groupedLayerSources.filter(isBuiltIn)
+    const dhis2LayerSources = groupedLayerSources.filter(isDhis2LayerSource)
     const listedLayerSources = groupedLayerSources.filter(
-        (layer) => !isBuiltIn(layer)
+        (layer) => !isDhis2LayerSource(layer)
     )
     const matchingLayerSources = listedLayerSources.filter((layer) =>
         matchesLayerSourceFilter(layer, search)
@@ -74,7 +74,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
             ) : (
                 <div className={styles.catalog}>
                     <LayerList
-                        layers={builtInLayerTypes}
+                        layers={dhis2LayerSources}
                         onLayerSelect={onLayerSelect}
                     />
                     <div className={styles.listHeader}>
