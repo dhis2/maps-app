@@ -3,9 +3,9 @@ import { Tooltip } from '@dhis2/ui'
 import PropTypes from 'prop-types'
 import React from 'react'
 import { getLayerSourceDataTest } from '../../../util/layerSources.js'
-import styles from './styles/Layer.module.css'
+import styles from './styles/LayerSourceTile.module.css'
 
-const Layer = ({ layer, onClick }) => {
+const LayerSourceTile = ({ layer, onClick }) => {
     const { img, type, name } = layer
     const label = name || i18n.t(type)
 
@@ -37,9 +37,9 @@ const Layer = ({ layer, onClick }) => {
     )
 }
 
-Layer.propTypes = {
+LayerSourceTile.propTypes = {
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
 }
 
-export default Layer
+export default LayerSourceTile

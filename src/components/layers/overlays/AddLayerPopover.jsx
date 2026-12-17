@@ -14,8 +14,8 @@ import {
     matchesLayerSourceFilter,
 } from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
-import LayerList from './LayerList.jsx'
 import LayerSourceList from './LayerSourceList.jsx'
+import LayerSourceTileList from './LayerSourceTileList.jsx'
 import styles from './styles/AddLayerPopover.module.css'
 
 const isDhis2LayerSource = (layer) =>
@@ -66,14 +66,14 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
             dataTest="addlayerpopover"
         >
             {isSplitView ? (
-                <LayerList
+                <LayerSourceTileList
                     layers={groupedLayerSources}
                     isSplitView={isSplitView}
                     onLayerSelect={onLayerSelect}
                 />
             ) : (
                 <div className={styles.catalog}>
-                    <LayerList
+                    <LayerSourceTileList
                         layers={dhis2LayerSources}
                         onLayerSelect={onLayerSelect}
                     />
