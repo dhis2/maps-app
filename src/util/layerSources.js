@@ -7,9 +7,9 @@ import {
     GEOJSON_URL_LAYER,
 } from '../constants/layers.js'
 
-export const KIND_BUILT_IN = 'builtIn'
-export const KIND_EARTH_ENGINE = 'earthEngine'
-export const KIND_EXTERNAL = 'external'
+export const LAYER_SOURCE_ORIGIN_DHIS2 = 'dhis2'
+export const LAYER_SOURCE_ORIGIN_EARTH_ENGINE = 'earthEngine'
+export const LAYER_SOURCE_ORIGIN_EXTERNAL = 'external'
 
 export const resolveGroupKey = (layer) => {
     return (
@@ -128,14 +128,14 @@ export const getLayerSourceId = (entry) => entry?.id ?? resolveGroupKey(entry)
 export const getManagedLayerSourceId = (entry) =>
     entry?.layerId ?? entry?.config?.id ?? entry?.layer ?? entry?.id
 
-export const getLayerSourceKind = (entry) => {
+export const getLayerSourceOrigin = (entry) => {
     if (entry?.items || entry?.layer === EARTH_ENGINE_LAYER) {
-        return KIND_EARTH_ENGINE
+        return LAYER_SOURCE_ORIGIN_EARTH_ENGINE
     }
     if (entry?.layer === EXTERNAL_LAYER || entry?.layer === GEOJSON_URL_LAYER) {
-        return KIND_EXTERNAL
+        return LAYER_SOURCE_ORIGIN_EXTERNAL
     }
-    return KIND_BUILT_IN
+    return LAYER_SOURCE_ORIGIN_DHIS2
 }
 
 export const getLayerSourceLabel = (entry) => entry?.name || entry?.type || ''

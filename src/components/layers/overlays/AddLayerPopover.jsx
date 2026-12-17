@@ -9,8 +9,8 @@ import useAvailableLayerSources from '../../../hooks/useAvailableLayerSources.js
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import { isSplitViewMap } from '../../../util/helpers.js'
 import {
-    getLayerSourceKind,
-    KIND_BUILT_IN,
+    getLayerSourceOrigin,
+    LAYER_SOURCE_ORIGIN_DHIS2,
     matchesLayerSourceFilter,
 } from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
@@ -18,7 +18,8 @@ import LayerList from './LayerList.jsx'
 import LayerSourceList from './LayerSourceList.jsx'
 import styles from './styles/AddLayerPopover.module.css'
 
-const isBuiltIn = (layer) => getLayerSourceKind(layer) === KIND_BUILT_IN
+const isBuiltIn = (layer) =>
+    getLayerSourceOrigin(layer) === LAYER_SOURCE_ORIGIN_DHIS2
 
 const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const isSplitView = useSelector((state) =>
