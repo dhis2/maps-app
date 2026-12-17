@@ -14,14 +14,14 @@ import {
     includeEarthEngineLayers,
     getLayerSourceId,
     getManagedLayerSourceId,
-    getLayerSourceKind,
+    getLayerSourceOrigin,
     getLayerSourceLabel,
     getLayerSourceDescription,
     getLayerSourceDescriptionWithComplement,
     matchesLayerSourceFilter,
     getLayerSourceDataTest,
     getLayerSourceFacts,
-    getLayerSourceKindLabel,
+    getLayerSourceOriginLabel,
     getGroupedLayerNames,
     getLayerSourceLink,
     DEFAULT_PINNED_LAYER_SOURCE_IDS,
@@ -29,9 +29,9 @@ import {
     splitPinnedLayerSources,
     togglePinnedId,
     movePinnedId,
-    KIND_BUILT_IN,
-    KIND_EARTH_ENGINE,
-    KIND_EXTERNAL,
+    LAYER_SOURCE_ORIGIN_DHIS2,
+    LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
+    LAYER_SOURCE_ORIGIN_EXTERNAL,
 } from '../layerSources.js'
 
 const standardLayerSource = {
@@ -350,7 +350,7 @@ describe('getLayerSourceGrouping', () => {
 describe('includeEarthEngineLayers', () => {
     const defaultLayerSources = [...getDefaultLayerTypes(), externalLayerSource]
 
-    test('inserts the managed Earth Engine layers between the built-in layer types and the external layers', () => {
+    test('inserts the managed Earth Engine layers between the DHIS2 layer types and the external layers', () => {
         const managedIds = [buildingsLayerSource().layerId]
 
         const layerSources = includeEarthEngineLayers(
@@ -418,29 +418,33 @@ describe('layer source ids', () => {
     })
 })
 
-describe('getLayerSourceKind', () => {
-    test('sorts layer sources into built-in, Earth Engine and external', () => {
-        expect(getLayerSourceKind(standardLayerSource)).toBe(KIND_BUILT_IN)
-        expect(getLayerSourceKind({ id: 'osmLight', config: {} })).toBe(
-            KIND_BUILT_IN
+describe('getLayerSourceOrigin', () => {
+    test('sorts layer sources by where their data comes from: DHIS2, Earth Engine or external', () => {
+        expect(getLayerSourceOrigin(standardLayerSource)).toBe(
+            LAYER_SOURCE_ORIGIN_DHIS2
         )
-        expect(getLayerSourceKind(buildingsLayerSource())).toBe(
-            KIND_EARTH_ENGINE
+        expect(getLayerSourceOrigin({ id: 'osmLight', config: {} })).toBe(
+            LAYER_SOURCE_ORIGIN_DHIS2
+        )
+        expect(getLayerSourceOrigin(buildingsLayerSource())).toBe(
+            LAYER_SOURCE_ORIGIN_EARTH_ENGINE
         )
         expect(
-            getLayerSourceKind(
+            getLayerSourceOrigin(
                 groupLayerSources([precipitationMonthlyERA5LayerSource()])[0]
             )
-        ).toBe(KIND_EARTH_ENGINE)
-        expect(getLayerSourceKind(externalLayerSource)).toBe(KIND_EXTERNAL)
-        expect(getLayerSourceKind({ layer: 'geoJsonUrl', name: 'Roads' })).toBe(
-            KIND_EXTERNAL
+        ).toBe(LAYER_SOURCE_ORIGIN_EARTH_ENGINE)
+        expect(getLayerSourceOrigin(externalLayerSource)).toBe(
+            LAYER_SOURCE_ORIGIN_EXTERNAL
         )
+        expect(
+            getLayerSourceOrigin({ layer: 'geoJsonUrl', name: 'Roads' })
+        ).toBe(LAYER_SOURCE_ORIGIN_EXTERNAL)
     })
 })
 
 describe('getLayerSourceLabel', () => {
-    test('uses the type of built-in layer types and the name of other layer sources', () => {
+    test('uses the type of DHIS2 layer types and the name of other layer sources', () => {
         expect(getLayerSourceLabel(standardLayerSource)).toBe('Standard')
         expect(getLayerSourceLabel(externalLayerSource)).toBe('Labels overlay')
         expect(getLayerSourceLabel({})).toBe('')
@@ -534,7 +538,7 @@ describe('matchesLayerSourceFilter', () => {
         ).toBe(false)
     })
 
-    test('matches the kind shown in the tag of each layer source', () => {
+    test('matches the origin shown in the tag of each layer source', () => {
         expect(
             matchesLayerSourceFilter(precipitationGroup, 'earth engine')
         ).toBe(true)
@@ -664,13 +668,13 @@ describe('getLayerSourceFacts', () => {
     })
 })
 
-describe('getLayerSourceKindLabel', () => {
+describe('getLayerSourceOriginLabel', () => {
     test('names where a layer comes from', () => {
-        expect(getLayerSourceKindLabel(standardLayerSource)).toBe('DHIS2')
-        expect(getLayerSourceKindLabel(buildingsLayerSource())).toBe(
+        expect(getLayerSourceOriginLabel(standardLayerSource)).toBe('DHIS2')
+        expect(getLayerSourceOriginLabel(buildingsLayerSource())).toBe(
             'Earth Engine'
         )
-        expect(getLayerSourceKindLabel(externalLayerSource)).toBe('External')
+        expect(getLayerSourceOriginLabel(externalLayerSource)).toBe('External')
     })
 })
 

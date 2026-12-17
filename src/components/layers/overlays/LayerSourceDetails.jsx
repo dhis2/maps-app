@@ -9,7 +9,7 @@ import {
     getLayerSourceLabel,
     getLayerSourceLink,
 } from '../../../util/layerSources.js'
-import LayerSourceKindTag from './LayerSourceKindTag.jsx'
+import LayerSourceOriginTag from './LayerSourceOriginTag.jsx'
 import styles from './styles/LayerSourceDetails.module.css'
 
 const WINDOW_MARGIN = 8
@@ -63,8 +63,8 @@ const LayerSourceDetails = ({ layer, top, onClose, onSelect }) => {
                 <img src={layer.img} className={styles.image} alt="" />
             )}
             <div className={styles.name}>{label}</div>
-            <div className={styles.kind}>
-                <LayerSourceKindTag layer={layer} />
+            <div className={styles.origin}>
+                <LayerSourceOriginTag layer={layer} />
             </div>
             {description && <p className={styles.description}>{description}</p>}
             {link && (

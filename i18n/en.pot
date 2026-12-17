@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-11T12:41:32.340Z\n"
-"PO-Revision-Date: 2026-12-11T12:41:32.340Z\n"
+"POT-Creation-Date: 2026-12-17T12:56:23.412Z\n"
+"PO-Revision-Date: 2026-12-17T12:56:23.412Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -678,6 +678,24 @@ msgstr "Use human-readable keys"
 msgid "Data download failed."
 msgstr "Data download failed."
 
+msgid "About {{name}}"
+msgstr "About {{name}}"
+
+msgid "Unpin {{name}}"
+msgstr "Unpin {{name}}"
+
+msgid "Pin {{name}}"
+msgstr "Pin {{name}}"
+
+msgid "More information"
+msgstr "More information"
+
+msgid "Includes"
+msgstr "Includes"
+
+msgid "No layers match the search"
+msgstr "No layers match the search"
+
 msgid "Search layers"
 msgstr "Search layers"
 
@@ -707,24 +725,6 @@ msgstr "{{name}} was dropped at place {{position}} of {{total}}."
 
 msgid "Moving {{name}} was cancelled."
 msgstr "Moving {{name}} was cancelled."
-
-msgid "About {{name}}"
-msgstr "About {{name}}"
-
-msgid "Unpin {{name}}"
-msgstr "Unpin {{name}}"
-
-msgid "Pin {{name}}"
-msgstr "Pin {{name}}"
-
-msgid "More information"
-msgstr "More information"
-
-msgid "Includes"
-msgstr "Includes"
-
-msgid "No layers match the search"
-msgstr "No layers match the search"
 
 msgid "Loading layer"
 msgstr "Loading layer"
