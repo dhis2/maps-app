@@ -339,7 +339,7 @@ describe('getLayerSourceGrouping', () => {
 describe('includeEarthEngineLayers', () => {
     const defaultLayerSources = [...getDefaultLayerTypes(), externalLayerSource]
 
-    test('inserts the managed Earth Engine layers between the built-in layer types and the external layers', () => {
+    test('inserts the managed Earth Engine layers between the DHIS2 layer types and the external layers', () => {
         const managedIds = [buildingsLayerSource().layerId]
 
         const layerSources = includeEarthEngineLayers(
@@ -433,7 +433,7 @@ describe('getLayerSourceOrigin', () => {
 })
 
 describe('getLayerSourceLabel', () => {
-    test('uses the type of built-in layer types and the name of other layer sources', () => {
+    test('uses the type of DHIS2 layer types and the name of other layer sources', () => {
         expect(getLayerSourceLabel(standardLayerSource)).toBe('Standard')
         expect(getLayerSourceLabel(externalLayerSource)).toBe('Labels overlay')
         expect(getLayerSourceLabel({})).toBe('')
