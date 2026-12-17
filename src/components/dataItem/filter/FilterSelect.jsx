@@ -20,7 +20,7 @@ import styles from './styles/FilterSelect.module.css'
 const getOperators = (valueType, optionSetId) => {
     let operators
 
-    if (['NUMBER', 'INTEGER', 'INTEGER_POSITIVE', 'DATE'].includes(valueType)) {
+    if ([...numberValueTypes, 'DATE'].includes(valueType)) {
         operators = [
             { id: 'EQ', name: '=' },
             { id: 'GT', name: '>' },
