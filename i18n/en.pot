@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-11T12:20:09.890Z\n"
-"PO-Revision-Date: 2026-12-11T12:20:09.890Z\n"
+"POT-Creation-Date: 2026-12-17T12:38:20.708Z\n"
+"PO-Revision-Date: 2026-12-17T12:38:20.708Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -678,6 +678,18 @@ msgstr "Use human-readable keys"
 msgid "Data download failed."
 msgstr "Data download failed."
 
+msgid "More information"
+msgstr "More information"
+
+msgid "Includes"
+msgstr "Includes"
+
+msgid "About {{name}}"
+msgstr "About {{name}}"
+
+msgid "No layers match the search"
+msgstr "No layers match the search"
+
 msgid "Search layers"
 msgstr "Search layers"
 
@@ -688,18 +700,6 @@ msgstr[1] "Search {{count}} layers"
 
 msgid "External layer"
 msgstr "External layer"
-
-msgid "More information"
-msgstr "More information"
-
-msgid "Includes"
-msgstr "Includes"
-
-msgid "No layers match the search"
-msgstr "No layers match the search"
-
-msgid "About {{name}}"
-msgstr "About {{name}}"
 
 msgid "Loading layer"
 msgstr "Loading layer"

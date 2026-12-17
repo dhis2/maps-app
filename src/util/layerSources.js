@@ -12,9 +12,9 @@ import {
     WMS_LAYER,
 } from '../constants/layers.js'
 
-export const KIND_BUILT_IN = 'builtIn'
-export const KIND_EARTH_ENGINE = 'earthEngine'
-export const KIND_EXTERNAL = 'external'
+export const LAYER_SOURCE_ORIGIN_DHIS2 = 'dhis2'
+export const LAYER_SOURCE_ORIGIN_EARTH_ENGINE = 'earthEngine'
+export const LAYER_SOURCE_ORIGIN_EXTERNAL = 'external'
 
 export const resolveGroupKey = (layer) => {
     return (
@@ -133,14 +133,14 @@ export const getLayerSourceId = (entry) => entry?.id ?? resolveGroupKey(entry)
 export const getManagedLayerSourceId = (entry) =>
     entry?.layerId ?? entry?.config?.id ?? entry?.layer ?? entry?.id
 
-export const getLayerSourceKind = (entry) => {
+export const getLayerSourceOrigin = (entry) => {
     if (entry?.items || entry?.layer === EARTH_ENGINE_LAYER) {
-        return KIND_EARTH_ENGINE
+        return LAYER_SOURCE_ORIGIN_EARTH_ENGINE
     }
     if (entry?.layer === EXTERNAL_LAYER || entry?.layer === GEOJSON_URL_LAYER) {
-        return KIND_EXTERNAL
+        return LAYER_SOURCE_ORIGIN_EXTERNAL
     }
-    return KIND_BUILT_IN
+    return LAYER_SOURCE_ORIGIN_DHIS2
 }
 
 export const getLayerSourceLabel = (entry) => entry?.name || entry?.type || ''
@@ -191,9 +191,9 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
 
 export const getLayerSourceKindLabel = (entry) =>
     ({
-        [KIND_EARTH_ENGINE]: i18n.t('Earth Engine'),
-        [KIND_EXTERNAL]: i18n.t('External'),
-    }[getLayerSourceKind(entry)])
+        [LAYER_SOURCE_ORIGIN_EARTH_ENGINE]: i18n.t('Earth Engine'),
+        [LAYER_SOURCE_ORIGIN_EXTERNAL]: i18n.t('External'),
+    }[getLayerSourceOrigin(entry)])
 
 const getMapServiceLabel = ({ type, tms }) =>
     ({
@@ -254,7 +254,7 @@ export const getLayerSourceFacts = (entry) => {
     let facts = []
     if (entry?.layer === EARTH_ENGINE_LAYER) {
         facts = getEarthEngineFacts(entry)
-    } else if (getLayerSourceKind(entry) === KIND_EXTERNAL) {
+    } else if (getLayerSourceOrigin(entry) === LAYER_SOURCE_ORIGIN_EXTERNAL) {
         facts = getExternalFacts(entry)
     }
     return facts.filter(({ value }) => value)
