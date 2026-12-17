@@ -1,5 +1,5 @@
 import i18n from '@dhis2/d2-i18n'
-import { IconSearch16, Input, Popover } from '@dhis2/ui'
+import { Popover } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React, { useCallback, useRef, useState } from 'react'
@@ -17,10 +17,11 @@ import {
     splitPinnedLayerSources,
 } from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
-import LayerList from './LayerList.jsx'
 import LayerSourceDetails from './LayerSourceDetails.jsx'
-import LayerSourceList from './LayerSourceList.jsx'
+import LayerSourceRowList from './LayerSourceRowList.jsx'
+import LayerSourceSearch from './LayerSourceSearch.jsx'
 import LayerSourceSort from './LayerSourceSort.jsx'
+import LayerSourceTileList from './LayerSourceTileList.jsx'
 import styles from './styles/AddLayerPopover.module.css'
 
 const AddLayerPopover = ({
@@ -114,7 +115,7 @@ const AddLayerPopover = ({
         onManaging()
     }
 
-    const onSearchChange = ({ value }) => {
+    const onSearchChange = (value) => {
         setSearch(value)
         setInfo(null)
         setToggledId(null)
@@ -153,7 +154,7 @@ const AddLayerPopover = ({
         >
             {isSplitView ? (
                 <div {...dialogProps} className={styles.dialog}>
-                    <LayerList
+                    <LayerSourceTileList
                         layers={groupedLayerSources}
                         isSplitView={isSplitView}
                         onLayerSelect={onLayerSelect}
@@ -165,7 +166,7 @@ const AddLayerPopover = ({
                     className={cx(styles.dialog, styles.catalog)}
                 >
                     {pinned.length > 0 && (
-                        <LayerList
+                        <LayerSourceTileList
                             layers={pinned}
                             highlightedLayerId={toggledId}
                             infoLayerId={info?.id}
@@ -180,26 +181,11 @@ const AddLayerPopover = ({
                     <div className={styles.listHeader}>
                         {unpinned.length > 0 && (
                             <>
-                                <div className={styles.search}>
-                                    <Input
-                                        dense
-                                        clearable
-                                        initialFocus
-                                        prefixIcon={<IconSearch16 />}
-                                        ariaLabel={i18n.t('Search layers')}
-                                        placeholder={i18n.t(
-                                            'Search {{count}} layer',
-                                            {
-                                                count: unpinned.length,
-                                                defaultValue_plural:
-                                                    'Search {{count}} layers',
-                                            }
-                                        )}
-                                        value={search}
-                                        onChange={onSearchChange}
-                                        dataTest="addlayersearch"
-                                    />
-                                </div>
+                                <LayerSourceSearch
+                                    value={search}
+                                    total={unpinned.length}
+                                    onChange={onSearchChange}
+                                />
                                 <LayerSourceSort
                                     sortBy={sortBy}
                                     onChange={onSortByChange}
@@ -209,7 +195,7 @@ const AddLayerPopover = ({
                         <ManageLayerSourcesButton onClick={onManageClick} />
                     </div>
                     {unpinned.length > 0 && (
-                        <LayerSourceList
+                        <LayerSourceRowList
                             layers={matchingLayerSources}
                             highlightedLayerId={toggledId}
                             infoLayerId={info?.id}

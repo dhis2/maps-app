@@ -18,9 +18,9 @@ import {
     WMS_LAYER,
 } from '../constants/layers.js'
 
-export const KIND_BUILT_IN = 'builtIn'
-export const KIND_EARTH_ENGINE = 'earthEngine'
-export const KIND_EXTERNAL = 'external'
+export const LAYER_SOURCE_ORIGIN_DHIS2 = 'dhis2'
+export const LAYER_SOURCE_ORIGIN_EARTH_ENGINE = 'earthEngine'
+export const LAYER_SOURCE_ORIGIN_EXTERNAL = 'external'
 
 // Pinned for users who never changed their pins
 export const DEFAULT_PINNED_LAYER_SOURCE_IDS = [
@@ -185,14 +185,14 @@ export const movePinnedId = (pinnedIds, id, targetId) => {
 export const getManagedLayerSourceId = (entry) =>
     entry?.layerId ?? entry?.config?.id ?? entry?.layer ?? entry?.id
 
-export const getLayerSourceKind = (entry) => {
+export const getLayerSourceOrigin = (entry) => {
     if (entry?.items || entry?.layer === EARTH_ENGINE_LAYER) {
-        return KIND_EARTH_ENGINE
+        return LAYER_SOURCE_ORIGIN_EARTH_ENGINE
     }
     if (entry?.layer === EXTERNAL_LAYER || entry?.layer === GEOJSON_URL_LAYER) {
-        return KIND_EXTERNAL
+        return LAYER_SOURCE_ORIGIN_EXTERNAL
     }
-    return KIND_BUILT_IN
+    return LAYER_SOURCE_ORIGIN_DHIS2
 }
 
 export const getLayerSourceLabel = (entry) => entry?.name || entry?.type || ''
@@ -225,7 +225,7 @@ const findFirstLayer = (entry, predicate) => {
 const getSearchableText = (entry) =>
     [
         getLayerSourceLabel(entry),
-        getLayerSourceKindLabel(entry),
+        getLayerSourceOriginLabel(entry),
         getLayerSourceDescription(entry),
         ...(entry?.items ?? []).map(getSearchableText),
     ]
@@ -241,7 +241,7 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
     return words.every((word) => text.includes(word))
 }
 
-// The catalogue lists layer types, then Earth Engine, then external layers
+// The catalogue lists DHIS2 layer types, then Earth Engine, then external layers
 export const SORT_BY_TYPE = 'type'
 export const SORT_BY_NAME_ASC = 'nameAsc'
 export const SORT_BY_NAME_DESC = 'nameDesc'
@@ -261,12 +261,12 @@ export const sortLayerSources = (layers, sortBy = SORT_BY_TYPE) => {
     return sortBy === SORT_BY_NAME_DESC ? sorted.reverse() : sorted
 }
 
-export const getLayerSourceKindLabel = (entry) =>
+export const getLayerSourceOriginLabel = (entry) =>
     ({
-        [KIND_BUILT_IN]: i18n.t('DHIS2'),
-        [KIND_EARTH_ENGINE]: i18n.t('Earth Engine'),
-        [KIND_EXTERNAL]: i18n.t('External'),
-    }[getLayerSourceKind(entry)])
+        [LAYER_SOURCE_ORIGIN_DHIS2]: i18n.t('DHIS2'),
+        [LAYER_SOURCE_ORIGIN_EARTH_ENGINE]: i18n.t('Earth Engine'),
+        [LAYER_SOURCE_ORIGIN_EXTERNAL]: i18n.t('External'),
+    }[getLayerSourceOrigin(entry)])
 
 const getMapServiceLabel = ({ type, tms }) =>
     ({
@@ -327,7 +327,7 @@ export const getLayerSourceFacts = (entry) => {
     let facts = []
     if (entry?.layer === EARTH_ENGINE_LAYER) {
         facts = getEarthEngineFacts(entry)
-    } else if (getLayerSourceKind(entry) === KIND_EXTERNAL) {
+    } else if (getLayerSourceOrigin(entry) === LAYER_SOURCE_ORIGIN_EXTERNAL) {
         facts = getExternalFacts(entry)
     }
     return facts.filter(({ value }) => value)
