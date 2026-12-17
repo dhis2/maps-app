@@ -53,7 +53,7 @@
     color: var(--colors-grey900);
 }
 
-.kind {
+.origin {
     display: flex;
     margin-top: var(--spacers-dp4);
 }

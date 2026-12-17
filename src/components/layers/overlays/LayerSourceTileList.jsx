@@ -23,8 +23,8 @@ import {
     getLayerSourceId,
     getLayerSourceLabel,
 } from '../../../util/layerSources.js'
-import Layer from './Layer.jsx'
-import styles from './styles/LayerList.module.css'
+import LayerSourceTile from './LayerSourceTile.jsx'
+import styles from './styles/LayerSourceTileList.module.css'
 
 // Enter adds the layer, as on every other tile and row
 const KEYBOARD_CODES = {
@@ -92,7 +92,7 @@ const getMoveAccessibility = (ids, labels) => {
     }
 }
 
-const SortableLayer = ({ id, ...layerProps }) => {
+const SortableLayerSourceTile = ({ id, ...tileProps }) => {
     const {
         attributes,
         listeners,
@@ -112,8 +112,8 @@ const SortableLayer = ({ id, ...layerProps }) => {
 
     return (
         <div ref={setNodeRef} style={style} className={styles.sortable}>
-            <Layer
-                {...layerProps}
+            <LayerSourceTile
+                {...tileProps}
                 dragHandle={{
                     ref: setActivatorNodeRef,
                     props: {
@@ -127,11 +127,11 @@ const SortableLayer = ({ id, ...layerProps }) => {
     )
 }
 
-SortableLayer.propTypes = {
+SortableLayerSourceTile.propTypes = {
     id: PropTypes.string.isRequired,
 }
 
-const LayerList = ({
+const LayerSourceTileList = ({
     layers,
     highlightedLayerId,
     infoLayerId,
@@ -198,7 +198,7 @@ const LayerList = ({
     }
 
     const ids = displayedLayers.map(getLayerSourceId)
-    const TileComponent = onReorder ? SortableLayer : Layer
+    const TileComponent = onReorder ? SortableLayerSourceTile : LayerSourceTile
     const list = (
         <div className={styles.list} data-test="addlayerlist">
             {displayedLayers.map((layer, index) => (
@@ -244,7 +244,7 @@ const LayerList = ({
     )
 }
 
-LayerList.propTypes = {
+LayerSourceTileList.propTypes = {
     layers: PropTypes.array.isRequired,
     onLayerSelect: PropTypes.func.isRequired,
     highlightedLayerId: PropTypes.string,
@@ -256,4 +256,4 @@ LayerList.propTypes = {
     onUnpin: PropTypes.func,
 }
 
-export default LayerList
+export default LayerSourceTileList
