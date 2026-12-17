@@ -60,9 +60,21 @@ describe('standardizeFilename', () => {
         expect(standardizeFilename('Map 2024', 'png')).toBe('Map 2024.png')
     })
 
-    it('removes punctuation and symbols', () => {
-        expect(standardizeFilename('Cases: 2024/25 (draft)*', 'png')).toBe(
-            'Cases 202425 draft.png'
+    it('removes characters not allowed in file names', () => {
+        expect(standardizeFilename('a\\b/c:d*e?f"g<h>i|j', 'png')).toBe(
+            'abcdefghij.png'
+        )
+    })
+
+    it('removes control characters', () => {
+        expect(standardizeFilename('Map\u0000\n2024', 'png')).toBe(
+            'Map2024.png'
+        )
+    })
+
+    it('keeps hyphens, underscores, dots and parentheses', () => {
+        expect(standardizeFilename('ANC - Q1_2024 (v1.2)', 'png')).toBe(
+            'ANC - Q1_2024 (v1.2).png'
         )
     })
 
@@ -75,7 +87,7 @@ describe('standardizeFilename', () => {
     it.each([
         ['accented Latin', 'Région', 'Région.png'],
         ['combining accent', 'Région', 'Région.png'],
-        ['Cyrillic', 'Карта Сьерра-Леоне', 'Карта СьерраЛеоне.png'],
+        ['Cyrillic', 'Карта Сьерра-Леоне', 'Карта Сьерра-Леоне.png'],
         ['Arabic', 'خريطة سيراليون', 'خريطة سيراليون.png'],
         ['Lao', 'ແຜນທີ່ ລາວ', 'ແຜນທີ່ ລາວ.png'],
     ])('keeps %s characters', (_, name, expected) => {
