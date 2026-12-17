@@ -2,10 +2,10 @@ import PropTypes from 'prop-types'
 import React from 'react'
 import { THEMATIC_LAYER } from '../../../constants/layers.js'
 import { getLayerSourceId } from '../../../util/layerSources.js'
-import Layer from './Layer.jsx'
-import styles from './styles/LayerList.module.css'
+import LayerSourceTile from './LayerSourceTile.jsx'
+import styles from './styles/LayerSourceTileList.module.css'
 
-const LayerList = ({
+const LayerSourceTileList = ({
     layers,
     highlightedLayerId,
     infoLayerId,
@@ -23,7 +23,7 @@ const LayerList = ({
                 {displayedLayers.map((layer) => {
                     const id = getLayerSourceId(layer)
                     return (
-                        <Layer
+                        <LayerSourceTile
                             key={id}
                             layer={layer}
                             isHighlighted={id === highlightedLayerId}
@@ -39,7 +39,7 @@ const LayerList = ({
     )
 }
 
-LayerList.propTypes = {
+LayerSourceTileList.propTypes = {
     layers: PropTypes.array.isRequired,
     onLayerSelect: PropTypes.func.isRequired,
     highlightedLayerId: PropTypes.string,
@@ -49,4 +49,4 @@ LayerList.propTypes = {
     onUnpin: PropTypes.func,
 }
 
-export default LayerList
+export default LayerSourceTileList

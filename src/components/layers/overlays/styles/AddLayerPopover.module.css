@@ -21,10 +21,6 @@
     display: none;
 }
 
-.search {
-    flex: 1 1 auto;
-}
-
 /* Centred on the details' left edge, pointing at the info button */
 .detailsPointer {
     position: absolute;
