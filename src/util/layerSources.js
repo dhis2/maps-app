@@ -173,7 +173,7 @@ const findFirstLayer = (entry, predicate) => {
 const getSearchableText = (entry) =>
     [
         getLayerSourceLabel(entry),
-        getLayerSourceKindLabel(entry),
+        getLayerSourceOriginLabel(entry),
         getLayerSourceDescription(entry),
         ...(entry?.items ?? []).map(getSearchableText),
     ]
@@ -189,7 +189,7 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
     return words.every((word) => text.includes(word))
 }
 
-export const getLayerSourceKindLabel = (entry) =>
+export const getLayerSourceOriginLabel = (entry) =>
     ({
         [LAYER_SOURCE_ORIGIN_EARTH_ENGINE]: i18n.t('Earth Engine'),
         [LAYER_SOURCE_ORIGIN_EXTERNAL]: i18n.t('External'),

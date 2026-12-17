@@ -21,7 +21,7 @@ import {
     matchesLayerSourceFilter,
     getLayerSourceDataTest,
     getLayerSourceFacts,
-    getLayerSourceKindLabel,
+    getLayerSourceOriginLabel,
     getGroupedLayerNames,
     getLayerSourceLink,
     LAYER_SOURCE_ORIGIN_DHIS2,
@@ -533,7 +533,7 @@ describe('matchesLayerSourceFilter', () => {
         ).toBe(false)
     })
 
-    test('matches the kind shown in the tag of each layer source', () => {
+    test('matches the origin shown in the tag of each layer source', () => {
         expect(
             matchesLayerSourceFilter(precipitationGroup, 'earth engine')
         ).toBe(true)
@@ -660,12 +660,12 @@ describe('getLayerSourceFacts', () => {
     })
 })
 
-describe('getLayerSourceKindLabel', () => {
+describe('getLayerSourceOriginLabel', () => {
     test('names where an Earth Engine or external layer comes from', () => {
-        expect(getLayerSourceKindLabel(buildingsLayerSource())).toBe(
+        expect(getLayerSourceOriginLabel(buildingsLayerSource())).toBe(
             'Earth Engine'
         )
-        expect(getLayerSourceKindLabel(externalLayerSource)).toBe('External')
+        expect(getLayerSourceOriginLabel(externalLayerSource)).toBe('External')
     })
 })
 

@@ -9,7 +9,7 @@ import {
     getLayerSourceLabel,
 } from '../../../util/layerSources.js'
 import { LAYER_SOURCE_DETAILS_ID } from './LayerSourceDetails.jsx'
-import LayerSourceKindTag from './LayerSourceKindTag.jsx'
+import LayerSourceOriginTag from './LayerSourceOriginTag.jsx'
 import styles from './styles/LayerSourceRow.module.css'
 
 const LayerSourceRow = ({ layer, isInfoOpen, onClick, onShowInfo }) => {
@@ -34,7 +34,7 @@ const LayerSourceRow = ({ layer, isInfoOpen, onClick, onShowInfo }) => {
                 <span className={styles.text}>
                     <span className={styles.title}>
                         <span className={styles.name}>{label}</span>
-                        <LayerSourceKindTag layer={layer} />
+                        <LayerSourceOriginTag layer={layer} />
                     </span>
                     {description && (
                         <span className={styles.description}>
