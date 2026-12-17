@@ -1,5 +1,4 @@
-import i18n from '@dhis2/d2-i18n'
-import { IconSearch16, Input, Popover } from '@dhis2/ui'
+import { Popover } from '@dhis2/ui'
 import PropTypes from 'prop-types'
 import React, { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
@@ -14,7 +13,8 @@ import {
     matchesLayerSourceFilter,
 } from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
-import LayerSourceList from './LayerSourceList.jsx'
+import LayerSourceRowList from './LayerSourceRowList.jsx'
+import LayerSourceSearch from './LayerSourceSearch.jsx'
 import LayerSourceTileList from './LayerSourceTileList.jsx'
 import styles from './styles/AddLayerPopover.module.css'
 
@@ -79,30 +79,16 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                     />
                     <div className={styles.listHeader}>
                         {listedLayerSources.length > 0 && (
-                            <div className={styles.search}>
-                                <Input
-                                    dense
-                                    clearable
-                                    prefixIcon={<IconSearch16 />}
-                                    ariaLabel={i18n.t('Search layers')}
-                                    placeholder={i18n.t(
-                                        'Search {{count}} layer',
-                                        {
-                                            count: listedLayerSources.length,
-                                            defaultValue_plural:
-                                                'Search {{count}} layers',
-                                        }
-                                    )}
-                                    value={search}
-                                    onChange={({ value }) => setSearch(value)}
-                                    dataTest="addlayersearch"
-                                />
-                            </div>
+                            <LayerSourceSearch
+                                value={search}
+                                total={listedLayerSources.length}
+                                onChange={setSearch}
+                            />
                         )}
                         <ManageLayerSourcesButton onClick={onManaging} />
                     </div>
                     {listedLayerSources.length > 0 && (
-                        <LayerSourceList
+                        <LayerSourceRowList
                             layers={matchingLayerSources}
                             onLayerSelect={onLayerSelect}
                         />

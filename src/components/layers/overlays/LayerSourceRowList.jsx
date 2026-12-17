@@ -3,9 +3,9 @@ import PropTypes from 'prop-types'
 import React from 'react'
 import { getLayerSourceId } from '../../../util/layerSources.js'
 import LayerSourceRow from './LayerSourceRow.jsx'
-import styles from './styles/LayerSourceList.module.css'
+import styles from './styles/LayerSourceRowList.module.css'
 
-const LayerSourceList = ({ layers, onLayerSelect }) => (
+const LayerSourceRowList = ({ layers, onLayerSelect }) => (
     <div className={styles.list} data-test="addlayersourcelist">
         {layers.length ? (
             layers.map((layer) => (
@@ -23,9 +23,9 @@ const LayerSourceList = ({ layers, onLayerSelect }) => (
     </div>
 )
 
-LayerSourceList.propTypes = {
+LayerSourceRowList.propTypes = {
     layers: PropTypes.array.isRequired,
     onLayerSelect: PropTypes.func.isRequired,
 }
 
-export default LayerSourceList
+export default LayerSourceRowList

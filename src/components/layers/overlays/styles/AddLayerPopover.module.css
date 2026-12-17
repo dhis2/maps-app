@@ -19,7 +19,3 @@
 .listHeader:empty {
     display: none;
 }
-
-.search {
-    flex: 1 1 auto;
-}
