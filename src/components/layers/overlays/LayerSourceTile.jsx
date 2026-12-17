@@ -8,10 +8,10 @@ import {
     getLayerSourceLabel,
 } from '../../../util/layerSources.js'
 import LayerSourceActions from './LayerSourceActions.jsx'
-import styles from './styles/Layer.module.css'
 import actionStyles from './styles/LayerSourceActions.module.css'
+import styles from './styles/LayerSourceTile.module.css'
 
-const Layer = ({
+const LayerSourceTile = ({
     layer,
     dragHandle,
     isHighlighted,
@@ -96,7 +96,7 @@ const Layer = ({
     )
 }
 
-Layer.propTypes = {
+LayerSourceTile.propTypes = {
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
     // Moves the tile by mouse, touch or Space
@@ -111,4 +111,4 @@ Layer.propTypes = {
     onUnpin: PropTypes.func,
 }
 
-export default Layer
+export default LayerSourceTile

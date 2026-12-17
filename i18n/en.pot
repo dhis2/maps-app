@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-11T12:42:46.678Z\n"
-"PO-Revision-Date: 2026-12-11T12:42:46.678Z\n"
+"POT-Creation-Date: 2026-12-17T14:02:03.465Z\n"
+"PO-Revision-Date: 2026-12-17T14:02:03.465Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -678,6 +678,24 @@ msgstr "Use human-readable keys"
 msgid "Data download failed."
 msgstr "Data download failed."
 
+msgid "About {{name}}"
+msgstr "About {{name}}"
+
+msgid "Unpin {{name}}"
+msgstr "Unpin {{name}}"
+
+msgid "Pin {{name}}"
+msgstr "Pin {{name}}"
+
+msgid "More information"
+msgstr "More information"
+
+msgid "Includes"
+msgstr "Includes"
+
+msgid "No layers match the search"
+msgstr "No layers match the search"
+
 msgid "Search layers"
 msgstr "Search layers"
 
@@ -685,6 +703,15 @@ msgid "Search {{count}} layer"
 msgid_plural "Search {{count}} layer"
 msgstr[0] "Search {{count}} layer"
 msgstr[1] "Search {{count}} layers"
+
+msgid "Name A to Z"
+msgstr "Name A to Z"
+
+msgid "Name Z to A"
+msgstr "Name Z to A"
+
+msgid "Sort by"
+msgstr "Sort by"
 
 msgid "External layer"
 msgstr "External layer"
@@ -707,33 +734,6 @@ msgstr "{{name}} was dropped at place {{position}} of {{total}}."
 
 msgid "Moving {{name}} was cancelled."
 msgstr "Moving {{name}} was cancelled."
-
-msgid "About {{name}}"
-msgstr "About {{name}}"
-
-msgid "Unpin {{name}}"
-msgstr "Unpin {{name}}"
-
-msgid "Pin {{name}}"
-msgstr "Pin {{name}}"
-
-msgid "More information"
-msgstr "More information"
-
-msgid "Includes"
-msgstr "Includes"
-
-msgid "No layers match the search"
-msgstr "No layers match the search"
-
-msgid "Name A to Z"
-msgstr "Name A to Z"
-
-msgid "Name Z to A"
-msgstr "Name Z to A"
-
-msgid "Sort by"
-msgstr "Sort by"
 
 msgid "Loading layer"
 msgstr "Loading layer"
