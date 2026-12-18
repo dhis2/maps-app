@@ -360,7 +360,7 @@ describe('Manage Layer Sources', () => {
         openPopover()
         tilesShouldBe(layerTypes)
 
-        // Starting a move closes the details
+        // The details stay open while their tile moves
         tiles()
             .find('[data-test="addlayeritem-thematic"]')
             .find('[data-test="addlayersource-info"]')
@@ -370,10 +370,15 @@ describe('Manage Layer Sources', () => {
         // Keyboard: pick up (Space), move right, drop (Space)
         tileButton('thematic').focus()
         cy.realPress('Space')
-        cy.getByDataTest('addlayersource-details').should('not.exist')
         cy.realPress('ArrowRight')
         cy.realPress('Space')
         cy.wait('@createPins')
+        cy.getByDataTest('addlayersource-details').should('be.visible')
+        // So the Escape presses below can only close the popover
+        cy.get(
+            '[data-test="addlayersource-details"] button[aria-label="Close"]'
+        ).click()
+        cy.getByDataTest('addlayersource-details').should('not.exist')
         tilesShouldBe([
             'events',
             'thematic',
