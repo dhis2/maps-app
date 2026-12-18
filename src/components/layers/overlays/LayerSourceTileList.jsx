@@ -138,7 +138,6 @@ const LayerSourceTileList = ({
     isSplitView,
     onLayerSelect,
     onReorder,
-    onReorderStart,
     onShowInfo,
     onUnpin,
 }) => {
@@ -187,7 +186,6 @@ const LayerSourceTileList = ({
     const onDragStart = ({ activatorEvent }) => {
         isPointerMoveRef.current = !(activatorEvent instanceof KeyboardEvent)
         setIsReordering(true)
-        onReorderStart?.()
     }
 
     const onDragEnd = ({ active, over }) => {
@@ -251,7 +249,6 @@ LayerSourceTileList.propTypes = {
     infoLayerId: PropTypes.string,
     isSplitView: PropTypes.bool,
     onReorder: PropTypes.func,
-    onReorderStart: PropTypes.func,
     onShowInfo: PropTypes.func,
     onUnpin: PropTypes.func,
 }
