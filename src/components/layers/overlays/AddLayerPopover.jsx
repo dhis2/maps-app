@@ -1,6 +1,7 @@
 import { Popover } from '@dhis2/ui'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React, { useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { addLayer, editLayer } from '../../../actions/layers.js'
 import { EXTERNAL_LAYER } from '../../../constants/layers.js'
@@ -30,7 +31,6 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const [search, setSearch] = useState('')
     const [info, setInfo] = useState(null)
     const [toggledId, setToggledId] = useState(null)
-    const catalogRef = useRef(null)
 
     const { pinned, unpinned } = splitPinnedLayerSources(
         groupedLayerSources,
@@ -65,22 +65,9 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         }
     })
 
-    const onShowInfo = (layer, { button, item }) => {
+    const onShowInfo = (layer, { button }) => {
         const id = getLayerSourceId(layer)
-        if (info?.id === id) {
-            setInfo(null)
-            return
-        }
-        const buttonBox = button.getBoundingClientRect()
-        const itemBox = item.getBoundingClientRect()
-        const catalog = catalogRef.current.getBoundingClientRect()
-        setInfo({
-            id,
-            layer,
-            button,
-            top: itemBox.top - catalog.top,
-            pointerTop: buttonBox.top + buttonBox.height / 2 - catalog.top,
-        })
+        setInfo(info?.id === id ? null : { id, layer, button })
     }
 
     // The Manage dialog may disable the layer shown in the details
@@ -117,7 +104,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
             arrow={false}
             reference={anchorEl}
             placement="bottom-start"
-            maxWidth={700}
+            maxWidth={1020}
             onClickOutside={onClose}
             dataTest="addlayerpopover"
         >
@@ -128,53 +115,49 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                     onLayerSelect={onLayerSelect}
                 />
             ) : (
-                <div className={styles.catalog} ref={catalogRef}>
-                    {pinned.length > 0 && (
-                        <LayerSourceTileList
-                            layers={pinned}
-                            highlightedLayerId={toggledId}
-                            infoLayerId={info?.id}
-                            onLayerSelect={onLayerSelect}
-                            onReorder={movePin}
-                            // The details would stay at the tile's old place
-                            onReorderStart={() => setInfo(null)}
-                            onShowInfo={onShowInfo}
-                            onUnpin={onTogglePin}
-                        />
-                    )}
-                    <div className={styles.listHeader}>
-                        {unpinned.length > 0 && (
-                            <LayerSourceSearch
-                                value={search}
-                                total={unpinned.length}
-                                onChange={onSearchChange}
+                <div
+                    className={cx(styles.columns, {
+                        [styles.withDetails]: info,
+                    })}
+                >
+                    <div className={styles.catalog}>
+                        {pinned.length > 0 && (
+                            <LayerSourceTileList
+                                layers={pinned}
+                                highlightedLayerId={toggledId}
+                                infoLayerId={info?.id}
+                                onLayerSelect={onLayerSelect}
+                                onReorder={movePin}
+                                onReorderStart={() => setInfo(null)}
+                                onShowInfo={onShowInfo}
+                                onUnpin={onTogglePin}
                             />
                         )}
-                        <ManageLayerSourcesButton onClick={onManageClick} />
+                        <div className={styles.listHeader}>
+                            {unpinned.length > 0 && (
+                                <LayerSourceSearch
+                                    value={search}
+                                    total={unpinned.length}
+                                    onChange={onSearchChange}
+                                />
+                            )}
+                            <ManageLayerSourcesButton onClick={onManageClick} />
+                        </div>
+                        {unpinned.length > 0 && (
+                            <LayerSourceRowList
+                                layers={matchingLayerSources}
+                                highlightedLayerId={toggledId}
+                                infoLayerId={info?.id}
+                                onLayerSelect={onLayerSelect}
+                                onPin={onTogglePin}
+                                onShowInfo={onShowInfo}
+                            />
+                        )}
                     </div>
-                    {unpinned.length > 0 && (
-                        <LayerSourceRowList
-                            layers={matchingLayerSources}
-                            highlightedLayerId={toggledId}
-                            infoLayerId={info?.id}
-                            onLayerSelect={onLayerSelect}
-                            onPin={onTogglePin}
-                            onShowInfo={onShowInfo}
-                            onScroll={() => setInfo(null)}
-                        />
-                    )}
-                    {info && (
-                        // Before the details, which paint over its inner half
-                        <span
-                            className={styles.detailsPointer}
-                            style={{ top: info.pointerTop }}
-                        />
-                    )}
                     {info && (
                         <LayerSourceDetails
                             key={info.id}
                             layer={info.layer}
-                            top={info.top}
                             onClose={closeInfo}
                             onSelect={onLayerSelect}
                         />
