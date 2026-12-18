@@ -44,10 +44,7 @@ const LayerSourceActions = ({
                     }
                     onClick={(event) => {
                         event.stopPropagation()
-                        onShowInfo(layer, {
-                            button: event.currentTarget,
-                            item: itemRef.current,
-                        })
+                        onShowInfo(layer, { button: event.currentTarget })
                     }}
                     data-test="addlayersource-info"
                 >

@@ -8,14 +8,10 @@ import {
     EVENT_LAYER,
     EXTERNAL_LAYER,
     FACILITY_LAYER,
-    GEOJSON_LAYER,
     GEOJSON_URL_LAYER,
     ORG_UNIT_LAYER,
     THEMATIC_LAYER,
-    TILE_LAYER,
     TRACKED_ENTITY_LAYER,
-    VECTOR_STYLE,
-    WMS_LAYER,
 } from '../constants/layers.js'
 
 export const LAYER_SOURCE_ORIGIN_DHIS2 = 'dhis2'
@@ -197,18 +193,21 @@ export const getLayerSourceOrigin = (entry) => {
 
 export const getLayerSourceLabel = (entry) => entry?.name || entry?.type || ''
 
-export const getLayerSourceDescription = (entry) => {
-    if (entry?.description) {
-        return entry.description
-    }
-    const firstDescribed = findFirstLayer(entry, (layer) => layer.description)
-    return firstDescribed?.description ?? ''
-}
+// A group without a description of its own takes its first layer's texts
+const getDescribedLayerSource = (entry) =>
+    entry?.description
+        ? entry
+        : findFirstLayer(entry, (layer) => layer.description)
 
-export const getLayerSourceDescriptionWithComplement = (entry) =>
-    [getLayerSourceDescription(entry), entry?.descriptionComplement]
+export const getLayerSourceDescription = (entry) =>
+    getDescribedLayerSource(entry)?.description ?? ''
+
+export const getLayerSourceDescriptionWithComplement = (entry) => {
+    const described = getDescribedLayerSource(entry)
+    return [described?.description, described?.descriptionComplement]
         .filter(Boolean)
         .join(' ')
+}
 
 const findFirstLayer = (entry, predicate) => {
     for (const item of entry?.items ?? []) {
@@ -268,70 +267,7 @@ export const getLayerSourceOriginLabel = (entry) =>
         [LAYER_SOURCE_ORIGIN_EXTERNAL]: i18n.t('External'),
     }[getLayerSourceOrigin(entry)])
 
-const getMapServiceLabel = ({ type, tms }) =>
-    ({
-        [WMS_LAYER]: 'WMS',
-        [TILE_LAYER]: tms ? 'TMS' : 'XYZ',
-        [VECTOR_STYLE]: i18n.t('Vector style'),
-        [GEOJSON_LAYER]: 'GeoJSON',
-    }[type])
-
-const isWebLink = (url) => /^https?:\/\//i.test(url ?? '')
-
-// The attribution is HTML for the map; a parsed document runs none of it
-const parseAttribution = (html) => {
-    if (!html) {
-        return {}
-    }
-    const doc = new DOMParser().parseFromString(html, 'text/html')
-    const href = doc.querySelector('a')?.getAttribute('href')
-    return {
-        text: doc.body.textContent.trim(),
-        url: isWebLink(href) ? href : undefined,
-    }
-}
-
-const getEarthEngineFacts = ({ unit, resolution = {}, source, sourceUrl }) => [
-    // Same labels as the Earth Engine layer dialog
-    { label: i18n.t('Unit'), value: unit },
-    { label: i18n.t('Spatial resolution'), value: resolution.spatial },
-    { label: i18n.t('Temporal resolution'), value: resolution.temporal },
-    {
-        label: i18n.t('Temporal coverage'),
-        value: resolution.temporalCoverage,
-    },
-    { label: i18n.t('Source'), value: source, url: sourceUrl },
-]
-
-const getUrlHost = (url) => {
-    try {
-        return new URL(url).host
-    } catch {
-        return undefined
-    }
-}
-
-const getExternalFacts = ({ config = {} }) => {
-    const attribution = parseAttribution(config.attribution)
-    return [
-        { label: i18n.t('Service'), value: getMapServiceLabel(config) },
-        {
-            label: i18n.t('Source'),
-            value: attribution.text || getUrlHost(config.url),
-            url: attribution.url,
-        },
-    ]
-}
-
-export const getLayerSourceFacts = (entry) => {
-    let facts = []
-    if (entry?.layer === EARTH_ENGINE_LAYER) {
-        facts = getEarthEngineFacts(entry)
-    } else if (getLayerSourceOrigin(entry) === LAYER_SOURCE_ORIGIN_EXTERNAL) {
-        facts = getExternalFacts(entry)
-    }
-    return facts.filter(({ value }) => value)
-}
+export const isWebLink = (url) => /^https?:\/\//i.test(url ?? '')
 
 export const getGroupedLayerNames = (entry) =>
     (entry?.items ?? []).flatMap((item) =>
