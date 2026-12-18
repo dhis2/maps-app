@@ -8,7 +8,7 @@ module.exports = {
             '<rootDir>/node_modules/@dhis2/cli-app-scripts/config/jest.transform.js',
     },
     transformIgnorePatterns: [
-        '/node_modules/(?!d3-(array|axis|color|format|interpolate|scale|selection|time)|internmap|array-move)',
+        '/node_modules/(?!d3-(array|axis|color|format|interpolate|scale|selection|time)|internmap|array-move|chroma-js)',
     ],
     moduleNameMapper: {
         '\\.(css)$': 'identity-obj-proxy',

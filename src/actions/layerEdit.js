@@ -379,6 +379,12 @@ export const setEarthEnginePeriod = (payload) => ({
     payload,
 })
 
+// Set dimension values (time, month, etc.) for an Open Geo Service layer
+export const setOpenGeoServiceSelection = (payload) => ({
+    type: types.LAYER_EDIT_OPEN_GEO_SERVICE_SELECTION_SET,
+    payload,
+})
+
 // Set feature style
 export const setFeatureStyle = (payload) => ({
     type: types.LAYER_EDIT_FEATURE_STYLE_SET,
