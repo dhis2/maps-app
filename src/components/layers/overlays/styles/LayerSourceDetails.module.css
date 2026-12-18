@@ -100,14 +100,14 @@
     color: var(--colors-grey900);
 }
 
-.facts {
+.properties {
     display: flex;
     flex-direction: column;
     margin: 0;
     border-top: 1px solid var(--colors-grey300);
 }
 
-.facts div {
+.properties div {
     display: grid;
     grid-template-columns: 120px minmax(0, 1fr);
     gap: var(--spacers-dp8);
@@ -115,11 +115,11 @@
     border-bottom: 1px solid var(--colors-grey300);
 }
 
-.facts dt {
+.properties dt {
     color: var(--colors-grey600);
 }
 
-.facts dd {
+.properties dd {
     margin: 0;
     color: var(--colors-grey900);
 }

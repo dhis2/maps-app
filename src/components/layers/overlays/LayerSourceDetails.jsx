@@ -2,10 +2,10 @@ import i18n from '@dhis2/d2-i18n'
 import { Button, IconCross16 } from '@dhis2/ui'
 import PropTypes from 'prop-types'
 import React, { useEffect, useRef } from 'react'
+import { getLayerSourcePropertyTables } from '../../../util/layerSourceProperties.js'
 import {
     getGroupedLayerNames,
     getLayerSourceDescriptionWithComplement,
-    getLayerSourceFactTables,
     getLayerSourceLabel,
     getLayerSourceLink,
 } from '../../../util/layerSources.js'
@@ -24,7 +24,7 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
 
     const description = getLayerSourceDescriptionWithComplement(layer)
     const link = getLayerSourceLink(layer)
-    const factTables = getLayerSourceFactTables(layer)
+    const propertyTables = getLayerSourcePropertyTables(layer)
     const layerNames = getGroupedLayerNames(layer)
     const label = getLayerSourceLabel(layer)
 
@@ -70,13 +70,13 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
                             {i18n.t('More information')}
                         </a>
                     )}
-                    {factTables.map(({ name, facts }) => (
-                        <div key={name ?? 'facts'}>
+                    {propertyTables.map(({ name, properties }) => (
+                        <div key={name ?? 'properties'}>
                             {name && (
                                 <div className={styles.dataset}>{name}</div>
                             )}
-                            <dl className={styles.facts}>
-                                {facts.map(({ label, value, url }) => (
+                            <dl className={styles.properties}>
+                                {properties.map(({ label, value, url }) => (
                                     <div key={label}>
                                         <dt>{label}</dt>
                                         <dd>
