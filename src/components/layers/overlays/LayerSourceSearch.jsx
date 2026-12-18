@@ -9,6 +9,7 @@ const LayerSourceSearch = ({ value, total, onChange }) => (
         <Input
             dense
             clearable
+            initialFocus
             prefixIcon={<IconSearch16 />}
             ariaLabel={i18n.t('Search layers')}
             placeholder={i18n.t('Search {{count}} layer', {

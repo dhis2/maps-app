@@ -1,7 +1,8 @@
+import i18n from '@dhis2/d2-i18n'
 import { Popover } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { addLayer, editLayer } from '../../../actions/layers.js'
 import { EXTERNAL_LAYER } from '../../../constants/layers.js'
@@ -61,9 +62,23 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         if (info) {
             closeInfo()
         } else {
-            onClose()
+            onClose({ restoreFocus: true })
         }
     })
+
+    // Without a search field to focus, keyboard users start in the popover
+    const setDialogRef = useCallback((node) => {
+        if (node && !node.contains(document.activeElement)) {
+            node.focus()
+        }
+    }, [])
+
+    const dialogProps = {
+        ref: setDialogRef,
+        role: 'dialog',
+        'aria-label': i18n.t('Add layer'),
+        tabIndex: -1,
+    }
 
     const onShowInfo = (layer, { button }) => {
         const id = getLayerSourceId(layer)
@@ -109,14 +124,17 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
             dataTest="addlayerpopover"
         >
             {isSplitView ? (
-                <LayerSourceTileList
-                    layers={groupedLayerSources}
-                    isSplitView={isSplitView}
-                    onLayerSelect={onLayerSelect}
-                />
+                <div {...dialogProps} className={styles.dialog}>
+                    <LayerSourceTileList
+                        layers={groupedLayerSources}
+                        isSplitView={isSplitView}
+                        onLayerSelect={onLayerSelect}
+                    />
+                </div>
             ) : (
                 <div
-                    className={cx(styles.columns, {
+                    {...dialogProps}
+                    className={cx(styles.dialog, styles.columns, {
                         [styles.withDetails]: info,
                     })}
                 >
