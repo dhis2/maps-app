@@ -19,11 +19,9 @@ export default function createConfig() {
         format: 'ImageCollection',
         img: 'images/temperature.png',
         name: i18n.t('Temperature weekly'),
-        description: i18n.t(
-            'Gridded temperature dataset at 2m above the surface.'
-        ),
+        description: i18n.t('Air temperature near the ground.'),
         descriptionComplement: i18n.t(
-            'Combines model data with observations from across the world.'
+            'Temperature at 2m above the surface. Combines model data with observations from across the world.'
         ),
         source: 'Copernicus Climate Data Store / Google Earth Engine',
         sourceUrl:
