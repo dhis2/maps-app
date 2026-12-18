@@ -9,6 +9,14 @@
     overflow-y: auto;
 }
 
+/* Positioned, so the dragged tile's z-index keeps it above the others */
+.sortable {
+    position: relative;
+    float: left;
+    border-radius: 3px;
+    touch-action: manipulation;
+}
+
 .split {
     width: 360px;
     padding: 40px 50px;

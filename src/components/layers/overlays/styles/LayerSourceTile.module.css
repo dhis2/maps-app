@@ -16,6 +16,28 @@
     background-color: var(--colors-grey100);
 }
 
+.select {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 2px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+.select:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+    outline-offset: 2px;
+}
+
+.content {
+    display: block;
+}
+
 .image {
     box-sizing: border-box;
     border: 1px solid var(--colors-grey400);
@@ -28,6 +50,7 @@
 }
 
 .noImage {
+    display: block;
     box-sizing: border-box;
     border: 1px solid var(--colors-grey400);
     width: 120px;
@@ -45,6 +68,7 @@
 }
 
 .name {
+    display: block;
     font-size: 14px;
     font-weight: 500;
     color: var(--colors-grey800);
