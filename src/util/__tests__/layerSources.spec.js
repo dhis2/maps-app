@@ -486,14 +486,26 @@ describe('getLayerSourceDescriptionWithComplement', () => {
         )
     })
 
-    test('gives a group the description of its first layer, without the complement that only applies to that layer', () => {
+    test('gives a group with a description of its own its own complement', () => {
         const group = groupLayerSources([
             precipitationMonthlyCHIRPSLayerSource(),
             precipitationMonthlyERA5LayerSource(),
         ])[0]
+        const { description, descriptionComplement } =
+            precipitationMonthlyCHIRPSLayerSource().grouping.group
 
         expect(getLayerSourceDescriptionWithComplement(group)).toBe(
-            precipitationMonthlyCHIRPSLayerSource().description
+            `${description} ${descriptionComplement}`
+        )
+    })
+
+    test('gives a group without a description of its own the description and complement of its first layer', () => {
+        const group = groupLayerSources([vegetationMonthlyLayerSource()])[0]
+        const { description, descriptionComplement } =
+            vegetationMonthlyLayerSource()
+
+        expect(getLayerSourceDescriptionWithComplement(group)).toBe(
+            `${description} ${descriptionComplement}`
         )
     })
 

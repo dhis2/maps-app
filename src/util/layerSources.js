@@ -145,18 +145,21 @@ export const getLayerSourceOrigin = (entry) => {
 
 export const getLayerSourceLabel = (entry) => entry?.name || entry?.type || ''
 
-export const getLayerSourceDescription = (entry) => {
-    if (entry?.description) {
-        return entry.description
-    }
-    const firstDescribed = findFirstLayer(entry, (layer) => layer.description)
-    return firstDescribed?.description ?? ''
-}
+// A group without a description of its own takes its first layer's texts
+const getDescribedLayerSource = (entry) =>
+    entry?.description
+        ? entry
+        : findFirstLayer(entry, (layer) => layer.description)
 
-export const getLayerSourceDescriptionWithComplement = (entry) =>
-    [getLayerSourceDescription(entry), entry?.descriptionComplement]
+export const getLayerSourceDescription = (entry) =>
+    getDescribedLayerSource(entry)?.description ?? ''
+
+export const getLayerSourceDescriptionWithComplement = (entry) => {
+    const described = getDescribedLayerSource(entry)
+    return [described?.description, described?.descriptionComplement]
         .filter(Boolean)
         .join(' ')
+}
 
 const findFirstLayer = (entry, predicate) => {
     for (const item of entry?.items ?? []) {
