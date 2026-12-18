@@ -146,7 +146,6 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                                 infoLayerId={info?.id}
                                 onLayerSelect={onLayerSelect}
                                 onReorder={movePin}
-                                onReorderStart={() => setInfo(null)}
                                 onShowInfo={onShowInfo}
                                 onUnpin={onTogglePin}
                             />
