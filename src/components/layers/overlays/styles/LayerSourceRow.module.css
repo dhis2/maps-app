@@ -5,9 +5,14 @@
     padding: var(--spacers-dp8) var(--spacers-dp16);
 }
 
-.row:hover,
-.row.infoOpen {
+.row:hover {
     background-color: var(--colors-grey100);
+}
+
+/* Marks the row whose details are shown next to the list */
+.row.infoOpen {
+    background-color: var(--colors-blue050);
+    box-shadow: inset 3px 0 0 var(--colors-blue600);
 }
 
 .select {

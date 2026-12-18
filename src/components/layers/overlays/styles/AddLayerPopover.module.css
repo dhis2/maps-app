@@ -3,8 +3,18 @@
     outline: none;
 }
 
-.catalog {
+.columns {
     position: relative;
+    width: 684px;
+    overflow: hidden;
+    transition: width 160ms ease-out;
+}
+
+.columns.withDetails {
+    width: 1004px;
+}
+
+.catalog {
     display: flex;
     flex-direction: column;
     width: 684px;
@@ -26,14 +36,8 @@
     display: none;
 }
 
-/* Centred on the details' left edge, pointing at the info button */
-.detailsPointer {
-    position: absolute;
-    left: calc(100% + 4px);
-    width: 12px;
-    height: 12px;
-    margin-top: -6px;
-    background-color: var(--colors-white);
-    box-shadow: -1px 1px 3px rgba(33, 41, 52, 0.15);
-    transform: rotate(45deg);
+@media (prefers-reduced-motion: reduce) {
+    .columns {
+        transition: none;
+    }
 }

@@ -14,6 +14,9 @@ export default function createConfig() {
                 type: 'data',
                 name: i18n.t('Precipitation'),
                 description: i18n.t('Estimated rainfall for each period.'),
+                descriptionComplement: i18n.t(
+                    'Estimates combine ground observations with satellite imagery or weather models, depending on the dataset.'
+                ),
                 excludeOnSwitch: ['band'],
                 matchOnSwitch: ['periodType'],
             },
