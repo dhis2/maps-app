@@ -5,20 +5,35 @@ import { getLayerSourceId } from '../../../util/layerSources.js'
 import LayerSourceTile from './LayerSourceTile.jsx'
 import styles from './styles/LayerSourceTileList.module.css'
 
-const LayerSourceTileList = ({ layers, isSplitView, onLayerSelect }) => {
+const LayerSourceTileList = ({
+    layers,
+    highlightedLayerId,
+    infoLayerId,
+    isSplitView,
+    onLayerSelect,
+    onShowInfo,
+    onUnpin,
+}) => {
     const displayedLayers = isSplitView
         ? layers.filter((layer) => layer.layer === THEMATIC_LAYER)
         : layers
     return (
         <div className={styles.layerList}>
             <div className={styles.list} data-test="addlayerlist">
-                {displayedLayers.map((layer) => (
-                    <LayerSourceTile
-                        key={getLayerSourceId(layer)}
-                        onClick={onLayerSelect}
-                        layer={layer}
-                    />
-                ))}
+                {displayedLayers.map((layer) => {
+                    const id = getLayerSourceId(layer)
+                    return (
+                        <LayerSourceTile
+                            key={id}
+                            layer={layer}
+                            isHighlighted={id === highlightedLayerId}
+                            isInfoOpen={id === infoLayerId}
+                            onClick={onLayerSelect}
+                            onShowInfo={onShowInfo}
+                            onUnpin={onUnpin}
+                        />
+                    )
+                })}
             </div>
         </div>
     )
@@ -27,7 +42,11 @@ const LayerSourceTileList = ({ layers, isSplitView, onLayerSelect }) => {
 LayerSourceTileList.propTypes = {
     layers: PropTypes.array.isRequired,
     onLayerSelect: PropTypes.func.isRequired,
+    highlightedLayerId: PropTypes.string,
+    infoLayerId: PropTypes.string,
     isSplitView: PropTypes.bool,
+    onShowInfo: PropTypes.func,
+    onUnpin: PropTypes.func,
 }
 
 export default LayerSourceTileList

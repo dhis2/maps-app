@@ -7,12 +7,12 @@ import { addLayer, editLayer } from '../../../actions/layers.js'
 import { EXTERNAL_LAYER } from '../../../constants/layers.js'
 import useAvailableLayerSources from '../../../hooks/useAvailableLayerSources.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
+import usePinnedLayerSources from '../../../hooks/usePinnedLayerSources.js'
 import { isSplitViewMap } from '../../../util/helpers.js'
 import {
     getLayerSourceId,
-    getLayerSourceOrigin,
-    LAYER_SOURCE_ORIGIN_DHIS2,
     matchesLayerSourceFilter,
+    splitPinnedLayerSources,
 } from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
 import LayerSourceDetails from './LayerSourceDetails.jsx'
@@ -21,25 +21,31 @@ import LayerSourceSearch from './LayerSourceSearch.jsx'
 import LayerSourceTileList from './LayerSourceTileList.jsx'
 import styles from './styles/AddLayerPopover.module.css'
 
-const isDhis2LayerSource = (layer) =>
-    getLayerSourceOrigin(layer) === LAYER_SOURCE_ORIGIN_DHIS2
-
 const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const isSplitView = useSelector((state) =>
         isSplitViewMap(state.map.mapViews)
     )
     const dispatch = useDispatch()
     const groupedLayerSources = useAvailableLayerSources()
+    const { pinnedIds, togglePin } = usePinnedLayerSources()
     const [search, setSearch] = useState('')
     const [info, setInfo] = useState(null)
+    const [toggledId, setToggledId] = useState(null)
 
-    const dhis2LayerSources = groupedLayerSources.filter(isDhis2LayerSource)
-    const listedLayerSources = groupedLayerSources.filter(
-        (layer) => !isDhis2LayerSource(layer)
+    const { pinned, unpinned } = splitPinnedLayerSources(
+        groupedLayerSources,
+        pinnedIds
     )
-    const matchingLayerSources = listedLayerSources.filter((layer) =>
+    const matchingLayerSources = unpinned.filter((layer) =>
         matchesLayerSourceFilter(layer, search)
     )
+
+    const onTogglePin = (layer) => {
+        const id = getLayerSourceId(layer)
+        setInfo(null)
+        setToggledId(id)
+        togglePin(id)
+    }
 
     // Back to the info button that opened the details
     const closeInfo = () => {
@@ -63,6 +69,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const onSearchChange = (value) => {
         setSearch(value)
         setInfo(null)
+        setToggledId(null)
     }
 
     const onLayerSelect = (layer) => {
@@ -104,25 +111,33 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                     })}
                 >
                     <div className={styles.catalog}>
-                        <LayerSourceTileList
-                            layers={dhis2LayerSources}
-                            onLayerSelect={onLayerSelect}
-                        />
+                        {pinned.length > 0 && (
+                            <LayerSourceTileList
+                                layers={pinned}
+                                highlightedLayerId={toggledId}
+                                infoLayerId={info?.id}
+                                onLayerSelect={onLayerSelect}
+                                onShowInfo={onShowInfo}
+                                onUnpin={onTogglePin}
+                            />
+                        )}
                         <div className={styles.listHeader}>
-                            {listedLayerSources.length > 0 && (
+                            {unpinned.length > 0 && (
                                 <LayerSourceSearch
                                     value={search}
-                                    total={listedLayerSources.length}
+                                    total={unpinned.length}
                                     onChange={onSearchChange}
                                 />
                             )}
                             <ManageLayerSourcesButton onClick={onManageClick} />
                         </div>
-                        {listedLayerSources.length > 0 && (
+                        {unpinned.length > 0 && (
                             <LayerSourceRowList
                                 layers={matchingLayerSources}
+                                highlightedLayerId={toggledId}
                                 infoLayerId={info?.id}
                                 onLayerSelect={onLayerSelect}
+                                onPin={onTogglePin}
                                 onShowInfo={onShowInfo}
                             />
                         )}
