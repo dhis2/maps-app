@@ -1,4 +1,5 @@
 import buildingsLayerSource from '../../constants/earthEngineLayers/buildings_GOOGLE.js' // Grouping: none
+import getEarthEngineLayers from '../../constants/earthEngineLayers/index.js'
 import legacyPopulationTotalLayerSource from '../../constants/earthEngineLayers/legacy/population_total_Worldpop.js'
 import populationAgeSexLayerSource from '../../constants/earthEngineLayers/population_age_sex_Worldpop-Global2.js' // Grouping: population
 import populationTotalLayerSource from '../../constants/earthEngineLayers/population_total_Worldpop-Global2.js' // Grouping: population
@@ -169,6 +170,20 @@ describe('groupLayerSources', () => {
                 precipitationWeeklyERA5LayerSource().grouping.subGroup.id,
             ])
         )
+    })
+
+    test('finds the same group in every layer of a group, so its row reads the same whichever layers are enabled', () => {
+        const firstGroupById = new Map()
+
+        for (const { grouping, legacy } of getEarthEngineLayers()) {
+            if (grouping && !legacy) {
+                const { group } = grouping
+                if (!firstGroupById.has(group.id)) {
+                    firstGroupById.set(group.id, group)
+                }
+                expect(group).toEqual(firstGroupById.get(group.id))
+            }
+        }
     })
 })
 
