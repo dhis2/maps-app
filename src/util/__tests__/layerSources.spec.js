@@ -458,14 +458,22 @@ describe('getLayerSourceDescription', () => {
         expect(getLayerSourceDescription(chirps)).toBe(chirps.description)
     })
 
-    test('gives a group the description of its first layer', () => {
+    test('gives a group its own description when it has one', () => {
         const group = groupLayerSources([
             precipitationMonthlyCHIRPSLayerSource(),
             precipitationMonthlyERA5LayerSource(),
         ])[0]
 
         expect(getLayerSourceDescription(group)).toBe(
-            precipitationMonthlyCHIRPSLayerSource().description
+            precipitationMonthlyCHIRPSLayerSource().grouping.group.description
+        )
+    })
+
+    test('gives a group without description the description of its first layer', () => {
+        const group = groupLayerSources([vegetationMonthlyLayerSource()])[0]
+
+        expect(getLayerSourceDescription(group)).toBe(
+            vegetationMonthlyLayerSource().description
         )
     })
 
@@ -527,7 +535,7 @@ describe('matchesLayerSourceFilter', () => {
 
     test('matches a group on the names and descriptions of the layers it holds', () => {
         expect(matchesLayerSourceFilter(precipitationGroup, 'ERA5')).toBe(true)
-        expect(matchesLayerSourceFilter(precipitationGroup, 'gridded')).toBe(
+        expect(matchesLayerSourceFilter(precipitationGroup, 'snowfall')).toBe(
             true
         )
     })

@@ -13,6 +13,7 @@ export default function createConfig() {
                 id: 'precipitation',
                 type: 'data',
                 name: i18n.t('Precipitation'),
+                description: i18n.t('Estimated rainfall for each period.'),
                 excludeOnSwitch: ['band'],
                 matchOnSwitch: ['periodType'],
             },
@@ -26,7 +27,9 @@ export default function createConfig() {
         format: 'ImageCollection',
         img: 'images/precipitation.png',
         name: i18n.t('Precipitation weekly CHIRPS'),
-        description: i18n.t('Gridded precipitation dataset.'),
+        description: i18n.t(
+            'Rainfall estimates from satellite imagery and weather stations.'
+        ),
         descriptionComplement: i18n.t(
             'Combines satellite imagery with in-situ station data and provides rainfall-focused estimates over land at higher spatial resolution but with a longer lag in data availability.'
         ),

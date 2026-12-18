@@ -10,7 +10,7 @@ export default function createConfig() {
         img: 'images/landcover.png',
         name: i18n.t('Landcover'),
         description: i18n.t(
-            'Distinct landcover types collected from satellites.'
+            'Land cover types classified from satellite imagery.'
         ),
         source: 'NASA LP DAAC / Google Earth Engine',
         sourceUrl:
