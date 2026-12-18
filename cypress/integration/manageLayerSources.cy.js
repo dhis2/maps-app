@@ -140,6 +140,11 @@ describe('Manage Layer Sources', () => {
             .closest('[data-test="addlayersource-details"]')
             .should('exist')
 
+        cy.getByDataTest('addlayersourcelist').scrollTo('bottom', {
+            ensureScrollable: false,
+        })
+        cy.getByDataTest('addlayersource-details').should('contain', 'External')
+
         cy.get('body').type('{esc}')
         cy.getByDataTest('addlayersource-details').should('not.exist')
         cy.getByDataTest('addlayerpopover').should('be.visible')

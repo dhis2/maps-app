@@ -10,13 +10,8 @@ const LayerSourceRowList = ({
     infoLayerId,
     onLayerSelect,
     onShowInfo,
-    onScroll,
 }) => (
-    <div
-        className={styles.list}
-        onScroll={onScroll}
-        data-test="addlayersourcelist"
-    >
+    <div className={styles.list} data-test="addlayersourcelist">
         {layers.length ? (
             layers.map((layer) => {
                 const id = getLayerSourceId(layer)
@@ -41,7 +36,6 @@ const LayerSourceRowList = ({
 LayerSourceRowList.propTypes = {
     layers: PropTypes.array.isRequired,
     onLayerSelect: PropTypes.func.isRequired,
-    onScroll: PropTypes.func.isRequired,
     onShowInfo: PropTypes.func.isRequired,
     infoLayerId: PropTypes.string,
 }

@@ -1,6 +1,7 @@
 import { Popover } from '@dhis2/ui'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React, { useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { addLayer, editLayer } from '../../../actions/layers.js'
 import { EXTERNAL_LAYER } from '../../../constants/layers.js'
@@ -31,7 +32,6 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const groupedLayerSources = useAvailableLayerSources()
     const [search, setSearch] = useState('')
     const [info, setInfo] = useState(null)
-    const catalogRef = useRef(null)
 
     const dhis2LayerSources = groupedLayerSources.filter(isDhis2LayerSource)
     const listedLayerSources = groupedLayerSources.filter(
@@ -49,22 +49,9 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
 
     useKeyDown('Escape', () => (info ? closeInfo() : onClose()))
 
-    const onShowInfo = (layer, { button, item }) => {
+    const onShowInfo = (layer, { button }) => {
         const id = getLayerSourceId(layer)
-        if (info?.id === id) {
-            setInfo(null)
-            return
-        }
-        const buttonBox = button.getBoundingClientRect()
-        const itemBox = item.getBoundingClientRect()
-        const catalog = catalogRef.current.getBoundingClientRect()
-        setInfo({
-            id,
-            layer,
-            button,
-            top: itemBox.top - catalog.top,
-            pointerTop: buttonBox.top + buttonBox.height / 2 - catalog.top,
-        })
+        setInfo(info?.id === id ? null : { id, layer, button })
     }
 
     // The Manage dialog may disable the layer shown in the details
@@ -100,7 +87,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
             arrow={false}
             reference={anchorEl}
             placement="bottom-start"
-            maxWidth={700}
+            maxWidth={1020}
             onClickOutside={onClose}
             dataTest="addlayerpopover"
         >
@@ -111,42 +98,39 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                     onLayerSelect={onLayerSelect}
                 />
             ) : (
-                <div className={styles.catalog} ref={catalogRef}>
-                    <LayerSourceTileList
-                        layers={dhis2LayerSources}
-                        onLayerSelect={onLayerSelect}
-                    />
-                    <div className={styles.listHeader}>
+                <div
+                    className={cx(styles.columns, {
+                        [styles.withDetails]: info,
+                    })}
+                >
+                    <div className={styles.catalog}>
+                        <LayerSourceTileList
+                            layers={dhis2LayerSources}
+                            onLayerSelect={onLayerSelect}
+                        />
+                        <div className={styles.listHeader}>
+                            {listedLayerSources.length > 0 && (
+                                <LayerSourceSearch
+                                    value={search}
+                                    total={listedLayerSources.length}
+                                    onChange={onSearchChange}
+                                />
+                            )}
+                            <ManageLayerSourcesButton onClick={onManageClick} />
+                        </div>
                         {listedLayerSources.length > 0 && (
-                            <LayerSourceSearch
-                                value={search}
-                                total={listedLayerSources.length}
-                                onChange={onSearchChange}
+                            <LayerSourceRowList
+                                layers={matchingLayerSources}
+                                infoLayerId={info?.id}
+                                onLayerSelect={onLayerSelect}
+                                onShowInfo={onShowInfo}
                             />
                         )}
-                        <ManageLayerSourcesButton onClick={onManageClick} />
                     </div>
-                    {listedLayerSources.length > 0 && (
-                        <LayerSourceRowList
-                            layers={matchingLayerSources}
-                            infoLayerId={info?.id}
-                            onLayerSelect={onLayerSelect}
-                            onShowInfo={onShowInfo}
-                            onScroll={() => setInfo(null)}
-                        />
-                    )}
-                    {info && (
-                        // Before the details, which paint over its inner half
-                        <span
-                            className={styles.detailsPointer}
-                            style={{ top: info.pointerTop }}
-                        />
-                    )}
                     {info && (
                         <LayerSourceDetails
                             key={info.id}
                             layer={info.layer}
-                            top={info.top}
                             onClose={closeInfo}
                             onSelect={onLayerSelect}
                         />

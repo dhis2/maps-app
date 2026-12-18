@@ -50,10 +50,7 @@ const LayerSourceRow = ({ layer, isInfoOpen, onClick, onShowInfo }) => {
                 aria-expanded={isInfoOpen}
                 aria-controls={isInfoOpen ? LAYER_SOURCE_DETAILS_ID : undefined}
                 onClick={(event) =>
-                    onShowInfo(layer, {
-                        button: event.currentTarget,
-                        item: event.currentTarget.parentElement,
-                    })
+                    onShowInfo(layer, { button: event.currentTarget })
                 }
                 data-test="addlayersource-info"
             >
