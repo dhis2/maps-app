@@ -131,23 +131,48 @@ describe('DHIS2-21453 screenshots', () => {
 
     // after only: the "before" of 3880 is 3879-after.png
     it('3880: layer details', () => {
-        // 2.44 fields an admin can set, added to the 2.43 response
-        cy.readFile('public/images/precipitation.png', 'base64').then((png) => {
-            cy.intercept('GET', '**/externalMapLayers?*', (req) =>
-                req.continue((res) => {
-                    const layer = res.body.externalMapLayers.find(
-                        ({ name }) => name === 'Flood GloFAS'
-                    )
-                    Object.assign(layer, {
-                        description:
-                            'Flood forecasts of the Global Flood Awareness System (GloFAS), Copernicus Emergency Management Service.',
-                        descriptionUrl:
-                            'https://global-flood.emergency.copernicus.eu/',
-                        image: `data:image/png;base64,${png}`,
-                    })
-                })
-            )
+        // Details an admin can set from 2.44, on maps-app-43-1 (2.43): report the
+        // server as 2.44, send the /api/44 calls to /api/43, and answer the details
+        // request of Flood GloFAS (glofas-thumbnail.png is next to this spec)
+        cy.intercept('GET', '**/api/system/info*', (req) =>
+            req.continue((res) => {
+                res.body.version = res.body.version.replace(/^2\.43/, '2.44')
+            })
+        )
+        cy.intercept('**/api/44/**', (req) => {
+            req.url = req.url.replace('/api/44/', '/api/43/')
         })
+        cy.readFile('cypress/integration/glofas-thumbnail.png', 'base64').then(
+            (png) =>
+                cy.intercept('GET', '**/externalMapLayers?*descriptionUrl*', {
+                    externalMapLayers: [
+                        {
+                            id: 'ZzbBmqEiSD3',
+                            description:
+                                'Flood forecasts of the Global Flood Awareness System (GloFAS), Copernicus Emergency Management Service.',
+                            descriptionUrl:
+                                'https://global-flood.emergency.copernicus.eu/',
+                            image: `data:image/png;base64,${png}`,
+                        },
+                    ],
+                })
+        )
+        // The default Earth Engine layers and the three ERA5 precipitation layers
+        cy.intercept(
+            'GET',
+            '**/dataStore/DHIS2_MAPS_APP_CORE/MANAGED_LAYER_SOURCES',
+            [
+                'projects/sat-io/open-datasets/WORLDPOP/pop',
+                'projects/wpgp-global2/assets/agesex_100m',
+                'GOOGLE/Research/open-buildings/v3/polygons',
+                'USGS/SRTMGL1_003',
+                'ECMWF/ERA5_LAND/MONTHLY_AGGR/total_precipitation_sum',
+                'ECMWF/ERA5_LAND/WEEKLY_AGGR/total_precipitation_sum',
+                'ECMWF/ERA5_LAND/DAILY_AGGR/total_precipitation_sum',
+                'ECMWF/ERA5_LAND/MONTHLY_AGGR/temperature_2m',
+                'MODIS/006/MCD12Q1',
+            ]
+        )
         openPopover()
 
         const details = () => cy.getByDataTest('addlayersource-details')
@@ -172,10 +197,10 @@ describe('DHIS2-21453 screenshots', () => {
         mark(rowAndDetails('addlayeritem-elevation'))
         shoot('3880-after-earth-engine', popoverAndDetails())
 
-        showInfo('addlayeritem-population')
-        details().should('contain', 'Includes')
+        showInfo('addlayeritem-precipitation')
+        details().should('contain', 'Monthly, weekly, daily')
         cy.wait(500)
-        mark(rowAndDetails('addlayeritem-population'))
+        mark(rowAndDetails('addlayeritem-precipitation'))
         shoot('3880-after-group', popoverAndDetails())
 
         showInfo('addlayeritem-flood_glofas')
@@ -297,7 +322,9 @@ describe('DHIS2-21453 sort', () => {
     const rowTexts = () =>
         rowsList()
             .find('[data-test^="addlayeritem-"]')
-            .then(($rows) => [...$rows].map((row) => row.innerText.split('\n')[0]))
+            .then(($rows) =>
+                [...$rows].map((row) => row.innerText.split('\n')[0])
+            )
     const tileIds = () =>
         cy
             .getByDataTest('addlayerlist')
@@ -345,14 +372,16 @@ describe('DHIS2-21453 sort', () => {
         })
         rowsList().scrollTo('top')
         cy.wait(500)
-        mark(cy.get('[data-test="addlayersort"], [data-test="addlayersourcelist"]'))
+        mark(
+            cy.get(
+                '[data-test="addlayersort"], [data-test="addlayersourcelist"]'
+            )
+        )
         shoot('sort-after', popover())
 
         // Step 3: search
         cy.getByDataTest('addlayersearch').find('input').type('flood')
-        rowsList()
-            .find('[data-test^="addlayeritem-"]')
-            .should('have.length', 2)
+        rowsList().find('[data-test^="addlayeritem-"]').should('have.length', 2)
         rowTexts().should('deep.equal', ['CEMS-Flood', 'Flood GloFAS'])
 
         // Step 4: Escape, reopen
