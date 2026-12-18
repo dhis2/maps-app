@@ -12,13 +12,16 @@ export default function createConfig() {
                 id: 'population',
                 type: 'data',
                 name: i18n.t('Population'),
+                description: i18n.t(
+                    'Estimated number of people living in each area.'
+                ),
                 excludeOnSwitch: ['band', 'style'],
             },
         },
         format: 'ImageCollection',
         img: 'images/population.png',
         name: i18n.t('Population WorldPop Global2'),
-        description: i18n.t('Estimated number of people living in an area.'),
+        description: i18n.t('Estimated total number of people.'),
         descriptionComplement: i18n.t(
             'The data are produced using a top-down population modelling approach, where official population totals are distributed across space and constrained to areas likely to be inhabited. Estimates are provided annually and include current, historical, and projected population values.'
         ),

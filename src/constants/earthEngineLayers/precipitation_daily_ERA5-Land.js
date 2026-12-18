@@ -13,6 +13,7 @@ export default function createConfig() {
                 id: 'precipitation',
                 type: 'data',
                 name: i18n.t('Precipitation'),
+                description: i18n.t('Estimated rainfall for each period.'),
                 excludeOnSwitch: ['band'],
                 matchOnSwitch: ['periodType'],
             },
@@ -26,7 +27,9 @@ export default function createConfig() {
         format: 'ImageCollection',
         img: 'images/precipitation.png',
         name: i18n.t('Precipitation daily ERA5'),
-        description: i18n.t('Gridded precipitation dataset.'),
+        description: i18n.t(
+            'Rainfall and snowfall estimates from weather models and observations.'
+        ),
         descriptionComplement: i18n.t(
             'Combines model data with observations from around the world and provides estimates of both rain and snow over land at high temporal resolution, typically available within about one week.'
         ),
