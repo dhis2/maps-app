@@ -27,6 +27,8 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
     const propertyTables = getLayerSourcePropertyTables(layer)
     const layerNames = getGroupedLayerNames(layer)
     const label = getLayerSourceLabel(layer)
+    // DHIS2 layer types have a wider picture of what they can draw
+    const image = layer.detailsImg || layer.img
 
     return (
         <section
@@ -36,9 +38,7 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
             data-test="addlayersource-details"
         >
             <div className={styles.hero}>
-                {layer.img && (
-                    <img src={layer.img} className={styles.image} alt="" />
-                )}
+                {image && <img src={image} className={styles.image} alt="" />}
                 <button
                     ref={closeRef}
                     type="button"

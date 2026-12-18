@@ -231,6 +231,14 @@ describe('Manage Layer Sources', () => {
             .and('contain', 'Spatial resolution')
             .and('contain', '~30 meters')
 
+        cy.getByDataTest('addlayeritem-thematic').realHover()
+        cy.getByDataTest('addlayeritem-thematic')
+            .find('[data-test="addlayersource-info"]')
+            .click()
+        cy.getByDataTest('addlayersource-details')
+            .find('img')
+            .should('have.attr', 'src', 'images/thematic-details.png')
+
         cy.getByDataTest('addlayeritem-labels_overlay')
             .find('[data-test="addlayersource-info"]')
             .click()
