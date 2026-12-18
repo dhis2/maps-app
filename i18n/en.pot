@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-18T09:26:22.487Z\n"
-"PO-Revision-Date: 2026-12-18T09:26:22.487Z\n"
+"POT-Creation-Date: 2026-12-18T15:12:29.314Z\n"
+"PO-Revision-Date: 2026-12-18T15:12:29.315Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -1610,12 +1610,6 @@ msgstr ""
 msgid "Estimated number of people living in each area."
 msgstr "Estimated number of people living in each area."
 
-msgid "Population age groups WorldPop Global2"
-msgstr "Population age groups WorldPop Global2"
-
-msgid "Estimated number of people by age and sex."
-msgstr "Estimated number of people by age and sex."
-
 msgid ""
 "The data are produced using a top-down population modelling approach, where "
 "official population totals are distributed across space and constrained to "
@@ -1626,6 +1620,12 @@ msgstr ""
 "official population totals are distributed across space and constrained to "
 "areas likely to be inhabited. Estimates are provided annually and include "
 "current, historical, and projected population values."
+
+msgid "Population age groups WorldPop Global2"
+msgstr "Population age groups WorldPop Global2"
+
+msgid "Estimated number of people by age and sex."
+msgstr "Estimated number of people by age and sex."
 
 msgid "2015 - 2030"
 msgstr "2015 - 2030"
@@ -1656,6 +1656,13 @@ msgstr "Estimated total number of people."
 
 msgid "Estimated rainfall for each period."
 msgstr "Estimated rainfall for each period."
+
+msgid ""
+"Estimates combine ground observations with satellite imagery or weather "
+"models, depending on the dataset."
+msgstr ""
+"Estimates combine ground observations with satellite imagery or weather "
+"models, depending on the dataset."
 
 msgid "CHIRPS"
 msgstr "CHIRPS"
@@ -2090,17 +2097,17 @@ msgstr ""
 "associated geometry such as catchment areas. Needs no data, and gives "
 "context when no basemap is available, for example offline."
 
-msgid "DHIS2"
-msgstr "DHIS2"
-
-msgid "External"
-msgstr "External"
-
 msgid "Vector style"
 msgstr "Vector style"
 
 msgid "Service"
 msgstr "Service"
+
+msgid "DHIS2"
+msgstr "DHIS2"
+
+msgid "External"
+msgstr "External"
 
 msgid "Facility"
 msgstr "Facility"
