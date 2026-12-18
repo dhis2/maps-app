@@ -15,6 +15,9 @@ export default function createConfig() {
                 description: i18n.t(
                     'Estimated number of people living in each area.'
                 ),
+                descriptionComplement: i18n.t(
+                    'The data are produced using a top-down population modelling approach, where official population totals are distributed across space and constrained to areas likely to be inhabited. Estimates are provided annually and include current, historical, and projected population values.'
+                ),
                 excludeOnSwitch: ['band', 'style'],
             },
         },

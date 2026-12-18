@@ -5,16 +5,26 @@ import { getLayerSourceId } from '../../../util/layerSources.js'
 import LayerSourceRow from './LayerSourceRow.jsx'
 import styles from './styles/LayerSourceRowList.module.css'
 
-const LayerSourceRowList = ({ layers, onLayerSelect }) => (
+const LayerSourceRowList = ({
+    layers,
+    infoLayerId,
+    onLayerSelect,
+    onShowInfo,
+}) => (
     <div className={styles.list} data-test="addlayersourcelist">
         {layers.length ? (
-            layers.map((layer) => (
-                <LayerSourceRow
-                    key={getLayerSourceId(layer)}
-                    layer={layer}
-                    onClick={onLayerSelect}
-                />
-            ))
+            layers.map((layer) => {
+                const id = getLayerSourceId(layer)
+                return (
+                    <LayerSourceRow
+                        key={id}
+                        layer={layer}
+                        isInfoOpen={id === infoLayerId}
+                        onClick={onLayerSelect}
+                        onShowInfo={onShowInfo}
+                    />
+                )
+            })
         ) : (
             <div className={styles.empty}>
                 {i18n.t('No layers match the search')}
@@ -26,6 +36,8 @@ const LayerSourceRowList = ({ layers, onLayerSelect }) => (
 LayerSourceRowList.propTypes = {
     layers: PropTypes.array.isRequired,
     onLayerSelect: PropTypes.func.isRequired,
+    onShowInfo: PropTypes.func.isRequired,
+    infoLayerId: PropTypes.string,
 }
 
 export default LayerSourceRowList

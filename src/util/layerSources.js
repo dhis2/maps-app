@@ -1,3 +1,4 @@
+import i18n from '@dhis2/d2-i18n'
 import getEarthEngineLayers, {
     getEarthEngineLayer,
 } from '../constants/earthEngineLayers/index.js'
@@ -140,12 +141,20 @@ export const getLayerSourceOrigin = (entry) => {
 
 export const getLayerSourceLabel = (entry) => entry?.name || entry?.type || ''
 
-export const getLayerSourceDescription = (entry) => {
-    if (entry?.description) {
-        return entry.description
-    }
-    const firstDescribed = findFirstLayer(entry, (layer) => layer.description)
-    return firstDescribed?.description ?? ''
+// A group without a description of its own takes its first layer's texts
+const getDescribedLayerSource = (entry) =>
+    entry?.description
+        ? entry
+        : findFirstLayer(entry, (layer) => layer.description)
+
+export const getLayerSourceDescription = (entry) =>
+    getDescribedLayerSource(entry)?.description ?? ''
+
+export const getLayerSourceDescriptionWithComplement = (entry) => {
+    const described = getDescribedLayerSource(entry)
+    return [described?.description, described?.descriptionComplement]
+        .filter(Boolean)
+        .join(' ')
 }
 
 const findFirstLayer = (entry, predicate) => {
@@ -163,9 +172,12 @@ const findFirstLayer = (entry, predicate) => {
 const getSearchableText = (entry) =>
     [
         getLayerSourceLabel(entry),
+        getLayerSourceOriginLabel(entry),
         getLayerSourceDescription(entry),
         ...(entry?.items ?? []).map(getSearchableText),
-    ].join(' ')
+    ]
+        .filter(Boolean)
+        .join(' ')
 
 export const matchesLayerSourceFilter = (entry, filter = '') => {
     const words = filter.toLowerCase().split(/\s+/).filter(Boolean)
@@ -175,6 +187,23 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
     const text = getSearchableText(entry).toLowerCase()
     return words.every((word) => text.includes(word))
 }
+
+export const getLayerSourceOriginLabel = (entry) =>
+    ({
+        [LAYER_SOURCE_ORIGIN_EARTH_ENGINE]: i18n.t('Earth Engine'),
+        [LAYER_SOURCE_ORIGIN_EXTERNAL]: i18n.t('External'),
+    }[getLayerSourceOrigin(entry)])
+
+export const isWebLink = (url) => /^https?:\/\//i.test(url ?? '')
+
+export const getGroupedLayerNames = (entry) =>
+    (entry?.items ?? []).flatMap((item) =>
+        item.items ? getGroupedLayerNames(item) : [item.name]
+    )
+
+// The link is typed by an admin: only web pages may open from it
+export const getLayerSourceLink = (entry) =>
+    isWebLink(entry?.descriptionUrl) ? entry.descriptionUrl : undefined
 
 export const getLayerSourceDataTest = (label) =>
     `addlayeritem-${label.toLowerCase().replaceAll(/\s/g, '_')}`

@@ -17,3 +17,7 @@ export const serverSupportsTrackedEntityAnalytics = (serverVersion) =>
 // https://github.com/dhis2/dhis2-releases/tree/master/releases/2.42#breaking-changes
 export const serverSupportsTrackedEntityAnalyticsIdColumn = (serverVersion) =>
     serverVersion?.minor >= 42
+
+// VERSION-TOGGLE: externalMapLayers description, descriptionUrl and image added in 2.44
+export const serverSupportsExternalMapLayerDetails = (serverVersion) =>
+    serverVersion?.minor >= 44

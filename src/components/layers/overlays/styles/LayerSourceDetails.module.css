@@ -1,0 +1,155 @@
+/* A column on the right of the popover, as tall as the list next to it */
+.details {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 684px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 320px;
+    border-left: 1px solid var(--colors-grey300);
+    background-color: var(--colors-white);
+    /* Same text size as the help in the layer dialogs */
+    font-size: 13px;
+    line-height: var(--spacers-dp16);
+    color: var(--colors-grey800);
+    /* Long words such as source URLs wrap instead of widening the column */
+    overflow-wrap: anywhere;
+    animation: slideIn 160ms ease-out;
+}
+
+/* Only the content between the origin tag and the button scrolls */
+.scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* Room for the close button when there is no image */
+.hero {
+    position: relative;
+    flex: 0 0 auto;
+    min-height: 44px;
+}
+
+/* As tall as the layer type tiles next to it, so their bottom lines meet */
+.image {
+    display: block;
+    width: 100%;
+    height: 164px;
+    object-fit: cover;
+    background-color: var(--colors-grey200);
+}
+
+.close {
+    position: absolute;
+    top: var(--spacers-dp4);
+    right: var(--spacers-dp4);
+    display: flex;
+    padding: 2px;
+    border: none;
+    border-radius: 3px;
+    background-color: var(--colors-white);
+    color: var(--colors-grey700);
+    cursor: pointer;
+}
+
+.close:hover {
+    background-color: var(--colors-grey200);
+    color: var(--colors-grey900);
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp12);
+    padding: 0 var(--spacers-dp16) var(--spacers-dp16);
+}
+
+.title {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: var(--spacers-dp12) var(--spacers-dp16);
+}
+
+.name {
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.origin {
+    display: flex;
+}
+
+.description {
+    margin: 0;
+}
+
+.link {
+    align-self: flex-start;
+}
+
+.dataset {
+    margin-bottom: var(--spacers-dp4);
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.properties {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    border-top: 1px solid var(--colors-grey300);
+}
+
+.properties div {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: var(--spacers-dp8);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--colors-grey300);
+}
+
+.properties dt {
+    color: var(--colors-grey600);
+}
+
+.properties dd {
+    margin: 0;
+    color: var(--colors-grey900);
+}
+
+.includes {
+    color: var(--colors-grey600);
+}
+
+.layerNames {
+    margin: var(--spacers-dp4) 0 0;
+    padding-left: 18px;
+}
+
+.actions {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px var(--spacers-dp16);
+    border-top: 1px solid var(--colors-grey300);
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .details {
+        animation: none;
+    }
+}

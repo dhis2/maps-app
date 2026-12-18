@@ -1,0 +1,133 @@
+import i18n from '@dhis2/d2-i18n'
+import { Button, IconCross16 } from '@dhis2/ui'
+import PropTypes from 'prop-types'
+import React, { useEffect, useRef } from 'react'
+import { getLayerSourcePropertyTables } from '../../../util/layerSourceProperties.js'
+import {
+    getGroupedLayerNames,
+    getLayerSourceDescriptionWithComplement,
+    getLayerSourceLabel,
+    getLayerSourceLink,
+} from '../../../util/layerSources.js'
+import LayerSourceOriginTag from './LayerSourceOriginTag.jsx'
+import styles from './styles/LayerSourceDetails.module.css'
+
+export const LAYER_SOURCE_DETAILS_ID = 'addlayersource-details'
+
+const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
+    const closeRef = useRef(null)
+
+    // Keyboard and screen reader users land in the details they opened
+    useEffect(() => {
+        closeRef.current.focus({ preventScroll: true })
+    }, [])
+
+    const description = getLayerSourceDescriptionWithComplement(layer)
+    const link = getLayerSourceLink(layer)
+    const propertyTables = getLayerSourcePropertyTables(layer)
+    const layerNames = getGroupedLayerNames(layer)
+    const label = getLayerSourceLabel(layer)
+
+    return (
+        <section
+            id={LAYER_SOURCE_DETAILS_ID}
+            aria-label={label}
+            className={styles.details}
+            data-test="addlayersource-details"
+        >
+            <div className={styles.hero}>
+                {layer.img && (
+                    <img src={layer.img} className={styles.image} alt="" />
+                )}
+                <button
+                    ref={closeRef}
+                    type="button"
+                    className={styles.close}
+                    aria-label={i18n.t('Close')}
+                    onClick={onClose}
+                >
+                    <IconCross16 />
+                </button>
+            </div>
+            <div className={styles.title}>
+                <div className={styles.name}>{label}</div>
+                <div className={styles.origin}>
+                    <LayerSourceOriginTag layer={layer} />
+                </div>
+            </div>
+            <div className={styles.scroll}>
+                <div className={styles.body}>
+                    {description && (
+                        <p className={styles.description}>{description}</p>
+                    )}
+                    {link && (
+                        <a
+                            href={link}
+                            className={styles.link}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            {i18n.t('More information')}
+                        </a>
+                    )}
+                    {propertyTables.map(({ name, properties }) => (
+                        <div key={name ?? 'properties'}>
+                            {name && (
+                                <div className={styles.dataset}>{name}</div>
+                            )}
+                            <dl className={styles.properties}>
+                                {properties.map(({ label, value, url }) => (
+                                    <div key={label}>
+                                        <dt>{label}</dt>
+                                        <dd>
+                                            {url ? (
+                                                <a
+                                                    href={url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >
+                                                    {value}
+                                                </a>
+                                            ) : (
+                                                value
+                                            )}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </div>
+                    ))}
+                    {layerNames.length > 0 && (
+                        <div>
+                            <div className={styles.includes}>
+                                {i18n.t('Includes')}
+                            </div>
+                            <ul className={styles.layerNames}>
+                                {layerNames.map((name) => (
+                                    <li key={name}>{name}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </div>
+            </div>
+            <div className={styles.actions}>
+                <Button
+                    primary
+                    onClick={() => onSelect(layer)}
+                    dataTest="addlayersource-details-add"
+                >
+                    {i18n.t('Add layer')}
+                </Button>
+            </div>
+        </section>
+    )
+}
+
+LayerSourceDetails.propTypes = {
+    layer: PropTypes.object.isRequired,
+    onClose: PropTypes.func.isRequired,
+    onSelect: PropTypes.func.isRequired,
+}
+
+export default LayerSourceDetails

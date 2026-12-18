@@ -88,6 +88,15 @@ export const EXTERNAL_MAP_LAYERS_QUERY = {
     },
 }
 
+// Kept out of EXTERNAL_MAP_LAYERS_QUERY: images can be large data URLs
+export const EXTERNAL_MAP_LAYER_DETAILS_QUERY = {
+    resource: 'externalMapLayers',
+    params: {
+        fields: 'id,displayDescription~rename(description),descriptionUrl,image',
+        paging: false,
+    },
+}
+
 // Fetch a single externalLayer
 export const EXTERNAL_MAP_LAYER_QUERY = {
     resource: 'externalMapLayers',

@@ -1,4 +1,5 @@
 import { Popover } from '@dhis2/ui'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React, { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
@@ -8,11 +9,13 @@ import useAvailableLayerSources from '../../../hooks/useAvailableLayerSources.js
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import { isSplitViewMap } from '../../../util/helpers.js'
 import {
+    getLayerSourceId,
     getLayerSourceOrigin,
     LAYER_SOURCE_ORIGIN_DHIS2,
     matchesLayerSourceFilter,
 } from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
+import LayerSourceDetails from './LayerSourceDetails.jsx'
 import LayerSourceRowList from './LayerSourceRowList.jsx'
 import LayerSourceSearch from './LayerSourceSearch.jsx'
 import LayerSourceTileList from './LayerSourceTileList.jsx'
@@ -28,6 +31,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const dispatch = useDispatch()
     const groupedLayerSources = useAvailableLayerSources()
     const [search, setSearch] = useState('')
+    const [info, setInfo] = useState(null)
 
     const dhis2LayerSources = groupedLayerSources.filter(isDhis2LayerSource)
     const listedLayerSources = groupedLayerSources.filter(
@@ -37,7 +41,29 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         matchesLayerSourceFilter(layer, search)
     )
 
-    useKeyDown('Escape', onClose)
+    // Back to the info button that opened the details
+    const closeInfo = () => {
+        info.button.focus()
+        setInfo(null)
+    }
+
+    useKeyDown('Escape', () => (info ? closeInfo() : onClose()))
+
+    const onShowInfo = (layer, { button }) => {
+        const id = getLayerSourceId(layer)
+        setInfo(info?.id === id ? null : { id, layer, button })
+    }
+
+    // The Manage dialog may disable the layer shown in the details
+    const onManageClick = () => {
+        setInfo(null)
+        onManaging()
+    }
+
+    const onSearchChange = (value) => {
+        setSearch(value)
+        setInfo(null)
+    }
 
     const onLayerSelect = (layer) => {
         let selectedLayer = layer
@@ -61,7 +87,7 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
             arrow={false}
             reference={anchorEl}
             placement="bottom-start"
-            maxWidth={700}
+            maxWidth={1020}
             onClickOutside={onClose}
             dataTest="addlayerpopover"
         >
@@ -72,25 +98,41 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                     onLayerSelect={onLayerSelect}
                 />
             ) : (
-                <div className={styles.catalog}>
-                    <LayerSourceTileList
-                        layers={dhis2LayerSources}
-                        onLayerSelect={onLayerSelect}
-                    />
-                    <div className={styles.listHeader}>
+                <div
+                    className={cx(styles.columns, {
+                        [styles.withDetails]: info,
+                    })}
+                >
+                    <div className={styles.catalog}>
+                        <LayerSourceTileList
+                            layers={dhis2LayerSources}
+                            onLayerSelect={onLayerSelect}
+                        />
+                        <div className={styles.listHeader}>
+                            {listedLayerSources.length > 0 && (
+                                <LayerSourceSearch
+                                    value={search}
+                                    total={listedLayerSources.length}
+                                    onChange={onSearchChange}
+                                />
+                            )}
+                            <ManageLayerSourcesButton onClick={onManageClick} />
+                        </div>
                         {listedLayerSources.length > 0 && (
-                            <LayerSourceSearch
-                                value={search}
-                                total={listedLayerSources.length}
-                                onChange={setSearch}
+                            <LayerSourceRowList
+                                layers={matchingLayerSources}
+                                infoLayerId={info?.id}
+                                onLayerSelect={onLayerSelect}
+                                onShowInfo={onShowInfo}
                             />
                         )}
-                        <ManageLayerSourcesButton onClick={onManaging} />
                     </div>
-                    {listedLayerSources.length > 0 && (
-                        <LayerSourceRowList
-                            layers={matchingLayerSources}
-                            onLayerSelect={onLayerSelect}
+                    {info && (
+                        <LayerSourceDetails
+                            key={info.id}
+                            layer={info.layer}
+                            onClose={closeInfo}
+                            onSelect={onLayerSelect}
                         />
                     )}
                 </div>
