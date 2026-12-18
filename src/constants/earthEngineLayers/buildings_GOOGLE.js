@@ -10,7 +10,10 @@ export default function createConfig() {
         img: 'images/buildings.png',
         name: i18n.t('Building footprints'),
         description: i18n.t(
-            'The outlines of buildings derived from high-resolution satellite imagery. Only for Sub-Saharan Africa, South and South-East Asia, Latin America and the Caribbean.'
+            'Outlines of buildings detected in satellite imagery.'
+        ),
+        descriptionComplement: i18n.t(
+            'Derived from high-resolution imagery. Only for parts of Africa, South and South-East Asia, Latin America and the Caribbean.'
         ),
         notice: i18n.t(
             'Building counts are only available for smaller organisation unit areas.'
