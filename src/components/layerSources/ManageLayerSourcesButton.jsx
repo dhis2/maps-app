@@ -1,5 +1,5 @@
 import i18n from '@dhis2/d2-i18n'
-import { Button } from '@dhis2/ui'
+import { Button, IconSettings16 } from '@dhis2/ui'
 import PropTypes from 'prop-types'
 import React from 'react'
 import { MAPS_ADMIN_AUTHORITY_IDS } from '../../constants/settings.js'
@@ -22,9 +22,10 @@ const ManageLayerSourcesButton = ({ onClick }) => {
                 dataTest="managelayersources-button"
                 small
                 secondary
+                icon={<IconSettings16 />}
                 onClick={onClick}
             >
-                {i18n.t('Manage available layer sources')}
+                {i18n.t('Manage')}
             </Button>
         </div>
     )

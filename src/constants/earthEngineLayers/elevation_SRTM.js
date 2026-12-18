@@ -9,7 +9,7 @@ export default function createConfig() {
         format: 'Image',
         img: 'images/elevation.png',
         name: i18n.t('Elevation'),
-        description: i18n.t('Elevation above sea-level.'),
+        description: i18n.t('Altitude of the land above sea level.'),
         source: 'NASA / USGS / JPL-Caltech / Google Earth Engine',
         sourceUrl:
             'https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003',

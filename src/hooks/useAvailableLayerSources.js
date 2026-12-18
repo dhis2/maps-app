@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { useCachedData } from '../components/cachedDataProvider/CachedDataProvider.jsx'
 import {
@@ -9,8 +10,15 @@ const useAvailableLayerSources = () => {
     const { defaultLayerSources } = useCachedData()
     const managedLayerSources = useSelector((state) => state.layerSources)
 
-    return groupLayerSources(
-        includeEarthEngineLayers(defaultLayerSources, managedLayerSources)
+    return useMemo(
+        () =>
+            groupLayerSources(
+                includeEarthEngineLayers(
+                    defaultLayerSources,
+                    managedLayerSources
+                )
+            ),
+        [defaultLayerSources, managedLayerSources]
     )
 }
 

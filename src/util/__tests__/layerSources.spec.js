@@ -1,4 +1,5 @@
 import buildingsLayerSource from '../../constants/earthEngineLayers/buildings_GOOGLE.js' // Grouping: none
+import getEarthEngineLayers from '../../constants/earthEngineLayers/index.js'
 import legacyPopulationTotalLayerSource from '../../constants/earthEngineLayers/legacy/population_total_Worldpop.js'
 import populationAgeSexLayerSource from '../../constants/earthEngineLayers/population_age_sex_Worldpop-Global2.js' // Grouping: population
 import populationTotalLayerSource from '../../constants/earthEngineLayers/population_total_Worldpop-Global2.js' // Grouping: population
@@ -18,6 +19,7 @@ import {
     getLayerSourceLabel,
     getLayerSourceDescription,
     matchesLayerSourceFilter,
+    getLayerSourceDataTest,
     LAYER_SOURCE_ORIGIN_DHIS2,
     LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
     LAYER_SOURCE_ORIGIN_EXTERNAL,
@@ -164,6 +166,20 @@ describe('groupLayerSources', () => {
                 precipitationWeeklyERA5LayerSource().grouping.subGroup.id,
             ])
         )
+    })
+
+    test('finds the same group in every layer of a group, so its row reads the same whichever layers are enabled', () => {
+        const firstGroupById = new Map()
+
+        for (const { grouping, legacy } of getEarthEngineLayers()) {
+            if (grouping && !legacy) {
+                const { group } = grouping
+                if (!firstGroupById.has(group.id)) {
+                    firstGroupById.set(group.id, group)
+                }
+                expect(group).toEqual(firstGroupById.get(group.id))
+            }
+        }
     })
 })
 
@@ -447,14 +463,22 @@ describe('getLayerSourceDescription', () => {
         expect(getLayerSourceDescription(chirps)).toBe(chirps.description)
     })
 
-    test('gives a group the description of its first layer', () => {
+    test('gives a group its own description when it has one', () => {
         const group = groupLayerSources([
             precipitationMonthlyCHIRPSLayerSource(),
             precipitationMonthlyERA5LayerSource(),
         ])[0]
 
         expect(getLayerSourceDescription(group)).toBe(
-            precipitationMonthlyCHIRPSLayerSource().description
+            precipitationMonthlyCHIRPSLayerSource().grouping.group.description
+        )
+    })
+
+    test('gives a group without description the description of its first layer', () => {
+        const group = groupLayerSources([vegetationMonthlyLayerSource()])[0]
+
+        expect(getLayerSourceDescription(group)).toBe(
+            vegetationMonthlyLayerSource().description
         )
     })
 
@@ -489,7 +513,7 @@ describe('matchesLayerSourceFilter', () => {
 
     test('matches a group on the names and descriptions of the layers it holds', () => {
         expect(matchesLayerSourceFilter(precipitationGroup, 'ERA5')).toBe(true)
-        expect(matchesLayerSourceFilter(precipitationGroup, 'gridded')).toBe(
+        expect(matchesLayerSourceFilter(precipitationGroup, 'snowfall')).toBe(
             true
         )
     })
@@ -516,5 +540,13 @@ describe('matchesLayerSourceFilter', () => {
                 'precipitation elevation'
             )
         ).toBe(false)
+    })
+})
+
+describe('getLayerSourceDataTest', () => {
+    test('lowercases the label and replaces white space with underscores', () => {
+        expect(getLayerSourceDataTest('Precipitation monthly ERA5')).toBe(
+            'addlayeritem-precipitation_monthly_era5'
+        )
     })
 })

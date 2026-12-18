@@ -1,14 +1,25 @@
 import { Popover } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { addLayer, editLayer } from '../../../actions/layers.js'
 import { EXTERNAL_LAYER } from '../../../constants/layers.js'
 import useAvailableLayerSources from '../../../hooks/useAvailableLayerSources.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import { isSplitViewMap } from '../../../util/helpers.js'
+import {
+    getLayerSourceOrigin,
+    LAYER_SOURCE_ORIGIN_DHIS2,
+    matchesLayerSourceFilter,
+} from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
+import LayerSourceRowList from './LayerSourceRowList.jsx'
+import LayerSourceSearch from './LayerSourceSearch.jsx'
 import LayerSourceTileList from './LayerSourceTileList.jsx'
+import styles from './styles/AddLayerPopover.module.css'
+
+const isDhis2LayerSource = (layer) =>
+    getLayerSourceOrigin(layer) === LAYER_SOURCE_ORIGIN_DHIS2
 
 const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     const isSplitView = useSelector((state) =>
@@ -16,6 +27,15 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
     )
     const dispatch = useDispatch()
     const groupedLayerSources = useAvailableLayerSources()
+    const [search, setSearch] = useState('')
+
+    const dhis2LayerSources = groupedLayerSources.filter(isDhis2LayerSource)
+    const listedLayerSources = groupedLayerSources.filter(
+        (layer) => !isDhis2LayerSource(layer)
+    )
+    const matchingLayerSources = listedLayerSources.filter((layer) =>
+        matchesLayerSourceFilter(layer, search)
+    )
 
     useKeyDown('Escape', onClose)
 
@@ -45,12 +65,36 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
             onClickOutside={onClose}
             dataTest="addlayerpopover"
         >
-            <LayerSourceTileList
-                layers={groupedLayerSources}
-                isSplitView={isSplitView}
-                onLayerSelect={onLayerSelect}
-            />
-            {!isSplitView && <ManageLayerSourcesButton onClick={onManaging} />}
+            {isSplitView ? (
+                <LayerSourceTileList
+                    layers={groupedLayerSources}
+                    isSplitView={isSplitView}
+                    onLayerSelect={onLayerSelect}
+                />
+            ) : (
+                <div className={styles.catalog}>
+                    <LayerSourceTileList
+                        layers={dhis2LayerSources}
+                        onLayerSelect={onLayerSelect}
+                    />
+                    <div className={styles.listHeader}>
+                        {listedLayerSources.length > 0 && (
+                            <LayerSourceSearch
+                                value={search}
+                                total={listedLayerSources.length}
+                                onChange={setSearch}
+                            />
+                        )}
+                        <ManageLayerSourcesButton onClick={onManaging} />
+                    </div>
+                    {listedLayerSources.length > 0 && (
+                        <LayerSourceRowList
+                            layers={matchingLayerSources}
+                            onLayerSelect={onLayerSelect}
+                        />
+                    )}
+                </div>
+            )}
         </Popover>
     )
 }
