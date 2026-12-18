@@ -5,7 +5,7 @@ import React, { useEffect, useRef } from 'react'
 import {
     getGroupedLayerNames,
     getLayerSourceDescriptionWithComplement,
-    getLayerSourceFacts,
+    getLayerSourceFactTables,
     getLayerSourceLabel,
     getLayerSourceLink,
 } from '../../../util/layerSources.js'
@@ -24,7 +24,7 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
 
     const description = getLayerSourceDescriptionWithComplement(layer)
     const link = getLayerSourceLink(layer)
-    const facts = getLayerSourceFacts(layer)
+    const factTables = getLayerSourceFactTables(layer)
     const layerNames = getGroupedLayerNames(layer)
     const label = getLayerSourceLabel(layer)
 
@@ -70,28 +70,33 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
                             {i18n.t('More information')}
                         </a>
                     )}
-                    {facts.length > 0 && (
-                        <dl className={styles.facts}>
-                            {facts.map(({ label, value, url }) => (
-                                <div key={label}>
-                                    <dt>{label}</dt>
-                                    <dd>
-                                        {url ? (
-                                            <a
-                                                href={url}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                            >
-                                                {value}
-                                            </a>
-                                        ) : (
-                                            value
-                                        )}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                    )}
+                    {factTables.map(({ name, facts }) => (
+                        <div key={name ?? 'facts'}>
+                            {name && (
+                                <div className={styles.dataset}>{name}</div>
+                            )}
+                            <dl className={styles.facts}>
+                                {facts.map(({ label, value, url }) => (
+                                    <div key={label}>
+                                        <dt>{label}</dt>
+                                        <dd>
+                                            {url ? (
+                                                <a
+                                                    href={url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >
+                                                    {value}
+                                                </a>
+                                            ) : (
+                                                value
+                                            )}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </div>
+                    ))}
                     {layerNames.length > 0 && (
                         <div>
                             <div className={styles.includes}>

@@ -94,6 +94,12 @@
     align-self: flex-start;
 }
 
+.dataset {
+    margin-bottom: var(--spacers-dp4);
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
 .facts {
     display: flex;
     flex-direction: column;

@@ -1,11 +1,14 @@
 import buildingsLayerSource from '../../constants/earthEngineLayers/buildings_GOOGLE.js' // Grouping: none
+import getEarthEngineLayers from '../../constants/earthEngineLayers/index.js'
 import legacyPopulationTotalLayerSource from '../../constants/earthEngineLayers/legacy/population_total_Worldpop.js'
 import populationAgeSexLayerSource from '../../constants/earthEngineLayers/population_age_sex_Worldpop-Global2.js' // Grouping: population
 import populationTotalLayerSource from '../../constants/earthEngineLayers/population_total_Worldpop-Global2.js' // Grouping: population
 import precipitationMonthlyCHIRPSLayerSource from '../../constants/earthEngineLayers/precipitation_monthly_CHIRPS.js' // Grouping: precipitation & precipitation_chirps
 import precipitationMonthlyERA5LayerSource from '../../constants/earthEngineLayers/precipitation_monthly_ERA5-Land.js' // Grouping: precipitation & precipitation_era5
 import precipitationWeeklyERA5LayerSource from '../../constants/earthEngineLayers/precipitation_weekly_ERA5-Land.js' // Grouping: precipitation & precipitation_era5
+import vegetation16dayLayerSource from '../../constants/earthEngineLayers/vegetation_16day_MOD13Q1.js' // Grouping: vegetation
 import vegetationMonthlyLayerSource from '../../constants/earthEngineLayers/vegetation_monthly_MOD13Q1.js' // Grouping: vegetation
+import vegetationWeeklyLayerSource from '../../constants/earthEngineLayers/vegetation_weekly_MOD13Q1.js' // Grouping: vegetation
 import { getDefaultLayerTypes } from '../getDefaultLayerTypes.js'
 import {
     resolveGroupKey,
@@ -21,6 +24,7 @@ import {
     matchesLayerSourceFilter,
     getLayerSourceDataTest,
     getLayerSourceFacts,
+    getLayerSourceFactTables,
     getLayerSourceOriginLabel,
     getGroupedLayerNames,
     getLayerSourceLink,
@@ -677,6 +681,96 @@ describe('getLayerSourceFacts', () => {
 
         expect(getLayerSourceFacts(group)).toEqual([])
         expect(getLayerSourceFacts(standardLayerSource)).toEqual([])
+    })
+})
+
+describe('getLayerSourceFactTables', () => {
+    const getTemporalResolution = ({ facts }) =>
+        facts.find(({ label }) => label === 'Temporal resolution').value
+
+    test('gives a single layer one table without a name, and a layer type none', () => {
+        const buildings = buildingsLayerSource()
+
+        expect(getLayerSourceFactTables(buildings)).toEqual([
+            { facts: getLayerSourceFacts(buildings) },
+        ])
+        expect(getLayerSourceFactTables(standardLayerSource)).toEqual([])
+    })
+
+    test('gives a group without sub-groups one table that lists the periods of its layers in list order', () => {
+        const group = groupLayerSources([
+            vegetationMonthlyLayerSource(),
+            vegetation16dayLayerSource(),
+            vegetationWeeklyLayerSource(),
+        ])[0]
+        const tables = getLayerSourceFactTables(group)
+
+        expect(tables).toHaveLength(1)
+        expect(tables[0].name).toBeUndefined()
+        expect(getTemporalResolution(tables[0])).toBe('Monthly, 16-day, weekly')
+        expect(tables[0].facts).toContainEqual({
+            label: 'Unit',
+            value: 'unitless',
+        })
+    })
+
+    test('names each period once when the layers of a dataset differ by their data, not by period', () => {
+        const group = groupLayerSources([
+            populationTotalLayerSource(),
+            populationAgeSexLayerSource(),
+        ])[0]
+
+        expect(getTemporalResolution(getLayerSourceFactTables(group)[0])).toBe(
+            'Yearly'
+        )
+    })
+
+    test('gives each sub-group a table named after it, even when it is the only one enabled', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+            precipitationWeeklyERA5LayerSource(),
+        ])[0]
+        const onlyERA5 = groupLayerSources([
+            precipitationMonthlyERA5LayerSource(),
+        ])[0]
+
+        expect(
+            getLayerSourceFactTables(group).map((table) => [
+                table.name,
+                getTemporalResolution(table),
+            ])
+        ).toEqual([
+            ['CHIRPS', 'Monthly (aggregated from Daily data)'],
+            ['ERA5', 'Monthly, weekly'],
+        ])
+        expect(getLayerSourceFactTables(onlyERA5)).toEqual([
+            {
+                name: 'ERA5',
+                facts: getLayerSourceFacts(
+                    precipitationMonthlyERA5LayerSource()
+                ),
+            },
+        ])
+    })
+
+    // ERA5-Land monthly and daily layers read two collections with their own catalog pages
+    test('finds the same facts apart from the temporal resolution and the source link in every layer of a dataset, so one table describes them', () => {
+        const firstFactsByDataset = new Map()
+
+        for (const layer of getEarthEngineLayers()) {
+            if (layer.grouping && !layer.legacy) {
+                const { group, subGroup } = layer.grouping
+                const datasetId = subGroup?.id ?? group.id
+                const facts = getLayerSourceFacts(layer)
+                    .filter(({ label }) => label !== 'Temporal resolution')
+                    .map(({ label, value }) => ({ label, value }))
+                if (!firstFactsByDataset.has(datasetId)) {
+                    firstFactsByDataset.set(datasetId, facts)
+                }
+                expect(facts).toEqual(firstFactsByDataset.get(datasetId))
+            }
+        }
     })
 })
 

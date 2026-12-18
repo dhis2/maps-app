@@ -11,6 +11,7 @@ import {
     VECTOR_STYLE,
     WMS_LAYER,
 } from '../constants/layers.js'
+import { EE_DAILY, EE_MONTHLY, EE_WEEKLY } from '../constants/periods.js'
 
 export const LAYER_SOURCE_ORIGIN_DHIS2 = 'dhis2'
 export const LAYER_SOURCE_ORIGIN_EARTH_ENGINE = 'earthEngine'
@@ -221,11 +222,14 @@ const parseAttribution = (html) => {
     }
 }
 
-const getEarthEngineFacts = ({ unit, resolution = {}, source, sourceUrl }) => [
+const getEarthEngineFacts = (
+    { unit, resolution = {}, source, sourceUrl },
+    temporalResolution = resolution.temporal
+) => [
     // Same labels as the Earth Engine layer dialog
     { label: i18n.t('Unit'), value: unit },
     { label: i18n.t('Spatial resolution'), value: resolution.spatial },
-    { label: i18n.t('Temporal resolution'), value: resolution.temporal },
+    { label: i18n.t('Temporal resolution'), value: temporalResolution },
     {
         label: i18n.t('Temporal coverage'),
         value: resolution.temporalCoverage,
@@ -261,6 +265,41 @@ export const getLayerSourceFacts = (entry) => {
         facts = getExternalFacts(entry)
     }
     return facts.filter(({ value }) => value)
+}
+
+const getEarthEnginePeriodLabel = ({ periodType, resolution }) =>
+    ({
+        [EE_DAILY]: i18n.t('Daily'),
+        [EE_WEEKLY]: i18n.t('Weekly'),
+        [EE_MONTHLY]: i18n.t('Monthly'),
+    }[periodType] ?? resolution?.temporal)
+
+const getPeriodList = (layers) =>
+    [...new Set(layers.map(getEarthEnginePeriodLabel))]
+        .map((label, index) => (index ? label.toLocaleLowerCase() : label))
+        .join(', ')
+
+// The layers of a dataset share their facts apart from the period, so they
+// share one table, linked to the catalog page of the first layer
+const getDatasetFacts = (layers) =>
+    getEarthEngineFacts(
+        layers[0],
+        layers.length > 1 ? getPeriodList(layers) : undefined
+    ).filter(({ value }) => value)
+
+// One table per dataset of a group, named after its sub-group if it has one
+export const getLayerSourceFactTables = (entry) => {
+    if (!entry?.items) {
+        const facts = getLayerSourceFacts(entry)
+        return facts.length ? [{ facts }] : []
+    }
+    const datasets = entry.items.some((item) => item.items)
+        ? entry.items
+        : [{ items: entry.items }]
+    return datasets.map(({ name, items }) => ({
+        name,
+        facts: getDatasetFacts(items),
+    }))
 }
 
 export const getGroupedLayerNames = (entry) =>
