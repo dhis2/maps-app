@@ -19,9 +19,7 @@ export default function createConfig() {
         format: 'ImageCollection',
         img: 'images/heatstress.png',
         name: i18n.t('Heat stress monthly'),
-        description: i18n.t(
-            'A measure of the thermal stress experienced by a person.'
-        ),
+        description: i18n.t('Felt temperature and heat or cold stress (UTCI).'),
         descriptionComplement: i18n.t(
             'The Universal Thermal Climate Index (UTCI) combines the effects of air temperature, humidity, wind speed, and radiation on the human body. Felt temperature in °C.'
         ),

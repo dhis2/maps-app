@@ -19,11 +19,9 @@ export default function createConfig() {
         format: 'ImageCollection',
         img: 'images/vegetation.png',
         name: i18n.t('Vegetation index weekly'),
-        description: i18n.t(
-            'Vegetation index values range from -1 to 1, with higher values indicating denser vegetation.'
-        ),
+        description: i18n.t('Vegetation greenness and density (NDVI, EVI).'),
         descriptionComplement: i18n.t(
-            'Normalized difference vegetation index (NDVI) is used to quantify vegetation greenness and is useful in understanding vegetation density and assessing changes in plant health. \n Enhanced Vegetation Index (EVI) is similar to NDVI. However, EVI corrects for some atmospheric conditions and canopy background noise and is more sensitive in areas with dense vegetation.'
+            'Vegetation index values range from -1 to 1, with higher values indicating denser, greener vegetation. \n Normalized difference vegetation index (NDVI) is used to quantify vegetation greenness and is useful in understanding vegetation density and assessing changes in plant health. \n Enhanced Vegetation Index (EVI) is similar to NDVI. However, EVI corrects for some atmospheric conditions and canopy background noise and is more sensitive in areas with dense vegetation.'
         ),
         source: 'NASA LP DAAC / Google Earth Engine',
         sourceUrl:
