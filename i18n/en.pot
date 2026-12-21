@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-02T09:33:58.084Z\n"
-"PO-Revision-Date: 2026-12-02T09:33:58.084Z\n"
+"POT-Creation-Date: 2026-12-21T12:40:04.480Z\n"
+"PO-Revision-Date: 2026-12-21T12:40:04.480Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -269,11 +269,14 @@ msgstr "To"
 msgid "Text"
 msgstr "Text"
 
-msgid "Condition"
-msgstr "Condition"
-
 msgid "and"
 msgstr "and"
+
+msgid "Keeps the rows where {{- column}} has no value."
+msgstr "Keeps the rows where {{- column}} has no value."
+
+msgid "Leaves out the rows where {{- column}} has no value."
+msgstr "Leaves out the rows where {{- column}} has no value."
 
 msgid "Filter by {{column}}"
 msgstr "Filter by {{column}}"
@@ -287,14 +290,17 @@ msgstr "Clear"
 msgid "Apply"
 msgstr "Apply"
 
-msgid "Does not contain"
-msgstr "Does not contain"
+msgid "does not contain"
+msgstr "does not contain"
 
-msgid "Is"
-msgstr "Is"
+msgid "exactly"
+msgstr "exactly"
 
-msgid "Starts with"
-msgstr "Starts with"
+msgid "starts with"
+msgstr "starts with"
+
+msgid "ends with"
+msgstr "ends with"
 
 msgid "Between"
 msgstr "Between"
@@ -316,6 +322,12 @@ msgstr "Less than (<)"
 
 msgid "Less than or equal to (≤)"
 msgstr "Less than or equal to (≤)"
+
+msgid "is empty"
+msgstr "is empty"
+
+msgid "is not empty"
+msgstr "is not empty"
 
 msgid "No data to show"
 msgstr "No data to show"

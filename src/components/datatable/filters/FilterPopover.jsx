@@ -1,7 +1,7 @@
 import i18n from '@dhis2/d2-i18n'
 import { Button, IconCross16, Popover } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { clearDataFilter, setDataFilter } from '../../../actions/dataFilters.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
@@ -10,7 +10,6 @@ import {
     isEmptyFilter,
     isSameFilter,
     normalizeFilter,
-    updateNoValueForCondition,
 } from '../../../util/filter.js'
 import ConditionRow from './ConditionRow.jsx'
 import { getOperators } from './filterOperators.js'
@@ -21,7 +20,6 @@ const getDraft = (filterType, filter) => ({
     operator: getOperators(filterType)[0]?.value,
     value: '',
     ...filter,
-    excluded: filter?.excluded ?? [],
 })
 
 const FilterPopover = ({
@@ -39,6 +37,7 @@ const FilterPopover = ({
         ...getDraft(filterType, filter),
         ...(header.decimals === undefined ? {} : { decimals: header.decimals }),
     }))
+    const titleId = useId()
 
     useKeyDown('Escape', onClose)
 
@@ -46,10 +45,9 @@ const FilterPopover = ({
     const error = getFilterError(draft)
     const canApply = !isSameFilter(applied, filter) && !error
 
-    const updateCondition = (changes) =>
-        setDraft((previous) =>
-            updateNoValueForCondition(previous, { ...previous, ...changes })
-        )
+    // The draft keeps every value typed, so switching operators back and forth loses none
+    const updateDraft = (changes) =>
+        setDraft((previous) => ({ ...previous, ...changes }))
 
     const apply = (event) => {
         event.preventDefault()
@@ -84,7 +82,7 @@ const FilterPopover = ({
                 aria-label={i18n.t('Filter by {{column}}', { column: name })}
             >
                 <div className={styles.popoverHeader}>
-                    <span className={styles.popoverTitle}>
+                    <span id={titleId} className={styles.popoverTitle}>
                         <span className={styles.popoverTitleLabel}>
                             {i18n.t('Filter by')}
                         </span>{' '}
@@ -103,8 +101,12 @@ const FilterPopover = ({
                 <div className={styles.popoverBody}>
                     <ConditionRow
                         filterType={filterType}
+                        columnName={name}
+                        name={`data-table-filter-operator-${dataKey}`}
+                        titleId={titleId}
                         draft={draft}
-                        onChange={updateCondition}
+                        onChange={updateDraft}
+                        onClose={onClose}
                     />
                 </div>
                 <div className={styles.popoverFooter}>
