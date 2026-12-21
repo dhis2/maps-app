@@ -4,8 +4,8 @@ import {
     countKeptRows,
     countValuesHiddenByOtherFilters,
     getListedValues,
-    getOpenParts,
     getRowsForColumn,
+    searchValues,
     toAppliedFilter,
 } from '../filterValues.js'
 
@@ -30,13 +30,11 @@ const numbers = (rows = ROWS) =>
         getLabel: String,
     })
 
-const draft = (fields) => ({ excluded: [], ...fields })
-const keys = ({ listed }) => listed.map(({ key }) => key)
+const keys = (entries) => entries.map(({ key }) => key)
 
 describe('countColumnValues', () => {
-    test('counts each value, "No value" first even without rows, then by label where cells show names', () => {
+    test('counts each value by label where cells show names, with no "No value" when every row has one', () => {
         expect(orgUnits()).toEqual([
-            { key: '', label: '', count: 0 },
             { key: 'ou1', value: 'ou1', label: 'Bo', count: 2 },
             { key: 'ou2', value: 'ou2', label: 'Bombali', count: 1 },
             { key: 'ou3', value: 'ou3', label: 'Kenema', count: 1 },
@@ -74,7 +72,6 @@ describe('countColumnValues', () => {
             { header: { dataKey: 'name', type: 'string' }, getLabel: String }
         )
         expect(values.map(({ key }) => key)).toEqual([
-            '',
             'apple',
             'banana',
             'Évora',
@@ -88,7 +85,6 @@ describe('countColumnValues', () => {
             { header: { dataKey: 'range', type: 'string' }, getLabel: String }
         )
         expect(values.map(({ key }) => key)).toEqual([
-            '',
             '0 – 30',
             '30 – 50',
             '120 – 990',
@@ -116,7 +112,6 @@ describe('countColumnValues', () => {
 
         test('lists Range in the legend’s order, highest class first as in the layer card', () => {
             expect(count('range').map(({ key }) => key)).toEqual([
-                '',
                 '50 – 90',
                 '30 – 50',
                 '0 – 30',
@@ -127,7 +122,6 @@ describe('countColumnValues', () => {
             expect(
                 count('legend').map(({ key, color }) => [key, color])
             ).toEqual([
-                ['', undefined],
                 ['High', '#f00'],
                 ['Medium', '#f88'],
                 ['Low', '#fee'],
@@ -147,7 +141,6 @@ describe('countColumnValues', () => {
                 }
             )
             expect(values.map(({ key }) => key)).toEqual([
-                '',
                 'High',
                 'Medium',
                 'Low',
@@ -169,7 +162,6 @@ describe('countColumnValues', () => {
                 }
             )
             expect(values.map(({ key }) => key)).toEqual([
-                '',
                 'b.png',
                 'a.png',
                 'z.png',
@@ -231,7 +223,6 @@ describe('countColumnValues', () => {
                         color,
                     ])
                 ).toEqual([
-                    ['', undefined, undefined],
                     ['MCHP', 'm.png', undefined],
                     ['CHC', 'c.png', undefined],
                     ['Unclassified', undefined, '#ccc'],
@@ -264,7 +255,6 @@ describe('countColumnValues', () => {
                 }
             )
             expect(values.map(({ key }) => key)).toEqual([
-                '',
                 '50 – 90',
                 '30 – 50',
                 '0 – 30',
@@ -275,7 +265,7 @@ describe('countColumnValues', () => {
             ['desc', ['High', 'Medium', 'Low', 'No data']],
             ['asc', ['No data', 'Low', 'Medium', 'High']],
         ])(
-            'follows the table when it sorts the column %s, "No value" first',
+            'follows the table when it sorts the column %s',
             (sortDirection, expected) => {
                 const values = countColumnValues(
                     [{ legend: 'No data', color: '#ccc' }, ...CLASSED_ROWS],
@@ -289,7 +279,7 @@ describe('countColumnValues', () => {
                         sorting: { sortField: 'legend', sortDirection },
                     }
                 )
-                expect(values.map(({ key }) => key)).toEqual(['', ...expected])
+                expect(values.map(({ key }) => key)).toEqual(expected)
             }
         )
     })
@@ -316,8 +306,8 @@ describe('countColumnValues', () => {
 describe('getRowsForColumn', () => {
     test('applies the other columns’ filters only', () => {
         const filters = {
-            gender: { type: 'text', excluded: ['M'] },
-            value: { type: 'number', excluded: ['5'] },
+            gender: { type: 'text', operator: 'notIn', values: ['M'] },
+            value: { type: 'number', operator: 'notIn', values: ['5'] },
         }
         expect(getRowsForColumn(ROWS, filters, 'value')).toEqual([
             ROWS[0],
@@ -328,7 +318,9 @@ describe('getRowsForColumn', () => {
 })
 
 describe('countValuesHiddenByOtherFilters', () => {
-    const otherFilters = { gender: { type: 'text', excluded: ['F'] } }
+    const otherFilters = {
+        gender: { type: 'text', operator: 'notIn', values: ['F'] },
+    }
     const shownRows = getRowsForColumn(ROWS, otherFilters, 'ou')
 
     test('counts the values only rows left out by the other filters have, not "No value"', () => {
@@ -337,7 +329,7 @@ describe('countValuesHiddenByOtherFilters', () => {
         ).toBe(1)
     })
 
-    test('leaves out the unchecked values, which stay listed', () => {
+    test('leaves out the picked values, which stay listed', () => {
         expect(
             countValuesHiddenByOtherFilters(orgUnits(), orgUnits(shownRows), [
                 'ou1',
@@ -347,102 +339,131 @@ describe('countValuesHiddenByOtherFilters', () => {
 })
 
 describe('getListedValues', () => {
-    test('lists the values passing the condition, on their names where cells show names', () => {
-        const result = getListedValues(
-            orgUnits(),
-            draft({ type: 'text', operator: 'startsWith', value: 'bo' }),
-            { matchOnLabel: true }
-        )
-        expect(keys(result)).toEqual(['', 'ou1', 'ou2'])
-        expect(result.isNarrowed).toBe(true)
+    const getLabel = (value) => `label of ${value}`
+
+    test('lists the values the rows have, then the picked values no row has any more', () => {
+        const listed = getListedValues(numbers(), ['12', '99'], {
+            allValues: numbers(),
+            getLabel,
+        })
+        expect(keys(listed)).toEqual(['', '5', '12', '99'])
+        expect(listed.at(-1)).toMatchObject({ count: 0, isGone: true })
     })
 
-    test('"Find in list" lists the values whose name contains the text, without "No value"', () => {
-        const result = getListedValues(
-            orgUnits(),
-            draft({ type: 'text', operator: 'find', value: 'BOM' }),
-            { matchOnLabel: true }
-        )
-        expect(keys(result)).toEqual(['ou2'])
-        expect(result.isNarrowed).toBe(true)
-    })
-
-    test('keeps listing an unchecked value no row has any more', () => {
-        const result = getListedValues(
-            orgUnits(),
-            draft({ type: 'text', excluded: ['ou9'] }),
-            { matchOnLabel: true }
-        )
-        expect(result.listed.at(-1)).toEqual({
-            key: 'ou9',
-            label: 'ou9',
+    test('names a gone value as its cells did when other filters hide its rows', () => {
+        const shownRows = ROWS.filter(({ ou }) => ou !== 'ou1')
+        const listed = getListedValues(orgUnits(shownRows), ['ou1'], {
+            allValues: orgUnits(),
+            getLabel,
+        })
+        expect(listed.at(-1)).toEqual({
+            key: 'ou1',
+            value: 'ou1',
+            label: 'Bo',
             count: 0,
             isGone: true,
         })
-        expect(result.isNarrowed).toBe(false)
+    })
+
+    test('names a gone value no row has as a cell would, not by its id', () => {
+        const listed = getListedValues(orgUnits(), ['ou9'], {
+            allValues: orgUnits(),
+            getLabel,
+        })
+        expect(listed.at(-1)).toMatchObject({
+            key: 'ou9',
+            label: 'label of ou9',
+        })
+    })
+
+    test('lists a picked "No value" as gone once no row lacks a value', () => {
+        const listed = getListedValues(orgUnits(), [''], {
+            allValues: orgUnits(),
+            getLabel,
+        })
+        expect(listed.at(-1)).toMatchObject({ key: '', isGone: true })
     })
 })
 
-describe('getOpenParts', () => {
-    const valuesOf = (count) => [
-        { key: '', label: '', count: 3 },
-        ...Array.from({ length: count }, (_, i) => ({
-            key: `v${i}`,
-            label: `v${i}`,
-            count: 1,
-        })),
-    ]
-    const open = (count, filter) => getOpenParts(valuesOf(count), filter)
-
-    test('opens on the list up to 10 values, "No value" not counted, on the condition from 11', () => {
-        expect(open(10)).toEqual({ condition: false, values: true })
-        expect(open(11)).toEqual({ condition: true, values: false })
-    })
-
-    test('also opens the part in use', () => {
-        const condition = { type: 'text', operator: 'contains', value: 'bo' }
-        const unchecked = { type: 'text', excluded: ['v1'] }
-        expect(open(3, condition)).toEqual({ condition: true, values: true })
-        expect(open(50, unchecked)).toEqual({ condition: true, values: true })
-    })
-
-    test('keeps the condition closed when only "No value" is unchecked', () => {
-        expect(open(50, { type: 'text', excluded: [''] })).toEqual({
-            condition: true,
-            values: false,
+describe('searchValues', () => {
+    test('keeps the values whose label holds the text, whatever its case and accents', () => {
+        const values = countColumnValues([{ ou: 'Bô' }, { ou: 'Kenema' }], {
+            header: { dataKey: 'ou', type: 'string' },
+            getLabel: String,
         })
+        expect(keys(searchValues(values, 'BO'))).toEqual(['Bô'])
+    })
+
+    test('finds "No value" by its name', () => {
+        expect(keys(searchValues(numbers(), 'no val'))).toEqual([''])
+    })
+
+    test('keeps every value without a text', () => {
+        expect(searchValues(numbers(), '  ')).toEqual(numbers())
     })
 })
 
 describe('countKeptRows', () => {
-    test('counts the rows of the values passing the condition and checked, "No value" following its checkbox', () => {
-        const values = numbers()
-        const between = draft({
-            type: 'number',
-            operator: 'between',
-            value: '1',
-            value2: '10',
-        })
-        expect(countKeptRows(values, between, { matchOnLabel: false })).toBe(3)
+    const values = numbers()
+
+    test.each([
+        ['no filter', null, 4],
+        [
+            '"between", which leaves out rows without a value',
+            { operator: 'between', value: '1', value2: '10' },
+            2,
+        ],
+        [
+            '"not equal to", which keeps them',
+            { operator: 'neq', value: '5' },
+            2,
+        ],
+        [
+            '"is one of" with "No value"',
+            { operator: 'in', values: ['', '12'] },
+            2,
+        ],
+        ['"is not one of"', { operator: 'notIn', values: ['5'] }, 2],
+        ['"is empty"', { operator: 'empty' }, 1],
+    ])('counts the rows %s keeps', (_, filter, count) => {
         expect(
-            countKeptRows(
-                values,
-                { ...between, excluded: [''] },
-                { matchOnLabel: false }
-            )
-        ).toBe(2)
+            countKeptRows(values, filter && { type: 'number', ...filter })
+        ).toBe(count)
+    })
+
+    test('counts a condition on names through the values it leaves out', () => {
+        const filter = {
+            type: 'text',
+            operator: 'contains',
+            value: 'bo',
+            excludedByCondition: ['ou3'],
+        }
+        expect(countKeptRows(orgUnits(), filter)).toBe(3)
     })
 })
 
 describe('toAppliedFilter', () => {
-    test('keeps the decimals of a column whose cells round its numbers, with or without a condition', () => {
-        const options = { matchOnLabel: false, allValues: [] }
+    const NUMBERS = { matchOnLabel: false, allValues: numbers() }
+    const ORG_UNITS = { matchOnLabel: true, allValues: orgUnits() }
+    const draft = (fields) => ({
+        value: 'bo',
+        value2: '',
+        values: ['ou1'],
+        ...fields,
+    })
+
+    test('keeps the decimals of a column whose cells round its numbers, with a condition or picked values', () => {
         expect(
             toAppliedFilter(
-                draft({ type: 'number', excluded: ['0.16'], decimals: 2 }),
-                options
+                draft({ type: 'number', operator: 'in', decimals: 2 }),
+                NUMBERS
             )
-        ).toEqual({ type: 'number', excluded: ['0.16'], decimals: 2 })
+        ).toEqual({
+            type: 'number',
+            operator: 'in',
+            values: ['ou1'],
+            decimals: 2,
+        })
         expect(
             toAppliedFilter(
                 draft({
@@ -451,37 +472,46 @@ describe('toAppliedFilter', () => {
                     value: '0.1',
                     decimals: 2,
                 }),
-                options
+                NUMBERS
             )
         ).toMatchObject({ operator: 'gt', decimals: 2 })
     })
 
-    test('keeps no condition for "Find in list" or an incomplete one', () => {
+    test('keeps only the picked values of the list operators', () => {
         expect(
             toAppliedFilter(
-                draft({ type: 'text', operator: 'find', value: 'bo' }),
-                { matchOnLabel: true, allValues: orgUnits() }
+                draft({ type: 'text', operator: 'notIn' }),
+                ORG_UNITS
             )
-        ).toEqual({ type: 'text', excluded: [] })
+        ).toEqual({ type: 'text', operator: 'notIn', values: ['ou1'] })
+    })
+
+    test('keeps no value for the empty operators or an incomplete condition', () => {
+        expect(
+            toAppliedFilter(
+                draft({ type: 'text', operator: 'empty' }),
+                ORG_UNITS
+            )
+        ).toEqual({ type: 'text', operator: 'empty' })
+        expect(
+            toAppliedFilter(
+                draft({ type: 'number', operator: 'between', value: '1' }),
+                NUMBERS
+            )
+        ).toEqual({ type: 'number', operator: 'between' })
     })
 
     test('stores a condition on names as the values it leaves out, among all rows', () => {
         expect(
             toAppliedFilter(
-                draft({
-                    type: 'text',
-                    operator: 'contains',
-                    value: 'bo',
-                    excluded: [''],
-                }),
-                { matchOnLabel: true, allValues: orgUnits() }
+                draft({ type: 'text', operator: 'contains' }),
+                ORG_UNITS
             )
         ).toEqual({
             type: 'text',
             operator: 'contains',
             value: 'bo',
-            value2: undefined,
-            excluded: [''],
+            value2: '',
             excludedByCondition: ['ou3'],
         })
     })
@@ -490,14 +520,8 @@ describe('toAppliedFilter', () => {
         expect(
             toAppliedFilter(
                 draft({ type: 'number', operator: 'gt', value: '6' }),
-                { matchOnLabel: false, allValues: numbers() }
+                NUMBERS
             )
-        ).toEqual({
-            type: 'number',
-            operator: 'gt',
-            value: '6',
-            value2: undefined,
-            excluded: [],
-        })
+        ).toEqual({ type: 'number', operator: 'gt', value: '6', value2: '' })
     })
 })

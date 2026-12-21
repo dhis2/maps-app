@@ -1,23 +1,26 @@
 import i18n from '@dhis2/d2-i18n'
-import { Checkbox } from '@dhis2/ui'
+import { Checkbox, Input } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useState } from 'react'
 import {
     ICON_UNCLASSIFIED,
+    OPERATOR_IN,
     RENDERER_COLOR,
     RENDERER_GEOMETRY,
     RENDERER_ICON,
-    SENTINEL_NO_VALUE,
 } from '../../../constants/dataTable.js'
-import { isNoValueEntry } from '../../../util/filterValues.js'
+import { isNoValueEntry, searchValues } from '../../../util/filterValues.js'
 import ColorChip from '../ColorChip.jsx'
 import GeometrySymbol from '../GeometrySymbol.jsx'
 import LegendSymbol from '../LegendSymbol.jsx'
 import styles from './styles/Filters.module.css'
 
-// Long lists show their first values; a condition or "Find in list" narrows them
+// Long lists show their first values; the search narrows them
 const MAX_LISTED = 100
+
+// Short lists are read at a glance, longer ones get a search box
+const MAX_UNSEARCHED = 8
 
 // An icon value shows its icon; unclassified facilities, without one, their dot as on the map
 const IconSymbol = ({ entry }) => {
@@ -84,90 +87,97 @@ ValueLabel.propTypes = {
     renderer: PropTypes.string,
 }
 
-// The column's values with a checkbox each: every value starts checked, unchecked ones are left out
+const getHeading = (operator) =>
+    operator === OPERATOR_IN
+        ? i18n.t('Keep rows with')
+        : i18n.t('Leave out rows with')
+
+// The column's values with a checkbox each, to pick those "is one of" keeps or "is not one of" leaves out
 const ValueList = ({
+    operator,
     listed,
-    valueCount,
+    picked,
     hiddenValueCount = 0,
-    isNarrowed,
-    excluded,
     renderer,
     isMonospace,
     formatCount,
     onChange,
 }) => {
-    const excludedKeys = new Set(excluded)
-    const listedKeys = listed.map(({ key }) => key)
+    // Never stored: it only narrows the list while the popover is open
+    const [searchText, setSearchText] = useState('')
+    const pickedKeys = new Set(picked)
+    const valueCount = listed.filter((entry) => !isNoValueEntry(entry)).length
+    const matched = searchValues(listed, searchText)
     // "No value" comes first, on top of the values shown
-    const noValueRows = listed[0] && isNoValueEntry(listed[0]) ? 1 : 0
-    const shown = listed.slice(0, MAX_LISTED + noValueRows)
-
-    // How many values the list shows, out of the column's values; "No value" isn't one
-    const isValue = (entry) => !isNoValueEntry(entry)
-    const shownCount = shown.filter(isValue).length
-    const totalCount = valueCount + listed.filter(({ isGone }) => isGone).length
-    const countText =
-        shownCount === totalCount
-            ? i18n.t('{{total}} value', {
-                  count: totalCount,
-                  total: formatCount(totalCount),
-                  defaultValue_plural: '{{total}} values',
-              })
-            : i18n.t('{{shown}} of {{total}} value', {
-                  count: totalCount,
-                  shown: formatCount(shownCount),
-                  total: formatCount(totalCount),
-                  defaultValue_plural: '{{shown}} of {{total}} values',
-              })
+    const noValueRows = matched[0] && isNoValueEntry(matched[0]) ? 1 : 0
+    const shown = matched.slice(0, MAX_LISTED + noValueRows)
 
     const toggle = (key) => {
-        const next = new Set(excludedKeys)
+        const next = new Set(pickedKeys)
         if (next.has(key)) {
             next.delete(key)
         } else {
             next.add(key)
         }
-        onChange([...next], key)
+        onChange([...next])
     }
 
-    // Act on the listed values only, so a condition or a search narrows what they change;
-    // "No value" never matches a condition: only its own checkbox changes it then
-    const keysToSet = isNarrowed
-        ? listedKeys.filter((key) => key !== SENTINEL_NO_VALUE)
-        : listedKeys
-    const checkAll = () =>
-        onChange(excluded.filter((key) => !keysToSet.includes(key)))
-    const uncheckAll = () => onChange([...new Set([...excluded, ...keysToSet])])
+    // Both act on every value the search matches, those past the first ones shown included
+    const matchedKeys = matched.map(({ key }) => key)
+    const pickAll = () => onChange([...new Set([...picked, ...matchedKeys])])
+    const unpickAll = () => {
+        const unpicked = new Set(matchedKeys)
+        onChange(picked.filter((key) => !unpicked.has(key)))
+    }
 
     return (
         <div className={styles.stack}>
-            <div className={styles.optionsMeta}>
+            <div className={styles.listHeader}>
                 <span
-                    aria-live="polite"
-                    data-test="data-table-filter-values-count"
+                    className={styles.listHeading}
+                    data-test="data-table-filter-values-heading"
                 >
-                    {countText}
+                    {getHeading(operator)}
                 </span>
-                <span>
-                    <button
-                        type="button"
-                        className={styles.linkButton}
-                        onClick={checkAll}
-                        data-test="data-table-filter-values-check-all"
-                    >
-                        {i18n.t('Select all')}
-                    </button>
-                    {' · '}
-                    <button
-                        type="button"
-                        className={styles.linkButton}
-                        onClick={uncheckAll}
-                        data-test="data-table-filter-values-uncheck-all"
-                    >
-                        {i18n.t('Deselect all')}
-                    </button>
-                </span>
+                <div className={styles.optionsMeta}>
+                    <span data-test="data-table-filter-values-picked">
+                        {i18n.t('{{picked}} of {{total}} picked', {
+                            picked: formatCount(picked.length),
+                            total: formatCount(listed.length),
+                        })}
+                    </span>
+                    <span>
+                        <button
+                            type="button"
+                            className={styles.linkButton}
+                            onClick={pickAll}
+                            data-test="data-table-filter-values-check-all"
+                        >
+                            {i18n.t('Select all')}
+                        </button>
+                        {' · '}
+                        <button
+                            type="button"
+                            className={styles.linkButton}
+                            onClick={unpickAll}
+                            data-test="data-table-filter-values-uncheck-all"
+                        >
+                            {i18n.t('Deselect all')}
+                        </button>
+                    </span>
+                </div>
             </div>
+            {valueCount > MAX_UNSEARCHED && (
+                <Input
+                    dense
+                    type="search"
+                    placeholder={i18n.t('Search values')}
+                    ariaLabel={i18n.t('Search values')}
+                    value={searchText}
+                    onChange={({ value }) => setSearchText(value)}
+                    dataTest="data-table-filter-values-search"
+                />
+            )}
             <ul
                 className={styles.optionList}
                 data-test="data-table-filter-values-list"
@@ -182,7 +192,7 @@ const ValueList = ({
                         <Checkbox
                             dense
                             className={styles.optionCheckbox}
-                            checked={!excludedKeys.has(entry.key)}
+                            checked={pickedKeys.has(entry.key)}
                             onChange={() => toggle(entry.key)}
                             label={
                                 <span className={styles.optionLabel}>
@@ -199,15 +209,21 @@ const ValueList = ({
                         />
                     </li>
                 ))}
-                {!listed.length && (
+                {!matched.length && (
                     <li className={styles.noMatch}>
                         {i18n.t('No value matches')}
                     </li>
                 )}
             </ul>
-            {listed.length > shown.length && (
-                <span className={styles.listNote}>
-                    {i18n.t('Set a condition to reach the other values.')}
+            {matched.length > shown.length && (
+                <span
+                    className={styles.listNote}
+                    data-test="data-table-filter-values-more"
+                >
+                    {i18n.t(
+                        'The first {{max}} values are listed. Search to reach the others.',
+                        { max: MAX_LISTED }
+                    )}
                 </span>
             )}
             {hiddenValueCount > 0 && (
@@ -227,14 +243,13 @@ const ValueList = ({
 }
 
 ValueList.propTypes = {
-    excluded: PropTypes.arrayOf(PropTypes.string).isRequired,
     formatCount: PropTypes.func.isRequired,
     listed: PropTypes.arrayOf(PropTypes.object).isRequired,
-    valueCount: PropTypes.number.isRequired,
+    operator: PropTypes.string.isRequired,
+    picked: PropTypes.arrayOf(PropTypes.string).isRequired,
     onChange: PropTypes.func.isRequired,
     hiddenValueCount: PropTypes.number,
     isMonospace: PropTypes.bool,
-    isNarrowed: PropTypes.bool,
     renderer: PropTypes.string,
 }
 
