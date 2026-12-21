@@ -288,7 +288,7 @@ const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER])
 // The filter types getFilterMessage can say something about
 export const hasFilterMessages = (type) => TYPES_WITH_MESSAGES.has(type)
 
-// A value left from another operator is not shown, so it never blocks Apply
+// Only the values with an input on screen, so a hidden one can't block Apply
 const getShownValues = (filter) => {
     if (isEmptyOperator(filter.operator) || isListOperator(filter.operator)) {
         return []
