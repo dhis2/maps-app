@@ -150,7 +150,13 @@ describe('table filters on the map layers', () => {
             valuesByPeriod,
             noDataLegend: {},
             unclassifiedLegend: {},
-            dataFilters: { period_2024_rawValue: '>5' },
+            dataFilters: {
+                period_2024_rawValue: {
+                    type: 'number',
+                    operator: 'gt',
+                    value: '5',
+                },
+            },
         })
 
         const periodData = instance.buildPeriodData()
@@ -170,7 +176,9 @@ describe('table filters on the map layers', () => {
         )
         const { instance, configs } = createComponent(EventLayer, {
             data,
-            dataFilters: { legend: { type: 'text', excluded: ['Low'] } },
+            dataFilters: {
+                legend: { type: 'text', operator: 'notIn', values: ['Low'] },
+            },
         })
 
         instance.createLayer()
