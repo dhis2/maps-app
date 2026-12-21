@@ -1,47 +1,101 @@
 import i18n from '@dhis2/d2-i18n'
-import { Input, SingleSelectField, SingleSelectOption } from '@dhis2/ui'
+import { Help, Input, SimpleSingleSelect } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { OPERATOR_EMPTY } from '../../../constants/dataTable.js'
+import { isEmptyOperator } from '../../../util/filter.js'
 import { getOperators } from './filterOperators.js'
 import styles from './styles/Filters.module.css'
 
-// The condition of a column filter: an operator for the column's kind of values, and its value
-const ConditionRow = ({ filterType, draft, onChange }) => {
+const getEmptyHint = (operator, column) =>
+    operator === OPERATOR_EMPTY
+        ? i18n.t('Keeps the rows where {{- column}} has no value.', { column })
+        : i18n.t('Leaves out the rows where {{- column}} has no value.', {
+              column,
+          })
+
+const getComboBox = (element) => element.querySelector('[role="combobox"]')
+
+const isMenuOpen = (element) =>
+    getComboBox(element)?.getAttribute('aria-expanded') === 'true'
+
+// The condition of a column filter: an operator for the column's kind of values, and what it needs
+const ConditionRow = ({
+    filterType,
+    columnName,
+    name,
+    titleId,
+    draft,
+    onChange,
+    onClose,
+}) => {
+    const rowRef = useRef()
+    // Counts the operators chosen in the open menu: each moves focus to what the operator needs
+    const [focusRequest, setFocusRequest] = useState(0)
+    const operators = getOperators(filterType)
+    const selected = operators.find(({ value }) => value === draft.operator)
+
+    useEffect(() => {
+        const row = rowRef.current
+        ;(row.querySelector('input') ?? getComboBox(row))?.focus()
+    }, [focusRequest])
+
+    // The select stops every key it gets, so the popover never hears this Escape
+    const closeOnEscape = (event) => {
+        if (event.key === 'Escape' && !isMenuOpen(rowRef.current)) {
+            onClose()
+        }
+    }
+
+    // Arrow keys on the closed select change the operator and keep focus on it
+    const changeOperator = (option) => {
+        const isMenuChoice = isMenuOpen(rowRef.current)
+        onChange({ operator: option.value })
+        if (isMenuChoice) {
+            setFocusRequest((count) => count + 1)
+        }
+    }
+
     return (
-        <div className={styles.stack}>
-            <SingleSelectField
-                dense
-                label={i18n.t('Condition')}
-                selected={draft.operator}
-                onChange={({ selected }) => onChange({ operator: selected })}
-                dataTest="data-table-filter-operator"
-            >
-                {getOperators(filterType).map(({ value, label }) => (
-                    <SingleSelectOption
-                        key={value}
-                        value={value}
-                        label={label}
-                    />
-                ))}
-            </SingleSelectField>
-            <div className={styles.conditionInputs}>
-                <Input
+        <div className={styles.stack} ref={rowRef}>
+            <div onKeyDownCapture={closeOnEscape}>
+                <SimpleSingleSelect
                     dense
-                    initialFocus
-                    placeholder={i18n.t('Text')}
-                    value={draft.value ?? ''}
-                    onChange={({ value }) => onChange({ value })}
-                    dataTest="data-table-filter-value"
+                    name={name}
+                    labelledBy={titleId}
+                    options={operators}
+                    selected={selected}
+                    onChange={changeOperator}
+                    dataTest="data-table-filter-operator"
                 />
             </div>
+            {isEmptyOperator(draft.operator) ? (
+                <Help dataTest="data-table-filter-empty-hint">
+                    {getEmptyHint(draft.operator, columnName)}
+                </Help>
+            ) : (
+                <div className={styles.conditionInputs}>
+                    <Input
+                        dense
+                        placeholder={i18n.t('Text')}
+                        value={draft.value ?? ''}
+                        onChange={({ value }) => onChange({ value })}
+                        dataTest="data-table-filter-value"
+                    />
+                </div>
+            )}
         </div>
     )
 }
 
 ConditionRow.propTypes = {
+    columnName: PropTypes.string.isRequired,
     draft: PropTypes.object.isRequired,
     filterType: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    titleId: PropTypes.string.isRequired,
     onChange: PropTypes.func.isRequired,
+    onClose: PropTypes.func.isRequired,
 }
 
 export default ConditionRow

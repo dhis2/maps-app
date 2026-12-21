@@ -16,4 +16,12 @@ if (window.URL.createObjectURL === undefined) {
     window.URL.createObjectURL = () => {}
 }
 
+// Needed by the menu of @dhis2/ui SimpleSingleSelect
+if (window.IntersectionObserver === undefined) {
+    window.IntersectionObserver = class {
+        observe() {}
+        disconnect() {}
+    }
+}
+
 configure({ testIdAttribute: 'data-test' })
