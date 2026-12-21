@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-07T08:30:09.530Z\n"
-"PO-Revision-Date: 2026-12-07T08:30:09.531Z\n"
+"POT-Creation-Date: 2026-12-21T16:08:45.155Z\n"
+"PO-Revision-Date: 2026-12-21T16:08:45.156Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -155,29 +155,8 @@ msgstr "Operator"
 msgid "Date"
 msgstr "Date"
 
-msgid "Sort by {{- column}}"
-msgstr "Sort by {{- column}}"
-
-msgid "Manage data table columns"
-msgstr "Manage data table columns"
-
-msgid "Search available columns"
-msgstr "Search available columns"
-
-msgid "Selected columns"
-msgstr "Selected columns"
-
-msgid "Add at least one column"
-msgstr "Add at least one column"
-
-msgid "Reset to default"
-msgstr "Reset to default"
-
-msgid "Cancel"
-msgstr "Cancel"
-
-msgid "Update columns"
-msgstr "Update columns"
+msgid "Sort by {{column}}"
+msgstr "Sort by {{column}}"
 
 msgid "Edit layer"
 msgstr "Edit layer"
@@ -212,8 +191,23 @@ msgstr "Restore"
 msgid "Collapse"
 msgstr "Collapse"
 
-msgid "Columns"
-msgstr "Columns"
+msgid "Configure columns"
+msgstr "Configure columns"
+
+msgid "Search"
+msgstr "Search"
+
+msgid "Select all columns"
+msgstr "Select all columns"
+
+msgid "Reverse selection"
+msgstr "Reverse selection"
+
+msgid "Reset to defaults"
+msgstr "Reset to defaults"
+
+msgid "Drag to reorder"
+msgstr "Drag to reorder"
 
 msgid "{{filtered}} of {{total}} rows"
 msgstr "{{filtered}} of {{total}} rows"
@@ -236,29 +230,26 @@ msgstr "To"
 msgid "Text"
 msgstr "Text"
 
-msgid "Condition"
-msgstr "Condition"
-
 msgid "and"
 msgstr "and"
 
 msgid "Dates must be entered using the ISO 8601 (Gregorian) date format."
 msgstr "Dates must be entered using the ISO 8601 (Gregorian) date format."
 
-msgid "Filter by {{- column}}"
-msgstr "Filter by {{- column}}"
+msgid "Keeps the rows where {{- column}} has no value."
+msgstr "Keeps the rows where {{- column}} has no value."
 
-msgid "Filter by"
-msgstr "Filter by"
+msgid "Leaves out the rows where {{- column}} has no value."
+msgstr "Leaves out the rows where {{- column}} has no value."
 
-msgid "+ Add a condition"
-msgstr "+ Add a condition"
-
-msgid "+ Pick values"
-msgstr "+ Pick values"
+msgid "Filter by {{column}}"
+msgstr "Filter by {{column}}"
 
 msgid "{{kept}} of {{total}} rows"
 msgstr "{{kept}} of {{total}} rows"
+
+msgid "Filter by"
+msgstr "Filter by"
 
 msgid "Clear"
 msgstr "Clear"
@@ -269,15 +260,14 @@ msgstr "Apply"
 msgid "No value"
 msgstr "No value"
 
-msgid "{{total}} value"
-msgid_plural "{{total}} value"
-msgstr[0] "{{total}} value"
-msgstr[1] "{{total}} values"
+msgid "Keep rows with"
+msgstr "Keep rows with"
 
-msgid "{{shown}} of {{total}} value"
-msgid_plural "{{shown}} of {{total}} value"
-msgstr[0] "{{shown}} of {{total}} value"
-msgstr[1] "{{shown}} of {{total}} values"
+msgid "Leave out rows with"
+msgstr "Leave out rows with"
+
+msgid "{{picked}} of {{total}} picked"
+msgstr "{{picked}} of {{total}} picked"
 
 msgid "Select all"
 msgstr "Select all"
@@ -285,49 +275,55 @@ msgstr "Select all"
 msgid "Deselect all"
 msgstr "Deselect all"
 
+msgid "Search values"
+msgstr "Search values"
+
 msgid "No value matches"
 msgstr "No value matches"
 
-msgid "Set a condition to reach the other values."
-msgstr "Set a condition to reach the other values."
+msgid "The first {{max}} values are listed. Search to reach the others."
+msgstr "The first {{max}} values are listed. Search to reach the others."
 
 msgid "{{count}} value hidden by other filters"
 msgid_plural "{{count}} value hidden by other filters"
 msgstr[0] "{{count}} value hidden by other filters"
 msgstr[1] "{{count}} values hidden by other filters"
 
-msgid "Contains"
-msgstr "Contains"
+msgid "does not contain"
+msgstr "does not contain"
 
-msgid "Does not contain"
-msgstr "Does not contain"
+msgid "exactly"
+msgstr "exactly"
 
-msgid "Is"
-msgstr "Is"
+msgid "starts with"
+msgstr "starts with"
 
-msgid "Starts with"
-msgstr "Starts with"
+msgid "ends with"
+msgstr "ends with"
+
+msgid "between"
+msgstr "between"
+
+msgid "equal to (=)"
+msgstr "equal to (=)"
+
+msgid "not equal to (≠)"
+msgstr "not equal to (≠)"
+
+msgid "greater than (>)"
+msgstr "greater than (>)"
+
+msgid "greater than or equal to (≥)"
+msgstr "greater than or equal to (≥)"
+
+msgid "less than (<)"
+msgstr "less than (<)"
+
+msgid "less than or equal to (≤)"
+msgstr "less than or equal to (≤)"
 
 msgid "Between"
 msgstr "Between"
-
-msgid "Equal to (=)"
-msgstr "Equal to (=)"
-
-msgid "Not equal to (≠)"
-msgstr "Not equal to (≠)"
-
-msgid "Greater than (>)"
-msgstr "Greater than (>)"
-
-msgid "Greater than or equal to (≥)"
-msgstr "Greater than or equal to (≥)"
-
-msgid "Less than (<)"
-msgstr "Less than (<)"
-
-msgid "Less than or equal to (≤)"
-msgstr "Less than or equal to (≤)"
 
 msgid "On"
 msgstr "On"
@@ -344,8 +340,55 @@ msgstr "Between, across midnight"
 msgid "At"
 msgstr "At"
 
-msgid "Find in list"
-msgstr "Find in list"
+msgid "is one of"
+msgstr "is one of"
+
+msgid "is not one of"
+msgstr "is not one of"
+
+msgid "is empty"
+msgstr "is empty"
+
+msgid "is not empty"
+msgstr "is not empty"
+
+msgid "contains \"{{- value}}\""
+msgstr "contains \"{{- value}}\""
+
+msgid "does not contain \"{{- value}}\""
+msgstr "does not contain \"{{- value}}\""
+
+msgid "is \"{{- value}}\""
+msgstr "is \"{{- value}}\""
+
+msgid "starts with \"{{- value}}\""
+msgstr "starts with \"{{- value}}\""
+
+msgid "at {{value}}"
+msgstr "at {{value}}"
+
+msgid "on {{value}}"
+msgstr "on {{value}}"
+
+msgid "before {{value}}"
+msgstr "before {{value}}"
+
+msgid "after {{value}}"
+msgstr "after {{value}}"
+
+msgid "{{first}}, {{second}} +{{count}}"
+msgid_plural "{{first}}, {{second}} +{{count}}"
+msgstr[0] "{{first}}, {{second}} +{{count}}"
+msgstr[1] "{{first}}, {{second}} +{{count}}"
+
+msgid "not {{- values}}"
+msgstr "not {{- values}}"
+
+msgid "or no value"
+msgstr "or no value"
+
+msgid "with a value"
+msgstr "with a value"
 
 msgid "No data to show"
 msgstr "No data to show"
@@ -425,6 +468,9 @@ msgstr "Resize your browser window to change the map dimensions."
 
 msgid "Map download is not supported by your browser. Try Google Chrome or Firefox."
 msgstr "Map download is not supported by your browser. Try Google Chrome or Firefox."
+
+msgid "Cancel"
+msgstr "Cancel"
 
 msgid "No organisation units are selected"
 msgstr "No organisation units are selected"
@@ -2146,44 +2192,6 @@ msgstr "Enter a number"
 msgid "Fill in both values"
 msgstr "Fill in both values"
 
-msgid "contains \"{{- value}}\""
-msgstr "contains \"{{- value}}\""
-
-msgid "does not contain \"{{- value}}\""
-msgstr "does not contain \"{{- value}}\""
-
-msgid "is \"{{- value}}\""
-msgstr "is \"{{- value}}\""
-
-msgid "starts with \"{{- value}}\""
-msgstr "starts with \"{{- value}}\""
-
-msgid "at {{- value}}"
-msgstr "at {{- value}}"
-
-msgid "on {{- value}}"
-msgstr "on {{- value}}"
-
-msgid "before {{- value}}"
-msgstr "before {{- value}}"
-
-msgid "after {{- value}}"
-msgstr "after {{- value}}"
-
-msgid "{{- first}}, {{- second}} +{{count}}"
-msgid_plural "{{- first}}, {{- second}} +{{count}}"
-msgstr[0] "{{- first}}, {{- second}} +{{count}}"
-msgstr[1] "{{- first}}, {{- second}} +{{count}}"
-
-msgid "not {{- values}}"
-msgstr "not {{- values}}"
-
-msgid "or no value"
-msgstr "or no value"
-
-msgid "with a value"
-msgstr "with a value"
-
 msgid "Thematic"
 msgstr "Thematic"
 
@@ -2229,11 +2237,11 @@ msgstr "Group"
 msgid "Icon"
 msgstr "Icon"
 
-msgid "{{- column}} (current period)"
-msgstr "{{- column}} (current period)"
+msgid "{{column}} (current period)"
+msgstr "{{column}} (current period)"
 
-msgid "Value ({{- period}})"
-msgstr "Value ({{- period}})"
+msgid "Value ({{period}})"
+msgstr "Value ({{period}})"
 
 msgid "Event ID"
 msgstr "Event ID"
