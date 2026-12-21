@@ -246,7 +246,6 @@ describe('filterData with column filters', () => {
 
     test.each([
         ['an incomplete Between', condition('number', 'between', [4, ''])],
-        ['"Find in list"', condition('text', 'find', ['bo'])],
         ['an unknown operator', condition('text', 'gt', ['bo'])],
     ])('%s is no condition', (_, filter) => {
         expect(keep('value', filter)).toHaveLength(4)
@@ -314,7 +313,6 @@ describe('column filter helpers', () => {
         [undefined, true],
         [{ type: 'text', operator: 'contains', value: ' ' }, true],
         [{ type: 'text', operator: 'contains', value: 'bo' }, false],
-        [{ type: 'text', operator: 'find', value: 'bo' }, true],
         [{ type: 'number', operator: 'between', value: 1, value2: '' }, true],
         [{ type: 'number', operator: 'in', values: [] }, true],
         [{ type: 'number', operator: 'in', values: [''] }, false],
@@ -379,7 +377,6 @@ describe('column filter helpers', () => {
         expect(
             getConditionTest({ type: 'text', operator: 'contains' })
         ).toBeNull()
-        expect(getConditionTest({ type: 'text', operator: 'find' })).toBeNull()
     })
 
     test('drafts that filter the same rows are the same filter', () => {
@@ -411,17 +408,6 @@ describe('column filter helpers', () => {
             isSameFilter(
                 { type: 'text', operator: 'contains', value: '' },
                 undefined
-            )
-        ).toBe(true)
-        expect(
-            isSameFilter(
-                {
-                    type: 'text',
-                    operator: 'find',
-                    value: 'bo',
-                    excluded: ['x'],
-                },
-                { type: 'text', excluded: ['x'] }
             )
         ).toBe(true)
         expect(
