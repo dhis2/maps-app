@@ -7,7 +7,9 @@ import {
     OPERATOR_CONTAINS,
     OPERATOR_NOT_CONTAINS,
     OPERATOR_IS,
+    OPERATOR_IS_NOT,
     OPERATOR_STARTS_WITH,
+    OPERATOR_ENDS_WITH,
     OPERATOR_EQUAL,
     OPERATOR_NOT_EQUAL,
     OPERATOR_GREATER,
@@ -15,11 +17,15 @@ import {
     OPERATOR_LESS,
     OPERATOR_LESS_OR_EQUAL,
     OPERATOR_BETWEEN,
+    OPERATOR_IN,
+    OPERATOR_NOT_IN,
+    OPERATOR_EMPTY,
+    OPERATOR_NOT_EMPTY,
 } from '../constants/dataTable.js'
 import { getRoundToPrecisionFn } from './numbers.js'
 
-// A column filter is { type, operator, value, value2, excluded, excludedByCondition }:
-// a condition on the column's values, and the values unchecked in its list.
+// A column filter is { type, operator, value, value2, values, excludedByCondition }: one
+// operator, with the value(s) a condition compares to, or the values picked in a list.
 // Columns whose cells show a name instead of the value (org units, options)
 // store their condition as excludedByCondition, the values it leaves out,
 // so the map can apply it without the names.
@@ -60,7 +66,9 @@ const textOperators = {
     [OPERATOR_CONTAINS]: (text, query) => text.includes(query),
     [OPERATOR_NOT_CONTAINS]: (text, query) => !text.includes(query),
     [OPERATOR_IS]: (text, query) => text === query,
+    [OPERATOR_IS_NOT]: (text, query) => text !== query,
     [OPERATOR_STARTS_WITH]: (text, query) => text.startsWith(query),
+    [OPERATOR_ENDS_WITH]: (text, query) => text.endsWith(query),
 }
 
 const numberOperators = {
@@ -78,15 +86,40 @@ const operatorsByType = {
     [FILTER_NUMBER]: numberOperators,
 }
 
+const LIST_OPERATORS = new Set([OPERATOR_IN, OPERATOR_NOT_IN])
+const EMPTY_OPERATORS = new Set([OPERATOR_EMPTY, OPERATOR_NOT_EMPTY])
+
+// A row without a value doesn't contain the text either, so these keep it
+const NEGATIVE_OPERATORS = new Set([
+    OPERATOR_NOT_CONTAINS,
+    OPERATOR_IS_NOT,
+    OPERATOR_NOT_EQUAL,
+])
+
+export const isListOperator = (operator) => LIST_OPERATORS.has(operator)
+
+export const isEmptyOperator = (operator) => EMPTY_OPERATORS.has(operator)
+
 const isBlank = (text) => text == null || String(text).trim() === ''
 
 const needsSecondValue = (filter) => filter.operator === OPERATOR_BETWEEN
 
-// Whether the filter has a complete condition (Between needs both values)
+// Whether the filter compares values to the ones typed, complete (Between needs both values)
 export const hasCondition = (filter) =>
     !!operatorsByType[filter?.type]?.[filter.operator] &&
     !isBlank(filter.value) &&
     (!needsSecondValue(filter) || !isBlank(filter.value2))
+
+// Whether the filter can be applied: a complete condition, a value picked, or an empty operator
+export const isCompleteFilter = (filter) => {
+    if (isEmptyOperator(filter?.operator)) {
+        return true
+    }
+    if (isListOperator(filter?.operator)) {
+        return filter.values?.length > 0
+    }
+    return hasCondition(filter)
+}
 
 // The condition as a test on one value, prepared once per filter; null without one
 export const getConditionTest = (filter) => {
@@ -105,25 +138,44 @@ export const getConditionTest = (filter) => {
     return (cell) => test(normalizeText(cell), query)
 }
 
-// Rows without a value follow the "No value" checkbox, whatever the condition
-const prepareColumnFilter = (filter) => {
-    const excluded = new Set([
-        ...(filter.excluded ?? []),
-        ...(filter.excludedByCondition ?? []),
-    ])
-    const condition = filter.excludedByCondition
-        ? null
-        : getConditionTest(filter)
-    const toShownValue = getShownValueFn(filter.decimals)
+// A condition matched on names, applied through the values it leaves out
+const getExcludedTest = (excludedByCondition) => {
+    const excluded = new Set(excludedByCondition)
+    return (value) => !excluded.has(toFilterKey(value))
+}
 
-    return (rawValue) => {
-        const value = toShownValue(rawValue)
-        const key = toFilterKey(value)
-        if (excluded.has(key)) {
-            return false
-        }
-        return key === SENTINEL_NO_VALUE || !condition || condition(value)
+// The list operators find rows without a value through their "No value" key
+const prepareListFilter = ({ operator, values }) => {
+    const keys = new Set(values)
+    const isIn = operator === OPERATOR_IN
+    return (value) => keys.has(toFilterKey(value)) === isIn
+}
+
+const prepareValueTest = (filter) => {
+    const { operator } = filter
+    if (operator === OPERATOR_EMPTY) {
+        return isEmptyValue
     }
+    if (operator === OPERATOR_NOT_EMPTY) {
+        return (value) => !isEmptyValue(value)
+    }
+    if (isListOperator(operator)) {
+        return prepareListFilter(filter)
+    }
+    const condition = filter.excludedByCondition
+        ? getExcludedTest(filter.excludedByCondition)
+        : getConditionTest(filter)
+    if (!condition) {
+        return () => true
+    }
+    const keepsNoValue = NEGATIVE_OPERATORS.has(operator)
+    return (value) => (isEmptyValue(value) ? keepsNoValue : condition(value))
+}
+
+const prepareColumnFilter = (filter) => {
+    const test = prepareValueTest(filter)
+    const toShownValue = getShownValueFn(filter.decimals)
+    return (rawValue) => test(toShownValue(rawValue))
 }
 
 export const isOrgUnitValueFilter = (filter) =>
@@ -214,26 +266,8 @@ export const filterData = (data, filters) => {
     })
 }
 
-// Setting a condition unchecks "No value", clearing it checks it back
-export const updateNoValueForCondition = (previous, next) => {
-    if (hasCondition(previous) === hasCondition(next)) {
-        return next
-    }
-    const excluded = new Set(next.excluded)
-    if (hasCondition(next)) {
-        excluded.add(SENTINEL_NO_VALUE)
-    } else {
-        excluded.delete(SENTINEL_NO_VALUE)
-    }
-    return { ...next, excluded: [...excluded] }
-}
-
-// A filter that would keep every row
-export const isEmptyFilter = (filter) =>
-    !filter ||
-    (!hasCondition(filter) &&
-        !filter.excluded?.length &&
-        !filter.excludedByCondition?.length)
+// A filter that can't be applied, so it keeps every row
+export const isEmptyFilter = (filter) => !filter || !isCompleteFilter(filter)
 
 const BOUNDS_ERRORS = {
     [FILTER_NUMBER]: () =>
@@ -254,6 +288,16 @@ const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER])
 // The filter types getFilterMessage can say something about
 export const hasFilterMessages = (type) => TYPES_WITH_MESSAGES.has(type)
 
+// Only the values with an input on screen, so a hidden one can't block Apply
+const getShownValues = (filter) => {
+    if (isEmptyOperator(filter.operator) || isListOperator(filter.operator)) {
+        return []
+    }
+    return needsSecondValue(filter)
+        ? [filter.value, filter.value2]
+        : [filter.value]
+}
+
 // Shown under the inputs: a missing value is a hint, the rest are errors
 export const getFilterMessage = (filter) => {
     if (!filter?.operator) {
@@ -261,7 +305,7 @@ export const getFilterMessage = (filter) => {
     }
     if (
         filter.type === FILTER_NUMBER &&
-        (isNotNumber(filter.value) || isNotNumber(filter.value2))
+        getShownValues(filter).some(isNotNumber)
     ) {
         return { text: i18n.t('Enter a number'), isError: true }
     }
@@ -284,29 +328,33 @@ export const getFilterError = (filter) => getFilterMessage(filter)?.text ?? null
 const sortedKeys = (keys) =>
     [...(keys ?? [])].sort((a, b) => a.localeCompare(b))
 
-// The filter as stored: no empty condition, values sorted
+// The filter as stored: only what its operator uses, values sorted
 export const normalizeFilter = (filter) => {
     if (isEmptyFilter(filter)) {
         return null
     }
-    const normalized = {
-        type: filter.type,
-        excluded: sortedKeys(filter.excluded),
+    const { type, operator } = filter
+    if (isEmptyOperator(operator)) {
+        return { type, operator }
     }
-    if (hasCondition(filter)) {
-        normalized.operator = filter.operator
-        normalized.value = String(filter.value).trim()
-        if (needsSecondValue(filter)) {
-            normalized.value2 = String(filter.value2).trim()
+    const rounding =
+        filter.decimals === undefined ? {} : { decimals: filter.decimals }
+    if (isListOperator(operator)) {
+        return {
+            type,
+            operator,
+            values: sortedKeys(filter.values),
+            ...rounding,
         }
+    }
+    const normalized = { type, operator, value: String(filter.value).trim() }
+    if (needsSecondValue(filter)) {
+        normalized.value2 = String(filter.value2).trim()
     }
     if (filter.excludedByCondition) {
         normalized.excludedByCondition = sortedKeys(filter.excludedByCondition)
     }
-    if (filter.decimals !== undefined) {
-        normalized.decimals = filter.decimals
-    }
-    return normalized
+    return { ...normalized, ...rounding }
 }
 
 // Tells whether applying a draft would change the column's filter

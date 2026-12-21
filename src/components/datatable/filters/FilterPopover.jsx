@@ -1,22 +1,17 @@
 import i18n from '@dhis2/d2-i18n'
 import { Button, IconCross16, Popover } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import React, { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { clearDataFilter, setDataFilter } from '../../../actions/dataFilters.js'
-import {
-    OPERATOR_FIND,
-    SENTINEL_NO_VALUE,
-} from '../../../constants/dataTable.js'
+import { OPERATOR_FIND } from '../../../constants/dataTable.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import { isMonospaceColumn } from '../../../util/dataTable.js'
 import {
     getFilterError,
-    hasCondition,
     isEmptyFilter,
     isSameFilter,
     normalizeFilter,
-    updateNoValueForCondition,
 } from '../../../util/filter.js'
 import {
     countKeptRows,
@@ -38,7 +33,6 @@ const getDraft = (filterType, filter) => ({
     operator: getOperators(filterType)[0]?.value,
     value: '',
     ...filter,
-    excluded: filter?.excluded ?? [],
 })
 
 const FilterPopover = ({
@@ -61,17 +55,11 @@ const FilterPopover = ({
         ...getDraft(filterType, filter),
         ...(header.decimals === undefined ? {} : { decimals: header.decimals }),
     }))
-    // "No value" follows the condition until the user checks or unchecks it
-    const [isNoValueChosen, setIsNoValueChosen] = useState(
-        () =>
-            !!filter &&
-            hasCondition(filter) !==
-                filter.excluded?.includes(SENTINEL_NO_VALUE)
-    )
     const [openParts, setOpenParts] = useState(() =>
         getOpenParts(values, filter)
     )
     const bodyRef = useRef(null)
+    const titleId = useId()
 
     useKeyDown('Escape', onClose)
 
@@ -106,25 +94,17 @@ const FilterPopover = ({
     const formatCount = (count) =>
         formatWithSeparator(count, column.keyAnalysisDigitGroupSeparator)
 
-    const updateCondition = (changes) => {
+    // The draft keeps every value typed, so switching operators back and forth loses none
+    const updateDraft = (changes) => {
         // "Find in list" only narrows the list, so it needs the list on screen
         if (changes.operator === OPERATOR_FIND) {
             openPart('values')
         }
-        setDraft((previous) => {
-            const next = { ...previous, ...changes }
-            return isNoValueChosen
-                ? next
-                : updateNoValueForCondition(previous, next)
-        })
+        setDraft((previous) => ({ ...previous, ...changes }))
     }
 
-    const updateExcluded = (excluded, toggledKey) => {
-        if (toggledKey === SENTINEL_NO_VALUE) {
-            setIsNoValueChosen(true)
-        }
+    const updateExcluded = (excluded) =>
         setDraft((previous) => ({ ...previous, excluded }))
-    }
 
     const openPart = (part) =>
         setOpenParts((parts) => ({ ...parts, [part]: true }))
@@ -163,7 +143,7 @@ const FilterPopover = ({
                 aria-label={i18n.t('Filter by {{column}}', { column: name })}
             >
                 <div className={styles.popoverHeader}>
-                    <span className={styles.popoverTitle}>
+                    <span id={titleId} className={styles.popoverTitle}>
                         <span className={styles.popoverTitleLabel}>
                             {i18n.t('Filter by')}
                         </span>{' '}
@@ -183,8 +163,12 @@ const FilterPopover = ({
                     {openParts.condition && (
                         <ConditionRow
                             filterType={filterType}
+                            columnName={name}
+                            name={`data-table-filter-operator-${dataKey}`}
+                            titleId={titleId}
                             draft={draft}
-                            onChange={updateCondition}
+                            onChange={updateDraft}
+                            onClose={onClose}
                         />
                     )}
                     {!openParts.condition && (

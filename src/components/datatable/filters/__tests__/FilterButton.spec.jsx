@@ -1,4 +1,4 @@
-import { act, render, fireEvent, screen, within } from '@testing-library/react'
+import { act, render, fireEvent, screen } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
@@ -75,15 +75,30 @@ const typeText = (text) => typeInto('data-table-filter-value', text)
 
 const applyButton = () => screen.getByTestId('data-table-filter-apply')
 
+const operatorSelect = () => screen.getByRole('combobox')
+
+const valueInput = () =>
+    screen.getByTestId('data-table-filter-value').querySelector('input')
+
+// The menu places itself after the click, so the test waits for it
+const openOperatorMenu = async () => {
+    fireEvent.click(operatorSelect())
+    await screen.findAllByRole('option')
+}
+
+const chooseOperator = async (label) => {
+    await openOperatorMenu()
+    fireEvent.click(screen.getByRole('option', { name: label }))
+}
+
 const CONTAINS_BO = {
     type: 'text',
     operator: 'contains',
     value: 'bo',
-    excluded: [''],
 }
 
 describe('FilterButton', () => {
-    test('applies the typed text as a "Contains" condition, which leaves out the rows without a value', async () => {
+    test('applies the typed text as a "contains" condition', async () => {
         const store = await renderButton()
 
         typeText('bo')
@@ -130,13 +145,68 @@ describe('FilterButton', () => {
         ])
     })
 
-    test('keeps the values already unchecked in the column filter', async () => {
-        const store = await renderButton({ ...CONTAINS_BO, excluded: ['x'] })
+    test('offers the text operators, then "is empty" and "is not empty"', async () => {
+        await renderButton()
 
-        typeText('ko')
+        await openOperatorMenu()
+
+        expect(
+            screen.getAllByRole('option').map((option) => option.textContent)
+        ).toEqual([
+            'contains',
+            'does not contain',
+            'exactly',
+            'is not',
+            'starts with',
+            'ends with',
+            'is empty',
+            'is not empty',
+        ])
+        fireEvent.click(screen.getByRole('option', { name: 'contains' }))
+    })
+
+    test('applies "is empty" without a value, and says which rows it keeps', async () => {
+        const store = await renderButton()
+
+        await chooseOperator('is empty')
+
+        expect(
+            screen.queryByTestId('data-table-filter-value')
+        ).not.toBeInTheDocument()
+        expect(
+            screen.getByTestId('data-table-filter-empty-hint')
+        ).toHaveTextContent('Keeps the rows where Event ID has no value.')
+
         fireEvent.click(applyButton())
 
-        expect(store.getActions()[0].filter.excluded).toEqual(['x'])
+        expect(store.getActions()[0].filter).toEqual({
+            type: 'text',
+            operator: 'empty',
+        })
+    })
+
+    test('applies only what the chosen operator uses', async () => {
+        const store = await renderButton(CONTAINS_BO)
+
+        await chooseOperator('is not empty')
+        expect(
+            screen.getByTestId('data-table-filter-empty-hint')
+        ).toHaveTextContent('Leaves out the rows where Event ID has no value.')
+        fireEvent.click(applyButton())
+
+        expect(store.getActions()[0].filter).toEqual({
+            type: 'text',
+            operator: 'notEmpty',
+        })
+    })
+
+    test('keeps the typed text when the operator changes back and forth', async () => {
+        await renderButton(CONTAINS_BO)
+
+        await chooseOperator('is empty')
+        await chooseOperator('ends with')
+
+        expect(valueInput()).toHaveValue('bo')
     })
 
     test('clears the column filter', async () => {
@@ -160,7 +230,6 @@ describe('FilterButton on a number column', () => {
         operator: 'between',
         value,
         value2,
-        excluded: [''],
     })
 
     test('a column whose cells round its numbers stores their decimals with the filter, for the map', async () => {
@@ -185,7 +254,7 @@ describe('FilterButton on a number column', () => {
         expect(store.getActions()[0].filter).toMatchObject({ decimals: 2 })
     })
 
-    test('applies the two typed numbers as a "Between" condition', async () => {
+    test('applies the two typed numbers as a "between" condition', async () => {
         const store = await renderButton(undefined, NUMBER_COLUMN)
 
         typeInto('data-table-filter-value', '1')
@@ -216,7 +285,7 @@ describe('FilterButton on a number column', () => {
         expect(note).toHaveTextContent('Fill in both values')
     })
 
-    test('"Between" needs both numbers before it can be applied, said as a hint while typing', async () => {
+    test('"between" needs both numbers before it can be applied, said as a hint while typing', async () => {
         await renderButton(range('1', '5'), NUMBER_COLUMN)
 
         typeInto('data-table-filter-value2', '')
@@ -261,6 +330,22 @@ describe('FilterButton on a number column', () => {
 
         expect(screen.getByText(REVERSED)).toBeInTheDocument()
     })
+
+    test.each([
+        ['greater than (>)', { type: 'number', operator: 'gt', value: '1' }],
+        ['is empty', { type: 'number', operator: 'empty' }],
+    ])(
+        'numbers in reverse order no longer block Apply once "%s" is chosen, as it shows no second number',
+        async (label, applied) => {
+            const store = await renderButton(range('1', '5'), NUMBER_COLUMN)
+
+            typeInto('data-table-filter-value2', '0')
+            await chooseOperator(label)
+            fireEvent.click(applyButton())
+
+            expect(store.getActions()[0].filter).toEqual(applied)
+        }
+    )
 })
 
 describe('FilterButton value list', () => {
@@ -516,7 +601,13 @@ describe('FilterButton on an icon column', () => {
 })
 
 describe('FilterButton popover', () => {
-    test('one Escape closes the filter once', async () => {
+    // As browsers send it: the UI library's select reads keyCode
+    const ESCAPE = { key: 'Escape', keyCode: 27 }
+
+    test.each([
+        ['the popover', () => window],
+        ['the closed operator select', () => screen.getByRole('combobox')],
+    ])('one Escape on %s closes the filter once', async (_, getTarget) => {
         const onClose = jest.fn()
         const anchor = document.createElement('button')
         document.body.appendChild(anchor)
@@ -534,7 +625,7 @@ describe('FilterButton popover', () => {
         )
         await screen.findByTestId('data-table-filter-popover')
 
-        fireEvent.keyDown(window, { key: 'Escape', keyCode: 27 })
+        fireEvent.keyDown(getTarget(), ESCAPE)
 
         expect(onClose).toHaveBeenCalledTimes(1)
         anchor.remove()
@@ -552,32 +643,69 @@ describe('FilterButton popover', () => {
         expect(store.getActions()).toEqual([])
     })
 
-    // As browsers send it: the UI library's select reads keyCode
-    const ESCAPE = { key: 'Escape', keyCode: 27 }
-
-    test('Escape closes the open condition menu first, then the filter', async () => {
+    test('Escape closes the open operator menu first, then the filter', async () => {
         await renderButton()
-        const select = within(
-            screen.getByTestId('data-table-filter-operator')
-        ).getByTestId('dhis2-uicore-select-input')
 
-        fireEvent.click(select)
-        expect(
-            await screen.findAllByTestId('dhis2-uicore-singleselectoption')
-        ).not.toHaveLength(0)
+        await openOperatorMenu()
+        expect(screen.getAllByRole('option')).not.toHaveLength(0)
 
-        fireEvent.keyDown(select, ESCAPE)
-        expect(
-            screen.queryAllByTestId('dhis2-uicore-singleselectoption')
-        ).toHaveLength(0)
+        fireEvent.keyDown(operatorSelect(), ESCAPE)
+        expect(screen.queryAllByRole('option')).toHaveLength(0)
         expect(
             screen.getByTestId('data-table-filter-popover')
         ).toBeInTheDocument()
 
-        fireEvent.keyDown(select, ESCAPE)
+        fireEvent.keyDown(operatorSelect(), ESCAPE)
         expect(
             screen.queryByTestId('data-table-filter-popover')
         ).not.toBeInTheDocument()
+    })
+
+    test('the operator select is named by the popover title', async () => {
+        await renderButton()
+
+        const title = document.getElementById(
+            operatorSelect().getAttribute('aria-labelledby')
+        )
+        expect(title).toHaveTextContent('Filter by Event ID')
+    })
+
+    test('focuses the text input on open', async () => {
+        await renderButton()
+
+        expect(valueInput()).toHaveFocus()
+    })
+
+    test('focuses the operator select on open when the operator needs no value', async () => {
+        await renderButton({ type: 'text', operator: 'empty' })
+
+        expect(operatorSelect()).toHaveFocus()
+    })
+
+    // Moving focus away from the value input shows its error, a state update
+    const focusOperatorSelect = () => act(() => operatorSelect().focus())
+
+    test('arrow keys on the closed select change the operator and keep focus on it', async () => {
+        await renderButton()
+        focusOperatorSelect()
+
+        fireEvent.keyDown(operatorSelect(), { key: 'ArrowDown' })
+
+        expect(operatorSelect()).toHaveTextContent('does not contain')
+        expect(operatorSelect()).toHaveFocus()
+    })
+
+    test('an operator chosen in the menu with Enter moves focus to the text input', async () => {
+        await renderButton()
+        focusOperatorSelect()
+
+        fireEvent.keyDown(operatorSelect(), { key: 'Enter' })
+        fireEvent.keyDown(operatorSelect(), { key: 'ArrowDown' })
+        fireEvent.keyDown(operatorSelect(), { key: 'Enter' })
+
+        expect(screen.queryAllByRole('option')).toHaveLength(0)
+        expect(operatorSelect()).toHaveTextContent('does not contain')
+        expect(valueInput()).toHaveFocus()
     })
 })
 

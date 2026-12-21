@@ -61,13 +61,8 @@ const showPart = (linkDataTest) =>
 const filterNumberColumn = (column, operator, value) => {
     openColumnFilter(column)
     showPart('data-table-filter-add-condition')
-    cy.getByDataTest('data-table-filter-operator')
-        .find('[data-test="dhis2-uicore-select-input"]')
-        .click()
-    cy.contains(
-        '[data-test="dhis2-uicore-singleselectoption"]',
-        operator
-    ).click()
+    cy.getByDataTest('data-table-filter-operator').click()
+    cy.contains('[role="option"]', operator).click()
     cy.getByDataTest('data-table-filter-value').find('input').type(value)
     cy.getByDataTest('data-table-filter-apply').click()
 }
@@ -169,7 +164,7 @@ describe('data table', () => {
         checkTableCell({ row: 6, column: 1, expectedContent: 'Bargbe' })
 
         // Filter by Value (numeric)
-        filterNumberColumn('Value', 'Greater than (>)', '26')
+        filterNumberColumn('Value', 'greater than (>)', '26')
 
         // Check that the (combined) filter returned the correct number of rows
         cy.getByDataTest('bottom-panel')
@@ -276,7 +271,7 @@ describe('data table', () => {
             .should('have.length', 3)
 
         // Filter by Age in years (numeric)
-        filterNumberColumn('Age in years', 'Less than (<)', '51')
+        filterNumberColumn('Age in years', 'less than (<)', '51')
 
         // Check that the filter returned the correct number of rows
         cy.getByDataTest('bottom-panel')
