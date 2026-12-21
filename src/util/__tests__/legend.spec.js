@@ -323,6 +323,16 @@ describe('legend utils', () => {
                 expect(getItems(CLASSIFICATION_LOGARITHMIC)).toEqual([])
                 expect(getItems('UNKNOWN')).toBeUndefined()
             })
+
+            it('loads a single color saved as text with a classification method, as earlier versions did', () => {
+                const { items } = getAutomaticLegendItems({
+                    data: [1, 2, 3, 4, 5, 6],
+                    method: CLASSIFICATION_EQUAL_INTERVALS,
+                    classes: 5,
+                    colorScale: '#ff0000',
+                })
+                expect(items).toHaveLength(5)
+            })
         })
 
         it('returns empty array when no data', () => {

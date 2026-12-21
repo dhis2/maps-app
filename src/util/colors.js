@@ -66,7 +66,8 @@ export const getColorScale = (palette) =>
 
 // Returns colors for a legend with a number of classes, taken from the color scale's palette
 export const getColorsForClasses = (colorScale, classes) => {
-    if (classes === colorScale.length) {
+    // A single color is saved as text
+    if (!Array.isArray(colorScale) || classes === colorScale.length) {
         return colorScale
     }
     // Palettes start at 3 colors
