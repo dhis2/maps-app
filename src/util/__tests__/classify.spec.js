@@ -367,6 +367,21 @@ describe('getLegendItems', () => {
         expect(items.length).toBeLessThanOrEqual(3)
     })
 
+    it('keeps the requested class count for equal intervals when fewer distinct values, as classes split the value range', () => {
+        const { items } = getLegendItems(
+            [0, 50, 100],
+            CLASSIFICATION_EQUAL_INTERVALS,
+            { numClasses: 5 }
+        )
+        expect(items).toEqual([
+            { startValue: 0, endValue: 20 },
+            { startValue: 20, endValue: 40 },
+            { startValue: 40, endValue: 60 },
+            { startValue: 60, endValue: 80 },
+            { startValue: 80, endValue: 100 },
+        ])
+    })
+
     it('does not throw for pretty breaks with few distinct values', () => {
         expect(() =>
             getLegendItems([1, 2], CLASSIFICATION_PRETTY_BREAKS, {

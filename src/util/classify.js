@@ -79,7 +79,7 @@ export const getLegendItems = (
     let classification
     if (method === CLASSIFICATION_EQUAL_INTERVALS) {
         classification = getEqualIntervals(minValue, maxValue, {
-            numClasses: k,
+            numClasses,
             precision,
         })
     } else if (method === CLASSIFICATION_EQUAL_COUNTS) {

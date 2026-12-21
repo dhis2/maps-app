@@ -502,12 +502,12 @@ describe('legend utils', () => {
             [
                 'Equal intervals',
                 'twoDistinct',
-                '1 to 1.5 #ffffd4 (3) | 1.5 to 2 #993404 (1)',
+                '1 to 1.2 #ffffd4 (3) | 1.2 to 1.4 #fed98e (0) | 1.4 to 1.6 #fe9929 (0) | 1.6 to 1.8 #d95f0e (0) | 1.8 to 2 #993404 (1)',
             ],
             [
                 'Equal intervals',
                 'threeDistinct',
-                '0 to 33.3 #fff7bc (1) | 33.3 to 66.7 #fec44f (1) | 66.7 to 100 #d95f0e (1)',
+                '0 to 20 #ffffd4 (1) | 20 to 40 #fed98e (0) | 40 to 60 #fe9929 (1) | 60 to 80 #d95f0e (0) | 80 to 100 #993404 (1)',
             ],
             [
                 'Equal counts',
