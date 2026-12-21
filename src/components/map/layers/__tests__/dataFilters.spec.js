@@ -133,6 +133,37 @@ describe('table filters on the map layers', () => {
         expect(periodData.map((feature) => feature.id)).toEqual(['kono'])
     })
 
+    test("a timeline thematic layer filters on another period's column, as the table does", () => {
+        const valuesByPeriod = getValuesByPeriod({
+            headers: [{ name: 'pe' }, { name: 'ou' }, { name: 'value' }],
+            rows: [
+                ['2024', 'bo', '1'],
+                ['2024', 'kono', '8'],
+                ['2025', 'bo', '9'],
+                ['2025', 'kono', '2'],
+            ],
+        })
+        const { instance } = createComponent(ThematicLayer, {
+            renderingStrategy: 'TIMELINE',
+            externalPeriod: { id: '2025' },
+            periods: [{ id: '2024' }, { id: '2025' }],
+            valuesByPeriod,
+            noDataLegend: {},
+            unclassifiedLegend: {},
+            dataFilters: {
+                period_2024_rawValue: {
+                    type: 'number',
+                    operator: 'gt',
+                    value: '5',
+                },
+            },
+        })
+
+        const periodData = instance.buildPeriodData()
+
+        expect(periodData.map((feature) => feature.id)).toEqual(['kono'])
+    })
+
     test("a styled event layer draws only the events whose Legend matches the table's filter", () => {
         const legend = { items: [{ name: 'Low' }, { name: 'High' }] }
         const data = addLegendProperties(
@@ -145,7 +176,9 @@ describe('table filters on the map layers', () => {
         )
         const { instance, configs } = createComponent(EventLayer, {
             data,
-            dataFilters: { legend: { type: 'text', excluded: ['Low'] } },
+            dataFilters: {
+                legend: { type: 'text', operator: 'notIn', values: ['Low'] },
+            },
         })
 
         instance.createLayer()

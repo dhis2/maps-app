@@ -4,10 +4,12 @@ import {
     FILTER_TEXT,
     FILTER_TIME,
     ORG_UNIT_ID_DATA_KEY,
+    ORG_UNIT_LEVEL_DATA_KEY,
     RENDERER_BOOLEAN,
     RENDERER_COLOR,
     RENDERER_EVENT_STATUS,
     RENDERER_DATE,
+    RENDERER_GEOMETRY,
     RENDERER_ICON,
     RENDERER_ORG_UNIT,
     RENDERER_ORG_UNIT_NAME,
@@ -26,8 +28,10 @@ import {
     getRowId,
     hasActiveDataTableFilters,
     isFilterable,
+    isListOnlyColumn,
     isMonospaceColumn,
     isNamedValueColumn,
+    isPresetValueColumn,
     shouldClearFeatureHighlight,
 } from '../dataTable.js'
 
@@ -204,6 +208,37 @@ describe('isNamedValueColumn', () => {
         [{}, false],
     ])('%j is %s', (header, isNamed) => {
         expect(isNamedValueColumn(header)).toBe(isNamed)
+    })
+})
+
+describe('isPresetValueColumn', () => {
+    test.each([
+        [{ optionSet: { id: 'os1' } }, true],
+        [{ renderer: RENDERER_BOOLEAN }, true],
+        [{ renderer: RENDERER_EVENT_STATUS }, true],
+        [{ renderer: RENDERER_GEOMETRY }, true],
+        [{ renderer: RENDERER_COLOR }, true],
+        [{ renderer: RENDERER_ICON }, true],
+        [{ dataKey: 'legend' }, true],
+        [{ dataKey: 'range' }, true],
+        [{ dataKey: 'group' }, true],
+        [{ dataKey: ORG_UNIT_LEVEL_DATA_KEY }, true],
+        [{ renderer: RENDERER_ORG_UNIT_NAME }, false],
+        [{ dataKey: 'ouBoundary' }, false],
+        [{ dataKey: 'rawValue' }, false],
+    ])('%j is %s', (header, isPreset) => {
+        expect(isPresetValueColumn(header)).toBe(isPreset)
+    })
+})
+
+describe('isListOnlyColumn', () => {
+    test.each([
+        [{ renderer: RENDERER_COLOR }, true],
+        [{ renderer: RENDERER_ICON }, true],
+        [{ renderer: RENDERER_BOOLEAN }, false],
+        [{ dataKey: 'legend' }, false],
+    ])('%j is %s', (header, isListOnly) => {
+        expect(isListOnlyColumn(header)).toBe(isListOnly)
     })
 })
 
