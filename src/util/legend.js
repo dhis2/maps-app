@@ -11,7 +11,11 @@ import {
     RENDERING_STRATEGY_SPLIT_BY_PERIOD,
 } from '../constants/layers.js'
 import { getLegendItems } from '../util/classify.js'
-import { defaultClasses, defaultColorScale } from '../util/colors.js'
+import {
+    defaultClasses,
+    defaultColorScale,
+    getColorsForClasses,
+} from '../util/colors.js'
 import { parseWithSeparator } from './numbers.js'
 
 const INDICATOR_QUERY = {
@@ -237,9 +241,11 @@ export const getAutomaticLegendItems = ({
         numClasses: classes,
         precision: legendDecimalPlaces,
     })
+    // Classification can return fewer classes than requested, for example with tied values
+    const colors = getColorsForClasses(colorScale, classification.items?.length)
     const classifiedItems = classification.items?.map((item, i) => ({
         ...item,
-        color: colorScale[i],
+        color: colors[i],
     }))
 
     return {

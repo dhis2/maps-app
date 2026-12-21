@@ -1,9 +1,20 @@
 import {
+    CLASSIFICATION_EQUAL_COUNTS,
     CLASSIFICATION_EQUAL_INTERVALS,
+    CLASSIFICATION_LOGARITHMIC,
+    CLASSIFICATION_NATURAL_BREAKS_CLUSTERS,
+    CLASSIFICATION_NATURAL_BREAKS_RANGES,
+    CLASSIFICATION_PRETTY_BREAKS,
+    CLASSIFICATION_STANDARD_DEVIATION,
     RENDERING_STRATEGY_SPLIT_BY_PERIOD,
     RENDERING_STRATEGY_TIMELINE,
 } from '../../constants/layers.js'
-import { defaultClasses, defaultColorScale } from '../colors.js'
+import { getLegendItemForValue } from '../classify.js'
+import {
+    defaultClasses,
+    defaultColorScale,
+    getColorPalette,
+} from '../colors.js'
 import {
     loadDataItemLegendSet,
     sortLegendItems,
@@ -195,6 +206,135 @@ describe('legend utils', () => {
             })
         })
 
+        describe('colors when the legend has another number of classes than colors', () => {
+            // Tied values: two classes would both be 0-0, so 4 classes remain
+            const manyZeros = [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7]
+            const getColors = ({ data, method, classes, colorScale }) =>
+                getAutomaticLegendItems({
+                    data,
+                    method,
+                    classes,
+                    colorScale,
+                }).items.map((item) => item.color)
+
+            it('uses the palette for the number of classes left after duplicate classes are dropped', () => {
+                expect(
+                    getColors({
+                        data: manyZeros,
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 5,
+                        colorScale: getColorPalette('RdYlGn', 5),
+                    })
+                ).toEqual(getColorPalette('RdYlGn', 4))
+            })
+
+            it('uses the palette for the number of classes when there are more classes than saved colors', () => {
+                expect(
+                    getColors({
+                        data: [0, 10, 20, 30, 40, 50, 60, 70],
+                        method: CLASSIFICATION_EQUAL_INTERVALS,
+                        classes: 7,
+                        colorScale: getColorPalette('YlOrBr', 5),
+                    })
+                ).toEqual(getColorPalette('YlOrBr', 7))
+            })
+
+            it('uses the first and last colors when 2 classes are left, as palettes start at 3 colors', () => {
+                const colorScale = getColorPalette('RdYlGn', 5)
+                expect(
+                    getColors({
+                        data: [1, 1, 1, 2],
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 5,
+                        colorScale,
+                    })
+                ).toEqual([colorScale[0], colorScale[4]])
+            })
+
+            it('uses the middle color when all values are equal', () => {
+                const colorScale = getColorPalette('RdYlGn', 5)
+                expect(
+                    getColors({
+                        data: [5, 5, 5],
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 5,
+                        colorScale,
+                    })
+                ).toEqual([colorScale[2]])
+            })
+
+            it('keeps saved colors that match no palette in their order', () => {
+                const colorScale = ['#f00', '#0f0', '#00f', '#ff0', '#f0f']
+                expect(
+                    getColors({
+                        data: manyZeros,
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 5,
+                        colorScale,
+                    })
+                ).toEqual(colorScale.slice(0, 4))
+            })
+
+            it('finds the palette of saved colors with more colors than some palettes have', () => {
+                expect(
+                    getColors({
+                        data: manyZeros,
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 11,
+                        colorScale: getColorPalette('RdYlGn', 11),
+                    })
+                ).toEqual(getColorPalette('RdYlGn', 6))
+            })
+
+            it('uses the lower middle color when all values are equal and the palette has an even number of colors', () => {
+                const colorScale = getColorPalette('RdYlGn', 4)
+                expect(
+                    getColors({
+                        data: [5, 5, 5],
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 4,
+                        colorScale,
+                    })
+                ).toEqual([colorScale[1]])
+            })
+
+            it('keeps the isolated class color and colors the other classes from the palette for their number', () => {
+                const { items } = getAutomaticLegendItems({
+                    data: manyZeros,
+                    method: CLASSIFICATION_EQUAL_COUNTS,
+                    classes: 5,
+                    colorScale: getColorPalette('RdYlGn', 5),
+                    legendIsolated: { min: 7, max: 7, color: '#888' },
+                })
+                expect(items.map((item) => item.color)).toEqual([
+                    '#888',
+                    ...getColorPalette('RdYlGn', 4),
+                ])
+            })
+
+            it('returns no classes when no value can be classified', () => {
+                const getItems = (method) =>
+                    getAutomaticLegendItems({
+                        data: [-3, -2, -1],
+                        method,
+                        classes: 5,
+                        colorScale: getColorPalette('YlOrBr', 5),
+                    }).items
+                expect(getItems(CLASSIFICATION_LOGARITHMIC)).toEqual([])
+                expect(getItems('UNKNOWN')).toBeUndefined()
+            })
+
+            it('loads a single color saved as text with a classification method, as earlier versions did', () => {
+                const { items } = getAutomaticLegendItems({
+                    data: [1, 2, 3, 4, 5, 6],
+                    method: CLASSIFICATION_EQUAL_INTERVALS,
+                    classes: 5,
+                    colorScale: '#ff0000',
+                })
+                expect(items).toHaveLength(5)
+            })
+        })
+
         it('returns empty array when no data', () => {
             const { items } = getAutomaticLegendItems({
                 data: [],
@@ -307,6 +447,423 @@ describe('legend utils', () => {
             })
             expect(items).toHaveLength(1)
             expect(items[0].isIsolated).toBe(true)
+        })
+
+        it('puts values equal to the isolated min and max in the isolated class and leaves them out of the other classes', () => {
+            const data = [0, 5, 10, 15, 20, 30, 40]
+            const { items, valueFormat } = getAutomaticLegendItems({
+                data,
+                method: CLASSIFICATION_EQUAL_COUNTS,
+                classes: 3,
+                colorScale: getColorPalette('YlOrBr', 3),
+                legendIsolated: { min: 10, max: 20, color: '#888' },
+            })
+            // Classes from 0, 5, 30 and 40 only
+            expect(
+                items.map(({ startValue, endValue }) => [startValue, endValue])
+            ).toEqual([
+                [10, 20],
+                [0, 5],
+                [5, 40],
+                [40, 40],
+            ])
+            const isolatedValues = data.filter(
+                (value) =>
+                    getLegendItemForValue({
+                        value,
+                        valueFormat,
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        legendItems: items,
+                        clamp: true,
+                    }).isIsolated
+            )
+            expect(isolatedValues).toEqual([10, 15, 20])
+        })
+    })
+
+    describe('automatic legend classes by method and data', () => {
+        // Sorted values, as layers pass them
+        const DATA = {
+            spread: [3, 7, 12, 18, 25, 33, 41, 50, 62, 75, 88, 97],
+            decimals: [0.12, 0.5, 0.77, 1.3, 2.25, 3.8],
+            manyZeros: [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7],
+            zeroBoundary: [0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            tiedTop: [10, 20, 30, 40, 100, 100, 100, 100, 100, 100, 100, 100],
+            crossingZero: [-9, -7, -5, -3, -1, 0, 0, 0, 1, 3, 5, 7, 9],
+            negatives: [-50, -40, -25, -10, -5, -2],
+            allEqual: [5, 5, 5],
+            twoDistinct: [1, 1, 1, 2],
+            threeDistinct: [0, 50, 100],
+        }
+        const METHODS = {
+            'Equal intervals': CLASSIFICATION_EQUAL_INTERVALS,
+            'Equal counts': CLASSIFICATION_EQUAL_COUNTS,
+            'Natural breaks (intervals)': CLASSIFICATION_NATURAL_BREAKS_RANGES,
+            'Natural breaks (clusters)': CLASSIFICATION_NATURAL_BREAKS_CLUSTERS,
+            'Pretty breaks': CLASSIFICATION_PRETTY_BREAKS,
+            Logarithmic: CLASSIFICATION_LOGARITHMIC,
+            'Standard deviation': CLASSIFICATION_STANDARD_DEVIATION,
+        }
+
+        // Each class as "start to end color (values in the class)", matched as layers do
+        const describeClasses = (data, method) => {
+            const { items, valueFormat } = getAutomaticLegendItems({
+                data,
+                method,
+                classes: 5,
+            })
+            const counts = new Map(items.map((item) => [item, 0]))
+            let unclassified = 0
+            data.forEach((value) => {
+                const item = getLegendItemForValue({
+                    value,
+                    valueFormat,
+                    method,
+                    legendItems: items,
+                    clamp:
+                        method !== CLASSIFICATION_LOGARITHMIC &&
+                        method !== CLASSIFICATION_STANDARD_DEVIATION,
+                })
+                if (item) {
+                    counts.set(item, counts.get(item) + 1)
+                } else {
+                    unclassified++
+                }
+            })
+            const classes = items.map(
+                (item) =>
+                    `${item.startValue} to ${item.endValue} ${
+                        item.color
+                    } (${counts.get(item)})`
+            )
+            return unclassified
+                ? [...classes, `unclassified (${unclassified})`]
+                : classes
+        }
+
+        it.each([
+            [
+                'Equal intervals',
+                'spread',
+                '3 to 21.8 #ffffd4 (4) | 21.8 to 40.6 #fed98e (2) | 40.6 to 59.4 #fe9929 (2) | 59.4 to 78.2 #d95f0e (2) | 78.2 to 97 #993404 (2)',
+            ],
+            [
+                'Equal intervals',
+                'decimals',
+                '0.12 to 0.86 #ffffd4 (3) | 0.86 to 1.59 #fed98e (1) | 1.59 to 2.33 #fe9929 (1) | 2.33 to 3.06 #d95f0e (0) | 3.06 to 3.8 #993404 (1)',
+            ],
+            [
+                'Equal intervals',
+                'manyZeros',
+                '0 to 1.4 #ffffd4 (9) | 1.4 to 2.8 #fed98e (1) | 2.8 to 4.2 #fe9929 (2) | 4.2 to 5.6 #d95f0e (1) | 5.6 to 7 #993404 (2)',
+            ],
+            [
+                'Equal intervals',
+                'zeroBoundary',
+                '0 to 2 #ffffd4 (7) | 2 to 4 #fed98e (2) | 4 to 6 #fe9929 (2) | 6 to 8 #d95f0e (2) | 8 to 10 #993404 (3)',
+            ],
+            [
+                'Equal intervals',
+                'tiedTop',
+                '10 to 28 #ffffd4 (2) | 28 to 46 #fed98e (2) | 46 to 64 #fe9929 (0) | 64 to 82 #d95f0e (0) | 82 to 100 #993404 (8)',
+            ],
+            [
+                'Equal intervals',
+                'crossingZero',
+                '-9 to -5.4 #ffffd4 (2) | -5.4 to -1.8 #fed98e (2) | -1.8 to 1.8 #fe9929 (5) | 1.8 to 5.4 #d95f0e (2) | 5.4 to 9 #993404 (2)',
+            ],
+            [
+                'Equal intervals',
+                'negatives',
+                '-50 to -40.4 #ffffd4 (1) | -40.4 to -30.8 #fed98e (1) | -30.8 to -21.2 #fe9929 (1) | -21.2 to -11.6 #d95f0e (0) | -11.6 to -2 #993404 (3)',
+            ],
+            ['Equal intervals', 'allEqual', '5 to 5 #fe9929 (3)'],
+            [
+                'Equal intervals',
+                'twoDistinct',
+                '1 to 1.2 #ffffd4 (3) | 1.2 to 1.4 #fed98e (0) | 1.4 to 1.6 #fe9929 (0) | 1.6 to 1.8 #d95f0e (0) | 1.8 to 2 #993404 (1)',
+            ],
+            [
+                'Equal intervals',
+                'threeDistinct',
+                '0 to 20 #ffffd4 (1) | 20 to 40 #fed98e (0) | 40 to 60 #fe9929 (1) | 60 to 80 #d95f0e (0) | 80 to 100 #993404 (1)',
+            ],
+            [
+                'Equal counts',
+                'spread',
+                '3 to 12 #ffffd4 (2) | 12 to 33 #fed98e (3) | 33 to 50 #fe9929 (2) | 50 to 88 #d95f0e (3) | 88 to 97 #993404 (2)',
+            ],
+            [
+                'Equal counts',
+                'decimals',
+                '0.12 to 0.5 #ffffd4 (1) | 0.5 to 0.77 #fed98e (1) | 0.77 to 2.25 #fe9929 (2) | 2.25 to 3.8 #d95f0e (1) | 3.8 to 3.8 #993404 (1)',
+            ],
+            [
+                'Equal counts',
+                'manyZeros',
+                '0 to 0 #ffffd4 (8) | 0 to 2 #fed98e (1) | 2 to 5 #fe9929 (3) | 5 to 7 #cc4c02 (3)',
+            ],
+            [
+                'Equal counts',
+                'zeroBoundary',
+                '0 to 0 #ffffd4 (6) | 0 to 1 #fed98e (0) | 1 to 5 #fe9929 (4) | 5 to 8 #d95f0e (3) | 8 to 10 #993404 (3)',
+            ],
+            [
+                'Equal counts',
+                'tiedTop',
+                '10 to 30 #fff7bc (2) | 30 to 100 #fec44f (2) | 100 to 100 #d95f0e (8)',
+            ],
+            [
+                'Equal counts',
+                'crossingZero',
+                '-9 to -3 #ffffd4 (3) | -3 to 0 #fed98e (2) | 0 to 1 #fe9929 (3) | 1 to 5 #d95f0e (2) | 5 to 9 #993404 (3)',
+            ],
+            [
+                'Equal counts',
+                'negatives',
+                '-50 to -40 #ffffd4 (1) | -40 to -25 #fed98e (1) | -25 to -5 #fe9929 (2) | -5 to -2 #d95f0e (1) | -2 to -2 #993404 (1)',
+            ],
+            ['Equal counts', 'allEqual', '5 to 5 #fe9929 (3)'],
+            [
+                'Equal counts',
+                'twoDistinct',
+                '1 to 1 #ffffd4 (3) | 1 to 2 #993404 (1)',
+            ],
+            [
+                'Equal counts',
+                'threeDistinct',
+                '0 to 50 #fff7bc (1) | 50 to 100 #fec44f (1) | 100 to 100 #d95f0e (1)',
+            ],
+            [
+                'Natural breaks (intervals)',
+                'spread',
+                '3 to 15 #ffffd4 (3) | 15 to 37 #fed98e (3) | 37 to 56 #fe9929 (2) | 56 to 81.5 #d95f0e (2) | 81.5 to 97 #993404 (2)',
+            ],
+            [
+                'Natural breaks (intervals)',
+                'decimals',
+                '0.12 to 0.31 #ffffd4 (1) | 0.31 to 1.04 #fed98e (2) | 1.04 to 1.78 #fe9929 (1) | 1.78 to 3.03 #d95f0e (1) | 3.03 to 3.8 #993404 (1)',
+            ],
+            [
+                'Natural breaks (intervals)',
+                'manyZeros',
+                '0 to 0.5 #ffffd4 (8) | 0.5 to 2.5 #fed98e (2) | 2.5 to 4.5 #fe9929 (2) | 4.5 to 6.5 #d95f0e (2) | 6.5 to 7 #993404 (1)',
+            ],
+            [
+                'Natural breaks (intervals)',
+                'zeroBoundary',
+                '0 to 1.5 #ffffd4 (7) | 1.5 to 3.5 #fed98e (2) | 3.5 to 5.5 #fe9929 (2) | 5.5 to 7.5 #d95f0e (2) | 7.5 to 10 #993404 (3)',
+            ],
+            [
+                'Natural breaks (intervals)',
+                'tiedTop',
+                '10 to 15 #ffffd4 (1) | 15 to 25 #fed98e (1) | 25 to 35 #fe9929 (1) | 35 to 70 #d95f0e (1) | 70 to 100 #993404 (8)',
+            ],
+            [
+                'Natural breaks (intervals)',
+                'crossingZero',
+                '-9 to -6 #ffffd4 (2) | -6 to -2 #fed98e (2) | -2 to 2 #fe9929 (5) | 2 to 6 #d95f0e (2) | 6 to 9 #993404 (2)',
+            ],
+            [
+                'Natural breaks (intervals)',
+                'negatives',
+                '-50 to -45 #ffffd4 (1) | -45 to -32.5 #fed98e (1) | -32.5 to -17.5 #fe9929 (1) | -17.5 to -7.5 #d95f0e (1) | -7.5 to -2 #993404 (2)',
+            ],
+            ['Natural breaks (intervals)', 'allEqual', '5 to 5 #fe9929 (3)'],
+            [
+                'Natural breaks (intervals)',
+                'twoDistinct',
+                '1 to 1.5 #ffffd4 (3) | 1.5 to 2 #993404 (1)',
+            ],
+            [
+                'Natural breaks (intervals)',
+                'threeDistinct',
+                '0 to 25 #fff7bc (1) | 25 to 75 #fec44f (1) | 75 to 100 #d95f0e (1)',
+            ],
+            [
+                'Natural breaks (clusters)',
+                'spread',
+                '3 to 12 #ffffd4 (3) | 18 to 33 #fed98e (3) | 41 to 50 #fe9929 (2) | 62 to 75 #d95f0e (2) | 88 to 97 #993404 (2)',
+            ],
+            [
+                'Natural breaks (clusters)',
+                'decimals',
+                '0.12 to 0.12 #ffffd4 (1) | 0.5 to 0.77 #fed98e (2) | 1.3 to 1.3 #fe9929 (1) | 2.25 to 2.25 #d95f0e (1) | 3.8 to 3.8 #993404 (1)',
+            ],
+            [
+                'Natural breaks (clusters)',
+                'manyZeros',
+                '0 to 0 #ffffd4 (8) | 1 to 2 #fed98e (2) | 3 to 4 #fe9929 (2) | 5 to 6 #d95f0e (2) | 7 to 7 #993404 (1)',
+            ],
+            [
+                'Natural breaks (clusters)',
+                'zeroBoundary',
+                '0 to 1 #ffffd4 (7) | 2 to 3 #fed98e (2) | 4 to 5 #fe9929 (2) | 6 to 7 #d95f0e (2) | 8 to 10 #993404 (3)',
+            ],
+            [
+                'Natural breaks (clusters)',
+                'tiedTop',
+                '10 to 10 #ffffd4 (1) | 20 to 20 #fed98e (1) | 30 to 30 #fe9929 (1) | 40 to 40 #d95f0e (1) | 100 to 100 #993404 (8)',
+            ],
+            [
+                'Natural breaks (clusters)',
+                'crossingZero',
+                '-9 to -7 #ffffd4 (2) | -5 to -3 #fed98e (2) | -1 to 1 #fe9929 (5) | 3 to 5 #d95f0e (2) | 7 to 9 #993404 (2)',
+            ],
+            [
+                'Natural breaks (clusters)',
+                'negatives',
+                '-50 to -50 #ffffd4 (1) | -40 to -40 #fed98e (1) | -25 to -25 #fe9929 (1) | -10 to -10 #d95f0e (1) | -5 to -2 #993404 (2)',
+            ],
+            ['Natural breaks (clusters)', 'allEqual', '5 to 5 #fe9929 (3)'],
+            [
+                'Natural breaks (clusters)',
+                'twoDistinct',
+                '1 to 1 #ffffd4 (3) | 2 to 2 #993404 (1)',
+            ],
+            [
+                'Natural breaks (clusters)',
+                'threeDistinct',
+                '0 to 0 #fff7bc (1) | 50 to 50 #fec44f (1) | 100 to 100 #d95f0e (1)',
+            ],
+            [
+                'Pretty breaks',
+                'spread',
+                '3 to 10 #ffffd4 (2) | 10 to 20 #fed98e (2) | 20 to 30 #fe9929 (1) | 30 to 40 #d95f0e (1) | 40 to 97 #993404 (6)',
+            ],
+            [
+                'Pretty breaks',
+                'decimals',
+                '0.12 to 0.5 #ffffd4 (1) | 0.5 to 1 #fed98e (2) | 1 to 1.5 #fe9929 (1) | 1.5 to 2 #d95f0e (0) | 2 to 3.8 #993404 (2)',
+            ],
+            [
+                'Pretty breaks',
+                'manyZeros',
+                '0 to 1 #ffffd4 (8) | 1 to 2 #fed98e (1) | 2 to 3 #fe9929 (1) | 3 to 4 #d95f0e (1) | 4 to 7 #993404 (4)',
+            ],
+            [
+                'Pretty breaks',
+                'zeroBoundary',
+                '0 to 2 #ffffd4 (7) | 2 to 4 #fed98e (2) | 4 to 6 #fe9929 (2) | 6 to 8 #d95f0e (2) | 8 to 10 #993404 (3)',
+            ],
+            [
+                'Pretty breaks',
+                'tiedTop',
+                '10 to 20 #ffffd4 (1) | 20 to 30 #fed98e (1) | 30 to 40 #fe9929 (1) | 40 to 50 #d95f0e (1) | 50 to 100 #993404 (8)',
+            ],
+            [
+                'Pretty breaks',
+                'crossingZero',
+                '-9 to -8 #ffffd4 (1) | -8 to -6 #fed98e (1) | -6 to -4 #fe9929 (1) | -4 to -2 #d95f0e (1) | -2 to 9 #993404 (9)',
+            ],
+            [
+                'Pretty breaks',
+                'negatives',
+                '-50 to -45 #ffffd4 (1) | -45 to -40 #fed98e (0) | -40 to -35 #fe9929 (1) | -35 to -30 #d95f0e (0) | -30 to -2 #993404 (4)',
+            ],
+            ['Pretty breaks', 'allEqual', '5 to 5 #fe9929 (3)'],
+            [
+                'Pretty breaks',
+                'twoDistinct',
+                '1 to 1.2 #ffffd4 (3) | 1.2 to 1.4 #fed98e (0) | 1.4 to 1.6 #fe9929 (0) | 1.6 to 1.8 #d95f0e (0) | 1.8 to 2 #993404 (1)',
+            ],
+            [
+                'Pretty breaks',
+                'threeDistinct',
+                '0 to 20 #ffffd4 (1) | 20 to 40 #fed98e (0) | 40 to 60 #fe9929 (1) | 60 to 80 #d95f0e (0) | 80 to 100 #993404 (1)',
+            ],
+            [
+                'Logarithmic',
+                'spread',
+                '3 to 6 #ffffd4 (1) | 6 to 12 #fed98e (1) | 12 to 24.1 #fe9929 (2) | 24.1 to 48.4 #d95f0e (3) | 48.4 to 97 #993404 (5)',
+            ],
+            [
+                'Logarithmic',
+                'decimals',
+                '0.12 to 0.24 #ffffd4 (1) | 0.24 to 0.48 #fed98e (0) | 0.48 to 0.95 #fe9929 (2) | 0.95 to 1.9 #d95f0e (1) | 1.9 to 3.8 #993404 (2)',
+            ],
+            [
+                'Logarithmic',
+                'manyZeros',
+                '1 to 1.5 #ffffd4 (1) | 1.5 to 2.2 #fed98e (1) | 2.2 to 3.2 #fe9929 (1) | 3.2 to 4.7 #d95f0e (1) | 4.7 to 7 #993404 (3) | unclassified (8)',
+            ],
+            [
+                'Logarithmic',
+                'zeroBoundary',
+                '1 to 1.6 #ffffd4 (1) | 1.6 to 2.5 #fed98e (1) | 2.5 to 4 #fe9929 (1) | 4 to 6.3 #d95f0e (3) | 6.3 to 10 #993404 (4) | unclassified (6)',
+            ],
+            [
+                'Logarithmic',
+                'tiedTop',
+                '10 to 15.8 #ffffd4 (1) | 15.8 to 25.1 #fed98e (1) | 25.1 to 39.8 #fe9929 (1) | 39.8 to 63.1 #d95f0e (1) | 63.1 to 100 #993404 (8)',
+            ],
+            [
+                'Logarithmic',
+                'crossingZero',
+                '1 to 1.6 #ffffd4 (1) | 1.6 to 2.4 #fed98e (0) | 2.4 to 3.7 #fe9929 (1) | 3.7 to 5.8 #d95f0e (1) | 5.8 to 9 #993404 (2) | unclassified (8)',
+            ],
+            ['Logarithmic', 'negatives', 'unclassified (6)'],
+            ['Logarithmic', 'allEqual', '5 to 5 #fe9929 (3)'],
+            [
+                'Logarithmic',
+                'twoDistinct',
+                '1 to 1.15 #ffffd4 (3) | 1.15 to 1.32 #fed98e (0) | 1.32 to 1.52 #fe9929 (0) | 1.52 to 1.74 #d95f0e (0) | 1.74 to 2 #993404 (1)',
+            ],
+            [
+                'Logarithmic',
+                'threeDistinct',
+                '50 to 57.4 #ffffd4 (1) | 57.4 to 66 #fed98e (0) | 66 to 75.8 #fe9929 (0) | 75.8 to 87.1 #d95f0e (0) | 87.1 to 100 #993404 (1) | unclassified (1)',
+            ],
+            [
+                'Standard deviation',
+                'spread',
+                '-49.4 to -18.7 #ffffd4 (0) | -18.7 to 11.9 #fed98e (2) | 11.9 to 73.2 #fe9929 (7) | 73.2 to 103.9 #d95f0e (3) | 103.9 to 134.6 #993404 (0)',
+            ],
+            [
+                'Standard deviation',
+                'decimals',
+                '-2.28 to -1.04 #ffffd4 (0) | -1.04 to 0.21 #fed98e (1) | 0.21 to 2.7 #fe9929 (4) | 2.7 to 3.95 #d95f0e (1) | 3.95 to 5.2 #993404 (0)',
+            ],
+            [
+                'Standard deviation',
+                'manyZeros',
+                '-5.4 to -3 #ffffd4 (0) | -3 to -0.6 #fed98e (0) | -0.6 to 4.3 #fe9929 (12) | 4.3 to 6.7 #d95f0e (2) | 6.7 to 9.1 #993404 (1)',
+            ],
+            [
+                'Standard deviation',
+                'zeroBoundary',
+                '-7.1 to -3.6 #ffffd4 (0) | -3.6 to -0.1 #fed98e (0) | -0.1 to 6.9 #fe9929 (12) | 6.9 to 10.4 #d95f0e (4) | 10.4 to 13.9 #993404 (0)',
+            ],
+            [
+                'Standard deviation',
+                'tiedTop',
+                '-32.8 to 3.1 #ffffd4 (0) | 3.1 to 39.1 #fed98e (3) | 39.1 to 110.9 #fe9929 (9) | 110.9 to 146.9 #d95f0e (0) | 146.9 to 182.8 #993404 (0)',
+            ],
+            [
+                'Standard deviation',
+                'crossingZero',
+                '-15.1 to -10.1 #ffffd4 (0) | -10.1 to -5 #fed98e (2) | -5 to 5 #fe9929 (8) | 5 to 10.1 #d95f0e (3) | 10.1 to 15.1 #993404 (0)',
+            ],
+            [
+                'Standard deviation',
+                'negatives',
+                '-76.1 to -58.1 #ffffd4 (0) | -58.1 to -40 #fed98e (1) | -40 to -4 #fe9929 (4) | -4 to 14.1 #d95f0e (1) | 14.1 to 32.1 #993404 (0)',
+            ],
+            ['Standard deviation', 'allEqual', '5 to 5 #fe9929 (3)'],
+            [
+                'Standard deviation',
+                'twoDistinct',
+                '-0.05 to 0.38 #ffffd4 (0) | 0.38 to 0.82 #fed98e (0) | 0.82 to 1.68 #fe9929 (3) | 1.68 to 2.12 #d95f0e (1) | 2.12 to 2.55 #993404 (0)',
+            ],
+            [
+                'Standard deviation',
+                'threeDistinct',
+                '-72.5 to -31.6 #ffffd4 (0) | -31.6 to 9.2 #fed98e (1) | 9.2 to 90.8 #fe9929 (1) | 90.8 to 131.6 #d95f0e (1) | 131.6 to 172.5 #993404 (0)',
+            ],
+        ])('%s, %s data', (methodName, dataName, expected) => {
+            expect(
+                describeClasses(DATA[dataName], METHODS[methodName]).join(' | ')
+            ).toEqual(expected)
         })
     })
 

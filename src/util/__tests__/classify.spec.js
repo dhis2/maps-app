@@ -219,6 +219,20 @@ describe('getLegendItems', () => {
         ])
     })
 
+    it('keeps a class boundary of 0 for CLASSIFICATION_EQUAL_COUNTS', () => {
+        const values = [0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        const { items } = getLegendItems(values, CLASSIFICATION_EQUAL_COUNTS, {
+            numClasses: 5,
+        })
+        expect(items).toEqual([
+            { startValue: 0, endValue: 0 },
+            { startValue: 0, endValue: 1 },
+            { startValue: 1, endValue: 5 },
+            { startValue: 5, endValue: 8 },
+            { startValue: 8, endValue: 10 },
+        ])
+    })
+
     it('returns undefined if method is unknown', () => {
         const { items } = getLegendItems([0, 100], 'UNKNOWN', { numClasses: 3 })
         expect(items).toBeUndefined()
@@ -351,6 +365,21 @@ describe('getLegendItems', () => {
             { numClasses: 5 }
         )
         expect(items.length).toBeLessThanOrEqual(3)
+    })
+
+    it('keeps the requested class count for equal intervals when fewer distinct values, as classes split the value range', () => {
+        const { items } = getLegendItems(
+            [0, 50, 100],
+            CLASSIFICATION_EQUAL_INTERVALS,
+            { numClasses: 5 }
+        )
+        expect(items).toEqual([
+            { startValue: 0, endValue: 20 },
+            { startValue: 20, endValue: 40 },
+            { startValue: 40, endValue: 60 },
+            { startValue: 60, endValue: 80 },
+            { startValue: 80, endValue: 100 },
+        ])
     })
 
     it('does not throw for pretty breaks with few distinct values', () => {

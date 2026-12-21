@@ -79,7 +79,7 @@ export const getLegendItems = (
     let classification
     if (method === CLASSIFICATION_EQUAL_INTERVALS) {
         classification = getEqualIntervals(minValue, maxValue, {
-            numClasses: k,
+            numClasses,
             precision,
         })
     } else if (method === CLASSIFICATION_EQUAL_COUNTS) {
@@ -176,7 +176,7 @@ const getQuantiles = (values, { numClasses, precision }) => {
             .filter((item) => item !== undefined)
             .map((value, index) => ({
                 startValue: valueFormat(value),
-                endValue: valueFormat(items[index + 1] || maxValue),
+                endValue: valueFormat(items[index + 1] ?? maxValue),
             })),
         valueFormat,
     }
