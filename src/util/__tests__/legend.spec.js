@@ -285,6 +285,44 @@ describe('legend utils', () => {
                     })
                 ).toEqual(getColorPalette('RdYlGn', 6))
             })
+
+            it('uses the lower middle color when all values are equal and the palette has an even number of colors', () => {
+                const colorScale = getColorPalette('RdYlGn', 4)
+                expect(
+                    getColors({
+                        data: [5, 5, 5],
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 4,
+                        colorScale,
+                    })
+                ).toEqual([colorScale[1]])
+            })
+
+            it('keeps the isolated class color and colors the other classes from the palette for their number', () => {
+                const { items } = getAutomaticLegendItems({
+                    data: manyZeros,
+                    method: CLASSIFICATION_EQUAL_COUNTS,
+                    classes: 5,
+                    colorScale: getColorPalette('RdYlGn', 5),
+                    legendIsolated: { min: 7, max: 7, color: '#888' },
+                })
+                expect(items.map((item) => item.color)).toEqual([
+                    '#888',
+                    ...getColorPalette('RdYlGn', 4),
+                ])
+            })
+
+            it('returns no classes when no value can be classified', () => {
+                const getItems = (method) =>
+                    getAutomaticLegendItems({
+                        data: [-3, -2, -1],
+                        method,
+                        classes: 5,
+                        colorScale: getColorPalette('YlOrBr', 5),
+                    }).items
+                expect(getItems(CLASSIFICATION_LOGARITHMIC)).toEqual([])
+                expect(getItems('UNKNOWN')).toBeUndefined()
+            })
         })
 
         it('returns empty array when no data', () => {
@@ -399,6 +437,37 @@ describe('legend utils', () => {
             })
             expect(items).toHaveLength(1)
             expect(items[0].isIsolated).toBe(true)
+        })
+
+        it('puts values equal to the isolated min and max in the isolated class and leaves them out of the other classes', () => {
+            const data = [0, 5, 10, 15, 20, 30, 40]
+            const { items, valueFormat } = getAutomaticLegendItems({
+                data,
+                method: CLASSIFICATION_EQUAL_COUNTS,
+                classes: 3,
+                colorScale: getColorPalette('YlOrBr', 3),
+                legendIsolated: { min: 10, max: 20, color: '#888' },
+            })
+            // Classes from 0, 5, 30 and 40 only
+            expect(
+                items.map(({ startValue, endValue }) => [startValue, endValue])
+            ).toEqual([
+                [10, 20],
+                [0, 5],
+                [5, 40],
+                [40, 40],
+            ])
+            const isolatedValues = data.filter(
+                (value) =>
+                    getLegendItemForValue({
+                        value,
+                        valueFormat,
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        legendItems: items,
+                        clamp: true,
+                    }).isIsolated
+            )
+            expect(isolatedValues).toEqual([10, 15, 20])
         })
     })
 
