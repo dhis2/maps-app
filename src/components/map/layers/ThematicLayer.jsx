@@ -300,6 +300,7 @@ class ThematicLayer extends Layer {
                 ...f,
                 properties: {
                     ...f.properties,
+                    // The value in each period, so a table filter on a period column also filters the map
                     ...getPeriodValues(valuesByPeriod, periods, f.id),
                     ...values[f.id],
                     ...(f.properties.hasAdditionalGeometry &&
