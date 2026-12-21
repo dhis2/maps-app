@@ -61,8 +61,24 @@ export const getColorPalette = (scale, classes) => colorbrewer[scale][classes]
 export const getColorScale = (palette) =>
     colorScales.find(
         (name) =>
-            colorbrewer[name][palette.length].join(',') === palette.join(',')
+            colorbrewer[name][palette.length]?.join(',') === palette.join(',')
     )
+
+// Returns colors for a legend with a number of classes, taken from the color scale's palette
+export const getColorsForClasses = (colorScale, classes) => {
+    if (classes === colorScale.length) {
+        return colorScale
+    }
+    // Palettes start at 3 colors
+    if (classes === 1) {
+        return [colorScale[Math.floor((colorScale.length - 1) / 2)]]
+    }
+    if (classes === 2) {
+        return [colorScale[0], colorScale.at(-1)]
+    }
+    const scale = getColorScale(colorScale)
+    return (scale && colorbrewer[scale][classes]) || colorScale
+}
 
 export const defaultColorScaleName = 'YlOrBr'
 export const defaultClasses = 5

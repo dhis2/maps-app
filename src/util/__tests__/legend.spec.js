@@ -1,9 +1,14 @@
 import {
+    CLASSIFICATION_EQUAL_COUNTS,
     CLASSIFICATION_EQUAL_INTERVALS,
     RENDERING_STRATEGY_SPLIT_BY_PERIOD,
     RENDERING_STRATEGY_TIMELINE,
 } from '../../constants/layers.js'
-import { defaultClasses, defaultColorScale } from '../colors.js'
+import {
+    defaultClasses,
+    defaultColorScale,
+    getColorPalette,
+} from '../colors.js'
 import {
     loadDataItemLegendSet,
     sortLegendItems,
@@ -192,6 +197,87 @@ describe('legend utils', () => {
             // each item should have a color from the provided colorScale
             items.forEach((item, idx) => {
                 expect(item.color).toBe(defaultColorScale[idx])
+            })
+        })
+
+        describe('colors when the legend has another number of classes than colors', () => {
+            // Tied values: two classes would both be 0-0, so 4 classes remain
+            const manyZeros = [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7]
+            const getColors = ({ data, method, classes, colorScale }) =>
+                getAutomaticLegendItems({
+                    data,
+                    method,
+                    classes,
+                    colorScale,
+                }).items.map((item) => item.color)
+
+            it('uses the palette for the number of classes left after duplicate classes are dropped', () => {
+                expect(
+                    getColors({
+                        data: manyZeros,
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 5,
+                        colorScale: getColorPalette('RdYlGn', 5),
+                    })
+                ).toEqual(getColorPalette('RdYlGn', 4))
+            })
+
+            it('uses the palette for the number of classes when there are more classes than saved colors', () => {
+                expect(
+                    getColors({
+                        data: [0, 10, 20, 30, 40, 50, 60, 70],
+                        method: CLASSIFICATION_EQUAL_INTERVALS,
+                        classes: 7,
+                        colorScale: getColorPalette('YlOrBr', 5),
+                    })
+                ).toEqual(getColorPalette('YlOrBr', 7))
+            })
+
+            it('uses the first and last colors when 2 classes are left, as palettes start at 3 colors', () => {
+                const colorScale = getColorPalette('RdYlGn', 5)
+                expect(
+                    getColors({
+                        data: [1, 1, 1, 2],
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 5,
+                        colorScale,
+                    })
+                ).toEqual([colorScale[0], colorScale[4]])
+            })
+
+            it('uses the middle color when all values are equal', () => {
+                const colorScale = getColorPalette('RdYlGn', 5)
+                expect(
+                    getColors({
+                        data: [5, 5, 5],
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 5,
+                        colorScale,
+                    })
+                ).toEqual([colorScale[2]])
+            })
+
+            it('keeps saved colors that match no palette in their order', () => {
+                const colorScale = ['#f00', '#0f0', '#00f', '#ff0', '#f0f']
+                expect(
+                    getColors({
+                        data: manyZeros,
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 5,
+                        colorScale,
+                    })
+                ).toEqual(colorScale.slice(0, 4))
+            })
+
+            it('finds the palette of saved colors with more colors than some palettes have', () => {
+                expect(
+                    getColors({
+                        data: manyZeros,
+                        method: CLASSIFICATION_EQUAL_COUNTS,
+                        classes: 11,
+                        colorScale: getColorPalette('RdYlGn', 11),
+                    })
+                ).toEqual(getColorPalette('RdYlGn', 6))
             })
         })
 
