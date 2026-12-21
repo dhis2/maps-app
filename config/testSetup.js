@@ -16,7 +16,7 @@ if (window.URL.createObjectURL === undefined) {
     window.URL.createObjectURL = () => {}
 }
 
-// Needed by the menu of @dhis2/ui SimpleSingleSelect
+// jsdom has no IntersectionObserver, which the menu of @dhis2/ui SimpleSingleSelect uses
 if (window.IntersectionObserver === undefined) {
     window.IntersectionObserver = class {
         observe() {}
