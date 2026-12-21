@@ -75,7 +75,9 @@ const typeText = (text) => typeInto('data-table-filter-value', text)
 
 const applyButton = () => screen.getByTestId('data-table-filter-apply')
 
-const operatorSelect = () => screen.getByRole('combobox')
+// Date inputs are comboboxes too; only the operator select is labelled by the title
+const operatorSelect = () =>
+    document.querySelector('[role="combobox"][aria-labelledby]')
 
 const valueInput = () =>
     screen.getByTestId('data-table-filter-value').querySelector('input')
@@ -740,29 +742,79 @@ describe('FilterButton on date and time columns', () => {
         ).toBeInTheDocument()
     })
 
+    test('focuses the operator select on open and after an operator is chosen, so the calendar does not cover it', async () => {
+        await renderButton(undefined, DATE_COLUMN)
+
+        expect(operatorSelect()).toHaveFocus()
+        expect(screen.queryByTestId('calendar')).not.toBeInTheDocument()
+
+        await chooseOperator('exactly')
+
+        expect(operatorSelect()).toHaveFocus()
+        expect(screen.queryByTestId('calendar')).not.toBeInTheDocument()
+    })
+
+    test('a date column offers between, exactly, is not, after and before, each with "or including", then the list and empty operators', async () => {
+        await renderButton(undefined, DATE_COLUMN)
+
+        await openOperatorMenu()
+
+        expect(
+            screen.getAllByRole('option').map((option) => option.textContent)
+        ).toEqual([
+            'between',
+            'exactly',
+            'is not',
+            'after',
+            'after or including',
+            'before',
+            'before or including',
+            'is one of',
+            'is not one of',
+            'is empty',
+            'is not empty',
+        ])
+    })
+
+    test('a date typed in part under another operator does not block "is empty"', async () => {
+        const store = await renderButton(undefined, DATE_COLUMN)
+
+        typeInto('data-table-filter-value', '2025-03')
+        await chooseOperator('is empty')
+        fireEvent.click(applyButton())
+
+        expect(store.getActions()[0].filter).toEqual({
+            type: 'date',
+            operator: 'empty',
+        })
+    })
+
     const TIME_COLUMN = {
         filterType: 'time',
         header: { name: 'Time', dataKey: 'id', type: 'time' },
     }
 
-    test('a time column offers Between, Between across midnight, At, Before and After, then the list and empty operators, At taking one time', async () => {
+    test('a time column offers its operators with "between, across midnight", "exactly" taking one time', async () => {
         const store = await renderButton(undefined, TIME_COLUMN)
 
         await openOperatorMenu()
         expect(
             screen.getAllByRole('option').map((option) => option.textContent)
         ).toEqual([
-            'Between',
-            'Between, across midnight',
-            'At',
-            'Before',
-            'After',
+            'between',
+            'between, across midnight',
+            'exactly',
+            'is not',
+            'after',
+            'after or including',
+            'before',
+            'before or including',
             'is one of',
             'is not one of',
             'is empty',
             'is not empty',
         ])
-        fireEvent.click(screen.getByRole('option', { name: 'At' }))
+        fireEvent.click(screen.getByRole('option', { name: 'exactly' }))
 
         expect(
             screen.queryByTestId('data-table-filter-value2')
@@ -778,7 +830,7 @@ describe('FilterButton on date and time columns', () => {
         })
     })
 
-    test('Between, across midnight takes a start time after the end time', async () => {
+    test('"between, across midnight" takes a start time after the end time', async () => {
         const store = await renderButton(
             {
                 type: 'time',
