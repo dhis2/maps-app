@@ -19,7 +19,7 @@ const getComboBox = (element) => element.querySelector('[role="combobox"]')
 const isMenuOpen = (element) =>
     getComboBox(element)?.getAttribute('aria-expanded') === 'true'
 
-// The condition of a column filter: an operator for the column's kind of values, and what it needs
+// The operator of a column filter, from the list for the column's filter type, and the value inputs it uses
 const ConditionRow = ({
     filterType,
     columnName,
@@ -30,7 +30,7 @@ const ConditionRow = ({
     onClose,
 }) => {
     const rowRef = useRef()
-    // Counts the operators chosen in the open menu: each moves focus to what the operator needs
+    // Goes up each time an operator is picked from the open menu, to move focus to the first value input, or to the select for is empty and is not empty
     const [focusRequest, setFocusRequest] = useState(0)
     const operators = getOperators(filterType)
     const selected = operators.find(({ value }) => value === draft.operator)
@@ -40,14 +40,14 @@ const ConditionRow = ({
         ;(row.querySelector('input') ?? getComboBox(row))?.focus()
     }, [focusRequest])
 
-    // The select stops every key it gets, so the popover never hears this Escape
+    // SimpleSingleSelect stops every keydown from propagating, so the popover's Escape listener never receives this one
     const closeOnEscape = (event) => {
         if (event.key === 'Escape' && !isMenuOpen(rowRef.current)) {
             onClose()
         }
     }
 
-    // Arrow keys on the closed select change the operator and keep focus on it
+    // Arrow keys on the closed select also change the operator, and focus stays on the select
     const changeOperator = (option) => {
         const isMenuChoice = isMenuOpen(rowRef.current)
         onChange({ operator: option.value })
