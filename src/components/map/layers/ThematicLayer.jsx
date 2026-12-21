@@ -19,6 +19,7 @@ import {
     sortPeriodsByLevelAndStartDate,
     addPeriodsDetails,
 } from '../../../util/periods.js'
+import { getPeriodValues } from '../../../util/tableRows.js'
 import { poleOfInaccessibility } from '../MapApi.js'
 import Popup from '../Popup.jsx'
 import Layer from './Layer.js'
@@ -284,6 +285,7 @@ class ThematicLayer extends Layer {
             noDataLegend,
             unclassifiedLegend,
             externalPeriod,
+            periods,
         } = props
 
         const bubbleMap = thematicMapType === THEMATIC_BUBBLE
@@ -298,6 +300,7 @@ class ThematicLayer extends Layer {
                 ...f,
                 properties: {
                     ...f.properties,
+                    ...getPeriodValues(valuesByPeriod, periods, f.id),
                     ...values[f.id],
                     ...(f.properties.hasAdditionalGeometry &&
                         f.geometry.type === 'Point' && {
