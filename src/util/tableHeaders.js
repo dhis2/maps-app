@@ -16,6 +16,7 @@ import {
     ORG_UNIT_DATA_KEY,
     ORG_UNIT_ID_DATA_KEY,
     ORG_UNIT_LEVEL_DATA_KEY,
+    getPeriodDataKey,
 } from '../constants/dataTable.js'
 import {
     EVENT_LAYER,
@@ -211,7 +212,7 @@ const getMultiPeriodThematicHeaders = ({ isTimelineThematic, periods }) => {
     for (const period of periods ?? []) {
         headers.push({
             name: i18n.t('Value ({{period}})', { period: period.name }),
-            dataKey: `period_${period.id}_rawValue`,
+            dataKey: getPeriodDataKey(period.id),
             type: TYPE_NUMBER,
             defaultHidden: true,
         })
