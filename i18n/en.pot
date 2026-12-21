@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-21T16:08:45.155Z\n"
-"PO-Revision-Date: 2026-12-21T16:08:45.156Z\n"
+"POT-Creation-Date: 2026-12-21T18:11:30.465Z\n"
+"PO-Revision-Date: 2026-12-21T18:11:30.465Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -351,44 +351,6 @@ msgstr "is empty"
 
 msgid "is not empty"
 msgstr "is not empty"
-
-msgid "contains \"{{- value}}\""
-msgstr "contains \"{{- value}}\""
-
-msgid "does not contain \"{{- value}}\""
-msgstr "does not contain \"{{- value}}\""
-
-msgid "is \"{{- value}}\""
-msgstr "is \"{{- value}}\""
-
-msgid "starts with \"{{- value}}\""
-msgstr "starts with \"{{- value}}\""
-
-msgid "at {{value}}"
-msgstr "at {{value}}"
-
-msgid "on {{value}}"
-msgstr "on {{value}}"
-
-msgid "before {{value}}"
-msgstr "before {{value}}"
-
-msgid "after {{value}}"
-msgstr "after {{value}}"
-
-msgid "{{first}}, {{second}} +{{count}}"
-msgid_plural "{{first}}, {{second}} +{{count}}"
-msgstr[0] "{{first}}, {{second}} +{{count}}"
-msgstr[1] "{{first}}, {{second}} +{{count}}"
-
-msgid "not {{- values}}"
-msgstr "not {{- values}}"
-
-msgid "or no value"
-msgstr "or no value"
-
-msgid "with a value"
-msgstr "with a value"
 
 msgid "No data to show"
 msgstr "No data to show"
@@ -2191,6 +2153,44 @@ msgstr "Enter a number"
 
 msgid "Fill in both values"
 msgstr "Fill in both values"
+
+msgid "contains \"{{- value}}\""
+msgstr "contains \"{{- value}}\""
+
+msgid "does not contain \"{{- value}}\""
+msgstr "does not contain \"{{- value}}\""
+
+msgid "is \"{{- value}}\""
+msgstr "is \"{{- value}}\""
+
+msgid "starts with \"{{- value}}\""
+msgstr "starts with \"{{- value}}\""
+
+msgid "at {{value}}"
+msgstr "at {{value}}"
+
+msgid "on {{value}}"
+msgstr "on {{value}}"
+
+msgid "before {{value}}"
+msgstr "before {{value}}"
+
+msgid "after {{value}}"
+msgstr "after {{value}}"
+
+msgid "{{first}}, {{second}} +{{count}}"
+msgid_plural "{{first}}, {{second}} +{{count}}"
+msgstr[0] "{{first}}, {{second}} +{{count}}"
+msgstr[1] "{{first}}, {{second}} +{{count}}"
+
+msgid "not {{- values}}"
+msgstr "not {{- values}}"
+
+msgid "or no value"
+msgstr "or no value"
+
+msgid "with a value"
+msgstr "with a value"
 
 msgid "Thematic"
 msgstr "Thematic"
