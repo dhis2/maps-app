@@ -18,10 +18,10 @@ if (window.URL.createObjectURL === undefined) {
 
 // jsdom has no IntersectionObserver, which the menu of @dhis2/ui SimpleSingleSelect uses
 if (window.IntersectionObserver === undefined) {
-    window.IntersectionObserver = class {
-        observe() {}
-        disconnect() {}
-    }
+    window.IntersectionObserver = jest.fn(() => ({
+        observe: jest.fn(),
+        disconnect: jest.fn(),
+    }))
 }
 
 configure({ testIdAttribute: 'data-test' })

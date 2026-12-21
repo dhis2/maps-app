@@ -50,10 +50,10 @@ const valueInput = () =>
     screen.getByTestId('data-table-filter-value').querySelector('input')
 
 // The menu places itself after the click, so the test waits for it
-const openOperatorMenu = () =>
-    act(async () => {
-        fireEvent.click(operatorSelect())
-    })
+const openOperatorMenu = async () => {
+    fireEvent.click(operatorSelect())
+    await screen.findAllByRole('option')
+}
 
 const chooseOperator = async (label) => {
     await openOperatorMenu()
