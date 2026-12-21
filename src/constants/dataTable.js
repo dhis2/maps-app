@@ -22,3 +22,6 @@ export const ORG_UNIT_PATH_DATA_KEY = 'orgUnitPath'
 export const ORG_UNIT_DATA_KEY = 'orgUnitOwn'
 export const ORG_UNIT_ID_DATA_KEY = 'orgUnitId'
 export const ORG_UNIT_LEVEL_DATA_KEY = 'level'
+
+// A period's value column, in table rows and on map features
+export const getPeriodDataKey = (periodId) => `period_${periodId}_rawValue`

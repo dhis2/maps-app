@@ -23,7 +23,7 @@ describe('thematicLoader value extraction', () => {
         })
     })
 
-    test('getValuesByPeriod coerces string values to numbers per period', () => {
+    test('getValuesByPeriod keeps each period value as a number, and as text with digit groups, as single-period maps show it', () => {
         const data = {
             headers,
             rows: [
@@ -33,14 +33,23 @@ describe('thematicLoader value extraction', () => {
             ],
         }
 
-        expect(getValuesByPeriod(data)).toEqual({
+        expect(getValuesByPeriod(data, 'COMMA')).toEqual({
             202501: {
-                ou1: { value: 16082 },
-                ou2: { value: 118.13 },
+                ou1: { value: '16,082', rawValue: 16082 },
+                ou2: { value: '118.13', rawValue: 118.13 },
             },
             202502: {
-                ou1: { value: 238 },
+                ou1: { value: '238', rawValue: 238 },
             },
+        })
+    })
+
+    test('getValuesByPeriod shows a value that is not a number as the server sent it', () => {
+        const data = { headers, rows: [['202501', 'ou1', 'abc']] }
+
+        expect(getValuesByPeriod(data, 'COMMA')['202501'].ou1).toEqual({
+            value: 'abc',
+            rawValue: Number.NaN,
         })
     })
 
@@ -51,8 +60,8 @@ describe('thematicLoader value extraction', () => {
         }
 
         const { valueById } = getValueMapsById(data)
-        const byPeriod = getValuesByPeriod(data)
+        const byPeriod = getValuesByPeriod(data, 'COMMA')
 
-        expect(byPeriod['202501'].ou1.value).toBe(valueById.ou1)
+        expect(byPeriod['202501'].ou1.rawValue).toBe(valueById.ou1)
     })
 })

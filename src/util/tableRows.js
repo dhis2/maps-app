@@ -1,7 +1,16 @@
+import { getPeriodDataKey } from '../constants/dataTable.js'
 import { GEOJSON_URL_LAYER } from '../constants/layers.js'
-import { formatRangeWithSeparator } from './numbers.js'
 
 export const ERROR_NO_VALID_DATA = 'NO_VALID_DATA'
+
+// An org unit's value in each period, keyed as the table's period columns, so the map filters them too
+export const getPeriodValues = (valuesByPeriod, periods, orgUnitId) =>
+    Object.fromEntries(
+        (periods ?? []).map((period) => [
+            getPeriodDataKey(period.id),
+            valuesByPeriod?.[period.id]?.[orgUnitId]?.rawValue ?? null,
+        ])
+    )
 
 export const buildTableData = (
     layerType,
@@ -10,15 +19,11 @@ export const buildTableData = (
         dataWithoutCoords,
         serverCluster,
         aggregations,
-        isStyledEvent,
         isMultiPeriodThematic,
         isTimelineThematic,
-        legend,
         valuesByPeriod,
         externalPeriod,
         periods,
-        keyAnalysisDigitGroupSeparator,
-        legendDecimalPlaces,
     }
 ) => {
     if (serverCluster) {
@@ -48,24 +53,6 @@ export const buildTableData = (
         .map((d, index) => {
             const properties = d.properties || d
 
-            if (isStyledEvent) {
-                const legendItem = legend?.items?.[properties.colorGroup]
-                return {
-                    ...properties,
-                    legend: legendItem?.name,
-                    range:
-                        legendItem && 'startValue' in legendItem
-                            ? formatRangeWithSeparator(
-                                  legendItem,
-                                  keyAnalysisDigitGroupSeparator,
-                                  { precision: legendDecimalPlaces }
-                              )
-                            : undefined,
-                    ...aggregations[d.id],
-                    index,
-                }
-            }
-
             if (!isMultiPeriodThematic) {
                 return {
                     ...properties,
@@ -79,16 +66,16 @@ export const buildTableData = (
             const currentPeriodItem = isTimelineThematic
                 ? valuesByPeriod?.[externalPeriod?.id]?.[orgUnitId]
                 : null
-            const periodValues = {}
-            ;(periods ?? []).forEach((period) => {
-                periodValues[`period_${period.id}_rawValue`] =
-                    valuesByPeriod?.[period.id]?.[orgUnitId]?.value ?? null
-            })
+            const periodValues = getPeriodValues(
+                valuesByPeriod,
+                periods,
+                orgUnitId
+            )
 
             return {
                 ...properties,
                 ...(currentPeriodItem && {
-                    rawValue: currentPeriodItem.value,
+                    rawValue: currentPeriodItem.rawValue,
                     color: currentPeriodItem.color,
                     legend: currentPeriodItem.legend,
                     range: currentPeriodItem.range,
