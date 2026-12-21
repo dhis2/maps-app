@@ -82,7 +82,7 @@ const useFilterValues = ({
         [rows, filters, header, getLabel, matchOnLabel, sorting, legendItems]
     )
 
-    return { allValues, values, matchOnLabel }
+    return { allValues, values, matchOnLabel, getLabel }
 }
 
 export default useFilterValues

@@ -1,6 +1,16 @@
+import { getPeriodDataKey } from '../constants/dataTable.js'
 import { GEOJSON_URL_LAYER } from '../constants/layers.js'
 
 export const ERROR_NO_VALID_DATA = 'NO_VALID_DATA'
+
+// An org unit's value in each period, keyed as the table's period columns, so the map filters them too
+export const getPeriodValues = (valuesByPeriod, periods, orgUnitId) =>
+    Object.fromEntries(
+        (periods ?? []).map((period) => [
+            getPeriodDataKey(period.id),
+            valuesByPeriod?.[period.id]?.[orgUnitId]?.rawValue ?? null,
+        ])
+    )
 
 export const buildTableData = (
     layerType,
@@ -56,11 +66,11 @@ export const buildTableData = (
             const currentPeriodItem = isTimelineThematic
                 ? valuesByPeriod?.[externalPeriod?.id]?.[orgUnitId]
                 : null
-            const periodValues = {}
-            ;(periods ?? []).forEach((period) => {
-                periodValues[`period_${period.id}_rawValue`] =
-                    valuesByPeriod?.[period.id]?.[orgUnitId]?.rawValue ?? null
-            })
+            const periodValues = getPeriodValues(
+                valuesByPeriod,
+                periods,
+                orgUnitId
+            )
 
             return {
                 ...properties,
