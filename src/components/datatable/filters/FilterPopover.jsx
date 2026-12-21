@@ -1,29 +1,32 @@
 import i18n from '@dhis2/d2-i18n'
 import { Button, IconCross16, Popover } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import React, {
+    useEffect,
+    useId,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react'
 import { useDispatch } from 'react-redux'
 import { clearDataFilter, setDataFilter } from '../../../actions/dataFilters.js'
-import {
-    OPERATOR_FIND,
-    SENTINEL_NO_VALUE,
-} from '../../../constants/dataTable.js'
+import { OPERATOR_IN } from '../../../constants/dataTable.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
-import { isMonospaceColumn } from '../../../util/dataTable.js'
+import {
+    isListOnlyColumn,
+    isMonospaceColumn,
+    isPresetValueColumn,
+} from '../../../util/dataTable.js'
 import {
     getFilterError,
-    hasCondition,
     isEmptyFilter,
     isSameFilter,
     normalizeFilter,
-    updateNoValueForCondition,
 } from '../../../util/filter.js'
 import {
     countKeptRows,
     countValuesHiddenByOtherFilters,
     getListedValues,
-    getOpenParts,
-    isNoValueEntry,
     toAppliedFilter,
 } from '../../../util/filterValues.js'
 import { formatWithSeparator } from '../../../util/numbers.js'
@@ -33,13 +36,26 @@ import styles from './styles/Filters.module.css'
 import useFilterValues from './useFilterValues.js'
 import ValueList from './ValueList.jsx'
 
-const getDraft = (filterType, filter) => ({
+// A new filter opens on "is one of" for columns of preset values, else on the first operator
+const getDraft = (filter, { header, filterType, operators }) => ({
     type: filterType,
-    operator: getOperators(filterType)[0]?.value,
+    operator: isPresetValueColumn(header) ? OPERATOR_IN : operators[0].value,
     value: '',
+    values: [],
     ...filter,
-    excluded: filter?.excluded ?? [],
 })
+
+const ANNOUNCE_DELAY_MS = 500
+
+// Screen readers hear the row count once the user stops typing, not at every key
+const useAnnouncedText = (text) => {
+    const [announced, setAnnounced] = useState(text)
+    useEffect(() => {
+        const timeout = setTimeout(() => setAnnounced(text), ANNOUNCE_DELAY_MS)
+        return () => clearTimeout(timeout)
+    }, [text])
+    return announced
+}
 
 const FilterPopover = ({
     anchorRef,
@@ -52,82 +68,65 @@ const FilterPopover = ({
 }) => {
     const { name, dataKey, renderer } = header
     const dispatch = useDispatch()
-    const { allValues, values, matchOnLabel } = useFilterValues({
+    const { allValues, values, matchOnLabel, getLabel } = useFilterValues({
         header,
         ...column,
     })
+    const operators = getOperators(filterType, isListOnlyColumn(header))
     // The filter keeps the column's rounding, so the map filters on the numbers the cells show
     const [draft, setDraft] = useState(() => ({
-        ...getDraft(filterType, filter),
+        ...getDraft(filter, { header, filterType, operators }),
         ...(header.decimals === undefined ? {} : { decimals: header.decimals }),
     }))
-    // "No value" follows the condition until the user checks or unchecks it
-    const [isNoValueChosen, setIsNoValueChosen] = useState(
-        () =>
-            !!filter &&
-            hasCondition(filter) !==
-                filter.excluded?.includes(SENTINEL_NO_VALUE)
-    )
-    const [openParts, setOpenParts] = useState(() =>
-        getOpenParts(values, filter)
-    )
     const bodyRef = useRef(null)
+    const sizedOperatorRef = useRef(draft.operator)
+    const titleId = useId()
 
     useKeyDown('Escape', onClose)
 
     // Above its column, the popover hangs from its bottom edge: a body that shrinks
-    // while the user types would move the condition field, so it only grows
+    // while the user types would move the operator select, so it only grows, until
+    // another operator brings other fields
     useLayoutEffect(() => {
         const body = bodyRef.current
-        if (body) {
-            body.style.minHeight = `${body.offsetHeight}px`
+        if (!body) {
+            return
         }
+        if (sizedOperatorRef.current !== draft.operator) {
+            sizedOperatorRef.current = draft.operator
+            body.style.minHeight = ''
+        }
+        body.style.minHeight = `${body.offsetHeight}px`
     })
 
-    const options = { matchOnLabel, allValues }
-    const applied = normalizeFilter(toAppliedFilter(draft, options))
+    const applied = normalizeFilter(
+        toAppliedFilter(draft, { matchOnLabel, allValues })
+    )
     const error = getFilterError(draft)
     const canApply = !isSameFilter(applied, filter) && !error
-    // Until its condition can be applied, the list and the count follow the picked values only
-    const countedDraft = error ? { ...draft, operator: null } : draft
-    const { listed, isNarrowed } = getListedValues(
-        values,
-        countedDraft,
-        options
-    )
-    const keptCount = countKeptRows(values, countedDraft, options)
-    const totalCount = countKeptRows(values, { excluded: [] }, options)
-    const valueCount = values.filter((entry) => !isNoValueEntry(entry)).length
+    // A condition with an error keeps every row until it is fixed
+    const keptCount = countKeptRows(values, error ? null : applied)
+    const totalCount = countKeptRows(values, null)
+    const listed = getListedValues(values, draft.values, {
+        allValues,
+        getLabel,
+    })
     const hiddenValueCount = countValuesHiddenByOtherFilters(
         allValues,
         values,
-        draft.excluded
+        draft.values
     )
     const formatCount = (count) =>
         formatWithSeparator(count, column.keyAnalysisDigitGroupSeparator)
+    const rowCountText = i18n.t('{{kept}} of {{total}} rows', {
+        kept: formatCount(keptCount),
+        total: formatCount(totalCount),
+    })
+    const announcedRowCount = useAnnouncedText(rowCountText)
 
-    const updateCondition = (changes) => {
-        // "Find in list" only narrows the list, so it needs the list on screen
-        if (changes.operator === OPERATOR_FIND) {
-            openPart('values')
-        }
-        setDraft((previous) => {
-            const next = { ...previous, ...changes }
-            return isNoValueChosen
-                ? next
-                : updateNoValueForCondition(previous, next)
-        })
-    }
-
-    const updateExcluded = (excluded, toggledKey) => {
-        if (toggledKey === SENTINEL_NO_VALUE) {
-            setIsNoValueChosen(true)
-        }
-        setDraft((previous) => ({ ...previous, excluded }))
-    }
-
-    const openPart = (part) =>
-        setOpenParts((parts) => ({ ...parts, [part]: true }))
+    // The draft keeps every value typed or picked, so switching operators back and forth loses none
+    const updateDraft = (changes) =>
+        setDraft((previous) => ({ ...previous, ...changes }))
 
     const apply = (event) => {
         event.preventDefault()
@@ -163,7 +162,7 @@ const FilterPopover = ({
                 aria-label={i18n.t('Filter by {{- column}}', { column: name })}
             >
                 <div className={styles.popoverHeader}>
-                    <span className={styles.popoverTitle}>
+                    <span id={titleId} className={styles.popoverTitle}>
                         <span className={styles.popoverTitleLabel}>
                             {i18n.t('Filter by')}
                         </span>{' '}
@@ -180,56 +179,44 @@ const FilterPopover = ({
                     </button>
                 </div>
                 <div className={styles.popoverBody} ref={bodyRef}>
-                    {openParts.condition && (
-                        <ConditionRow
-                            filterType={filterType}
-                            draft={draft}
-                            onChange={updateCondition}
-                        />
-                    )}
-                    {!openParts.condition && (
-                        <button
-                            type="button"
-                            className={styles.linkButton}
-                            onClick={() => openPart('condition')}
-                            data-test="data-table-filter-add-condition"
-                        >
-                            {i18n.t('+ Add a condition')}
-                        </button>
-                    )}
-                    {openParts.values ? (
-                        <ValueList
-                            listed={listed}
-                            valueCount={valueCount}
-                            hiddenValueCount={hiddenValueCount}
-                            isNarrowed={isNarrowed}
-                            formatCount={formatCount}
-                            excluded={draft.excluded}
-                            renderer={renderer}
-                            isMonospace={isMonospaceColumn(header)}
-                            onChange={updateExcluded}
-                        />
-                    ) : (
-                        <button
-                            type="button"
-                            className={styles.linkButton}
-                            onClick={() => openPart('values')}
-                            data-test="data-table-filter-pick-values"
-                        >
-                            {i18n.t('+ Pick values')}
-                        </button>
-                    )}
+                    <ConditionRow
+                        filterType={filterType}
+                        operators={operators}
+                        columnName={name}
+                        name={`data-table-filter-operator-${dataKey}`}
+                        titleId={titleId}
+                        draft={draft}
+                        valueList={
+                            <ValueList
+                                operator={draft.operator}
+                                listed={listed}
+                                picked={draft.values}
+                                hiddenValueCount={hiddenValueCount}
+                                formatCount={formatCount}
+                                renderer={renderer}
+                                isMonospace={isMonospaceColumn(header)}
+                                onChange={(picked) =>
+                                    updateDraft({ values: picked })
+                                }
+                            />
+                        }
+                        onChange={updateDraft}
+                        onClose={onClose}
+                    />
                 </div>
                 <div className={styles.popoverFooter}>
                     <span
                         className={styles.preview}
-                        aria-live="polite"
                         data-test="data-table-filter-preview"
                     >
-                        {i18n.t('{{kept}} of {{total}} rows', {
-                            kept: formatCount(keptCount),
-                            total: formatCount(totalCount),
-                        })}
+                        {rowCountText}
+                    </span>
+                    <span
+                        className={styles.visuallyHidden}
+                        aria-live="polite"
+                        data-test="data-table-filter-preview-announced"
+                    >
+                        {announcedRowCount}
                     </span>
                     <Button
                         small
