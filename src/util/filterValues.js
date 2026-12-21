@@ -1,5 +1,5 @@
+import i18n from '@dhis2/d2-i18n'
 import {
-    OPERATOR_FIND,
     RENDERER_ICON,
     SENTINEL_NO_VALUE,
     SORT_ASCENDING,
@@ -9,8 +9,10 @@ import {
     filterData,
     getConditionTest,
     hasCondition,
+    isListOperator,
     normalizeText,
     getShownValueFn,
+    prepareColumnFilter,
     toFilterKey,
 } from './filter.js'
 import {
@@ -108,22 +110,22 @@ const getListRank = (header, sorting, legendItems) => {
         : getLegendCardRank(legendItems)
 }
 
-// Each value of a column with its label and row count, "No value" first
+// Each value of a column with its label and row count, "No value" first when rows have none
 export const countColumnValues = (
     rows,
     { header, getLabel, byLabel, sorting, legendItems }
 ) => {
     const getRank = getListRank(header, sorting, legendItems)
     const toShownValue = getShownValueFn(header.decimals)
-    const byKey = new Map([
-        [SENTINEL_NO_VALUE, { key: SENTINEL_NO_VALUE, label: '', count: 0 }],
-    ])
+    const byKey = new Map()
     for (const row of rows) {
         const value = toShownValue(row[header.dataKey])
         const key = toFilterKey(value)
         const entry = byKey.get(key)
         if (entry) {
             entry.count++
+        } else if (key === SENTINEL_NO_VALUE) {
+            byKey.set(key, { key, label: '', count: 1 })
         } else {
             byKey.set(key, {
                 key,
@@ -146,90 +148,81 @@ export const getRowsForColumn = (rows, filters, dataKey) => {
     return filterData(rows, otherFilters)
 }
 
-// The column's values found only in rows the other filters leave out; unchecked ones stay listed
+// The column's values found only in rows the other filters leave out; picked ones stay listed
 export const countValuesHiddenByOtherFilters = (
     allValues,
     values,
-    excluded = []
+    picked = []
 ) => {
-    const listedKeys = new Set([...values.map(({ key }) => key), ...excluded])
+    const listedKeys = new Set([...values.map(({ key }) => key), ...picked])
     return allValues.filter(
         (entry) => !isNoValueEntry(entry) && !listedKeys.has(entry.key)
     ).length
 }
 
-// Up to this many values are quicker to pick than to match with a condition
-const MAX_PICKED_VALUES = 10
+// The values to list, then the picked values no row has any more, labelled as their cells were
+export const getListedValues = (
+    values,
+    picked = [],
+    { allValues, getLabel }
+) => {
+    const counted = new Set(values.map(({ key }) => key))
+    const allByKey = new Map(allValues.map((entry) => [entry.key, entry]))
+    const gone = picked
+        .filter((key) => !counted.has(key))
+        .map((key) => ({
+            ...(allByKey.get(key) ?? {
+                key,
+                value: key,
+                label: getLabel(key, {}),
+            }),
+            count: 0,
+            isGone: true,
+        }))
+    return [...values, ...gone]
+}
 
-// The parts the popover opens with: the list for a column with few values, the condition
-// for the others, and any part already in use
-export const getOpenParts = (values, filter) => {
-    const valueCount = values.filter((entry) => !isNoValueEntry(entry)).length
-    const opensOnList = valueCount <= MAX_PICKED_VALUES
-    return {
-        condition: !opensOnList || hasCondition(filter),
-        values:
-            opensOnList ||
-            !!filter?.excluded?.some((key) => key !== SENTINEL_NO_VALUE),
+const getEntryLabel = (entry) =>
+    isNoValueEntry(entry) ? i18n.t('No value') : entry.label
+
+// The listed values whose label holds the search text, without case or accents
+export const searchValues = (listed, searchText) => {
+    const query = normalizeText(searchText)
+    if (!query) {
+        return listed
     }
+    return listed.filter((entry) =>
+        normalizeText(getEntryLabel(entry)).includes(query)
+    )
+}
+
+// The rows the filter keeps among those the other filters keep, or all of them with no filter
+export const countKeptRows = (values, filter) => {
+    const test = filter ? prepareColumnFilter(filter) : null
+    return values.reduce(
+        (sum, entry) => (!test || test(entry.value) ? sum + entry.count : sum),
+        0
+    )
 }
 
 // The draft's condition on a listed value: on its label where cells show a name
 const getEntryTest = (draft, matchOnLabel) => {
     const test = getConditionTest(draft)
-    if (!test) {
-        return null
-    }
     return (entry) => test(matchOnLabel ? entry.label : entry.value)
 }
 
-const getFindText = (draft) =>
-    draft.operator === OPERATOR_FIND ? normalizeText(draft.value ?? '') : ''
-
-// The values to list: those passing the condition, or found by "Find in list",
-// with "No value" and the unchecked values no row has any more; and whether either narrows the list
-export const getListedValues = (values, draft, { matchOnLabel }) => {
-    const test = getEntryTest(draft, matchOnLabel)
-    const findText = getFindText(draft)
-    const listed = values.filter((entry) =>
-        isNoValueEntry(entry)
-            ? !findText
-            : (!test || test(entry)) &&
-              normalizeText(entry.label).includes(findText)
-    )
-
-    const counted = new Set(values.map(({ key }) => key))
-    const gone = (draft.excluded ?? [])
-        .filter((key) => !counted.has(key))
-        .map((key) => ({ key, label: key, count: 0, isGone: true }))
-
-    return {
-        listed: [...listed, ...gone],
-        isNarrowed: !!test || !!findText,
-    }
-}
-
-// The rows the draft would keep, among those the other filters keep
-export const countKeptRows = (values, draft, { matchOnLabel }) => {
-    const test = getEntryTest(draft, matchOnLabel)
-    const excluded = new Set(draft.excluded)
-    return values.reduce((sum, entry) => {
-        const isKept =
-            !excluded.has(entry.key) &&
-            (entry.key === SENTINEL_NO_VALUE || !test || test(entry))
-        return isKept ? sum + entry.count : sum
-    }, 0)
-}
-
-// The filter Apply stores: no "Find in list" text, and a condition on names
+// The filter Apply stores: only what its operator uses, and a condition on names
 // stored as the values it leaves out, so the map needs no names
 export const toAppliedFilter = (draft, { matchOnLabel, allValues }) => {
-    const { type, operator, value, value2, excluded = [], decimals } = draft
+    const { type, operator, value, value2, values, decimals } = draft
     const rounding = decimals === undefined ? {} : { decimals }
-    if (!hasCondition(draft)) {
-        return { type, excluded, ...rounding }
+    if (isListOperator(operator)) {
+        return { type, operator, values, ...rounding }
     }
-    const filter = { type, operator, value, value2, excluded, ...rounding }
+    if (!hasCondition(draft)) {
+        return { type, operator, ...rounding }
+    }
+    const filter = { type, operator, value, value2, ...rounding }
     if (!matchOnLabel) {
         return filter
     }
@@ -237,7 +230,7 @@ export const toAppliedFilter = (draft, { matchOnLabel, allValues }) => {
     return {
         ...filter,
         excludedByCondition: allValues
-            .filter((entry) => entry.key !== SENTINEL_NO_VALUE && !test(entry))
+            .filter((entry) => !isNoValueEntry(entry) && !test(entry))
             .map(({ key }) => key),
     }
 }

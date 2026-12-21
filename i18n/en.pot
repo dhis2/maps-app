@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-21T15:25:17.330Z\n"
-"PO-Revision-Date: 2026-12-21T15:25:17.330Z\n"
+"POT-Creation-Date: 2026-12-21T15:38:44.853Z\n"
+"PO-Revision-Date: 2026-12-21T15:38:44.853Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -281,17 +281,11 @@ msgstr "Leaves out the rows where {{- column}} has no value."
 msgid "Filter by {{column}}"
 msgstr "Filter by {{column}}"
 
-msgid "Filter by"
-msgstr "Filter by"
-
-msgid "+ Add a condition"
-msgstr "+ Add a condition"
-
-msgid "+ Pick values"
-msgstr "+ Pick values"
-
 msgid "{{kept}} of {{total}} rows"
 msgstr "{{kept}} of {{total}} rows"
+
+msgid "Filter by"
+msgstr "Filter by"
 
 msgid "Clear"
 msgstr "Clear"
@@ -299,15 +293,14 @@ msgstr "Clear"
 msgid "Apply"
 msgstr "Apply"
 
-msgid "{{total}} value"
-msgid_plural "{{total}} value"
-msgstr[0] "{{total}} value"
-msgstr[1] "{{total}} values"
+msgid "Keep rows with"
+msgstr "Keep rows with"
 
-msgid "{{shown}} of {{total}} value"
-msgid_plural "{{shown}} of {{total}} value"
-msgstr[0] "{{shown}} of {{total}} value"
-msgstr[1] "{{shown}} of {{total}} values"
+msgid "Leave out rows with"
+msgstr "Leave out rows with"
+
+msgid "{{picked}} of {{total}} picked"
+msgstr "{{picked}} of {{total}} picked"
 
 msgid "Select all"
 msgstr "Select all"
@@ -315,11 +308,14 @@ msgstr "Select all"
 msgid "Deselect all"
 msgstr "Deselect all"
 
+msgid "Search values"
+msgstr "Search values"
+
 msgid "No value matches"
 msgstr "No value matches"
 
-msgid "Set a condition to reach the other values."
-msgstr "Set a condition to reach the other values."
+msgid "The first {{max}} values are listed. Search to reach the others."
+msgstr "The first {{max}} values are listed. Search to reach the others."
 
 msgid "{{count}} value hidden by other filters"
 msgid_plural "{{count}} value hidden by other filters"
@@ -359,8 +355,11 @@ msgstr "less than (<)"
 msgid "less than or equal to (≤)"
 msgstr "less than or equal to (≤)"
 
-msgid "Find in list"
-msgstr "Find in list"
+msgid "is one of"
+msgstr "is one of"
+
+msgid "is not one of"
+msgstr "is not one of"
 
 msgid "is empty"
 msgstr "is empty"

@@ -48,37 +48,27 @@ const checkEmptyTableCell = ({ row, column }) =>
 const openColumnFilter = (column) =>
     cy.get(`button[aria-label="Filter by ${column}"]`).click()
 
-// Columns with up to 10 values open on their list, the others on their condition:
-// the other part is behind a link
-const showPart = (linkDataTest) =>
-    cy.getByDataTest('data-table-filter-popover').then(($popover) => {
-        const link = $popover.find(`[data-test="${linkDataTest}"]`)
-        if (link.length) {
-            cy.wrap(link).click()
-        }
-    })
+const chooseOperator = (operator) => {
+    cy.getByDataTest('data-table-filter-operator').click()
+    cy.get(`[role="option"][aria-label="${operator}"]`).click()
+}
 
 const filterNumberColumn = (column, operator, value) => {
     openColumnFilter(column)
-    showPart('data-table-filter-add-condition')
-    cy.getByDataTest('data-table-filter-operator').click()
-    cy.contains('[role="option"]', operator).click()
+    chooseOperator(operator)
     cy.getByDataTest('data-table-filter-value').find('input').type(value)
     cy.getByDataTest('data-table-filter-apply').click()
 }
 
 const filterContaining = (column, text) => {
     openColumnFilter(column)
-    showPart('data-table-filter-add-condition')
     cy.getByDataTest('data-table-filter-value').find('input').type(text)
     cy.getByDataTest('data-table-filter-apply').click()
 }
 
-// Every value starts checked: keep one by unchecking all, then checking it
-const filterPickedValue = (column, label) => {
+const filterPickedValue = (column, label, operator = 'is one of') => {
     openColumnFilter(column)
-    showPart('data-table-filter-pick-values')
-    cy.getByDataTest('data-table-filter-values-uncheck-all').click()
+    chooseOperator(operator)
     cy.getByDataTest('data-table-filter-values-list')
         .contains('label', label)
         .click()

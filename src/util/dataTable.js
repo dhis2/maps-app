@@ -12,10 +12,12 @@ import {
     RENDERER_BOOLEAN,
     RENDERER_COLOR,
     RENDERER_EVENT_STATUS,
+    RENDERER_GEOMETRY,
     RENDERER_ICON,
     RENDERER_ORG_UNIT,
     RENDERER_ORG_UNIT_NAME,
     ORG_UNIT_ID_DATA_KEY,
+    ORG_UNIT_LEVEL_DATA_KEY,
 } from '../constants/dataTable.js'
 
 export const isFilterable = (dataKey, type) => !!type
@@ -38,6 +40,34 @@ const NAMED_VALUE_RENDERERS = new Set([
 // Columns whose cells show a name for the stored value: org units, option sets, Yes/no, event status, icons
 export const isNamedValueColumn = ({ renderer, optionSet }) =>
     NAMED_VALUE_RENDERERS.has(renderer) || !!optionSet
+
+const PRESET_VALUE_RENDERERS = new Set([
+    RENDERER_BOOLEAN,
+    RENDERER_EVENT_STATUS,
+    RENDERER_GEOMETRY,
+    RENDERER_COLOR,
+    RENDERER_ICON,
+])
+
+const PRESET_VALUE_DATA_KEYS = new Set([
+    'legend',
+    'range',
+    'group',
+    ORG_UNIT_LEVEL_DATA_KEY,
+])
+
+// Columns of preset values, whose filter opens on "is one of": option sets, Yes/no, event status,
+// geometry types, legend classes, groups, levels, colors and icons
+export const isPresetValueColumn = ({ dataKey, renderer, optionSet }) =>
+    !!optionSet ||
+    PRESET_VALUE_RENDERERS.has(renderer) ||
+    PRESET_VALUE_DATA_KEYS.has(dataKey)
+
+const LIST_ONLY_RENDERERS = new Set([RENDERER_COLOR, RENDERER_ICON])
+
+// Colors and icons can only be picked from the column's list of values
+export const isListOnlyColumn = ({ renderer }) =>
+    LIST_ONLY_RENDERERS.has(renderer)
 
 // Ids and color codes, shown in a monospace font in cells and value lists
 export const isMonospaceColumn = ({ dataKey, renderer }) =>

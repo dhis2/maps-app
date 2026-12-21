@@ -50,8 +50,6 @@ export const OPERATOR_GREATER_OR_EQUAL = 'gte'
 export const OPERATOR_LESS = 'lt'
 export const OPERATOR_LESS_OR_EQUAL = 'lte'
 export const OPERATOR_BETWEEN = 'between'
-// "Find in list": the text only searches the list of values, it is never saved
-export const OPERATOR_FIND = 'find'
 // Offered on every column: the values picked in a list, and the rows without a value
 export const OPERATOR_IN = 'in'
 export const OPERATOR_NOT_IN = 'notIn'

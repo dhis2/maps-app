@@ -1,4 +1,4 @@
-import { act, render, fireEvent, screen } from '@testing-library/react'
+import { act, render, fireEvent, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
@@ -31,7 +31,7 @@ const COLUMN = {
     ]),
 }
 
-// More than 10 values: the filter opens on its condition
+// More than 8 values: its list has a search box
 const MANY_VALUES_COLUMN = {
     ...COLUMN,
     rows: Array.from({ length: 11 }, (_, i) => ({ id: `e${i}` })),
@@ -145,7 +145,7 @@ describe('FilterButton', () => {
         ])
     })
 
-    test('offers the text operators, then "is empty" and "is not empty"', async () => {
+    test('offers the text operators, then the list operators and the empty operators', async () => {
         await renderButton()
 
         await openOperatorMenu()
@@ -159,6 +159,8 @@ describe('FilterButton', () => {
             'is not',
             'starts with',
             'ends with',
+            'is one of',
+            'is not one of',
             'is empty',
             'is not empty',
         ])
@@ -356,6 +358,7 @@ describe('FilterButton value list', () => {
         renderer: 'renderorgunitname',
     }
     const GENDER_HEADER = { name: 'Gender', dataKey: 'gender', type: 'string' }
+    const GENDER_OPTIONS_HEADER = { ...GENDER_HEADER, optionSet: { id: 'os1' } }
     const FEW_VALUES = { column: COLUMN }
 
     const listItems = () => [
@@ -363,95 +366,161 @@ describe('FilterButton value list', () => {
             .getByTestId('data-table-filter-values-list')
             .querySelectorAll('li'),
     ]
+    const listLabels = () => listItems().map((li) => li.textContent)
     const checkbox = (label) =>
         listItems()
             .find((li) => li.textContent.startsWith(label))
             .querySelector('input')
+    const picked = () =>
+        screen.getByTestId('data-table-filter-values-picked').textContent
+    const preview = () => screen.getByTestId('data-table-filter-preview')
+    const searchBox = () =>
+        screen
+            .queryByTestId('data-table-filter-values-search')
+            ?.querySelector('input')
+    const search = (text) => typeInto('data-table-filter-values-search', text)
 
-    test('a column with up to 10 values opens on its list, its condition behind a link', async () => {
-        await renderButton(undefined, { header: OU_HEADER, ...FEW_VALUES })
-
-        expect(
-            screen.getByTestId('data-table-filter-values-list')
-        ).toBeInTheDocument()
-        expect(
-            screen.queryByTestId('data-table-filter-value')
-        ).not.toBeInTheDocument()
-
-        fireEvent.click(screen.getByTestId('data-table-filter-add-condition'))
-        expect(
-            screen.getByTestId('data-table-filter-value')
-        ).toBeInTheDocument()
-    })
-
-    test('a column with more than 10 values opens on its condition, its list behind a link', async () => {
-        await renderButton()
-
-        expect(
-            screen.queryByTestId('data-table-filter-values-list')
-        ).not.toBeInTheDocument()
-        fireEvent.click(screen.getByTestId('data-table-filter-pick-values'))
-        expect(
-            screen.getByTestId('data-table-filter-values-list')
-        ).toBeInTheDocument()
-    })
-
-    test('choosing "Find in list" opens the list it searches, which stays open on another condition', async () => {
-        await renderButton()
-        const chooseCondition = async (label) => {
-            fireEvent.click(
-                within(
-                    screen.getByTestId('data-table-filter-operator')
-                ).getByTestId('dhis2-uicore-select-input')
-            )
-            const options = await screen.findAllByTestId(
-                'dhis2-uicore-singleselectoption'
-            )
-            fireEvent.click(
-                options.find((option) => option.textContent === label)
-            )
-        }
-
-        await chooseCondition('Find in list')
-        expect(
-            screen.getByTestId('data-table-filter-values-list')
-        ).toBeInTheDocument()
-
-        await chooseCondition('Contains')
-        expect(
-            screen.getByTestId('data-table-filter-values-list')
-        ).toBeInTheDocument()
-    })
-
-    test('counts the values the list shows out of the column’s values, "No value" not being one', async () => {
-        await renderButton(undefined, { header: OU_HEADER, ...FEW_VALUES })
-        const count = () =>
-            screen.getByTestId('data-table-filter-values-count').textContent
-
-        // Tests load no translations: plurals read singular
-        expect(count()).toMatch(/^2 values?$/)
-        fireEvent.click(screen.getByTestId('data-table-filter-add-condition'))
-        typeText('ken')
-        expect(count()).toMatch(/^1 of 2 values?$/)
-    })
-
-    test('says how many values only rows hidden by other filters have, so a short list isn’t read as all there is', async () => {
+    test('a column of preset values opens on "is one of", with nothing picked', async () => {
         await renderButton(undefined, {
-            header: GENDER_HEADER,
-            column: {
-                ...COLUMN,
-                filters: { ou: { type: 'text', excluded: ['ou2'] } },
-            },
+            header: GENDER_OPTIONS_HEADER,
+            ...FEW_VALUES,
         })
 
-        expect(listItems().map((li) => li.textContent)).not.toContain('Male1')
-        // Tests load no translations: plurals read singular
+        expect(operatorSelect()).toHaveTextContent('is one of')
         expect(
-            screen.getByTestId('data-table-filter-values-hidden')
-        ).toHaveTextContent('1 value hidden by other filters')
+            screen.getByTestId('data-table-filter-values-heading')
+        ).toHaveTextContent('Keep rows with')
+        expect(picked()).toBe('0 of 3 picked')
+        expect(applyButton()).toBeDisabled()
     })
 
-    test('a long list shows its first 100 values, its counts grouped as the instance groups digits', async () => {
+    test('lists the values by the names the cells show, with their row count, "No value" only when rows have none', async () => {
+        await renderButton(
+            { type: 'text', operator: 'in', values: ['ou1'] },
+            { header: OU_HEADER, ...FEW_VALUES }
+        )
+        expect(listLabels()).toEqual(['Bo2', 'Kenema1'])
+    })
+
+    test('lists "No value" first, with its row count', async () => {
+        await renderButton(undefined, {
+            header: GENDER_OPTIONS_HEADER,
+            ...FEW_VALUES,
+        })
+        expect(listLabels()).toEqual(['No value1', 'Female1', 'Male1'])
+    })
+
+    test('"is one of" applies the picked values, and shows the rows it keeps', async () => {
+        const store = await renderButton(undefined, {
+            header: OU_HEADER,
+            ...FEW_VALUES,
+        })
+
+        await chooseOperator('is one of')
+        fireEvent.click(checkbox('Kenema'))
+        expect(preview()).toHaveTextContent('1 of 3 rows')
+        fireEvent.click(applyButton())
+
+        expect(store.getActions()[0].filter).toEqual({
+            type: 'text',
+            operator: 'in',
+            values: ['ou2'],
+        })
+    })
+
+    test('"is not one of" leaves out the picked values and keeps the rows without a value', async () => {
+        const store = await renderButton(undefined, {
+            header: GENDER_HEADER,
+            ...FEW_VALUES,
+        })
+
+        await chooseOperator('is not one of')
+        fireEvent.click(checkbox('Female'))
+        expect(
+            screen.getByTestId('data-table-filter-values-heading')
+        ).toHaveTextContent('Leave out rows with')
+        expect(preview()).toHaveTextContent('2 of 3 rows')
+        fireEvent.click(applyButton())
+
+        expect(store.getActions()[0].filter).toEqual({
+            type: 'text',
+            operator: 'notIn',
+            values: ['Female'],
+        })
+    })
+
+    test('"No value" is picked like any other value', async () => {
+        await renderButton(undefined, {
+            header: GENDER_OPTIONS_HEADER,
+            ...FEW_VALUES,
+        })
+
+        fireEvent.click(checkbox('No value'))
+
+        expect(preview()).toHaveTextContent('1 of 3 rows')
+        expect(picked()).toBe('1 of 3 picked')
+    })
+
+    test('keeps the picked values when switching between "is one of" and "is not one of"', async () => {
+        await renderButton(undefined, {
+            header: GENDER_OPTIONS_HEADER,
+            ...FEW_VALUES,
+        })
+
+        fireEvent.click(checkbox('Male'))
+        await chooseOperator('is not one of')
+
+        expect(checkbox('Male')).toBeChecked()
+        expect(preview()).toHaveTextContent('2 of 3 rows')
+    })
+
+    test('has no search box up to 8 values', async () => {
+        await renderButton(undefined, {
+            header: GENDER_OPTIONS_HEADER,
+            ...FEW_VALUES,
+        })
+        expect(searchBox()).toBeUndefined()
+    })
+
+    test('the search narrows the list, without case or accents, and finds "No value" by its name', async () => {
+        await renderButton(undefined, {
+            column: {
+                ...COLUMN,
+                rows: [
+                    ...MANY_VALUES_COLUMN.rows,
+                    { id: 'Évora' },
+                    { id: null },
+                ],
+            },
+        })
+        await chooseOperator('is one of')
+
+        search('EVO')
+        expect(listLabels()).toEqual(['Évora1'])
+        search('no val')
+        expect(listLabels()).toEqual(['No value1'])
+        search('xyz')
+        expect(listLabels()).toEqual(['No value matches'])
+    })
+
+    test('"Select all" and "Deselect all" act on the values the search matches', async () => {
+        await renderButton()
+        await chooseOperator('is one of')
+
+        search('e1')
+        fireEvent.click(screen.getByText('Select all'))
+        expect(picked()).toBe('2 of 11 picked')
+
+        search('')
+        expect(checkbox('e10')).toBeChecked()
+        expect(checkbox('e2')).not.toBeChecked()
+
+        search('e10')
+        fireEvent.click(screen.getByText('Deselect all'))
+        expect(picked()).toBe('1 of 11 picked')
+    })
+
+    test('a long list shows its first 100 values, and the search reaches the others', async () => {
         await renderButton(undefined, {
             column: {
                 ...COLUMN,
@@ -459,22 +528,27 @@ describe('FilterButton value list', () => {
                 keyAnalysisDigitGroupSeparator: DIGIT_GROUP_SEPARATOR_COMMA,
             },
         })
-        fireEvent.click(screen.getByTestId('data-table-filter-pick-values'))
+        await chooseOperator('is one of')
 
+        expect(listItems()).toHaveLength(100)
         expect(
-            screen.getByTestId('data-table-filter-values-count')
-        ).toHaveTextContent(/^100 of 1,200 values?$/)
+            screen.getByTestId('data-table-filter-values-more')
+        ).toHaveTextContent(
+            'The first 100 values are listed. Search to reach the others.'
+        )
+        expect(picked()).toBe('0 of 1,200 picked')
+        expect(preview()).toHaveTextContent('1,200 of 1,200 rows')
+
+        search('e1199')
+        expect(listLabels()).toEqual(['e11991'])
         expect(
-            screen.getByText('Set a condition to reach the other values.')
-        ).toBeInTheDocument()
-        expect(
-            screen.getByTestId('data-table-filter-preview')
-        ).toHaveTextContent('1,200 of 1,200 rows')
+            screen.queryByTestId('data-table-filter-values-more')
+        ).not.toBeInTheDocument()
     })
 
     test('groups the digits of each value’s row count as the instance does', async () => {
         await renderButton(undefined, {
-            header: GENDER_HEADER,
+            header: GENDER_OPTIONS_HEADER,
             column: {
                 ...COLUMN,
                 rows: Array.from({ length: 1200 }, () => ({ gender: 'F' })),
@@ -482,35 +556,48 @@ describe('FilterButton value list', () => {
             },
         })
 
-        expect(listItems().map((li) => li.textContent)).toContain('F1,200')
+        expect(listLabels()).toContain('F1,200')
     })
 
-    test('lists the values by the names the cells show, with their row count and "No value"', async () => {
-        await renderButton(undefined, { header: OU_HEADER, ...FEW_VALUES })
-
-        expect(listItems().map((li) => li.textContent)).toEqual([
-            'No value0',
-            'Bo2',
-            'Kenema1',
-        ])
-    })
-
-    test('applies the unchecked values, and shows the rows it keeps', async () => {
-        const store = await renderButton(undefined, {
-            header: OU_HEADER,
-            ...FEW_VALUES,
+    test('says how many values only rows hidden by other filters have, so a short list isn’t read as all there is', async () => {
+        await renderButton(undefined, {
+            header: GENDER_OPTIONS_HEADER,
+            column: {
+                ...COLUMN,
+                filters: {
+                    ou: { type: 'text', operator: 'notIn', values: ['ou2'] },
+                },
+            },
         })
 
-        fireEvent.click(checkbox('Kenema'))
+        expect(listLabels()).not.toContain('Male1')
+        // Tests load no translations: plurals read singular
         expect(
-            screen.getByTestId('data-table-filter-preview')
-        ).toHaveTextContent('2 of 3 rows')
-        fireEvent.click(applyButton())
+            screen.getByTestId('data-table-filter-values-hidden')
+        ).toHaveTextContent('1 value hidden by other filters')
+    })
 
-        expect(store.getActions()[0].filter).toEqual({
-            type: 'text',
-            excluded: ['ou2'],
-        })
+    test('a picked value other filters now hide stays listed, dimmed, with its name and no rows', async () => {
+        await renderButton(
+            { type: 'text', operator: 'in', values: ['ou2'] },
+            {
+                header: OU_HEADER,
+                column: {
+                    ...COLUMN,
+                    filters: {
+                        gender: {
+                            type: 'text',
+                            operator: 'notIn',
+                            values: ['Male'],
+                        },
+                    },
+                },
+            }
+        )
+
+        expect(listLabels()).toEqual(['Bo2', 'Kenema0'])
+        expect(listItems()[1]).toHaveClass('optionGone')
+        expect(checkbox('Kenema')).toBeChecked()
     })
 
     test('a condition on a column showing names is applied through the values it leaves out', async () => {
@@ -519,7 +606,6 @@ describe('FilterButton value list', () => {
             ...FEW_VALUES,
         })
 
-        fireEvent.click(screen.getByTestId('data-table-filter-add-condition'))
         typeText('ken')
         fireEvent.click(applyButton())
 
@@ -527,41 +613,36 @@ describe('FilterButton value list', () => {
             type: 'text',
             operator: 'contains',
             value: 'ken',
-            excluded: [''],
             excludedByCondition: ['ou1'],
         })
     })
 
-    test('with a condition, "Select all" and "Deselect all" leave "No value" as the condition set it', async () => {
-        const store = await renderButton(undefined, {
-            header: GENDER_HEADER,
-            ...FEW_VALUES,
+    test('focuses the search box on open when the list has one', async () => {
+        await renderButton(undefined, {
+            header: { ...ID_HEADER, optionSet: { id: 'os1' } },
         })
-
-        fireEvent.click(screen.getByTestId('data-table-filter-add-condition'))
-        typeText('fem')
-        fireEvent.click(screen.getByText('Deselect all'))
-        expect(checkbox('Female')).not.toBeChecked()
-        fireEvent.click(screen.getByText('Select all'))
-        expect(checkbox('Female')).toBeChecked()
-        expect(checkbox('No value')).not.toBeChecked()
-
-        fireEvent.click(applyButton())
-        expect(store.getActions()[0].filter.excluded).toEqual([''])
+        expect(searchBox()).toHaveFocus()
     })
 
-    test('checking "No value" back keeps the rows without a value despite the condition', async () => {
-        const store = await renderButton(undefined, {
-            header: GENDER_HEADER,
+    test('focuses the first checkbox on open when the list has no search box', async () => {
+        await renderButton(undefined, {
+            header: GENDER_OPTIONS_HEADER,
             ...FEW_VALUES,
         })
+        expect(checkbox('No value')).toHaveFocus()
+    })
 
-        fireEvent.click(screen.getByTestId('data-table-filter-add-condition'))
-        typeText('fem')
-        fireEvent.click(checkbox('No value'))
-        fireEvent.click(applyButton())
+    test('announces the row count to screen readers once typing pauses', async () => {
+        await renderButton()
+        const announced = screen.getByTestId(
+            'data-table-filter-preview-announced'
+        )
 
-        expect(store.getActions()[0].filter.excluded).toEqual([])
+        typeText('e1')
+
+        expect(preview()).toHaveTextContent('2 of 11 rows')
+        expect(announced).toHaveTextContent('11 of 11 rows')
+        await waitFor(() => expect(announced).toHaveTextContent('2 of 11 rows'))
     })
 })
 
@@ -594,9 +675,20 @@ describe('FilterButton on an icon column', () => {
                 .querySelectorAll('li'),
         ].map((li) => li.textContent)
         expect(labels).toEqual(['No value1', '051', '141', 'Unclassified1'])
+    })
+
+    test('offers only "is one of" and "is not one of"', async () => {
+        await renderButton(undefined, {
+            header: ICON_HEADER,
+            column: ICON_COLUMN,
+        })
+
+        await openOperatorMenu()
+
         expect(
-            screen.getByTestId('data-table-filter-add-condition')
-        ).toBeInTheDocument()
+            screen.getAllByRole('option').map((option) => option.textContent)
+        ).toEqual(['is one of', 'is not one of'])
+        fireEvent.click(screen.getByRole('option', { name: 'is one of' }))
     })
 })
 
