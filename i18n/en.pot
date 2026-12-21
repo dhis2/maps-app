@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-07T15:21:39.919Z\n"
-"PO-Revision-Date: 2026-12-07T15:21:39.919Z\n"
+"POT-Creation-Date: 2026-12-21T17:44:03.800Z\n"
+"PO-Revision-Date: 2026-12-21T17:44:03.800Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -248,29 +248,26 @@ msgstr "To"
 msgid "Text"
 msgstr "Text"
 
-msgid "Condition"
-msgstr "Condition"
-
 msgid "and"
 msgstr "and"
 
 msgid "Dates must be entered using the ISO 8601 (Gregorian) date format."
 msgstr "Dates must be entered using the ISO 8601 (Gregorian) date format."
 
+msgid "Keeps the rows where {{- column}} has no value."
+msgstr "Keeps the rows where {{- column}} has no value."
+
+msgid "Leaves out the rows where {{- column}} has no value."
+msgstr "Leaves out the rows where {{- column}} has no value."
+
 msgid "Filter by {{- column}}"
 msgstr "Filter by {{- column}}"
 
-msgid "Filter by"
-msgstr "Filter by"
-
-msgid "+ Add a condition"
-msgstr "+ Add a condition"
-
-msgid "+ Pick values"
-msgstr "+ Pick values"
-
 msgid "{{kept}} of {{total}} rows"
 msgstr "{{kept}} of {{total}} rows"
+
+msgid "Filter by"
+msgstr "Filter by"
 
 msgid "Clear"
 msgstr "Clear"
@@ -281,15 +278,14 @@ msgstr "Apply"
 msgid "No value"
 msgstr "No value"
 
-msgid "{{total}} value"
-msgid_plural "{{total}} value"
-msgstr[0] "{{total}} value"
-msgstr[1] "{{total}} values"
+msgid "Keep rows with"
+msgstr "Keep rows with"
 
-msgid "{{shown}} of {{total}} value"
-msgid_plural "{{shown}} of {{total}} value"
-msgstr[0] "{{shown}} of {{total}} value"
-msgstr[1] "{{shown}} of {{total}} values"
+msgid "Leave out rows with"
+msgstr "Leave out rows with"
+
+msgid "{{picked}} of {{total}} picked"
+msgstr "{{picked}} of {{total}} picked"
 
 msgid "Select all"
 msgstr "Select all"
@@ -297,49 +293,55 @@ msgstr "Select all"
 msgid "Deselect all"
 msgstr "Deselect all"
 
+msgid "Search values"
+msgstr "Search values"
+
 msgid "No value matches"
 msgstr "No value matches"
 
-msgid "Set a condition to reach the other values."
-msgstr "Set a condition to reach the other values."
+msgid "The first {{max}} values are listed. Search to reach the others."
+msgstr "The first {{max}} values are listed. Search to reach the others."
 
 msgid "{{count}} value hidden by other filters"
 msgid_plural "{{count}} value hidden by other filters"
 msgstr[0] "{{count}} value hidden by other filters"
 msgstr[1] "{{count}} values hidden by other filters"
 
-msgid "Contains"
-msgstr "Contains"
+msgid "does not contain"
+msgstr "does not contain"
 
-msgid "Does not contain"
-msgstr "Does not contain"
+msgid "exactly"
+msgstr "exactly"
 
-msgid "Is"
-msgstr "Is"
+msgid "starts with"
+msgstr "starts with"
 
-msgid "Starts with"
-msgstr "Starts with"
+msgid "ends with"
+msgstr "ends with"
+
+msgid "between"
+msgstr "between"
+
+msgid "equal to (=)"
+msgstr "equal to (=)"
+
+msgid "not equal to (≠)"
+msgstr "not equal to (≠)"
+
+msgid "greater than (>)"
+msgstr "greater than (>)"
+
+msgid "greater than or equal to (≥)"
+msgstr "greater than or equal to (≥)"
+
+msgid "less than (<)"
+msgstr "less than (<)"
+
+msgid "less than or equal to (≤)"
+msgstr "less than or equal to (≤)"
 
 msgid "Between"
 msgstr "Between"
-
-msgid "Equal to (=)"
-msgstr "Equal to (=)"
-
-msgid "Not equal to (≠)"
-msgstr "Not equal to (≠)"
-
-msgid "Greater than (>)"
-msgstr "Greater than (>)"
-
-msgid "Greater than or equal to (≥)"
-msgstr "Greater than or equal to (≥)"
-
-msgid "Less than (<)"
-msgstr "Less than (<)"
-
-msgid "Less than or equal to (≤)"
-msgstr "Less than or equal to (≤)"
 
 msgid "On"
 msgstr "On"
@@ -356,8 +358,17 @@ msgstr "Between, across midnight"
 msgid "At"
 msgstr "At"
 
-msgid "Find in list"
-msgstr "Find in list"
+msgid "is one of"
+msgstr "is one of"
+
+msgid "is not one of"
+msgstr "is not one of"
+
+msgid "is empty"
+msgstr "is empty"
+
+msgid "is not empty"
+msgstr "is not empty"
 
 msgid "No data to show"
 msgstr "No data to show"
