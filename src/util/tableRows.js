@@ -1,3 +1,4 @@
+import { getPeriodDataKey } from '../constants/dataTable.js'
 import { GEOJSON_URL_LAYER } from '../constants/layers.js'
 
 export const ERROR_NO_VALID_DATA = 'NO_VALID_DATA'
@@ -6,7 +7,7 @@ export const ERROR_NO_VALID_DATA = 'NO_VALID_DATA'
 export const getPeriodValues = (valuesByPeriod, periods, orgUnitId) =>
     Object.fromEntries(
         (periods ?? []).map((period) => [
-            `period_${period.id}_rawValue`,
+            getPeriodDataKey(period.id),
             valuesByPeriod?.[period.id]?.[orgUnitId]?.rawValue ?? null,
         ])
     )
