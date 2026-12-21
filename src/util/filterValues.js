@@ -161,11 +161,7 @@ export const countValuesHiddenByOtherFilters = (
 }
 
 // The values to list, then the picked values no row has any more, labelled as their cells were
-export const getListedValues = (
-    values,
-    picked = [],
-    { allValues, getLabel }
-) => {
+export const getListedValues = (values, picked, { allValues, getLabel }) => {
     const counted = new Set(values.map(({ key }) => key))
     const allByKey = new Map(allValues.map((entry) => [entry.key, entry]))
     const gone = picked
