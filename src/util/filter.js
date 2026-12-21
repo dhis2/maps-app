@@ -288,6 +288,16 @@ const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER])
 // The filter types getFilterMessage can say something about
 export const hasFilterMessages = (type) => TYPES_WITH_MESSAGES.has(type)
 
+// A value left from another operator is not shown, so it never blocks Apply
+const getShownValues = (filter) => {
+    if (isEmptyOperator(filter.operator) || isListOperator(filter.operator)) {
+        return []
+    }
+    return needsSecondValue(filter)
+        ? [filter.value, filter.value2]
+        : [filter.value]
+}
+
 // Shown under the inputs: a missing value is a hint, the rest are errors
 export const getFilterMessage = (filter) => {
     if (!filter?.operator) {
@@ -295,7 +305,7 @@ export const getFilterMessage = (filter) => {
     }
     if (
         filter.type === FILTER_NUMBER &&
-        (isNotNumber(filter.value) || isNotNumber(filter.value2))
+        getShownValues(filter).some(isNotNumber)
     ) {
         return { text: i18n.t('Enter a number'), isError: true }
     }

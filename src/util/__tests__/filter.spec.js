@@ -339,6 +339,10 @@ describe('column filter helpers', () => {
         ],
         [between('number', 5, 5), null],
         [{ type: 'text', operator: 'contains', value: '' }, null],
+        // Values left from another operator, which the chosen one doesn't show
+        [{ type: 'number', operator: 'gt', value: '5', value2: 'abc' }, null],
+        [{ type: 'number', operator: 'empty', value: 'abc' }, null],
+        [{ type: 'number', operator: 'in', values: ['5'], value: 'abc' }, null],
     ])('getFilterError(%j) is %j', (filter, error) => {
         expect(getFilterError(filter)).toBe(error)
     })

@@ -219,7 +219,7 @@ describe('FilterButton on a number column', () => {
         expect(store.getActions()[0].filter).toMatchObject({ decimals: 2 })
     })
 
-    test('applies the two typed numbers as a "Between" condition', async () => {
+    test('applies the two typed numbers as a "between" condition', async () => {
         const store = await renderButton(undefined, NUMBER_COLUMN)
 
         typeInto('data-table-filter-value', '1')
@@ -250,7 +250,7 @@ describe('FilterButton on a number column', () => {
         expect(note).toHaveTextContent('Fill in both values')
     })
 
-    test('"Between" needs both numbers before it can be applied, said as a hint while typing', async () => {
+    test('"between" needs both numbers before it can be applied, said as a hint while typing', async () => {
         await renderButton(range('1', '5'), NUMBER_COLUMN)
 
         typeInto('data-table-filter-value2', '')
@@ -295,6 +295,22 @@ describe('FilterButton on a number column', () => {
 
         expect(screen.getByText(REVERSED)).toBeInTheDocument()
     })
+
+    test.each([
+        ['greater than (>)', { type: 'number', operator: 'gt', value: '1' }],
+        ['is empty', { type: 'number', operator: 'empty' }],
+    ])(
+        'numbers in reverse order no longer block Apply once "%s" is chosen, as it shows no second number',
+        async (label, applied) => {
+            const store = await renderButton(range('1', '5'), NUMBER_COLUMN)
+
+            typeInto('data-table-filter-value2', '0')
+            await chooseOperator(label)
+            fireEvent.click(applyButton())
+
+            expect(store.getActions()[0].filter).toEqual(applied)
+        }
+    )
 })
 
 describe('FilterButton popover', () => {
@@ -378,9 +394,12 @@ describe('FilterButton popover', () => {
         expect(operatorSelect()).toHaveFocus()
     })
 
+    // Moving focus away from the value input shows its error, a state update
+    const focusOperatorSelect = () => act(() => operatorSelect().focus())
+
     test('arrow keys on the closed select change the operator and keep focus on it', async () => {
         await renderButton()
-        operatorSelect().focus()
+        focusOperatorSelect()
 
         fireEvent.keyDown(operatorSelect(), { key: 'ArrowDown' })
 
@@ -390,7 +409,7 @@ describe('FilterButton popover', () => {
 
     test('an operator chosen in the menu with Enter moves focus to the text input', async () => {
         await renderButton()
-        operatorSelect().focus()
+        focusOperatorSelect()
 
         fireEvent.keyDown(operatorSelect(), { key: 'Enter' })
         fireEvent.keyDown(operatorSelect(), { key: 'ArrowDown' })

@@ -29,18 +29,18 @@ const getTextOperators = () => [
 ]
 
 const getNumberOperators = () => [
-    { value: OPERATOR_BETWEEN, label: i18n.t('Between') },
-    { value: OPERATOR_EQUAL, label: i18n.t('Equal to (=)') },
-    { value: OPERATOR_NOT_EQUAL, label: i18n.t('Not equal to (≠)') },
-    { value: OPERATOR_GREATER, label: i18n.t('Greater than (>)') },
+    { value: OPERATOR_BETWEEN, label: i18n.t('between') },
+    { value: OPERATOR_EQUAL, label: i18n.t('equal to (=)') },
+    { value: OPERATOR_NOT_EQUAL, label: i18n.t('not equal to (≠)') },
+    { value: OPERATOR_GREATER, label: i18n.t('greater than (>)') },
     {
         value: OPERATOR_GREATER_OR_EQUAL,
-        label: i18n.t('Greater than or equal to (≥)'),
+        label: i18n.t('greater than or equal to (≥)'),
     },
-    { value: OPERATOR_LESS, label: i18n.t('Less than (<)') },
+    { value: OPERATOR_LESS, label: i18n.t('less than (<)') },
     {
         value: OPERATOR_LESS_OR_EQUAL,
-        label: i18n.t('Less than or equal to (≤)'),
+        label: i18n.t('less than or equal to (≤)'),
     },
 ]
 
