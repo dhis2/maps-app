@@ -703,7 +703,6 @@ describe('FilterButton on date and time columns', () => {
             operator: 'between',
             value: '2025-01-01',
             value2: '2025-03-31',
-            excluded: [''],
         })
     })
 
@@ -746,37 +745,30 @@ describe('FilterButton on date and time columns', () => {
         header: { name: 'Time', dataKey: 'id', type: 'time' },
     }
 
-    test('a time column offers Between, Between across midnight, At, Before and After, At taking one time', async () => {
-        const store = await renderButton(
-            { type: 'time', operator: 'on', value: '08:10', excluded: [''] },
-            TIME_COLUMN
-        )
-        const input = screen
-            .getByTestId('data-table-filter-value')
-            .querySelector('input')
+    test('a time column offers Between, Between across midnight, At, Before and After, then the list and empty operators, At taking one time', async () => {
+        const store = await renderButton(undefined, TIME_COLUMN)
 
+        await openOperatorMenu()
         expect(
-            screen.queryByTestId('data-table-filter-value2')
-        ).not.toBeInTheDocument()
-        fireEvent.click(
-            within(
-                screen.getByTestId('data-table-filter-operator')
-            ).getByTestId('dhis2-uicore-select-input')
-        )
-        const options = await screen.findAllByTestId(
-            'dhis2-uicore-singleselectoption'
-        )
-        expect(options.map((option) => option.textContent)).toEqual([
+            screen.getAllByRole('option').map((option) => option.textContent)
+        ).toEqual([
             'Between',
             'Between, across midnight',
             'At',
             'Before',
             'After',
+            'is one of',
+            'is not one of',
+            'is empty',
+            'is not empty',
         ])
-        fireEvent.click(options[2])
+        fireEvent.click(screen.getByRole('option', { name: 'At' }))
 
+        expect(
+            screen.queryByTestId('data-table-filter-value2')
+        ).not.toBeInTheDocument()
         typeInto('data-table-filter-value', '930')
-        fireEvent.blur(input)
+        fireEvent.blur(valueInput())
         fireEvent.click(applyButton())
 
         expect(store.getActions()[0].filter).toMatchObject({
@@ -793,7 +785,6 @@ describe('FilterButton on date and time columns', () => {
                 operator: 'betweenAcrossMidnight',
                 value: '06:00',
                 value2: '22:00',
-                excluded: [''],
             },
             TIME_COLUMN
         )
@@ -866,7 +857,7 @@ describe('FilterButton on date and time columns', () => {
 })
 
 describe('FilterButton while its condition cannot be applied', () => {
-    // 6 dates and a row without one: the filter opens on its list
+    // 6 dates and a row without one
     const DATES_COLUMN = {
         filterType: 'date',
         header: { name: 'Visit date', dataKey: 'date', type: 'date' },
@@ -884,61 +875,35 @@ describe('FilterButton while its condition cannot be applied', () => {
             ].map((date) => ({ date })),
         },
     }
-    const listed = () =>
-        [
-            ...screen
-                .getByTestId('data-table-filter-values-list')
-                .querySelectorAll('li'),
-        ].map((li) => li.textContent)
     const preview = () => screen.getByTestId('data-table-filter-preview')
-    const openWithCondition = async () => {
-        const store = await renderButton(undefined, DATES_COLUMN)
-        fireEvent.click(screen.getByTestId('data-table-filter-add-condition'))
-        return store
-    }
 
-    test('an unfinished date leaves the list whole, and the count follows the picked values', async () => {
-        await openWithCondition()
+    test('an unfinished date keeps the count of every row', async () => {
+        await renderButton(undefined, DATES_COLUMN)
 
         typeInto('data-table-filter-value', '11')
         typeInto('data-table-filter-value2', '9911-11')
 
-        expect(listed()).toHaveLength(7)
-        expect(preview()).toHaveTextContent('7 of 8 rows')
-        expect(applyButton()).toBeDisabled()
-
-        fireEvent.click(
-            [
-                ...screen
-                    .getByTestId('data-table-filter-values-list')
-                    .querySelectorAll('li'),
-            ]
-                .find((li) => li.textContent.startsWith('1992-03-20'))
-                .querySelector('input')
-        )
-        expect(preview()).toHaveTextContent('6 of 8 rows')
+        expect(preview()).toHaveTextContent('8 of 8 rows')
         expect(applyButton()).toBeDisabled()
     })
 
-    test('a complete range narrows the list and the count', async () => {
-        await openWithCondition()
+    test('a complete range counts the rows it keeps', async () => {
+        await renderButton(undefined, DATES_COLUMN)
 
         typeInto('data-table-filter-value', '1992-01-01')
         typeInto('data-table-filter-value2', '1993-01-01')
 
-        expect(listed()).toHaveLength(4)
         expect(preview()).toHaveTextContent('3 of 8 rows')
         expect(applyButton()).toBeEnabled()
     })
 
-    test('reversed dates leave the list whole and keep the count, the error waiting for the field to be left', async () => {
-        await openWithCondition()
+    test('reversed dates keep the count of every row, the error waiting for the field to be left', async () => {
+        await renderButton(undefined, DATES_COLUMN)
 
         typeInto('data-table-filter-value', '1993-01-01')
         typeInto('data-table-filter-value2', '1991-01-01')
 
-        expect(listed()).toHaveLength(7)
-        expect(preview()).toHaveTextContent('7 of 8 rows')
+        expect(preview()).toHaveTextContent('8 of 8 rows')
         expect(applyButton()).toBeDisabled()
         expect(
             screen.queryByText('The end date must be after the start date')
