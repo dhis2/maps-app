@@ -1,11 +1,13 @@
 import { EXTENDED_TIMEOUT } from '../support/util.js'
 
-// side=before runs against a preview built from master, side=after against pr-3889
+// side=before runs against a preview without the fix, side=after against pr-3889
 const side = String(Cypress.env('side'))
 
 const MAPS = [
     { id: 'zURsmYiw1NL', name: 'oct' },
     { id: 'GslN8ZQVUHd', name: 'nov' },
+    // RdYlGn, 5 classes requested, 4 classes left
+    { id: 'Za8jlYVrS7r', name: 'colors' },
 ]
 
 const unionRect = (els) => {
