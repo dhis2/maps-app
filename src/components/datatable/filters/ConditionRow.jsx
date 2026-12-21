@@ -19,7 +19,6 @@ const INPUT_TYPES = {
     [FILTER_NUMBER]: 'number',
 }
 
-// A condition value
 const ValueInput = ({ inputType, onChange, ...props }) => (
     <Input
         dense
@@ -39,13 +38,13 @@ const getPlaceholders = (filterType) =>
         ? { value: i18n.t('Number'), from: i18n.t('From'), to: i18n.t('To') }
         : { value: i18n.t('Text'), from: i18n.t('From'), to: i18n.t('To') }
 
-// The value(s) the operator compares to, with what is missing or wrong in them
+// The value inputs of the operator, with a hint for a missing value and an error for an invalid one
 const ConditionInputs = ({ filterType, draft, onChange }) => {
     const isBetween = draft.operator === OPERATOR_BETWEEN
     const inputType = INPUT_TYPES[filterType] ?? 'text'
     const placeholders = getPlaceholders(filterType)
     const message = getFilterMessage(draft)
-    // Errors wait until the user leaves a field or presses Enter, and hide again while they type
+    // Errors wait until the user leaves an input or presses Enter, and hide again while they type
     const [showsError, setShowsError] = useState(false)
     const error = message?.isError && showsError ? message.text : null
     const hint = message && !message.isError ? message.text : null
@@ -91,7 +90,7 @@ const ConditionInputs = ({ filterType, draft, onChange }) => {
                     </>
                 )}
             </div>
-            {/* The line stays empty until a note shows, so the popover keeps its size */}
+            {/* The line stays empty until a hint or an error shows, so the popover keeps its size */}
             {hasFilterMessages(filterType) && (
                 <Help
                     error={!!error}
