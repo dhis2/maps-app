@@ -132,6 +132,39 @@
 }
 /* Condition */
 
+/* Cursor and options of @dhis2/ui SingleSelect, which the app's other selects use */
+.operatorSelect [role='combobox'] {
+    user-select: none;
+}
+
+.operatorOption {
+    display: flex;
+    align-items: center;
+    padding: var(--spacers-dp8) var(--spacers-dp12) var(--spacers-dp8) 6px;
+    font-size: 14px;
+    line-height: 16px;
+    color: var(--colors-grey900);
+    cursor: pointer;
+}
+
+.operatorOption:hover {
+    background-color: var(--colors-grey200);
+}
+
+.operatorOption:active,
+.operatorOptionHighlighted,
+.operatorOptionHighlighted:hover {
+    background-color: var(--colors-teal050);
+}
+
+.operatorCheckmark {
+    display: flex;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 6px;
+}
+
 .conditionInputs {
     display: flex;
     align-items: center;
