@@ -59,10 +59,14 @@ const checkEmptyTableCell = ({ row, column }) =>
 const openColumnFilter = (column) =>
     cy.get(`button[aria-label="Filter by ${column}"]`).click()
 
-const chooseOperator = (operator) => {
-    cy.getByDataTest('data-table-filter-operator').click()
-    cy.get(`[role="option"][aria-label="${operator}"]`).click()
-}
+// Clicking the operator already chosen leaves the menu open, over the fields under it
+const chooseOperator = (operator) =>
+    cy.get('[role="combobox"][aria-labelledby]').then(($select) => {
+        if ($select.text().trim() !== operator) {
+            cy.wrap($select).click()
+            cy.get(`[role="option"][aria-label="${operator}"]`).click()
+        }
+    })
 
 const filterNumberColumn = (column, operator, value) => {
     openColumnFilter(column)

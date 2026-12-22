@@ -1134,7 +1134,14 @@ describe('useTableData shown columns', () => {
     })
 
     test.each([
-        ['filtered', { dataFilters: { type: { excluded: ['Point'] } } }],
+        [
+            'filtered',
+            {
+                dataFilters: {
+                    type: { type: 'text', operator: 'in', values: ['Point'] },
+                },
+            },
+        ],
         ['sorted', { dataTableSort: { sortField: 'type' } }],
     ])('a %s column hidden by default stays shown', (_, props) => {
         const { result } = renderTableData({ ...layer, ...props }, store)
