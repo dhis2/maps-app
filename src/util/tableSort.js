@@ -63,7 +63,18 @@ export const getLegendRank = (legendItems) =>
 export const getLegendCardRank = (legendItems) =>
     rankRows(sortLegendItems(legendItems ?? []))
 
-// Rows outside the legend count as the lowest, as empty cells do
+// A row's place in its column's option set, in the order the options are set to
+export const getOptionRank = (options, dataKey) => {
+    const byName = new Map()
+    options.forEach(({ name }, index) => {
+        if (!byName.has(name)) {
+            byName.set(name, index)
+        }
+    })
+    return (row) => byName.get(row[dataKey])
+}
+
+// Rows outside the legend or option set count as the lowest, as empty cells do
 export const compareLegendRanks = (aRank, bRank, sortDirection) =>
     applyDirection((aRank ?? -1) - (bRank ?? -1), sortDirection)
 

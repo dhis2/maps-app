@@ -7,14 +7,20 @@ import {
     DATA_FILTER_SET,
 } from '../../../../constants/actionTypes.js'
 import { DIGIT_GROUP_SEPARATOR_COMMA } from '../../../../constants/settings.js'
+import useOptionSet from '../../../../hooks/useOptionSet.js'
 import FilterButton from '../FilterButton.jsx'
 import FilterPopover from '../FilterPopover.jsx'
 
-jest.mock('../../../../hooks/useOptionSet.js', () => () => ({
-    optionSet: null,
+jest.mock('../../../../hooks/useOptionSet.js', () => ({
+    __esModule: true,
+    default: jest.fn(),
 }))
 
 const mockStore = configureMockStore()
+
+beforeEach(() => {
+    useOptionSet.mockReturnValue({ optionSet: null })
+})
 
 const ROWS = [
     { id: 'a1', ou: 'ou1', gender: 'Female' },
@@ -360,7 +366,7 @@ describe('FilterButton value list', () => {
         renderer: 'renderorgunitname',
     }
     const GENDER_HEADER = { name: 'Gender', dataKey: 'gender', type: 'string' }
-    const GENDER_OPTIONS_HEADER = { ...GENDER_HEADER, optionSet: { id: 'os1' } }
+    const GENDER_OPTIONS_HEADER = { ...GENDER_HEADER, optionSet: 'os1' }
     const FEW_VALUES = { column: COLUMN }
 
     const listItems = () => [
@@ -407,6 +413,21 @@ describe('FilterButton value list', () => {
             ...FEW_VALUES,
         })
         expect(listLabels()).toEqual(['No value1', 'Female1', 'Male1'])
+    })
+
+    test('lists the values in the order of the column’s options once they have loaded', async () => {
+        useOptionSet.mockReturnValue({
+            optionSet: {
+                id: 'os1',
+                options: [{ name: 'Male' }, { name: 'Female' }],
+            },
+        })
+        await renderButton(undefined, {
+            header: GENDER_OPTIONS_HEADER,
+            ...FEW_VALUES,
+        })
+        expect(useOptionSet).toHaveBeenLastCalledWith('os1')
+        expect(listLabels()).toEqual(['No value1', 'Male1', 'Female1'])
     })
 
     test('"is one of" applies the picked values, and shows the rows it keeps', async () => {
@@ -638,7 +659,7 @@ describe('FilterButton value list', () => {
 
     test('focuses the search box on open when the list has one', async () => {
         await renderButton(undefined, {
-            header: { ...ID_HEADER, optionSet: { id: 'os1' } },
+            header: { ...ID_HEADER, optionSet: 'os1' },
         })
         expect(searchBox()).toHaveFocus()
     })

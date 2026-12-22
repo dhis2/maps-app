@@ -286,6 +286,70 @@ describe('countColumnValues', () => {
         )
     })
 
+    describe('columns with an option set', () => {
+        const OPTIONS = ['Discharged', 'Died', 'Transferred', 'Absconded'].map(
+            (name) => ({ name })
+        )
+        const DISCHARGE_ROWS = [
+            'Other',
+            'Absconded',
+            '',
+            'Died',
+            'Discharged',
+            'Died',
+            'Abandoned',
+        ].map((discharge) => ({ discharge }))
+        const listDischarges = (sorting) =>
+            countColumnValues(DISCHARGE_ROWS, {
+                header: { dataKey: 'discharge', type: 'string' },
+                getLabel: String,
+                sorting,
+                options: OPTIONS,
+            }).map(({ key, count }) => `${key || 'No value'} ${count}`)
+
+        test('lists the values in the order the options are set to, others after them alphabetically', () => {
+            expect(listDischarges()).toEqual([
+                'No value 1',
+                'Discharged 1',
+                'Died 2',
+                'Absconded 1',
+                'Abandoned 1',
+                'Other 1',
+            ])
+        })
+
+        test('lists the values in the rows’ order when the table is sorted by the column', () => {
+            expect(
+                listDischarges({
+                    sortField: 'discharge',
+                    sortDirection: 'desc',
+                })
+            ).toEqual([
+                'No value 1',
+                'Absconded 1',
+                'Died 2',
+                'Discharged 1',
+                'Other 1',
+                'Abandoned 1',
+            ])
+        })
+
+        test('lists the values alphabetically until the option set has loaded', () => {
+            const values = countColumnValues(DISCHARGE_ROWS, {
+                header: { dataKey: 'discharge', type: 'string' },
+                getLabel: String,
+            })
+            expect(keys(values)).toEqual([
+                '',
+                'Abandoned',
+                'Absconded',
+                'Died',
+                'Discharged',
+                'Other',
+            ])
+        })
+    })
+
     test('lists the values of the column the table is sorted by in the rows’ order, "No value" first', () => {
         const values = countColumnValues(ROWS, {
             header: { dataKey: 'value', type: 'number' },

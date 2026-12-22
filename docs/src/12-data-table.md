@@ -31,7 +31,9 @@ shown.
 ### Sort rows
 
 Click the arrows in a column header to sort the rows by that column, in ascending then descending
-order. A third click returns the rows to the layer order.
+order. A third click returns the rows to the layer order. Columns with an option set sort in the
+order of its options, not alphabetically; values that are not among its options sort with the empty
+cells.
 
 ### Filter rows
 

@@ -383,6 +383,18 @@ describe('data table', () => {
             .findByDataTest('dhis2-uicore-datatablerow')
             .should('have.length', 3)
 
+        // Mode of Discharge sorts in its option set's order, not alphabetically
+        cy.getByDataTest(
+            'data-table-column-sort-button-Mode of Discharge'
+        ).click({ scrollBehavior: 'center' })
+        ;['Discharged', 'Died', 'Absconded'].forEach((expectedContent, row) =>
+            checkTableCell({
+                row,
+                column: 'Mode of Discharge',
+                expectedContent,
+            })
+        )
+
         // Filter by Age in years (numeric)
         filterNumberColumn('Age in years', 'less than (<)', '51')
 
