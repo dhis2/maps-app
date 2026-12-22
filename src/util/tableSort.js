@@ -14,7 +14,7 @@ import {
 import {
     formatOrgUnitOwnName,
     formatOrgUnitPathBreadcrumb,
-} from './orgUnitGroups.js'
+} from './orgUnitPaths.js'
 
 const RANGE = 'range'
 const LEGEND_DATA_KEYS = new Set(['legend', RANGE, 'group'])

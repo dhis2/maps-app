@@ -13,10 +13,10 @@ import {
     TYPE_NUMBER,
 } from '../../../constants/dataTable.js'
 import { getFilterType } from '../../../util/dataTable.js'
+import { getFilterSummary } from '../../../util/filterSummary.js'
 import { getIconLabel } from '../../../util/filterValues.js'
 import { formatCellText } from '../../../util/tableCells.js'
 import FilterPopover from './FilterPopover.jsx'
-import { getFilterSummary } from './filterSummary.js'
 import styles from './styles/Filters.module.css'
 
 // Picked values read as in the value list

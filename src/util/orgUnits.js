@@ -402,7 +402,7 @@ export const fetchOrgUnitPathDetails = async (engine, ids, nameProperty) => {
     })
     return results.reduce((acc, result) => {
         result.orgUnits.organisationUnits?.forEach((ou) => {
-            acc[ou.id] = { name: ou.name, level: ou.level }
+            acc[ou.id] = { name: ou.name }
         })
         return acc
     }, {})

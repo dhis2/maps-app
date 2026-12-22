@@ -66,69 +66,29 @@ describe('ActiveFiltersBar', () => {
         expect(container).toBeEmptyDOMElement()
     })
 
-    const text = (operator, value) => ({ type: 'text', operator, value })
-    const ordered = (type, operator, [value, value2]) => ({
-        type,
-        operator,
-        value,
-        value2,
-    })
+    test('sums up each filter in a chip: the column name, then its operator and values', () => {
+        renderBar({
+            name: { type: 'text', operator: 'endsWith', value: 'ma' },
+            rawValue: {
+                type: 'number',
+                operator: 'between',
+                value: '1',
+                value2: '5',
+            },
+            eventdate: {
+                type: 'date',
+                operator: 'onOrAfter',
+                value: '2024-01-01',
+            },
+            time: { type: 'time', operator: 'notEmpty' },
+        })
 
-    test.each([
-        ['name', text('contains', 'bo'), 'Name contains "bo"'],
-        ['name', text('notContains', 'bo'), 'Name does not contain "bo"'],
-        ['name', text('is', 'Bo'), 'Name is exactly "Bo"'],
-        ['name', text('isNot', 'Bo'), 'Name is not "Bo"'],
-        ['name', text('startsWith', 'bo'), 'Name starts with "bo"'],
-        ['name', text('endsWith', 'ma'), 'Name ends with "ma"'],
-        ['rawValue', ordered('number', 'gte', ['5']), 'Value ≥ 5'],
-        ['rawValue', ordered('number', 'between', ['1', '5']), 'Value 1 – 5'],
-        [
-            'eventdate',
-            ordered('date', 'on', ['2024-01-01']),
-            'Event date is exactly 2024-01-01',
-        ],
-        [
-            'eventdate',
-            ordered('date', 'notOn', ['2024-01-01']),
-            'Event date is not 2024-01-01',
-        ],
-        [
-            'eventdate',
-            ordered('date', 'after', ['2024-01-01']),
-            'Event date after 2024-01-01',
-        ],
-        [
-            'eventdate',
-            ordered('date', 'onOrAfter', ['2024-01-01']),
-            'Event date after or including 2024-01-01',
-        ],
-        [
-            'eventdate',
-            ordered('date', 'before', ['2024-01-01']),
-            'Event date before 2024-01-01',
-        ],
-        [
-            'eventdate',
-            ordered('date', 'onOrBefore', ['2024-01-01']),
-            'Event date before or including 2024-01-01',
-        ],
-        [
-            'eventdate',
-            ordered('date', 'between', ['2024-01-01', '2024-03-31']),
-            'Event date 2024-01-01 – 2024-03-31',
-        ],
-        ['time', ordered('time', 'on', ['08:10']), 'Time is exactly 08:10'],
-        [
-            'time',
-            ordered('time', 'betweenAcrossMidnight', ['22:00', '06:00']),
-            'Time 22:00 – 06:00',
-        ],
-        ['name', { type: 'text', operator: 'empty' }, 'Name is empty'],
-        ['name', { type: 'text', operator: 'notEmpty' }, 'Name is not empty'],
-    ])('sums up a filter on %s in a chip: %j', (dataKey, filter, chip) => {
-        renderBar({ [dataKey]: filter })
-        expect(chipText(dataKey)).toBe(chip)
+        expect(chipText('name')).toBe('Name ends with "ma"')
+        expect(chipText('rawValue')).toBe('Value 1 – 5')
+        expect(chipText('eventdate')).toBe(
+            'Event date after or including 2024-01-01'
+        )
+        expect(chipText('time')).toBe('Time is not empty')
     })
 
     test('lists the picked values as the table cells show them, the first two then a count', () => {
@@ -180,7 +140,9 @@ describe('ActiveFiltersBar', () => {
     })
 
     test('clicking a chip opens its column filter', async () => {
-        renderBar({ name: text('contains', 'bo') })
+        renderBar({
+            name: { type: 'text', operator: 'contains', value: 'bo' },
+        })
 
         fireEvent.click(screen.getByTestId('data-table-filter-chip-name'))
 

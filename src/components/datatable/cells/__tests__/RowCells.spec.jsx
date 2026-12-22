@@ -10,8 +10,8 @@ import {
     RENDERER_GEOMETRY,
     TYPE_DATE,
     ORG_UNIT_ID_DATA_KEY,
-} from '../../../constants/dataTable.js'
-import { DIGIT_GROUP_SEPARATOR_COMMA } from '../../../constants/settings.js'
+} from '../../../../constants/dataTable.js'
+import { DIGIT_GROUP_SEPARATOR_COMMA } from '../../../../constants/settings.js'
 import RowCells from '../RowCells.jsx'
 
 const NAME_HEADER = { dataKey: 'name' }

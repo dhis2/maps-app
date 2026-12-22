@@ -112,21 +112,21 @@ describe('fetchOrgUnitPaths error handling', () => {
         expect(result).toEqual({})
     })
 
-    it('fetchOrgUnitPathDetails resolves ids to their name and level', async () => {
+    it('fetchOrgUnitPathDetails resolves ids to their name', async () => {
         const engine = {
             query: jest.fn().mockResolvedValue({
                 orgUnits: {
                     organisationUnits: [
-                        { id: 'ou1', name: 'Sierra Leone', level: 1 },
-                        { id: 'ou2', name: 'Bo', level: 2 },
+                        { id: 'ou1', name: 'Sierra Leone' },
+                        { id: 'ou2', name: 'Bo' },
                     ],
                 },
             }),
         }
         const result = await fetchOrgUnitPathDetails(engine, ['ou1', 'ou2'])
         expect(result).toEqual({
-            ou1: { name: 'Sierra Leone', level: 1 },
-            ou2: { name: 'Bo', level: 2 },
+            ou1: { name: 'Sierra Leone' },
+            ou2: { name: 'Bo' },
         })
     })
 
