@@ -13,7 +13,6 @@ import { clearDataFilter, setDataFilter } from '../../../actions/dataFilters.js'
 import { OPERATOR_IN } from '../../../constants/dataTable.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import {
-    isListOnlyColumn,
     isMonospaceColumn,
     isPresetValueColumn,
 } from '../../../util/dataTable.js'
@@ -72,7 +71,7 @@ const FilterPopover = ({
         header,
         ...column,
     })
-    const operators = getOperators(filterType, isListOnlyColumn(header))
+    const operators = getOperators(filterType)
     // The filter keeps the column's rounding, so the map filters on the numbers the cells show
     const [draft, setDraft] = useState(() => ({
         ...getDraft(filter, { header, filterType, operators }),
@@ -182,13 +181,11 @@ const FilterPopover = ({
                     <ConditionRow
                         filterType={filterType}
                         operators={operators}
-                        columnName={name}
                         name={`data-table-filter-operator-${dataKey}`}
                         titleId={titleId}
                         draft={draft}
                         valueList={
                             <ValueList
-                                operator={draft.operator}
                                 listed={listed}
                                 picked={draft.values}
                                 hiddenValueCount={hiddenValueCount}
