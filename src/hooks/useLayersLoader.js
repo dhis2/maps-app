@@ -16,7 +16,11 @@ import geoJsonUrlLoader from '../loaders/geoJsonUrlLoader.js'
 import orgUnitLoader from '../loaders/orgUnitLoader.js'
 import thematicLoader from '../loaders/thematicLoader.js'
 import trackedEntityLoader from '../loaders/trackedEntityLoader.js'
-import { getFilterKeysWithoutColumn } from '../util/tableHeaders.js'
+import {
+    getFilterKeysOfChangedClasses,
+    getFilterKeysWithoutColumn,
+    getLegendClasses,
+} from '../util/tableHeaders.js'
 
 const loaders = {
     earthEngine: earthEngineLoader,
@@ -60,6 +64,8 @@ export const useLayersLoader = () => {
 
     useEffect(() => {
         async function loadLayer(config, loader) {
+            // Read before loading, as loaders write the new legend into the config
+            const previousClasses = getLegendClasses(config.legend)
             const result = await loader({
                 config,
                 engine,
@@ -80,7 +86,11 @@ export const useLayersLoader = () => {
                 showAlerts(result.alerts)
             }
             dispatch(updateLayer(result))
-            getFilterKeysWithoutColumn(result).forEach((key) =>
+            const filterKeysToClear = new Set([
+                ...getFilterKeysWithoutColumn(result),
+                ...getFilterKeysOfChangedClasses(previousClasses, result),
+            ])
+            filterKeysToClear.forEach((key) =>
                 dispatch(clearDataFilter(result.id, key))
             )
         }

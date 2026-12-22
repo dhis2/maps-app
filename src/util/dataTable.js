@@ -63,12 +63,6 @@ export const isPresetValueColumn = ({ dataKey, renderer, optionSet }) =>
     PRESET_VALUE_RENDERERS.has(renderer) ||
     PRESET_VALUE_DATA_KEYS.has(dataKey)
 
-const LIST_ONLY_RENDERERS = new Set([RENDERER_COLOR, RENDERER_ICON])
-
-// Colors and icons can only be picked from the column's list of values
-export const isListOnlyColumn = ({ renderer }) =>
-    LIST_ONLY_RENDERERS.has(renderer)
-
 // Ids and color codes, shown in a monospace font in cells and value lists
 export const isMonospaceColumn = ({ dataKey, renderer }) =>
     dataKey === 'id' ||
