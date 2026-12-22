@@ -181,7 +181,9 @@ describe('useLayersLoader - which event layers get the data table columns', () =
     test('a layer with table filters, whose map features follow them', () => {
         const layer = {
             ...baseLayer,
-            dataFilters: { deNumber001: { excluded: [''] } },
+            dataFilters: {
+                deNumber001: { type: 'number', operator: 'notEmpty' },
+            },
         }
         expect(loadedFor(layer, NO_TABLE)).toBe(true)
     })
@@ -193,7 +195,12 @@ describe('useLayersLoader - which event layers get the data table columns', () =
                     {
                         ...baseLayer,
                         isExtended: false,
-                        dataFilters: { deNumber001: { excluded: [''] } },
+                        dataFilters: {
+                            deNumber001: {
+                                type: 'number',
+                                operator: 'notEmpty',
+                            },
+                        },
                     },
                 ],
             },
@@ -209,7 +216,10 @@ describe('useLayersLoader - which event layers get the data table columns', () =
 describe('useLayersLoader - data table filters after a load', () => {
     test('removes the filter of a column the edited layer no longer has, as it would hide every event', async () => {
         const AGE = 'w75KJ2mc4zz'
-        const dataFilters = { [AGE]: { excluded: [] }, eventdate: {} }
+        const dataFilters = {
+            [AGE]: { type: 'number', operator: 'gt', value: '5' },
+            eventdate: { type: 'date', operator: 'notEmpty' },
+        }
         eventLoader.mockResolvedValueOnce({
             ...baseLayer,
             data: [{ properties: { id: 'e1' } }],
