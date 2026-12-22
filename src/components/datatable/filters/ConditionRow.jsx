@@ -7,12 +7,10 @@ import { isEmptyOperator } from '../../../util/filter.js'
 import { getOperators } from './filterOperators.js'
 import styles from './styles/Filters.module.css'
 
-const getEmptyHint = (operator, column) =>
+const getEmptyHint = (operator) =>
     operator === OPERATOR_EMPTY
-        ? i18n.t('Keeps the rows where {{- column}} has no value.', { column })
-        : i18n.t('Leaves out the rows where {{- column}} has no value.', {
-              column,
-          })
+        ? i18n.t('Keeps the rows with no value.')
+        : i18n.t('Leaves out the rows with no value.')
 
 const getComboBox = (element) => element.querySelector('[role="combobox"]')
 
@@ -22,7 +20,6 @@ const isMenuOpen = (element) =>
 // The operator of a column filter, from the list for the column's filter type, and the value inputs it uses
 const ConditionRow = ({
     filterType,
-    columnName,
     name,
     titleId,
     draft,
@@ -71,7 +68,7 @@ const ConditionRow = ({
             </div>
             {isEmptyOperator(draft.operator) ? (
                 <Help dataTest="data-table-filter-empty-hint">
-                    {getEmptyHint(draft.operator, columnName)}
+                    {getEmptyHint(draft.operator)}
                 </Help>
             ) : (
                 <div className={styles.conditionInputs}>
@@ -89,7 +86,6 @@ const ConditionRow = ({
 }
 
 ConditionRow.propTypes = {
-    columnName: PropTypes.string.isRequired,
     draft: PropTypes.object.isRequired,
     filterType: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,

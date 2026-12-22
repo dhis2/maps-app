@@ -95,7 +95,6 @@ const FilterPopover = ({
                 <div className={styles.popoverBody}>
                     <ConditionRow
                         filterType={filterType}
-                        columnName={name}
                         name={`data-table-filter-operator-${dataKey}`}
                         titleId={titleId}
                         draft={draft}
