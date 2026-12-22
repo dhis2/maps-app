@@ -1,13 +1,10 @@
 import { useMemo } from 'react'
-import {
-    ICON_UNCLASSIFIED,
-    RENDERER_ICON,
-    TYPE_NUMBER,
-} from '../../../constants/dataTable.js'
+import { RENDERER_ICON, TYPE_NUMBER } from '../../../constants/dataTable.js'
 import useOptionSet from '../../../hooks/useOptionSet.js'
 import { isNamedValueColumn } from '../../../util/dataTable.js'
 import {
     countColumnValues,
+    getIconLabel,
     getRowsForColumn,
 } from '../../../util/filterValues.js'
 import { formatCellText } from '../../../util/tableCells.js'
@@ -37,14 +34,8 @@ const useFilterValues = ({
             optionSet?.options.map(({ code, name }) => [code, name])
         )
         return (value, row) => {
-            // Icons by their file name, without its extension; the unclassified dot by its class
             if (renderer === RENDERER_ICON) {
-                return value === ICON_UNCLASSIFIED
-                    ? row.legend
-                    : String(value)
-                          .split('/')
-                          .pop()
-                          .replace(/\.[^.]+$/, '')
+                return getIconLabel(value, row.legend)
             }
             return (
                 optionNames.get(String(value)) ??

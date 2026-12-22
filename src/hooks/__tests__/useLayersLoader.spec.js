@@ -248,6 +248,49 @@ describe('useLayersLoader - data table filters after a load', () => {
             expect.objectContaining({ fieldId: 'eventdate' })
         )
     })
+
+    test('removes the Legend filter once when the edited layer shows other classes', async () => {
+        const dataFilters = {
+            legend: { type: 'text', operator: 'in', values: ['Low'] },
+            eventdate: { type: 'date', operator: 'notEmpty' },
+        }
+        eventLoader.mockResolvedValueOnce({
+            ...baseLayer,
+            data: [{ properties: { id: 'e1', legend: 'Event' } }],
+            headers: [],
+            legend: { items: [{ name: 'Event', color: '#333333' }] },
+            dataFilters,
+        })
+
+        const { store } = renderWithStore({
+            map: {
+                mapViews: [
+                    {
+                        ...baseLayer,
+                        isLoaded: false,
+                        legend: { items: [{ name: 'Low', color: '#ffffb2' }] },
+                        dataFilters,
+                    },
+                ],
+            },
+            dataTable: {
+                activeLayerId: null,
+                isPanelVisible: false,
+            },
+        })
+
+        const clearsLegend = {
+            type: 'DATA_FILTER_CLEAR',
+            layerId: 'a',
+            fieldId: 'legend',
+        }
+        await waitFor(() =>
+            expect(store.getActions()).toContainEqual(clearsLegend)
+        )
+        expect(
+            store.getActions().filter((a) => a.type === 'DATA_FILTER_CLEAR')
+        ).toEqual([clearsLegend])
+    })
 })
 
 describe('useLayersLoader - spatialSupport plumbing', () => {
