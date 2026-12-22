@@ -1,5 +1,6 @@
 import i18n from '@dhis2/d2-i18n'
 import {
+    ICON_UNCLASSIFIED,
     RENDERER_ICON,
     SENTINEL_NO_VALUE,
     SORT_ASCENDING,
@@ -74,6 +75,15 @@ const getCompare = (header, { byLabel, sorting }) => {
 }
 
 export const isNoValueEntry = (entry) => entry.key === SENTINEL_NO_VALUE
+
+// An icon by its file name, without its extension; the unclassified dot by its class
+export const getIconLabel = (value, unclassifiedName) =>
+    value === ICON_UNCLASSIFIED
+        ? unclassifiedName
+        : String(value)
+              .split('/')
+              .pop()
+              .replace(/\.[^.]+$/, '')
 
 const compareEntries = (header, options) => {
     const compare = getCompare(header, options)
@@ -176,6 +186,17 @@ export const getListedValues = (values, picked, { allValues, getLabel }) => {
             isGone: true,
         }))
     return [...values, ...gone]
+}
+
+// "No value" stays on top, then the given picked values, then the others, each in their listed order
+export const listPickedFirst = (listed, picked) => {
+    const pickedKeys = new Set(picked)
+    const values = listed.filter((entry) => !isNoValueEntry(entry))
+    return [
+        ...listed.filter(isNoValueEntry),
+        ...values.filter(({ key }) => pickedKeys.has(key)),
+        ...values.filter(({ key }) => !pickedKeys.has(key)),
+    ]
 }
 
 const getEntryLabel = (entry) =>

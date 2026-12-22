@@ -26,10 +26,14 @@ const HEADERS = [
     { name: 'Event date', dataKey: 'eventdate', type: 'date' },
     { name: 'Time', dataKey: 'time', type: 'time' },
     { name: 'Name', dataKey: 'name', type: 'string' },
+    { name: 'Icon', dataKey: 'icon', type: 'string', renderer: 'rendericon' },
 ]
 
 const COLUMN = {
-    rows: [{ name: 'Bo' }, { name: 'Kono' }],
+    rows: [
+        { name: 'Bo', icon: 'https://dhis2/images/orgunitgroup/05.png' },
+        { name: 'Kono', icon: 'unclassified', legend: 'Other' },
+    ],
     filters: {},
     orgUnitIdToName: new Map([
         ['bo', 'Bo'],
@@ -103,6 +107,21 @@ describe('ActiveFiltersBar', () => {
 
         expect(chipText('orgUnitOwn')).toBe('Org unit is one of Bo, Kono')
         expect(chipText('name')).toBe('Name is not one of No value, Bo +1')
+    })
+
+    test('lists picked icons by their file name, and the unclassified dot by its class, as the value list does', () => {
+        renderBar({
+            icon: {
+                type: 'text',
+                operator: 'in',
+                values: [
+                    'https://dhis2/images/orgunitgroup/05.png',
+                    'unclassified',
+                ],
+            },
+        })
+
+        expect(chipText('icon')).toBe('Icon is one of 05, Other')
     })
 
     test('removing a chip clears its column filter', () => {

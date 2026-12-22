@@ -97,11 +97,8 @@ const getEmptyOperators = () => [
 ]
 
 // The operators offered for a kind of column, in the menu's order
-export const getOperators = (filterType, isListOnly) =>
-    isListOnly
-        ? getListOperators()
-        : [
-              ...(OPERATORS[filterType]?.() ?? []),
-              ...getListOperators(),
-              ...getEmptyOperators(),
-          ]
+export const getOperators = (filterType) => [
+    ...(OPERATORS[filterType]?.() ?? []),
+    ...getListOperators(),
+    ...getEmptyOperators(),
+]
