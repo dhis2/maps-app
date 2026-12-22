@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-01T18:49:44.801Z\n"
-"PO-Revision-Date: 2026-12-01T18:49:44.801Z\n"
+"POT-Creation-Date: 2026-12-22T09:52:03.283Z\n"
+"PO-Revision-Date: 2026-12-22T09:52:03.284Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -256,6 +256,45 @@ msgstr "{{filtered}} of {{total}} rows"
 
 msgid "{{total}} rows"
 msgstr "{{total}} rows"
+
+msgid "Keeps the rows with no value."
+msgstr "Keeps the rows with no value."
+
+msgid "Leaves out the rows with no value."
+msgstr "Leaves out the rows with no value."
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Filter by {{column}}"
+msgstr "Filter by {{column}}"
+
+msgid "Filter by"
+msgstr "Filter by"
+
+msgid "Clear"
+msgstr "Clear"
+
+msgid "Apply"
+msgstr "Apply"
+
+msgid "does not contain"
+msgstr "does not contain"
+
+msgid "exactly"
+msgstr "exactly"
+
+msgid "starts with"
+msgstr "starts with"
+
+msgid "ends with"
+msgstr "ends with"
+
+msgid "is empty"
+msgstr "is empty"
+
+msgid "is not empty"
+msgstr "is not empty"
 
 msgid "No data to show"
 msgstr "No data to show"
@@ -1092,9 +1131,6 @@ msgstr "Selected and all below"
 
 msgid "Selection mode"
 msgstr "Selection mode"
-
-msgid "Clear"
-msgstr "Clear"
 
 msgid "Previous year"
 msgstr "Previous year"
