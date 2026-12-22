@@ -61,7 +61,7 @@ describe('DataTableToggleButton', () => {
     test('says the layer’s table is filtered, since the filters also hide features on the map', () => {
         const filtered = {
             ...thematic,
-            dataFilters: { rawValue: { type: 'number', excluded: [''] } },
+            dataFilters: { rawValue: { type: 'number', operator: 'notEmpty' } },
         }
 
         expect(renderButton(filtered)).toHaveAttribute(
