@@ -29,6 +29,7 @@ const EarthEnginePopup = (props) => {
         valueType,
         onClose,
         keyAnalysisDigitGroupSeparator,
+        layerId,
     } = props
     const { id, name } = feature.properties
     const { title, unit, items = [], groups } = legend
@@ -190,6 +191,8 @@ const EarthEnginePopup = (props) => {
         <Popup
             coordinates={coordinates}
             orgUnitId={id}
+            dataTableLayerId={layerId}
+            featureId={id}
             onClose={onClose}
             className={styles.earthEnginePopup}
         >
@@ -212,6 +215,7 @@ EarthEnginePopup.propTypes = {
     onClose: PropTypes.func.isRequired,
     data: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
     keyAnalysisDigitGroupSeparator: PropTypes.string,
+    layerId: PropTypes.string,
     valueType: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
 }
 

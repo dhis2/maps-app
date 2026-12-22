@@ -1,4 +1,9 @@
-import { onFullscreenChange, resizeAndFitBounds, toGeoJson } from '../map.js'
+import {
+    keepsHighlightWhenHoverEnds,
+    onFullscreenChange,
+    resizeAndFitBounds,
+    toGeoJson,
+} from '../map.js'
 
 const bounds = [
     [0, 0],
@@ -152,4 +157,18 @@ describe('onFullscreenChange', () => {
         expect(exitMap.resize).toHaveBeenCalledTimes(1)
         expect(exitMap.fitBounds).toHaveBeenCalledWith(bounds)
     })
+})
+
+describe('keepsHighlightWhenHoverEnds', () => {
+    test.each([
+        [{ id: 'a', layerId: 'l', origin: 'popup' }, true],
+        [{ id: 'a', layerId: 'l', origin: 'map' }, false],
+        [{ id: 'a', layerId: 'l', origin: 'table' }, false],
+        [null, false],
+    ])(
+        'a map hover ending keeps the highlight %j: %s, so a quick click on "Show in data table" keeps its row',
+        (feature, keeps) => {
+            expect(keepsHighlightWhenHoverEnds(feature)).toBe(keeps)
+        }
+    )
 })

@@ -90,6 +90,10 @@ export const resizeAndFitBounds = (map) => {
     }
 }
 
+// A pop-up's "Show in data table" highlight outlives the map hover that led to it
+export const keepsHighlightWhenHoverEnds = (feature) =>
+    feature?.origin === 'popup'
+
 // Called when plugin maps enter or exit fullscreen
 export const onFullscreenChange = (map, isFullscreen = false) => {
     map.toggleMultiTouch(!isFullscreen)
