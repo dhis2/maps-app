@@ -62,69 +62,52 @@ describe('ActiveFiltersBar', () => {
         expect(container).toBeEmptyDOMElement()
     })
 
-    test('sums up each filter in a chip: its condition and its unchecked values, read as in the table', () => {
+    test('sums up each filter in a chip: the column name, then its operator and values', () => {
         renderBar({
-            orgUnitOwn: { type: 'text', excluded: ['bo', 'kono', 'kenema'] },
+            name: { type: 'text', operator: 'endsWith', value: 'ma' },
             rawValue: {
                 type: 'number',
                 operator: 'between',
                 value: '1',
                 value2: '5',
-                excluded: [],
             },
             eventdate: {
                 type: 'date',
-                operator: 'before',
+                operator: 'onOrAfter',
                 value: '2024-01-01',
-                excluded: [''],
             },
-            time: {
-                type: 'time',
-                operator: 'on',
-                value: '08:10',
-                excluded: [''],
+            time: { type: 'time', operator: 'notEmpty' },
+        })
+
+        expect(chipText('name')).toBe('Name ends with "ma"')
+        expect(chipText('rawValue')).toBe('Value 1 – 5')
+        expect(chipText('eventdate')).toBe(
+            'Event date after or including 2024-01-01'
+        )
+        expect(chipText('time')).toBe('Time is not empty')
+    })
+
+    test('lists the picked values as the table cells show them, the first two then a count', () => {
+        renderBar({
+            orgUnitOwn: {
+                type: 'text',
+                operator: 'in',
+                values: ['bo', 'kono'],
             },
             name: {
                 type: 'text',
-                operator: 'contains',
-                value: 'bo',
-                excluded: ['', 'Bombali'],
+                operator: 'notIn',
+                values: ['', 'Bo', 'Kono'],
             },
         })
 
-        expect(chipText('orgUnitOwn')).toBe('Org unit not Bo, Kono +1')
-        expect(chipText('rawValue')).toBe('Value 1 – 5, or no value')
-        expect(chipText('eventdate')).toBe('Event date before 2024-01-01')
-        expect(chipText('time')).toBe('Time at 08:10')
-        expect(chipText('name')).toBe('Name contains "bo", not Bombali')
-    })
-
-    test('a time range across midnight reads as its start and end, like Between', () => {
-        renderBar({
-            time: {
-                type: 'time',
-                operator: 'betweenAcrossMidnight',
-                value: '22:00',
-                value2: '06:00',
-                excluded: [''],
-            },
-        })
-        expect(chipText('time')).toBe('Time 22:00 – 06:00')
-    })
-
-    test('a filter on "No value" alone reads "with a value"', () => {
-        renderBar({ name: { type: 'text', excluded: [''] } })
-        expect(chipText('name')).toBe('Name with a value')
+        expect(chipText('orgUnitOwn')).toBe('Org unit is one of Bo, Kono')
+        expect(chipText('name')).toBe('Name is not one of No value, Bo +1')
     })
 
     test('removing a chip clears its column filter', () => {
         const { store } = renderBar({
-            rawValue: {
-                type: 'number',
-                operator: 'gt',
-                value: '5',
-                excluded: [''],
-            },
+            rawValue: { type: 'number', operator: 'gt', value: '5' },
         })
         expect(chipText('rawValue')).toBe('Value > 5')
 
@@ -139,12 +122,7 @@ describe('ActiveFiltersBar', () => {
 
     test('clicking a chip opens its column filter', async () => {
         renderBar({
-            name: {
-                type: 'text',
-                operator: 'contains',
-                value: 'bo',
-                excluded: [''],
-            },
+            name: { type: 'text', operator: 'contains', value: 'bo' },
         })
 
         fireEvent.click(screen.getByTestId('data-table-filter-chip-name'))
@@ -158,7 +136,9 @@ describe('ActiveFiltersBar', () => {
     })
 
     test('clear all removes every filter of the layer', () => {
-        const { store } = renderBar({ name: { type: 'text', excluded: [''] } })
+        const { store } = renderBar({
+            name: { type: 'text', operator: 'empty' },
+        })
 
         fireEvent.click(screen.getByTestId('data-table-filters-clear-all'))
 
