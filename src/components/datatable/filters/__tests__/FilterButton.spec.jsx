@@ -284,6 +284,22 @@ describe('FilterButton popover', () => {
         expect(operatorSelect()).toHaveTextContent('does not contain')
         expect(valueInput()).toHaveFocus()
     })
+
+    test('checks the current operator in the menu, while the arrow keys move only the highlight', async () => {
+        await renderButton()
+        const checkedOption = () =>
+            screen
+                .getByTestId('data-table-filter-operator-checkmark')
+                .closest('[role="option"]')
+
+        await openOperatorMenu()
+        fireEvent.keyDown(operatorSelect(), { key: 'ArrowDown' })
+
+        expect(checkedOption()).toHaveAccessibleName('contains')
+        expect(
+            screen.getByRole('option', { name: 'does not contain' })
+        ).toHaveAttribute('aria-selected', 'true')
+    })
 })
 
 describe('FilterButton tooltip', () => {
