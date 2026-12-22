@@ -408,6 +408,23 @@ const oldSearchShot = (mapId, column, text, name, { help = true } = {}) => {
     cy.get('body').type('{esc}')
 }
 
+// The operator menu stays open: the next shots reload the map
+const operatorMenuShot = (name) => {
+    openTable()
+    openFilter('id')
+    operatorSelect().click()
+    cy.wait(500)
+    mark(operatorMenu())
+    shoot(name, {
+        context: appElements(
+            '[data-test="bottom-panel"]',
+            '[data-test="data-table-filter-popover"]',
+            '[role="listbox"]'
+        ),
+        margin: { x: 0, y: 0 },
+    })
+}
+
 const textShots = (prefix) => {
     openTable()
     openFilter('id')
@@ -423,12 +440,21 @@ const textShots = (prefix) => {
     })
 }
 
-// Columns with 10 values or fewer open on their list, from #3850 on
-const addConditionIfListed = () =>
-    cy.get('body').then(($b) => {
-        const add = $b.find('[data-test="data-table-filter-add-condition"]')
-        if (add.length) {
-            cy.wrap(add).click()
+const operatorSelect = () =>
+    cy.getByDataTest('data-table-filter-operator').find('[role="combobox"]')
+
+const operatorMenu = () => cy.get('[role="listbox"]')
+
+// Leaves the operator as it is when it already shows the label
+const chooseOperator = (label) =>
+    operatorSelect().then(($select) => {
+        if ($select.text().trim() !== label) {
+            cy.wrap($select).click()
+            operatorMenu()
+                .find('[role="option"]')
+                .filter((_, el) => el.textContent.trim() === label)
+                .click()
+            cy.wait(300)
         }
     })
 
@@ -440,17 +466,15 @@ const groupConditionShot = (name) => {
     cy.get('body').type('{esc}')
 }
 
-// Between is the default condition for numbers
 const setNumberBetween = (dataKey, min, max) => {
     openFilter(dataKey)
-    addConditionIfListed()
+    chooseOperator('between')
     cy.getByDataTest('data-table-filter-value').find('input').type(min)
     cy.getByDataTest('data-table-filter-value2').find('input').type(max)
 }
 
-// Every value starts checked: keep the given ones
-const keepOnlyValues = (labels) => {
-    cy.getByDataTest('data-table-filter-values-uncheck-all').click()
+// Nothing is picked when the list opens
+const pickValues = (labels) => {
     labels.forEach((label) =>
         cy
             .getByDataTest('data-table-filter-values-list')
@@ -474,7 +498,7 @@ const numberShots = (prefix) => {
 const optionsShots = (prefix) => {
     openTable(FACILITY_TYPE)
     openFilter('group')
-    keepOnlyValues(['CHP'])
+    pickValues(['CHP'])
     popoverShot(`${prefix}-popover`)
     applyFilter()
     mark(panel().find('[data-test="data-table-filter-button-group"]'))
@@ -487,6 +511,7 @@ const optionsShots = (prefix) => {
 const dateShots = (prefix) => {
     openTable(APGAR_EVENTS)
     openFilter('eventdate')
+    chooseOperator('between')
     // Typed as digits: the field adds the hyphens
     cy.getByDataTest('data-table-filter-value').find('input').type('20250101')
     cy.getByDataTest('data-table-filter-value2').find('input').type('20250331')
@@ -499,13 +524,13 @@ const dateShots = (prefix) => {
     })
 }
 
-// Two filters: Value between 1000 and 2000, and Bombali unchecked
+// Two filters: Value between 1000 and 2000, and Org unit is not Bombali
 const twoFilters = () => {
     openTable()
     setNumberBetween('rawValue', '1000', '2000')
     applyFilter()
     openFilter('orgUnitOwn')
-    // 7 org units are left, so their list opens at once
+    chooseOperator('is not one of')
     cy.getByDataTest('data-table-filter-values-list')
         .contains('label', 'Bombali')
         .click()
@@ -724,6 +749,7 @@ const shots = {
         }),
     3847: () => {
         textShots('3847-after')
+        operatorMenuShot('3847-after-menu')
         oldSearchShot(THEMATIC, 'Value', '>= 2000 & <= 4000', '3848-before')
     },
     3848: () => {
