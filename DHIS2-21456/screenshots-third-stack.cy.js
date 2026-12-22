@@ -230,16 +230,11 @@ const shots = {
         openMap(THEMATIC)
         showTable()
         cy.get('button[aria-label="Filter by Value"]').click()
-        cy.getByDataTest('data-table-filter-popover').then(($p) => {
-            const link = $p.find('[data-test="data-table-filter-add-condition"]')
-            if (link.length) {
-                cy.wrap(link).click()
-            }
-        })
-        cy.getByDataTest('data-table-filter-operator')
-            .find('[data-test="dhis2-uicore-select-input"]')
+        cy.getByDataTest('data-table-filter-operator').find('[role="combobox"]').click()
+        cy.get('[role="listbox"]')
+            .find('[role="option"]')
+            .filter((_, el) => el.textContent.trim() === 'greater than (>)')
             .click()
-        cy.contains('[data-test="dhis2-uicore-singleselectoption"]', 'Greater than (>)').click()
         cy.getByDataTest('data-table-filter-value').find('input').type('2000')
         cy.getByDataTest('data-table-filter-apply').click()
         panel().find('button[aria-label="Close"]').click({ force: true })
