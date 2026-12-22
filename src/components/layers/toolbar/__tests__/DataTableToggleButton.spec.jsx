@@ -1,0 +1,80 @@
+import { render, screen } from '@testing-library/react'
+import React from 'react'
+import { Provider } from 'react-redux'
+import configureMockStore from 'redux-mock-store'
+import DataTableToggleButton from '../DataTableToggleButton.jsx'
+
+const mockStore = configureMockStore()
+
+const renderButton = (layer, dataTable, props = {}) => {
+    render(
+        <Provider
+            store={mockStore({
+                dataTable: {
+                    activeLayerId: null,
+                    isPanelVisible: false,
+                    ...dataTable,
+                },
+            })}
+        >
+            <DataTableToggleButton
+                layer={layer}
+                toggleDataTable={jest.fn()}
+                {...props}
+            />
+        </Provider>
+    )
+    return screen.getByTestId('layer-data-table-button')
+}
+
+const thematic = { id: 'a', layer: 'thematic', data: [] }
+
+describe('DataTableToggleButton', () => {
+    test('shows the table of a layer with data', () => {
+        const button = renderButton(thematic)
+
+        expect(button).toBeEnabled()
+        expect(button).toHaveAttribute('aria-label', 'Show data table')
+        expect(button).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    test('hides the table on screen', () => {
+        const button = renderButton(thematic, {
+            activeLayerId: 'a',
+            isPanelVisible: true,
+        })
+
+        expect(button).toHaveAttribute('aria-label', 'Hide data table')
+        expect(button).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    test('is highlighted only on the layer whose table is on screen', () => {
+        const button = renderButton(thematic, {
+            activeLayerId: 'b',
+            isPanelVisible: true,
+        })
+
+        expect(button).toHaveAttribute('aria-label', 'Show data table')
+        expect(button).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    test('is enabled for a server-clustered event layer with no data yet', () => {
+        const button = renderButton({
+            id: 'a',
+            layer: 'event',
+            serverCluster: true,
+        })
+
+        expect(button).toBeEnabled()
+    })
+
+    test('stays enabled for a layer without data, whose table says why', () => {
+        expect(renderButton({ id: 'a', layer: 'thematic' })).toBeEnabled()
+    })
+
+    test('stays enabled for a layer that failed to load, whose table shows the error', () => {
+        expect(
+            renderButton({ ...thematic, id: 'b', loadError: 'Failed' })
+        ).toBeEnabled()
+    })
+})

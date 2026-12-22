@@ -8,6 +8,14 @@
     padding: 2px;
 }
 
+.iconButton:focus {
+    outline: 2px solid var(--colors-grey600);
+}
+
+.iconButton:focus:not(:focus-visible) {
+    outline: none;
+}
+
 .iconButton.disabled svg {
     fill: var(--colors-grey400);
     cursor: not-allowed;
@@ -24,4 +32,17 @@
 
 .iconButton:not(.disabled):hover svg {
     color: var(--colors-grey900);
+}
+
+.iconButton.active:not(.disabled) {
+    background-color: var(--colors-blue050);
+}
+
+.iconButton.active:not(.disabled):hover {
+    background-color: var(--colors-blue100);
+}
+
+.iconButton.active:not(.disabled) svg,
+.iconButton.active:not(.disabled):hover svg {
+    color: var(--colors-blue700);
 }

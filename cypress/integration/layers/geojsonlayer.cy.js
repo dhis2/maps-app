@@ -61,12 +61,10 @@ describe('GeoJSON URL Layer', () => {
         cy.getByDataTest('more-menu')
             .find('li')
             .not('.disabled')
-            .should('have.length', 6)
+            .should('have.length', 5)
 
-        cy.getByDataTest('more-menu')
-            .find('li')
-            .contains('Show data table')
-            .click()
+        cy.get('.backdrop').last().click()
+        cy.getByDataTest('layer-data-table-button').first().click()
 
         // check that the data table looks correct
         cy.getByDataTest('bottom-panel').should('be.visible')
