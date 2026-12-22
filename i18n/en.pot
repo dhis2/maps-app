@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-22T09:09:26.309Z\n"
-"PO-Revision-Date: 2026-12-22T09:09:26.309Z\n"
+"POT-Creation-Date: 2026-12-22T11:57:00.902Z\n"
+"PO-Revision-Date: 2026-12-22T11:57:00.902Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -236,11 +236,11 @@ msgstr "and"
 msgid "Dates must be entered using the ISO 8601 (Gregorian) date format."
 msgstr "Dates must be entered using the ISO 8601 (Gregorian) date format."
 
-msgid "Keeps the rows where {{- column}} has no value."
-msgstr "Keeps the rows where {{- column}} has no value."
+msgid "Keeps the rows with no value."
+msgstr "Keeps the rows with no value."
 
-msgid "Leaves out the rows where {{- column}} has no value."
-msgstr "Leaves out the rows where {{- column}} has no value."
+msgid "Leaves out the rows with no value."
+msgstr "Leaves out the rows with no value."
 
 msgid "Filter by {{column}}"
 msgstr "Filter by {{column}}"
@@ -259,12 +259,6 @@ msgstr "Apply"
 
 msgid "No value"
 msgstr "No value"
-
-msgid "Keep rows with"
-msgstr "Keep rows with"
-
-msgid "Leave out rows with"
-msgstr "Leave out rows with"
 
 msgid "{{picked}} of {{total}} picked"
 msgstr "{{picked}} of {{total}} picked"
@@ -348,6 +342,53 @@ msgstr "is empty"
 
 msgid "is not empty"
 msgstr "is not empty"
+
+msgid "contains \"{{- value}}\""
+msgstr "contains \"{{- value}}\""
+
+msgid "does not contain \"{{- value}}\""
+msgstr "does not contain \"{{- value}}\""
+
+msgid "is exactly \"{{- value}}\""
+msgstr "is exactly \"{{- value}}\""
+
+msgid "is not \"{{- value}}\""
+msgstr "is not \"{{- value}}\""
+
+msgid "starts with \"{{- value}}\""
+msgstr "starts with \"{{- value}}\""
+
+msgid "ends with \"{{- value}}\""
+msgstr "ends with \"{{- value}}\""
+
+msgid "is exactly {{- value}}"
+msgstr "is exactly {{- value}}"
+
+msgid "is not {{- value}}"
+msgstr "is not {{- value}}"
+
+msgid "after {{- value}}"
+msgstr "after {{- value}}"
+
+msgid "after or including {{- value}}"
+msgstr "after or including {{- value}}"
+
+msgid "before {{- value}}"
+msgstr "before {{- value}}"
+
+msgid "before or including {{- value}}"
+msgstr "before or including {{- value}}"
+
+msgid "is one of {{- values}}"
+msgstr "is one of {{- values}}"
+
+msgid "is not one of {{- values}}"
+msgstr "is not one of {{- values}}"
+
+msgid "{{- first}}, {{- second}} +{{count}}"
+msgid_plural "{{- first}}, {{- second}} +{{count}}"
+msgstr[0] "{{- first}}, {{- second}} +{{count}}"
+msgstr[1] "{{- first}}, {{- second}} +{{count}}"
 
 msgid "No data to show"
 msgstr "No data to show"
@@ -2150,53 +2191,6 @@ msgstr "Enter a number"
 
 msgid "Fill in both values"
 msgstr "Fill in both values"
-
-msgid "contains \"{{- value}}\""
-msgstr "contains \"{{- value}}\""
-
-msgid "does not contain \"{{- value}}\""
-msgstr "does not contain \"{{- value}}\""
-
-msgid "is exactly \"{{- value}}\""
-msgstr "is exactly \"{{- value}}\""
-
-msgid "is not \"{{- value}}\""
-msgstr "is not \"{{- value}}\""
-
-msgid "starts with \"{{- value}}\""
-msgstr "starts with \"{{- value}}\""
-
-msgid "ends with \"{{- value}}\""
-msgstr "ends with \"{{- value}}\""
-
-msgid "is exactly {{- value}}"
-msgstr "is exactly {{- value}}"
-
-msgid "is not {{- value}}"
-msgstr "is not {{- value}}"
-
-msgid "after {{- value}}"
-msgstr "after {{- value}}"
-
-msgid "after or including {{- value}}"
-msgstr "after or including {{- value}}"
-
-msgid "before {{- value}}"
-msgstr "before {{- value}}"
-
-msgid "before or including {{- value}}"
-msgstr "before or including {{- value}}"
-
-msgid "is one of {{- values}}"
-msgstr "is one of {{- values}}"
-
-msgid "is not one of {{- values}}"
-msgstr "is not one of {{- values}}"
-
-msgid "{{- first}}, {{- second}} +{{count}}"
-msgid_plural "{{- first}}, {{- second}} +{{count}}"
-msgstr[0] "{{- first}}, {{- second}} +{{count}}"
-msgstr[1] "{{- first}}, {{- second}} +{{count}}"
 
 msgid "Thematic"
 msgstr "Thematic"

@@ -179,7 +179,7 @@ describe('FilterButton', () => {
         ).not.toBeInTheDocument()
         expect(
             screen.getByTestId('data-table-filter-empty-hint')
-        ).toHaveTextContent('Keeps the rows where Event ID has no value.')
+        ).toHaveTextContent('Keeps the rows with no value.')
 
         fireEvent.click(applyButton())
 
@@ -195,7 +195,7 @@ describe('FilterButton', () => {
         await chooseOperator('is not empty')
         expect(
             screen.getByTestId('data-table-filter-empty-hint')
-        ).toHaveTextContent('Leaves out the rows where Event ID has no value.')
+        ).toHaveTextContent('Leaves out the rows with no value.')
         fireEvent.click(applyButton())
 
         expect(store.getActions()[0].filter).toEqual({
@@ -389,9 +389,6 @@ describe('FilterButton value list', () => {
         })
 
         expect(operatorSelect()).toHaveTextContent('is one of')
-        expect(
-            screen.getByTestId('data-table-filter-values-heading')
-        ).toHaveTextContent('Keep rows with')
         expect(picked()).toBe('0 of 3 picked')
         expect(applyButton()).toBeDisabled()
     })
@@ -438,9 +435,6 @@ describe('FilterButton value list', () => {
 
         await chooseOperator('is not one of')
         fireEvent.click(checkbox('Female'))
-        expect(
-            screen.getByTestId('data-table-filter-values-heading')
-        ).toHaveTextContent('Leave out rows with')
         expect(preview()).toHaveTextContent('2 of 3 rows')
         fireEvent.click(applyButton())
 
@@ -548,6 +542,30 @@ describe('FilterButton value list', () => {
         ).not.toBeInTheDocument()
     })
 
+    test('lists the values picked before first, keeps them in place when unticked, and counts them in the first 100', async () => {
+        await renderButton(
+            { type: 'text', operator: 'in', values: ['e1150'] },
+            {
+                column: {
+                    ...COLUMN,
+                    rows: Array.from({ length: 1200 }, (_, i) => ({
+                        id: `e${i}`,
+                    })),
+                },
+            }
+        )
+
+        expect(listLabels()[0]).toBe('e11501')
+
+        fireEvent.click(checkbox('e1150'))
+        expect(checkbox('e1150')).not.toBeChecked()
+        expect(listLabels()[0]).toBe('e11501')
+
+        fireEvent.click(screen.getByText('Select all'))
+        expect(picked()).toBe('1200 of 1200 picked')
+        expect(listItems()).toHaveLength(100)
+    })
+
     test('groups the digits of each value’s row count as the instance does', async () => {
         await renderButton(undefined, {
             header: GENDER_OPTIONS_HEADER,
@@ -579,7 +597,7 @@ describe('FilterButton value list', () => {
         ).toHaveTextContent('1 value hidden by other filters')
     })
 
-    test('a picked value other filters now hide stays listed, dimmed, with its name and no rows', async () => {
+    test('a picked value other filters now hide stays listed first, with its name and no rows', async () => {
         await renderButton(
             { type: 'text', operator: 'in', values: ['ou2'] },
             {
@@ -597,8 +615,7 @@ describe('FilterButton value list', () => {
             }
         )
 
-        expect(listLabels()).toEqual(['Bo2', 'Kenema0'])
-        expect(listItems()[1]).toHaveClass('optionGone')
+        expect(listLabels()).toEqual(['Kenema0', 'Bo2'])
         expect(checkbox('Kenema')).toBeChecked()
     })
 
@@ -994,18 +1011,48 @@ describe('FilterButton on an icon column', () => {
         expect(labels).toEqual(['No value1', '051', '141', 'Unclassified1'])
     })
 
-    test('offers only "is one of" and "is not one of"', async () => {
+    test('offers the text operators, as other text columns do, and opens on "is one of"', async () => {
         await renderButton(undefined, {
             header: ICON_HEADER,
             column: ICON_COLUMN,
         })
 
+        expect(operatorSelect()).toHaveTextContent('is one of')
         await openOperatorMenu()
 
         expect(
             screen.getAllByRole('option').map((option) => option.textContent)
-        ).toEqual(['is one of', 'is not one of'])
+        ).toEqual([
+            'contains',
+            'does not contain',
+            'exactly',
+            'is not',
+            'starts with',
+            'ends with',
+            'is one of',
+            'is not one of',
+            'is empty',
+            'is not empty',
+        ])
         fireEvent.click(screen.getByRole('option', { name: 'is one of' }))
+    })
+
+    test('compares a text condition with the icon’s file name, not its path', async () => {
+        await renderButton(undefined, {
+            header: ICON_HEADER,
+            column: ICON_COLUMN,
+        })
+        await chooseOperator('contains')
+
+        typeText('05')
+        expect(
+            screen.getByTestId('data-table-filter-preview')
+        ).toHaveTextContent('1 of 4 rows')
+
+        typeText('png')
+        expect(
+            screen.getByTestId('data-table-filter-preview')
+        ).toHaveTextContent('0 of 4 rows')
     })
 })
 
@@ -1115,6 +1162,22 @@ describe('FilterButton popover', () => {
         expect(screen.queryAllByRole('option')).toHaveLength(0)
         expect(operatorSelect()).toHaveTextContent('does not contain')
         expect(valueInput()).toHaveFocus()
+    })
+
+    test('checks the current operator in the menu, while the arrow keys move only the highlight', async () => {
+        await renderButton()
+        const checkedOption = () =>
+            screen
+                .getByTestId('data-table-filter-operator-checkmark')
+                .closest('[role="option"]')
+
+        await openOperatorMenu()
+        fireEvent.keyDown(operatorSelect(), { key: 'ArrowDown' })
+
+        expect(checkedOption()).toHaveAccessibleName('contains')
+        expect(
+            screen.getByRole('option', { name: 'does not contain' })
+        ).toHaveAttribute('aria-selected', 'true')
     })
 })
 
