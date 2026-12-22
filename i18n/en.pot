@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-22T09:20:08.894Z\n"
-"PO-Revision-Date: 2026-12-22T09:20:08.894Z\n"
+"POT-Creation-Date: 2026-12-22T17:19:43.240Z\n"
+"PO-Revision-Date: 2026-12-22T17:19:43.240Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -257,11 +257,11 @@ msgstr "and"
 msgid "Dates must be entered using the ISO 8601 (Gregorian) date format."
 msgstr "Dates must be entered using the ISO 8601 (Gregorian) date format."
 
-msgid "Keeps the rows where {{- column}} has no value."
-msgstr "Keeps the rows where {{- column}} has no value."
+msgid "Keeps the rows with no value."
+msgstr "Keeps the rows with no value."
 
-msgid "Leaves out the rows where {{- column}} has no value."
-msgstr "Leaves out the rows where {{- column}} has no value."
+msgid "Leaves out the rows with no value."
+msgstr "Leaves out the rows with no value."
 
 msgid "Filter by {{- column}}"
 msgstr "Filter by {{- column}}"
@@ -280,12 +280,6 @@ msgstr "Apply"
 
 msgid "No value"
 msgstr "No value"
-
-msgid "Keep rows with"
-msgstr "Keep rows with"
-
-msgid "Leave out rows with"
-msgstr "Leave out rows with"
 
 msgid "{{picked}} of {{total}} picked"
 msgstr "{{picked}} of {{total}} picked"

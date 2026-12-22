@@ -1,10 +1,12 @@
-import { RENDERER_ICON } from '../../constants/dataTable.js'
+import { ICON_UNCLASSIFIED, RENDERER_ICON } from '../../constants/dataTable.js'
 import {
     countColumnValues,
     countKeptRows,
     countValuesHiddenByOtherFilters,
+    getIconLabel,
     getListedValues,
     getRowsForColumn,
+    listPickedFirst,
     searchValues,
     toAppliedFilter,
 } from '../filterValues.js'
@@ -382,6 +384,41 @@ describe('getListedValues', () => {
             getLabel,
         })
         expect(listed.at(-1)).toMatchObject({ key: '', isGone: true })
+    })
+})
+
+describe('listPickedFirst', () => {
+    test('lists "No value" first, then the picked values, then the others, each in their listed order', () => {
+        expect(keys(listPickedFirst(numbers(), ['12']))).toEqual([
+            '',
+            '12',
+            '5',
+        ])
+    })
+
+    test('keeps a picked value no row has any more among the picked values', () => {
+        const listed = getListedValues(orgUnits(), ['ou9', 'ou3'], {
+            allValues: orgUnits(),
+            getLabel: String,
+        })
+        expect(keys(listPickedFirst(listed, ['ou9', 'ou3']))).toEqual([
+            'ou3',
+            'ou9',
+            'ou1',
+            'ou2',
+        ])
+    })
+})
+
+describe('getIconLabel', () => {
+    test('names an icon by its file name, without its folder or extension', () => {
+        expect(
+            getIconLabel('https://dhis2/images/orgunitgroup/05.png', 'Other')
+        ).toBe('05')
+    })
+
+    test('names the dot of unclassified facilities by their class', () => {
+        expect(getIconLabel(ICON_UNCLASSIFIED, 'Other')).toBe('Other')
     })
 })
 
