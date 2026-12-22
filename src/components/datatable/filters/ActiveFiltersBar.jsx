@@ -14,7 +14,7 @@ import FilterPopover from './FilterPopover.jsx'
 import { getFilterSummary } from './filterSummary.js'
 import styles from './styles/Filters.module.css'
 
-// Unchecked values read as the table cells
+// Picked values read as the table cells
 const getKeyFormatter =
     ({ renderer, type }, { orgUnitIdToName, keyAnalysisDigitGroupSeparator }) =>
     (key) =>

@@ -62,69 +62,92 @@ describe('ActiveFiltersBar', () => {
         expect(container).toBeEmptyDOMElement()
     })
 
-    test('sums up each filter in a chip: its condition and its unchecked values, read as in the table', () => {
+    const text = (operator, value) => ({ type: 'text', operator, value })
+    const ordered = (type, operator, [value, value2]) => ({
+        type,
+        operator,
+        value,
+        value2,
+    })
+
+    test.each([
+        ['name', text('contains', 'bo'), 'Name contains "bo"'],
+        ['name', text('notContains', 'bo'), 'Name does not contain "bo"'],
+        ['name', text('is', 'Bo'), 'Name is exactly "Bo"'],
+        ['name', text('isNot', 'Bo'), 'Name is not "Bo"'],
+        ['name', text('startsWith', 'bo'), 'Name starts with "bo"'],
+        ['name', text('endsWith', 'ma'), 'Name ends with "ma"'],
+        ['rawValue', ordered('number', 'gte', ['5']), 'Value ≥ 5'],
+        ['rawValue', ordered('number', 'between', ['1', '5']), 'Value 1 – 5'],
+        [
+            'eventdate',
+            ordered('date', 'on', ['2024-01-01']),
+            'Event date is exactly 2024-01-01',
+        ],
+        [
+            'eventdate',
+            ordered('date', 'notOn', ['2024-01-01']),
+            'Event date is not 2024-01-01',
+        ],
+        [
+            'eventdate',
+            ordered('date', 'after', ['2024-01-01']),
+            'Event date after 2024-01-01',
+        ],
+        [
+            'eventdate',
+            ordered('date', 'onOrAfter', ['2024-01-01']),
+            'Event date after or including 2024-01-01',
+        ],
+        [
+            'eventdate',
+            ordered('date', 'before', ['2024-01-01']),
+            'Event date before 2024-01-01',
+        ],
+        [
+            'eventdate',
+            ordered('date', 'onOrBefore', ['2024-01-01']),
+            'Event date before or including 2024-01-01',
+        ],
+        [
+            'eventdate',
+            ordered('date', 'between', ['2024-01-01', '2024-03-31']),
+            'Event date 2024-01-01 – 2024-03-31',
+        ],
+        ['time', ordered('time', 'on', ['08:10']), 'Time is exactly 08:10'],
+        [
+            'time',
+            ordered('time', 'betweenAcrossMidnight', ['22:00', '06:00']),
+            'Time 22:00 – 06:00',
+        ],
+        ['name', { type: 'text', operator: 'empty' }, 'Name is empty'],
+        ['name', { type: 'text', operator: 'notEmpty' }, 'Name is not empty'],
+    ])('sums up a filter on %s in a chip: %j', (dataKey, filter, chip) => {
+        renderBar({ [dataKey]: filter })
+        expect(chipText(dataKey)).toBe(chip)
+    })
+
+    test('lists the picked values as the table cells show them, the first two then a count', () => {
         renderBar({
-            orgUnitOwn: { type: 'text', excluded: ['bo', 'kono', 'kenema'] },
-            rawValue: {
-                type: 'number',
-                operator: 'between',
-                value: '1',
-                value2: '5',
-                excluded: [],
-            },
-            eventdate: {
-                type: 'date',
-                operator: 'before',
-                value: '2024-01-01',
-                excluded: [''],
-            },
-            time: {
-                type: 'time',
-                operator: 'on',
-                value: '08:10',
-                excluded: [''],
+            orgUnitOwn: {
+                type: 'text',
+                operator: 'in',
+                values: ['bo', 'kono'],
             },
             name: {
                 type: 'text',
-                operator: 'contains',
-                value: 'bo',
-                excluded: ['', 'Bombali'],
+                operator: 'notIn',
+                values: ['', 'Bo', 'Kono'],
             },
         })
 
-        expect(chipText('orgUnitOwn')).toBe('Org unit not Bo, Kono +1')
-        expect(chipText('rawValue')).toBe('Value 1 – 5, or no value')
-        expect(chipText('eventdate')).toBe('Event date before 2024-01-01')
-        expect(chipText('time')).toBe('Time at 08:10')
-        expect(chipText('name')).toBe('Name contains "bo", not Bombali')
-    })
-
-    test('a time range across midnight reads as its start and end, like Between', () => {
-        renderBar({
-            time: {
-                type: 'time',
-                operator: 'betweenAcrossMidnight',
-                value: '22:00',
-                value2: '06:00',
-                excluded: [''],
-            },
-        })
-        expect(chipText('time')).toBe('Time 22:00 – 06:00')
-    })
-
-    test('a filter on "No value" alone reads "with a value"', () => {
-        renderBar({ name: { type: 'text', excluded: [''] } })
-        expect(chipText('name')).toBe('Name with a value')
+        expect(chipText('orgUnitOwn')).toBe('Org unit is one of Bo, Kono')
+        expect(chipText('name')).toBe('Name is not one of No value, Bo +1')
     })
 
     test('removing a chip clears its column filter', () => {
         const { store } = renderBar({
-            rawValue: {
-                type: 'number',
-                operator: 'gt',
-                value: '5',
-                excluded: [''],
-            },
+            rawValue: { type: 'number', operator: 'gt', value: '5' },
         })
         expect(chipText('rawValue')).toBe('Value > 5')
 
@@ -138,14 +161,7 @@ describe('ActiveFiltersBar', () => {
     })
 
     test('clicking a chip opens its column filter', async () => {
-        renderBar({
-            name: {
-                type: 'text',
-                operator: 'contains',
-                value: 'bo',
-                excluded: [''],
-            },
-        })
+        renderBar({ name: text('contains', 'bo') })
 
         fireEvent.click(screen.getByTestId('data-table-filter-chip-name'))
 
@@ -158,7 +174,9 @@ describe('ActiveFiltersBar', () => {
     })
 
     test('clear all removes every filter of the layer', () => {
-        const { store } = renderBar({ name: { type: 'text', excluded: [''] } })
+        const { store } = renderBar({
+            name: { type: 'text', operator: 'empty' },
+        })
 
         fireEvent.click(screen.getByTestId('data-table-filters-clear-all'))
 
