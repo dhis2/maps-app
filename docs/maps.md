@@ -1290,8 +1290,10 @@ operator, chosen in a list, and what the operator needs:
     rows. **No value** stands for the rows where the column is empty, and is listed only when there
     are such rows. Columns with more than 8 values get a search box. Long lists show their first 100
     values: search to reach the others. When other columns are filtered, the list shows the values
-    of the rows they keep, and says how many values they hide. Under **is one of**, values hidden by
-    other filters can't be picked, so their rows stay left out after the other filter is removed.
+    of the rows they keep, and says how many values they hide. Values you picked earlier are listed
+    first; one that other filters now hide stays listed with 0 rows. Under **is one of**, values
+    hidden by other filters can't be picked, so their rows stay left out after the other filter is
+    removed.
 
 -   Nothing, on every column: **is empty** keeps the rows where the column has no value, **is not
     empty** leaves them out.
@@ -1302,8 +1304,8 @@ a value leave them out.
 
 Columns of preset values open on **is one of**: option sets, Yes/No, **Event status**, **Legend**,
 **Range**, **Group**, **Org unit level**, **Geometry type**, **Color** and **Icon**. The others open
-on their first operator. **Color** and **Icon** only have **is one of** and **is not one of**. Click
-**Apply** to filter the rows, or **Clear** to remove the filter of the column.
+on their first operator. Click **Apply** to filter the rows, or **Clear** to remove the filter of
+the column.
 
 Each filter is shown above the table. Click a filter to change it, or its cross to remove it. Click
 **Clear all** to remove every filter. On the layer card, a blue dot on the table button shows that
@@ -1337,7 +1339,8 @@ Column settings are kept while the map is open, and are not saved with the map.
 When you edit a layer, its table keeps the columns you showed or hid, and the order you set. The
 other columns follow the layer: an event layer styled by another data element shows that data
 element instead. A filtered or sorted column stays shown. A filter or sort on a column the layer no
-longer has is removed.
+longer has is removed. An edit that changes the layer's legend removes the filters on Legend, Range,
+Group, Color and Icon.
 
 ### Find a feature
 
