@@ -1,52 +1,73 @@
 import * as types from '../../constants/actionTypes.js'
 import dataTable from '../dataTable.js'
 
+const CLOSED = { activeLayerId: null, isPanelVisible: false }
+
+const showing = (activeLayerId) => ({ activeLayerId, isPanelVisible: true })
+
+const toggle = (state, id) =>
+    dataTable(state, { type: types.DATA_TABLE_TOGGLE, id })
+
 describe('dataTable reducer', () => {
-    it('returns null by default', () => {
-        expect(dataTable(undefined, {})).toBe(null)
+    it('starts with no table shown', () => {
+        expect(dataTable(undefined, {})).toEqual(CLOSED)
     })
 
     it.each([
-        types.DATA_TABLE_CLOSE,
         types.MAP_NEW,
         types.MAP_SET,
         types.DOWNLOAD_MODE_CLOSE,
         types.DOWNLOAD_MODE_OPEN,
-    ])('clears the open data table on %s', (type) => {
-        expect(dataTable('layer1', { type })).toBe(null)
+    ])('closes the table on %s', (type) => {
+        expect(dataTable(showing('layer1'), { type })).toEqual(CLOSED)
     })
 
-    it('closes the data table when toggling the currently open layer', () => {
-        expect(
-            dataTable('layer1', {
-                type: types.DATA_TABLE_TOGGLE,
-                id: 'layer1',
-            })
-        ).toBe(null)
+    it('shows the table of a layer', () => {
+        expect(toggle(CLOSED, 'layer1')).toEqual(showing('layer1'))
     })
 
-    it('opens the data table when toggling a different layer', () => {
+    it('shows the table of another layer in place of the one on screen', () => {
+        expect(toggle(showing('layer1'), 'layer2')).toEqual(showing('layer2'))
+    })
+
+    it('hides the panel when the table on screen is toggled, and reopens on that table', () => {
+        const hidden = toggle(showing('layer1'), 'layer1')
+
+        expect(hidden).toEqual({
+            activeLayerId: 'layer1',
+            isPanelVisible: false,
+        })
+        expect(toggle(hidden, 'layer1')).toEqual(showing('layer1'))
+    })
+
+    it('closing the panel keeps its table, so it reopens on it', () => {
         expect(
-            dataTable('layer1', {
-                type: types.DATA_TABLE_TOGGLE,
+            dataTable(showing('layer1'), { type: types.DATA_TABLE_CLOSE })
+        ).toEqual({ activeLayerId: 'layer1', isPanelVisible: false })
+    })
+
+    it('switches to the table of the layer chosen in the dropdown', () => {
+        expect(
+            dataTable(showing('layer1'), {
+                type: types.DATA_TABLE_ACTIVE_LAYER_SET,
                 id: 'layer2',
             })
-        ).toBe('layer2')
+        ).toEqual(showing('layer2'))
     })
 
-    it('clears the open data table when its layer is removed', () => {
+    it('closes the panel when the layer of the table on screen is removed', () => {
         expect(
-            dataTable('layer1', { type: types.LAYER_REMOVE, id: 'layer1' })
-        ).toBe(null)
+            dataTable(showing('layer1'), {
+                type: types.LAYER_REMOVE,
+                id: 'layer1',
+            })
+        ).toEqual(CLOSED)
     })
 
-    it('keeps the open data table when a different layer is removed', () => {
+    it('keeps the table on screen when another layer is removed', () => {
+        const state = showing('layer1')
         expect(
-            dataTable('layer1', { type: types.LAYER_REMOVE, id: 'layer2' })
-        ).toBe('layer1')
-    })
-
-    it('returns the current state for unknown actions', () => {
-        expect(dataTable('layer1', { type: 'UNKNOWN' })).toBe('layer1')
+            dataTable(state, { type: types.LAYER_REMOVE, id: 'layer2' })
+        ).toBe(state)
     })
 })
