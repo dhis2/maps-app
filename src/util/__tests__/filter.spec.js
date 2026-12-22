@@ -66,6 +66,8 @@ describe('filterData with column filters', () => {
         ['text notContains', 'name', condition('text', 'notContains', ['bo'])],
         ['text isNot', 'name', condition('text', 'isNot', ['bo'])],
         ['number neq', 'value', condition('number', 'neq', [12])],
+        ['date notOn', 'date', condition('date', 'notOn', ['2024-03-01'])],
+        ['time notOn', 'time', condition('time', 'notOn', ['08:10'])],
     ])(
         '%s keeps the rows without a value, which are not that value either',
         (_, field, filter) => {
@@ -87,8 +89,11 @@ describe('filterData with column filters', () => {
 
     test.each([
         ['on', ['2024-03-01'], ['Bo']],
+        ['notOn', ['2024-03-01'], ['Kénéma', 'Bombali', 'Kono']],
         ['before', ['2024-05-20'], ['Bo']],
+        ['onOrBefore', ['2024-05-20'], ['Bo', 'Kénéma']],
         ['after', ['2024-03-01'], ['Kénéma']],
+        ['onOrAfter', ['2024-03-01'], ['Bo', 'Kénéma']],
         ['between', ['2024-03-01', '2024-05-20'], ['Bo', 'Kénéma']],
     ])('date %s %j: compares by day', (op, values, names) => {
         expect(keep('date', condition('date', op, values))).toEqual(names)
@@ -96,10 +101,13 @@ describe('filterData with column filters', () => {
 
     test.each([
         ['on', ['08:10'], ['Bo']],
+        ['notOn', ['08:10'], ['Kénéma', 'Bombali', 'Kono']],
         ['before', ['12:00'], ['Bo']],
         ['before', ['13:30'], ['Bo']],
+        ['onOrBefore', ['13:30'], ['Bo', 'Kénéma']],
         ['after', ['12:00'], ['Kénéma']],
         ['after', ['08:10'], ['Kénéma']],
+        ['onOrAfter', ['08:10'], ['Bo', 'Kénéma']],
         ['between', ['12:00', '14:00'], ['Kénéma']],
         ['between', ['08:10', '13:30'], ['Bo', 'Kénéma']],
         ['betweenAcrossMidnight', ['14:00', '08:10'], ['Bo']],
@@ -307,6 +315,12 @@ describe('column filter helpers', () => {
         [{ type: 'number', operator: 'gt', value: '5', value2: 'abc' }, null],
         [{ type: 'number', operator: 'empty', value: 'abc' }, null],
         [{ type: 'number', operator: 'in', values: ['5'], value: 'abc' }, null],
+        [{ type: 'date', operator: 'empty', value: '2025-03' }, null],
+        [
+            { type: 'date', operator: 'in', values: [''], value: '2025-03' },
+            null,
+        ],
+        [{ type: 'time', operator: 'on', value: '08:00', value2: '1' }, null],
     ])('getFilterError(%j) is %j', (filter, error) => {
         expect(getFilterError(filter)).toBe(error)
     })
