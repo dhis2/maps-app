@@ -58,6 +58,7 @@ const ConditionRow = ({
             <div onKeyDownCapture={closeOnEscape}>
                 <SimpleSingleSelect
                     dense
+                    className={styles.operatorSelect}
                     name={name}
                     labelledBy={titleId}
                     options={operators}

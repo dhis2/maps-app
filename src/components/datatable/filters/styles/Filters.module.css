@@ -130,6 +130,22 @@
 }
 /* Condition */
 
+/* Cursor and option colors of @dhis2/ui SingleSelect, which the app's other selects use */
+.operatorSelect [role='combobox'] {
+    user-select: none;
+}
+
+/* Reached by id, since the menu opens at the page root, outside the select */
+:global([id^='data-table-filter-operator-'][id$='-listbox'])
+    [role='option']
+    > span:active,
+:global([id^='data-table-filter-operator-'][id$='-listbox'])
+    [role='option'][aria-selected='true']
+    > span {
+    background-color: var(--colors-teal050);
+    color: var(--colors-grey900);
+}
+
 .conditionInputs {
     display: flex;
     align-items: center;
