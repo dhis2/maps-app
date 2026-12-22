@@ -5,7 +5,6 @@ import PropTypes from 'prop-types'
 import React, { useState } from 'react'
 import {
     ICON_UNCLASSIFIED,
-    OPERATOR_IN,
     RENDERER_COLOR,
     RENDERER_GEOMETRY,
     RENDERER_ICON,
@@ -87,14 +86,8 @@ ValueLabel.propTypes = {
     renderer: PropTypes.string,
 }
 
-const getHeading = (operator) =>
-    operator === OPERATOR_IN
-        ? i18n.t('Keep rows with')
-        : i18n.t('Leave out rows with')
-
 // The column's values with a checkbox each, to pick those "is one of" keeps or "is not one of" leaves out
 const ValueList = ({
-    operator,
     listed,
     picked,
     hiddenValueCount = 0,
@@ -132,40 +125,32 @@ const ValueList = ({
 
     return (
         <div className={styles.stack}>
-            <div className={styles.listHeader}>
-                <span
-                    className={styles.listHeading}
-                    data-test="data-table-filter-values-heading"
-                >
-                    {getHeading(operator)}
+            <div className={styles.optionsMeta}>
+                <span data-test="data-table-filter-values-picked">
+                    {i18n.t('{{picked}} of {{total}} picked', {
+                        picked: formatCount(picked.length),
+                        total: formatCount(listed.length),
+                    })}
                 </span>
-                <div className={styles.optionsMeta}>
-                    <span data-test="data-table-filter-values-picked">
-                        {i18n.t('{{picked}} of {{total}} picked', {
-                            picked: formatCount(picked.length),
-                            total: formatCount(listed.length),
-                        })}
-                    </span>
-                    <span>
-                        <button
-                            type="button"
-                            className={styles.linkButton}
-                            onClick={pickAll}
-                            data-test="data-table-filter-values-check-all"
-                        >
-                            {i18n.t('Select all')}
-                        </button>
-                        {' · '}
-                        <button
-                            type="button"
-                            className={styles.linkButton}
-                            onClick={unpickAll}
-                            data-test="data-table-filter-values-uncheck-all"
-                        >
-                            {i18n.t('Deselect all')}
-                        </button>
-                    </span>
-                </div>
+                <span>
+                    <button
+                        type="button"
+                        className={styles.linkButton}
+                        onClick={pickAll}
+                        data-test="data-table-filter-values-check-all"
+                    >
+                        {i18n.t('Select all')}
+                    </button>
+                    {' · '}
+                    <button
+                        type="button"
+                        className={styles.linkButton}
+                        onClick={unpickAll}
+                        data-test="data-table-filter-values-uncheck-all"
+                    >
+                        {i18n.t('Deselect all')}
+                    </button>
+                </span>
             </div>
             {valueCount > MAX_UNSEARCHED && (
                 <Input
@@ -245,7 +230,6 @@ const ValueList = ({
 ValueList.propTypes = {
     formatCount: PropTypes.func.isRequired,
     listed: PropTypes.arrayOf(PropTypes.object).isRequired,
-    operator: PropTypes.string.isRequired,
     picked: PropTypes.arrayOf(PropTypes.string).isRequired,
     onChange: PropTypes.func.isRequired,
     hiddenValueCount: PropTypes.number,

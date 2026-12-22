@@ -387,9 +387,6 @@ describe('FilterButton value list', () => {
         })
 
         expect(operatorSelect()).toHaveTextContent('is one of')
-        expect(
-            screen.getByTestId('data-table-filter-values-heading')
-        ).toHaveTextContent('Keep rows with')
         expect(picked()).toBe('0 of 3 picked')
         expect(applyButton()).toBeDisabled()
     })
@@ -436,9 +433,6 @@ describe('FilterButton value list', () => {
 
         await chooseOperator('is not one of')
         fireEvent.click(checkbox('Female'))
-        expect(
-            screen.getByTestId('data-table-filter-values-heading')
-        ).toHaveTextContent('Leave out rows with')
         expect(preview()).toHaveTextContent('2 of 3 rows')
         fireEvent.click(applyButton())
 

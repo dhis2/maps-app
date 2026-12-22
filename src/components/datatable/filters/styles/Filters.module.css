@@ -155,18 +155,6 @@
 }
 /* Options */
 
-.listHeader {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacers-dp4);
-}
-
-.listHeading {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--colors-grey900);
-}
-
 .optionsMeta {
     display: flex;
     justify-content: space-between;

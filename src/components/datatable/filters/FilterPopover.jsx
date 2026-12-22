@@ -187,7 +187,6 @@ const FilterPopover = ({
                         draft={draft}
                         valueList={
                             <ValueList
-                                operator={draft.operator}
                                 listed={listed}
                                 picked={draft.values}
                                 hiddenValueCount={hiddenValueCount}
