@@ -106,6 +106,20 @@ export const createSingleColorBubbles = ({
     ]
 }
 
+// The values single color bubbles span, with their ends as the bubble legend shows them
+export const formatSingleColorRange = (
+    { minValue, maxValue },
+    { separator, decimalPlaces }
+) => {
+    const valueFormat = getBubbleValueFormat({ minValue, maxValue, divisor: 3 })
+    const format = (value) =>
+        formatWithSeparator(valueFormat(value), separator, {
+            force: true,
+            precision: decimalPlaces,
+        })
+    return `${format(minValue)} – ${format(maxValue)}`
+}
+
 export const computeLayout = ({
     bubbles,
     bubbleClasses,
