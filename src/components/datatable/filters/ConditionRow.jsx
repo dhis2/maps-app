@@ -3,33 +3,49 @@ import { Help, Input, SimpleSingleSelect } from '@dhis2/ui'
 import PropTypes from 'prop-types'
 import React, { useEffect, useRef, useState } from 'react'
 import {
+    FILTER_DATE,
     FILTER_NUMBER,
-    OPERATOR_BETWEEN,
+    FILTER_TIME,
     OPERATOR_EMPTY,
 } from '../../../constants/dataTable.js'
+import { DEFAULT_CALENDAR } from '../../../util/date.js'
 import {
     getFilterMessage,
     hasFilterMessages,
     isEmptyOperator,
     isListOperator,
+    needsSecondValue,
 } from '../../../util/filter.js'
+import { useCachedData } from '../../cachedDataProvider/CachedDataProvider.jsx'
+import DateInput from './DateInput.jsx'
 import OperatorOption, { CheckedOperatorOption } from './OperatorOption.jsx'
 import styles from './styles/Filters.module.css'
+import TimeInput from './TimeInput.jsx'
 
 const INPUT_TYPES = {
     [FILTER_NUMBER]: 'number',
 }
 
-const ValueInput = ({ inputType, onChange, ...props }) => (
-    <Input
-        dense
-        type={inputType}
-        {...props}
-        onChange={({ value }) => onChange(value)}
-    />
-)
+// The app's date picker for dates, a masked text input for times
+const ValueInput = ({ filterType, inputType, onChange, ...props }) => {
+    if (filterType === FILTER_DATE) {
+        return <DateInput {...props} onChange={onChange} />
+    }
+    if (filterType === FILTER_TIME) {
+        return <TimeInput {...props} onChange={onChange} />
+    }
+    return (
+        <Input
+            dense
+            type={inputType}
+            {...props}
+            onChange={({ value }) => onChange(value)}
+        />
+    )
+}
 
 ValueInput.propTypes = {
+    filterType: PropTypes.string.isRequired,
     onChange: PropTypes.func.isRequired,
     inputType: PropTypes.string,
 }
@@ -41,7 +57,13 @@ const getPlaceholders = (filterType) =>
 
 // The value inputs of the operator, with a hint for a missing value and an error for an invalid one
 const ConditionInputs = ({ filterType, draft, onChange }) => {
-    const isBetween = draft.operator === OPERATOR_BETWEEN
+    const { periodsSettings } = useCachedData()
+    const isBetween = needsSecondValue(draft)
+    // As in the layer dialogs, where the instance uses another calendar
+    const showsIsoDateNote =
+        filterType === FILTER_DATE &&
+        !!periodsSettings?.calendar &&
+        periodsSettings.calendar !== DEFAULT_CALENDAR
     const inputType = INPUT_TYPES[filterType] ?? 'text'
     const placeholders = getPlaceholders(filterType)
     const message = getFilterMessage(draft)
@@ -67,6 +89,7 @@ const ConditionInputs = ({ filterType, draft, onChange }) => {
         <>
             <div className={styles.conditionInputs}>
                 <ValueInput
+                    filterType={filterType}
                     inputType={inputType}
                     placeholder={
                         isBetween ? placeholders.from : placeholders.value
@@ -80,6 +103,7 @@ const ConditionInputs = ({ filterType, draft, onChange }) => {
                     <>
                         <span className={styles.and}>{i18n.t('and')}</span>
                         <ValueInput
+                            filterType={filterType}
                             inputType={inputType}
                             placeholder={placeholders.to}
                             value={draft.value2 ?? ''}
@@ -99,6 +123,13 @@ const ConditionInputs = ({ filterType, draft, onChange }) => {
                     dataTest="data-table-filter-note"
                 >
                     {error ?? hint ?? '\u00a0'}
+                </Help>
+            )}
+            {showsIsoDateNote && (
+                <Help className={styles.conditionError}>
+                    {i18n.t(
+                        'Dates must be entered using the ISO 8601 (Gregorian) date format.'
+                    )}
                 </Help>
             )}
         </>
@@ -121,6 +152,15 @@ const getComboBox = (element) => element.querySelector('[role="combobox"]')
 const isMenuOpen = (element) =>
     getComboBox(element)?.getAttribute('aria-expanded') === 'true'
 
+// A date input opens its calendar on focus, which would cover the select
+const getFirstField = (row, filterType) => {
+    const input = row.querySelector('input')
+    const isDateInput =
+        filterType === FILTER_DATE &&
+        !!input?.closest('[data-test="data-table-filter-value"]')
+    return input && !isDateInput ? input : getComboBox(row)
+}
+
 // The operator of a column filter, from the list for the column's filter type, and the value inputs
 // or the list of values it uses
 const ConditionRow = ({
@@ -135,7 +175,7 @@ const ConditionRow = ({
 }) => {
     const rowRef = useRef()
     // Goes up each time an operator is picked from the open menu, to move focus to the first input
-    // under the select (a value, the search box or a checkbox), or to the select for is empty and is not empty
+    // under the select (a value, the search box or a checkbox), or to the select for is empty, is not empty and dates
     const [focusRequest, setFocusRequest] = useState(0)
     const selected = operators.find(({ value }) => value === draft.operator)
     const options = operators.map((option) => ({
@@ -144,9 +184,8 @@ const ConditionRow = ({
     }))
 
     useEffect(() => {
-        const row = rowRef.current
-        ;(row.querySelector('input') ?? getComboBox(row))?.focus()
-    }, [focusRequest])
+        getFirstField(rowRef.current, filterType)?.focus()
+    }, [focusRequest, filterType])
 
     // SimpleSingleSelect stops every keydown from propagating, so the popover's Escape listener never receives this one
     const closeOnEscape = (event) => {

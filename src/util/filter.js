@@ -1,9 +1,10 @@
 import i18n from '@dhis2/d2-i18n'
 import {
-    SENTINEL_ANY_VALUE,
     SENTINEL_NO_VALUE,
     FILTER_TEXT,
     FILTER_NUMBER,
+    FILTER_DATE,
+    FILTER_TIME,
     OPERATOR_CONTAINS,
     OPERATOR_NOT_CONTAINS,
     OPERATOR_IS,
@@ -17,11 +18,24 @@ import {
     OPERATOR_LESS,
     OPERATOR_LESS_OR_EQUAL,
     OPERATOR_BETWEEN,
+    OPERATOR_BETWEEN_ACROSS_MIDNIGHT,
+    OPERATOR_ON,
+    OPERATOR_NOT_ON,
+    OPERATOR_BEFORE,
+    OPERATOR_ON_OR_BEFORE,
+    OPERATOR_AFTER,
+    OPERATOR_ON_OR_AFTER,
     OPERATOR_IN,
     OPERATOR_NOT_IN,
     OPERATOR_EMPTY,
     OPERATOR_NOT_EMPTY,
 } from '../constants/dataTable.js'
+import {
+    DEFAULT_PLACEHOLDER,
+    TIME_PLACEHOLDER,
+    formatDateOnBlur,
+    formatTimeOnBlur,
+} from './date.js'
 import { getRoundToPrecisionFn } from './numbers.js'
 
 // A column filter is { type, operator, value, value2, values, excludedByCondition }: one
@@ -81,10 +95,30 @@ const numberOperators = {
     [OPERATOR_BETWEEN]: (number, a, b) => number >= a && number <= b,
 }
 
+// Dates and times compare as text: YYYY-MM-DD (by day) and HH:MM
+const orderedOperators = {
+    [OPERATOR_ON]: (text, a) => text === a,
+    [OPERATOR_NOT_ON]: (text, a) => text !== a,
+    [OPERATOR_BEFORE]: (text, a) => text < a,
+    [OPERATOR_ON_OR_BEFORE]: (text, a) => text <= a,
+    [OPERATOR_AFTER]: (text, a) => text > a,
+    [OPERATOR_ON_OR_AFTER]: (text, a) => text >= a,
+    [OPERATOR_BETWEEN]: (text, a, b) => text >= a && text <= b,
+}
+
+const timeOperators = {
+    ...orderedOperators,
+    [OPERATOR_BETWEEN_ACROSS_MIDNIGHT]: (text, a, b) => text >= a || text <= b,
+}
+
 const operatorsByType = {
     [FILTER_TEXT]: textOperators,
     [FILTER_NUMBER]: numberOperators,
+    [FILTER_DATE]: orderedOperators,
+    [FILTER_TIME]: timeOperators,
 }
+
+const COMPARED_LENGTH = { [FILTER_DATE]: 10, [FILTER_TIME]: 5 }
 
 const LIST_OPERATORS = new Set([OPERATOR_IN, OPERATOR_NOT_IN])
 const EMPTY_OPERATORS = new Set([OPERATOR_EMPTY, OPERATOR_NOT_EMPTY])
@@ -94,6 +128,7 @@ const NEGATIVE_OPERATORS = new Set([
     OPERATOR_NOT_CONTAINS,
     OPERATOR_IS_NOT,
     OPERATOR_NOT_EQUAL,
+    OPERATOR_NOT_ON,
 ])
 
 export const isListOperator = (operator) => LIST_OPERATORS.has(operator)
@@ -102,7 +137,13 @@ export const isEmptyOperator = (operator) => EMPTY_OPERATORS.has(operator)
 
 const isBlank = (text) => text == null || String(text).trim() === ''
 
-const needsSecondValue = (filter) => filter.operator === OPERATOR_BETWEEN
+const TWO_VALUE_OPERATORS = new Set([
+    OPERATOR_BETWEEN,
+    OPERATOR_BETWEEN_ACROSS_MIDNIGHT,
+])
+
+export const needsSecondValue = (filter) =>
+    TWO_VALUE_OPERATORS.has(filter.operator)
 
 // Whether the filter compares values to the ones typed, complete (Between needs both values)
 export const hasCondition = (filter) =>
@@ -121,6 +162,20 @@ export const isCompleteFilter = (filter) => {
     return hasCondition(filter)
 }
 
+const toComparedText = (value, type) =>
+    String(value).trim().slice(0, COMPARED_LENGTH[type])
+
+// Typed dates and times count as completed, as when the user leaves the field: 9 is 09:00
+const COMPLETE_TYPED = {
+    [FILTER_DATE]: formatDateOnBlur,
+    [FILTER_TIME]: formatTimeOnBlur,
+}
+
+const toTypedValue = (value, type) => {
+    const text = String(value).trim()
+    return COMPLETE_TYPED[type]?.(text) ?? text
+}
+
 // The condition as a test on one value, prepared once per filter; null without one
 export const getConditionTest = (filter) => {
     if (!hasCondition(filter)) {
@@ -134,8 +189,13 @@ export const getConditionTest = (filter) => {
         const b = Number(value2)
         return (cell) => test(Number(cell), a, b)
     }
-    const query = normalizeText(value)
-    return (cell) => test(normalizeText(cell), query)
+    if (type === FILTER_TEXT) {
+        const query = normalizeText(value)
+        return (cell) => test(normalizeText(cell), query)
+    }
+    const a = toComparedText(toTypedValue(value, type), type)
+    const b = toComparedText(toTypedValue(value2 ?? '', type), type)
+    return (cell) => test(toComparedText(cell, type), a, b)
 }
 
 // A condition matched on names, applied through the values it leaves out
@@ -179,78 +239,6 @@ export const prepareColumnFilter = (filter) => {
     return (rawValue) => test(toShownValue(rawValue))
 }
 
-export const isOrgUnitValueFilter = (filter) =>
-    filter != null &&
-    typeof filter === 'object' &&
-    !Array.isArray(filter) &&
-    Array.isArray(filter.values) &&
-    filter.searchDerived === true
-
-// Simple check if string contains another string
-export const stringFilter = (string, filter) => {
-    return ('' + string).toLowerCase().includes(filter.toLowerCase())
-}
-
-// Returns true if the filter is true
-const isTrueFilter = (value, filter) => {
-    if (filter.includes('>=')) {
-        return value >= Number(filter.split('>=')[1])
-    }
-
-    if (filter.includes('<=')) {
-        return value <= Number(filter.split('<=')[1])
-    }
-
-    if (filter.includes('>')) {
-        return value > Number(filter.split('>')[1])
-    }
-
-    if (filter.includes('<')) {
-        return value < Number(filter.split('<')[1])
-    }
-
-    return value === Number(filter) // Equal number
-}
-
-// Numeric filter supporting AND, OR, GREATER THAN, LESS THAN or equal number
-export const numericFilter = (value, filter) => {
-    // TODO: Syntax error handling
-    return filter.split(',').some((orFilter) => {
-        // OR filter
-        return orFilter
-            .split('&')
-            .every((filter) => isTrueFilter(value, filter)) // AND filter
-    })
-}
-
-// The search fields under the column names, until every column has a filter button
-const prepareSearchFieldFilter = (filter) => (value) => {
-    const stringValue = value == null ? SENTINEL_NO_VALUE : String(value)
-
-    if (isOrgUnitValueFilter(filter)) {
-        return filter.values.includes(stringValue)
-    }
-
-    if (Array.isArray(filter)) {
-        // Multi-select: OR match against the raw stored value
-        return (
-            filter.length === 0 ||
-            filter.includes(stringValue) ||
-            (stringValue !== SENTINEL_NO_VALUE &&
-                filter.includes(SENTINEL_ANY_VALUE))
-        )
-    }
-
-    return typeof value === 'number'
-        ? numericFilter(value, filter)
-        : stringFilter(value, filter)
-}
-
-const prepareFilter = (filter) =>
-    filter?.type
-        ? prepareColumnFilter(filter)
-        : prepareSearchFieldFilter(filter)
-
 // The rows (or GeoJSON features) that pass every filter, each filter prepared once
 export const filterData = (data, filters) => {
     if (!filters) {
@@ -259,7 +247,7 @@ export const filterData = (data, filters) => {
 
     const tests = Object.entries(filters)
         .filter(([, filter]) => filter != null)
-        .map(([field, filter]) => [field, prepareFilter(filter)])
+        .map(([field, filter]) => [field, prepareColumnFilter(filter)])
 
     return data.filter((d) => {
         const props = d.properties || d // GeoJSON or plain object
@@ -273,21 +261,46 @@ export const isEmptyFilter = (filter) => !filter || !isCompleteFilter(filter)
 const BOUNDS_ERRORS = {
     [FILTER_NUMBER]: () =>
         i18n.t('The second number must be greater than the first'),
+    [FILTER_DATE]: () => i18n.t('The end date must be after the start date'),
+    [FILTER_TIME]: () => i18n.t('The end time must be after the start time'),
 }
 
 const isNotNumber = (text) => !isBlank(text) && Number.isNaN(Number(text))
 
-const areBoundsReversed = ({ type, value, value2 }) => {
+// Across midnight, the end time comes before the start time
+const getBoundsError = (filter) =>
+    filter.operator === OPERATOR_BETWEEN_ACROSS_MIDNIGHT
+        ? i18n.t('The end time must be before the start time')
+        : BOUNDS_ERRORS[filter.type]?.()
+
+const areBoundsReversed = ({ type, operator, value, value2 }) => {
     if (type === FILTER_NUMBER) {
         return Number(value) > Number(value2)
     }
-    return false
+    const start = toComparedText(toTypedValue(value, type), type)
+    const end = toComparedText(toTypedValue(value2, type), type)
+    return operator === OPERATOR_BETWEEN_ACROSS_MIDNIGHT
+        ? start <= end
+        : start > end
 }
 
-const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER])
+const COMPLETE_VALUE_PATTERNS = {
+    [FILTER_DATE]: /^\d{4}-\d{2}-\d{2}$/,
+    [FILTER_TIME]: /^\d{2}:\d{2}$/,
+}
 
-// The filter types getFilterMessage can say something about
-export const hasFilterMessages = (type) => TYPES_WITH_MESSAGES.has(type)
+const UNFINISHED_HINTS = {
+    [FILTER_DATE]: () =>
+        i18n.t('Enter a full date, {{format}}', {
+            format: DEFAULT_PLACEHOLDER,
+        }),
+    [FILTER_TIME]: () =>
+        i18n.t('Enter a full time, {{format}}', { format: TIME_PLACEHOLDER }),
+}
+
+const isUnfinished = (value, type) =>
+    !isBlank(value) &&
+    !COMPLETE_VALUE_PATTERNS[type].test(toTypedValue(value, type))
 
 // Only the values with an input on screen, so a hidden one can't block Apply
 const getShownValues = (filter) => {
@@ -299,7 +312,17 @@ const getShownValues = (filter) => {
         : [filter.value]
 }
 
-// Shown under the inputs: a missing value is a hint, the rest are errors
+// A date or time typed only in part, such as 2025-03
+const hasUnfinishedValue = (filter) =>
+    !!COMPLETE_VALUE_PATTERNS[filter.type] &&
+    getShownValues(filter).some((value) => isUnfinished(value, filter.type))
+
+const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER, FILTER_DATE, FILTER_TIME])
+
+// The filter types getFilterMessage can say something about
+export const hasFilterMessages = (type) => TYPES_WITH_MESSAGES.has(type)
+
+// Shown under the inputs: a missing or unfinished value is a hint, the rest are errors
 export const getFilterMessage = (filter) => {
     if (!filter?.operator) {
         return null
@@ -310,6 +333,9 @@ export const getFilterMessage = (filter) => {
     ) {
         return { text: i18n.t('Enter a number'), isError: true }
     }
+    if (hasUnfinishedValue(filter)) {
+        return { text: UNFINISHED_HINTS[filter.type](), isError: false }
+    }
     if (!needsSecondValue(filter)) {
         return null
     }
@@ -317,7 +343,7 @@ export const getFilterMessage = (filter) => {
         return { text: i18n.t('Fill in both values'), isError: false }
     }
     if (!isBlank(filter.value) && areBoundsReversed(filter)) {
-        const text = BOUNDS_ERRORS[filter.type]?.()
+        const text = getBoundsError(filter)
         return text ? { text, isError: true } : null
     }
     return null
@@ -348,9 +374,13 @@ export const normalizeFilter = (filter) => {
             ...rounding,
         }
     }
-    const normalized = { type, operator, value: String(filter.value).trim() }
+    const normalized = {
+        type,
+        operator,
+        value: toTypedValue(filter.value, type),
+    }
     if (needsSecondValue(filter)) {
-        normalized.value2 = String(filter.value2).trim()
+        normalized.value2 = toTypedValue(filter.value2, type)
     }
     if (filter.excludedByCondition) {
         normalized.excludedByCondition = sortedKeys(filter.excludedByCondition)

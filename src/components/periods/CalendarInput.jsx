@@ -1,7 +1,7 @@
 import i18n from '@dhis2/d2-i18n'
 import { Button, Card, InputField, Layer, Popper, Calendar } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import styles from './styles/CalendarInput.module.css'
 
 const offsetModifier = {
@@ -67,6 +67,21 @@ export const CalendarInput = ({
         setOpen(false)
         rest.onChange(e)
     }
+
+    // Escape closes the open calendar only, not the dialog or popover around it
+    useEffect(() => {
+        if (!open) {
+            return
+        }
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                e.stopPropagation()
+                setOpen(false)
+            }
+        }
+        document.addEventListener('keydown', onKeyDown, true)
+        return () => document.removeEventListener('keydown', onKeyDown, true)
+    }, [open])
 
     return (
         <>

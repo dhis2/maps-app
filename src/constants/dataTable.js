@@ -1,5 +1,4 @@
 export const SENTINEL_NO_VALUE = '' // Matches filterData's existing null/undefined -> empty-string coercion (src/util/filter.js)
-export const SENTINEL_ANY_VALUE = '__any_value__'
 
 export const SORT_ASCENDING = 'asc'
 export const SORT_DESCENDING = 'desc'
@@ -50,6 +49,13 @@ export const OPERATOR_GREATER_OR_EQUAL = 'gte'
 export const OPERATOR_LESS = 'lt'
 export const OPERATOR_LESS_OR_EQUAL = 'lte'
 export const OPERATOR_BETWEEN = 'between'
+export const OPERATOR_BETWEEN_ACROSS_MIDNIGHT = 'betweenAcrossMidnight'
+export const OPERATOR_ON = 'on'
+export const OPERATOR_NOT_ON = 'notOn'
+export const OPERATOR_BEFORE = 'before'
+export const OPERATOR_ON_OR_BEFORE = 'onOrBefore'
+export const OPERATOR_AFTER = 'after'
+export const OPERATOR_ON_OR_AFTER = 'onOrAfter'
 // Offered on every column: the values picked in a list, and the rows without a value
 export const OPERATOR_IN = 'in'
 export const OPERATOR_NOT_IN = 'notIn'

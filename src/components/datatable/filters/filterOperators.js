@@ -1,8 +1,14 @@
 import i18n from '@dhis2/d2-i18n'
 import {
+    FILTER_DATE,
     FILTER_NUMBER,
     FILTER_TEXT,
+    FILTER_TIME,
+    OPERATOR_AFTER,
+    OPERATOR_BEFORE,
     OPERATOR_BETWEEN,
+    OPERATOR_BETWEEN_ACROSS_MIDNIGHT,
+    OPERATOR_ON,
     OPERATOR_CONTAINS,
     OPERATOR_EMPTY,
     OPERATOR_ENDS_WITH,
@@ -18,6 +24,9 @@ import {
     OPERATOR_NOT_EMPTY,
     OPERATOR_NOT_EQUAL,
     OPERATOR_NOT_IN,
+    OPERATOR_NOT_ON,
+    OPERATOR_ON_OR_AFTER,
+    OPERATOR_ON_OR_BEFORE,
     OPERATOR_STARTS_WITH,
 } from '../../../constants/dataTable.js'
 
@@ -46,9 +55,35 @@ const getNumberOperators = () => [
     },
 ]
 
+// The date and time operators that compare to one value
+const getOrderedOperators = () => [
+    { value: OPERATOR_ON, label: i18n.t('exactly') },
+    { value: OPERATOR_NOT_ON, label: i18n.t('is not') },
+    { value: OPERATOR_AFTER, label: i18n.t('after') },
+    { value: OPERATOR_ON_OR_AFTER, label: i18n.t('after or including') },
+    { value: OPERATOR_BEFORE, label: i18n.t('before') },
+    { value: OPERATOR_ON_OR_BEFORE, label: i18n.t('before or including') },
+]
+
+const getDateOperators = () => [
+    { value: OPERATOR_BETWEEN, label: i18n.t('between') },
+    ...getOrderedOperators(),
+]
+
+const getTimeOperators = () => [
+    { value: OPERATOR_BETWEEN, label: i18n.t('between') },
+    {
+        value: OPERATOR_BETWEEN_ACROSS_MIDNIGHT,
+        label: i18n.t('between, across midnight'),
+    },
+    ...getOrderedOperators(),
+]
+
 const OPERATORS = {
     [FILTER_TEXT]: getTextOperators,
     [FILTER_NUMBER]: getNumberOperators,
+    [FILTER_DATE]: getDateOperators,
+    [FILTER_TIME]: getTimeOperators,
 }
 
 const getListOperators = () => [
