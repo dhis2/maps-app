@@ -6,15 +6,10 @@ import {
     CircularLoader,
 } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React, {
-    useReducer,
-    useCallback,
-    useMemo,
-    useEffect,
-    useRef,
-} from 'react'
+import React, { useCallback, useMemo, useEffect, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { TableVirtuoso } from 'react-virtuoso'
+import { setDataTableSort } from '../../actions/dataTable.js'
 import { highlightFeature } from '../../actions/feature.js'
 import { editLayer, setForceClientCluster } from '../../actions/layers.js'
 import { SORT_ASCENDING } from '../../constants/dataTable.js'
@@ -27,7 +22,6 @@ import {
     isFilterable,
     shouldClearFeatureHighlight,
 } from '../../util/dataTable.js'
-import { getVisibleHeaders } from '../../util/tableColumns.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
 import RowCells from './cells/RowCells.jsx'
 import ColumnHeader from './ColumnHeader.jsx'
@@ -40,6 +34,7 @@ import { useColumnWidths } from './useColumnWidths.js'
 import { useTableData } from './useTableData.js'
 
 const TABLE_STYLE = { height: '100%', width: '100%' }
+const DEFAULT_SORTING = { sortField: 'name', sortDirection: SORT_ASCENDING }
 const VIEWPORT_OVERSCAN = { top: 400, bottom: 400 }
 
 const Table = ({
@@ -57,22 +52,24 @@ const Table = ({
 
     const dispatch = useDispatch()
     const feature = useSelector((state) => state.feature)
-    const [{ sortField, sortDirection }, setSorting] = useReducer(
-        (sorting, newSorting) => ({ ...sorting, ...newSorting }),
-        {
-            sortField: 'name',
-            sortDirection: SORT_ASCENDING,
-        }
-    )
 
     const layer = mapViews.find((l) => l.id === activeLayerId)
-    const { id: layerId, dataFilters } = layer
+    const {
+        id: layerId,
+        dataFilters,
+        dataTableSort: { sortField, sortDirection } = DEFAULT_SORTING,
+    } = layer
 
     const sortData = useCallback(
         ({ name }) => {
-            setSorting(getNextSorting(name, { sortField, sortDirection }))
+            dispatch(
+                setDataTableSort(
+                    layerId,
+                    getNextSorting(name, { sortField, sortDirection })
+                )
+            )
         },
-        [sortField, sortDirection]
+        [dispatch, layerId, sortField, sortDirection]
     )
 
     // Read via ref rather than a dependency, so this callback stays stable
@@ -112,6 +109,7 @@ const Table = ({
 
     const {
         headers,
+        visibleHeaders,
         rows,
         isLoading,
         loadingReason,
@@ -123,16 +121,25 @@ const Table = ({
         filterRows,
     } = useTableData({ layer, sortField, sortDirection })
 
+    const isBusy = isLoading || layer.isLoaded === false || !!layer.isLoading
+
+    // Columns are listed once loaded: an event layer adds its data elements last
     useEffect(() => {
-        onHeadersChange?.(headers, layer.id)
-    }, [onHeadersChange, headers, layer.id])
+        onHeadersChange?.(isBusy ? null : headers, layer.id)
+    }, [onHeadersChange, isBusy, headers, layer.id])
 
-    const columnConfig = layer.dataTableColumnConfig
-
-    const visibleHeaders = useMemo(
-        () => getVisibleHeaders(headers, columnConfig) ?? [],
-        [headers, columnConfig]
-    )
+    // Hiding the sorted column returns the table to its opening order
+    useEffect(() => {
+        if (
+            !isBusy &&
+            headers &&
+            sortField &&
+            sortField !== DEFAULT_SORTING.sortField &&
+            !visibleHeaders.some((h) => h.dataKey === sortField)
+        ) {
+            dispatch(setDataTableSort(layerId, undefined))
+        }
+    }, [dispatch, layerId, isBusy, headers, visibleHeaders, sortField])
 
     const rendererByDataKey = useMemo(
         () => new Map(visibleHeaders.map((h) => [h.dataKey, h.renderer])),
@@ -183,7 +190,6 @@ const Table = ({
     const showServerClusterAction =
         layer.serverCluster && !layer.forceClientCluster
 
-    const isBusy = isLoading || layer.isLoaded === false || !!layer.isLoading
     // Without any row there is nothing to sort or filter
     const areControlsDisabled = isBusy || totalCount === 0
 

@@ -3,6 +3,7 @@ import { useDataEngine, useConfig } from '@dhis2/app-runtime'
 import { useAlert } from '@dhis2/app-service-alerts'
 import { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
+import { clearDataFilter } from '../actions/dataFilters.js'
 import { setLayerLoading, updateLayer } from '../actions/layers.js'
 import { useCachedData } from '../components/cachedDataProvider/CachedDataProvider.jsx'
 import useLoaderAlerts from '../components/loaders/useLoaderAlerts.js'
@@ -15,6 +16,11 @@ import geoJsonUrlLoader from '../loaders/geoJsonUrlLoader.js'
 import orgUnitLoader from '../loaders/orgUnitLoader.js'
 import thematicLoader from '../loaders/thematicLoader.js'
 import trackedEntityLoader from '../loaders/trackedEntityLoader.js'
+import {
+    getFilterKeysOfChangedClasses,
+    getFilterKeysWithoutColumn,
+    getLegendClasses,
+} from '../util/tableHeaders.js'
 
 const loaders = {
     earthEngine: earthEngineLoader,
@@ -58,6 +64,8 @@ export const useLayersLoader = () => {
 
     useEffect(() => {
         async function loadLayer(config, loader) {
+            // Read before loading, as loaders write the new legend into the config
+            const previousClasses = getLegendClasses(config.legend)
             const result = await loader({
                 config,
                 engine,
@@ -78,6 +86,13 @@ export const useLayersLoader = () => {
                 showAlerts(result.alerts)
             }
             dispatch(updateLayer(result))
+            const filterKeysToClear = new Set([
+                ...getFilterKeysWithoutColumn(result),
+                ...getFilterKeysOfChangedClasses(previousClasses, result),
+            ])
+            filterKeysToClear.forEach((key) =>
+                dispatch(clearDataFilter(result.id, key))
+            )
         }
 
         const unloadedLayers = allLayers.filter((layer) => {

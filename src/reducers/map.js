@@ -91,6 +91,7 @@ const layer = (state, action) => {
             return {
                 ...action.payload,
                 dataTableColumnConfig: state.dataTableColumnConfig,
+                dataTableSort: state.dataTableSort,
                 dataFilters: state.dataFilters,
             }
 
@@ -191,6 +192,16 @@ const layer = (state, action) => {
             return {
                 ...state,
                 dataTableColumnConfig: action.config,
+            }
+
+        case types.DATA_TABLE_SORT_SET:
+            if (state.id !== action.layerId) {
+                return state
+            }
+
+            return {
+                ...state,
+                dataTableSort: action.sort,
             }
 
         case types.MAP_ALERTS_CLEAR:
@@ -335,6 +346,7 @@ const map = (state = defaultState, action) => {
         case types.DATA_FILTER_CLEAR:
         case types.DATA_FILTERS_CLEAR_ALL:
         case types.DATA_TABLE_COLUMN_CONFIG_SET:
+        case types.DATA_TABLE_SORT_SET:
         case types.MAP_EARTH_ENGINE_VALUE_SHOW:
             return {
                 ...state,

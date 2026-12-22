@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-22T13:59:23.685Z\n"
-"PO-Revision-Date: 2026-12-22T13:59:23.685Z\n"
+"POT-Creation-Date: 2026-12-22T16:05:48.234Z\n"
+"PO-Revision-Date: 2026-12-22T16:05:48.234Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -155,8 +155,29 @@ msgstr "Operator"
 msgid "Date"
 msgstr "Date"
 
-msgid "Sort by {{column}}"
-msgstr "Sort by {{column}}"
+msgid "Sort by {{- column}}"
+msgstr "Sort by {{- column}}"
+
+msgid "Manage data table columns"
+msgstr "Manage data table columns"
+
+msgid "Search available columns"
+msgstr "Search available columns"
+
+msgid "Selected columns"
+msgstr "Selected columns"
+
+msgid "Add at least one column"
+msgstr "Add at least one column"
+
+msgid "Reset to default"
+msgstr "Reset to default"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Update columns"
+msgstr "Update columns"
 
 msgid "Edit layer"
 msgstr "Edit layer"
@@ -191,23 +212,8 @@ msgstr "Restore"
 msgid "Collapse"
 msgstr "Collapse"
 
-msgid "Configure columns"
-msgstr "Configure columns"
-
-msgid "Search"
-msgstr "Search"
-
-msgid "Select all columns"
-msgstr "Select all columns"
-
-msgid "Reverse selection"
-msgstr "Reverse selection"
-
-msgid "Reset to defaults"
-msgstr "Reset to defaults"
-
-msgid "Drag to reorder"
-msgstr "Drag to reorder"
+msgid "Columns"
+msgstr "Columns"
 
 msgid "{{filtered}} of {{total}} rows"
 msgstr "{{filtered}} of {{total}} rows"
@@ -242,8 +248,8 @@ msgstr "Keeps the rows with no value."
 msgid "Leaves out the rows with no value."
 msgstr "Leaves out the rows with no value."
 
-msgid "Filter by {{column}}"
-msgstr "Filter by {{column}}"
+msgid "Filter by {{- column}}"
+msgstr "Filter by {{- column}}"
 
 msgid "{{kept}} of {{total}} rows"
 msgstr "{{kept}} of {{total}} rows"
@@ -421,9 +427,6 @@ msgstr "Resize your browser window to change the map dimensions."
 
 msgid "Map download is not supported by your browser. Try Google Chrome or Firefox."
 msgstr "Map download is not supported by your browser. Try Google Chrome or Firefox."
-
-msgid "Cancel"
-msgstr "Cancel"
 
 msgid "No organisation units are selected"
 msgstr "No organisation units are selected"
@@ -2237,11 +2240,11 @@ msgstr "Group"
 msgid "Icon"
 msgstr "Icon"
 
-msgid "{{column}} (current period)"
-msgstr "{{column}} (current period)"
+msgid "{{- column}} (current period)"
+msgstr "{{- column}} (current period)"
 
-msgid "Value ({{period}})"
-msgstr "Value ({{period}})"
+msgid "Value ({{- period}})"
+msgstr "Value ({{- period}})"
 
 msgid "Event ID"
 msgstr "Event ID"

@@ -96,4 +96,21 @@ describe('BottomPanel toolbar', () => {
         expect(screen.getByText('Layer 2')).toBeInTheDocument()
         expect(screen.queryByText('Layer 1')).not.toBeInTheDocument()
     })
+
+    test('shows the layer name first, then Columns, collapse and close at the end', () => {
+        renderBottomPanel()
+
+        const toolbarOrder = [
+            screen.getByText('Layer 1'),
+            screen.getByRole('button', { name: 'Columns' }),
+            screen.getByRole('button', { name: 'Collapse' }),
+            screen.getByRole('button', { name: 'Close' }),
+        ]
+        toolbarOrder.slice(1).forEach((element, i) => {
+            expect(
+                toolbarOrder[i].compareDocumentPosition(element) &
+                    Node.DOCUMENT_POSITION_FOLLOWING
+            ).toBeTruthy()
+        })
+    })
 })

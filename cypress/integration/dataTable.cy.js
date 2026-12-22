@@ -25,25 +25,35 @@ const map = {
     cardTitle: 'ANC LLITN coverage',
 }
 
-const checkTableCell = ({ row = 0, column = 0, expectedContent }) => {
-    cy.getByDataTest('bottom-panel')
-        .findByDataTest('dhis2-uicore-tablebody')
-        .find('tr')
-        .eq(row)
-        .find('td')
-        .eq(column)
-        .should('contain', expectedContent)
-}
-
-const checkEmptyTableCell = ({ row, column }) =>
+// Finds the column by name, since the columns modal can hide or move it
+const checkCell = ({ row = 0, column }, assertCell) =>
     cy
         .getByDataTest('bottom-panel')
-        .findByDataTest('dhis2-uicore-tablebody')
-        .find('tr')
-        .eq(row)
-        .find('td')
-        .eq(column)
-        .should(($cell) => expect($cell.text().trim()).to.equal(''))
+        .findByDataTest('dhis2-uicore-datatablecellhead')
+        .then(($heads) => {
+            const index = [...$heads].findIndex((head) =>
+                head.querySelector(
+                    `[data-test="data-table-column-sort-button-${column}"]`
+                )
+            )
+            cy.getByDataTest('bottom-panel')
+                .findByDataTest('dhis2-uicore-tablebody')
+                .find('tr')
+                .eq(row)
+                .find('td')
+                .eq(index)
+                .should(assertCell)
+        })
+
+const checkTableCell = ({ row, column, expectedContent }) =>
+    checkCell({ row, column }, ($cell) =>
+        expect($cell).to.contain(expectedContent)
+    )
+
+const checkEmptyTableCell = ({ row, column }) =>
+    checkCell({ row, column }, ($cell) =>
+        expect($cell.text().trim()).to.equal('')
+    )
 
 const openColumnFilter = (column) =>
     cy.get(`button[aria-label="Filter by ${column}"]`).click()
@@ -77,6 +87,12 @@ const filterPickedValue = (column, label, operator = 'is one of') => {
         .contains('label', label)
         .click()
     cy.getByDataTest('data-table-filter-apply').click()
+}
+
+const showAllColumns = () => {
+    cy.getByDataTest('data-table-column-picker-button').click()
+    cy.getByDataTest('dhis2-uicore-transfer-actions-addall').click()
+    cy.getByDataTest('columns-modal-apply').click()
 }
 
 describe('data table', () => {
@@ -124,10 +140,10 @@ describe('data table', () => {
         // Collapse the Layers Panel to give the table more width
         cy.getByDataTest('layers-toggle-button').click()
 
-        // Check number of columns
+        // Org unit, Value and Legend show by default
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
-            .should('have.length', 9)
+            .should('have.length', 3)
 
         // Filter by Org unit
         filterContaining('Org unit', 'bar')
@@ -139,8 +155,16 @@ describe('data table', () => {
             .should('have.length', 7)
 
         // Confirm that the sort order is initially ascending by Name
-        checkTableCell({ row: 0, column: 1, expectedContent: 'Bargbe' })
-        checkTableCell({ row: 6, column: 1, expectedContent: 'Upper Bambara' })
+        checkTableCell({
+            row: 0,
+            column: 'Org unit',
+            expectedContent: 'Bargbe',
+        })
+        checkTableCell({
+            row: 6,
+            column: 'Org unit',
+            expectedContent: 'Upper Bambara',
+        })
 
         // Sort by name (descending)
         cy.getByDataTest('data-table-column-sort-button-Org unit').click()
@@ -154,8 +178,16 @@ describe('data table', () => {
         })
 
         // Confirm that the rows are sorted by Name descending
-        checkTableCell({ row: 0, column: 1, expectedContent: 'Upper Bambara' })
-        checkTableCell({ row: 6, column: 1, expectedContent: 'Bargbe' })
+        checkTableCell({
+            row: 0,
+            column: 'Org unit',
+            expectedContent: 'Upper Bambara',
+        })
+        checkTableCell({
+            row: 6,
+            column: 'Org unit',
+            expectedContent: 'Bargbe',
+        })
 
         // Filter by Value (numeric)
         filterNumberColumn('Value', 'greater than (>)', '26')
@@ -175,8 +207,8 @@ describe('data table', () => {
         })
 
         // Check that the rows are sorted by Value ascending
-        checkTableCell({ row: 0, column: 4, expectedContent: '35' })
-        checkTableCell({ row: 4, column: 4, expectedContent: '76' })
+        checkTableCell({ row: 0, column: 'Value', expectedContent: '35' })
+        checkTableCell({ row: 4, column: 'Value', expectedContent: '76' })
 
         cy.getByDataTest('layers-toggle-button').click()
 
@@ -225,7 +257,11 @@ describe('data table', () => {
         // Collapse the Layers Panel to give the table more width
         cy.getByDataTest('layers-toggle-button').click()
 
-        // Check number of columns
+        // Data elements the layer isn't styled or labelled by start hidden
+        cy.getByDataTest('data-table-column-sort-button-Age in years').should(
+            'not.exist'
+        )
+        showAllColumns()
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
             .should('have.length', 15)
@@ -240,8 +276,8 @@ describe('data table', () => {
         filterPickedValue('Org unit', ouName)
 
         // Check that all the rows have Org unit Moyowa
-        checkTableCell({ row: 0, column: 2, expectedContent: ouName })
-        checkTableCell({ row: 2, column: 2, expectedContent: ouName })
+        checkTableCell({ row: 0, column: 'Org unit', expectedContent: ouName })
+        checkTableCell({ row: 2, column: 'Org unit', expectedContent: ouName })
 
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-tablebody')
@@ -278,8 +314,12 @@ describe('data table', () => {
 
         // Confirm that the rows are sorted by Age in years ascending
         // (the first click on a new column always sorts ascending)
-        checkTableCell({ row: 0, column: 9, expectedContent: '6' })
-        checkTableCell({ row: 1, column: 9, expectedContent: '32' })
+        checkTableCell({ row: 0, column: 'Age in years', expectedContent: '6' })
+        checkTableCell({
+            row: 1,
+            column: 'Age in years',
+            expectedContent: '32',
+        })
     })
 
     it('sorts empty values first when ascending and last when descending', () => {
@@ -325,8 +365,15 @@ describe('data table', () => {
         // Collapse the Layers Panel to give the table more width
         cy.getByDataTest('layers-toggle-button').click()
 
+        // Range starts hidden beside Legend
+        showAllColumns()
+
         // Confirm that the sort order is initially ascending by Name
-        checkTableCell({ row: 0, column: 1, expectedContent: 'Bendu CHC' })
+        checkTableCell({
+            row: 0,
+            column: 'Org unit',
+            expectedContent: 'Bendu CHC',
+        })
 
         // First click on a new column always sorts ascending: empty values first
         cy.getByDataTest('data-table-column-sort-button-Value').click()
@@ -336,7 +383,7 @@ describe('data table', () => {
             ensureScrollable: false,
         })
 
-        checkEmptyTableCell({ row: 0, column: 4 })
+        checkEmptyTableCell({ row: 0, column: 'Value' })
 
         // Sort descending by Value: empty values last
         cy.getByDataTest('data-table-column-sort-button-Value').click()
@@ -346,13 +393,21 @@ describe('data table', () => {
             ensureScrollable: false,
         })
 
-        checkTableCell({ row: 0, column: 1, expectedContent: 'Gbamgbama CHC' })
-        checkTableCell({ row: 0, column: 4, expectedContent: '117.98' })
+        checkTableCell({
+            row: 0,
+            column: 'Org unit',
+            expectedContent: 'Gbamgbama CHC',
+        })
+        checkTableCell({ row: 0, column: 'Value', expectedContent: '117.98' })
 
-        checkTableCell({ row: 5, column: 1, expectedContent: 'Tihun CHC' })
-        checkTableCell({ row: 5, column: 4, expectedContent: '28.63' })
+        checkTableCell({
+            row: 5,
+            column: 'Org unit',
+            expectedContent: 'Tihun CHC',
+        })
+        checkTableCell({ row: 5, column: 'Value', expectedContent: '28.63' })
 
-        checkEmptyTableCell({ row: 6, column: 4 })
+        checkEmptyTableCell({ row: 6, column: 'Value' })
 
         // Third click on the same column cycles back to natural (unsorted)
         // order - there's no dedicated Index column/button any more
@@ -371,7 +426,7 @@ describe('data table', () => {
             ensureScrollable: false,
         })
 
-        checkEmptyTableCell({ row: 0, column: 6 })
+        checkEmptyTableCell({ row: 0, column: 'Range' })
 
         // Sort by Range descending: as the layer card lists the classes, "No data" last
         cy.getByDataTest('data-table-column-sort-button-Range').click()
@@ -381,8 +436,8 @@ describe('data table', () => {
             ensureScrollable: false,
         })
 
-        checkTableCell({ row: 0, column: 6, expectedContent: '90 – 120' })
-        checkTableCell({ row: 5, column: 6, expectedContent: '0 – 40' })
-        checkEmptyTableCell({ row: 6, column: 6 })
+        checkTableCell({ row: 0, column: 'Range', expectedContent: '90 – 120' })
+        checkTableCell({ row: 5, column: 'Range', expectedContent: '0 – 40' })
+        checkEmptyTableCell({ row: 6, column: 'Range' })
     })
 })

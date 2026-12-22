@@ -1,7 +1,11 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { act, render, screen, fireEvent, within } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
-import configureMockStore from 'redux-mock-store'
+import { applyMiddleware, combineReducers, createStore } from 'redux'
+import { toggleDataTable } from '../../../actions/dataTable.js'
+import dataTable from '../../../reducers/dataTable.js'
+import feature from '../../../reducers/feature.js'
+import map from '../../../reducers/map.js'
 import DataTable from '../DataTable.jsx'
 import { useTableData } from '../useTableData.js'
 
@@ -15,8 +19,6 @@ jest.mock('../useColumnWidths.js', () => ({
 jest.mock('../../cachedDataProvider/CachedDataProvider.jsx', () => ({
     useCachedData: () => ({ systemSettings: {} }),
 }))
-
-const mockStore = configureMockStore()
 
 const ACTIVE_FILL = 'var(--colors-blue700)'
 
@@ -34,18 +36,29 @@ const HEADERS = [
     { name: 'Untyped', dataKey: 'untyped' },
 ]
 
-const renderTable = (layerType = 'thematic') => {
-    const store = mockStore({
-        map: { mapViews: [{ id: 'layer1', layer: layerType }] },
-        dataTable: 'layer1',
-        feature: null,
-    })
-    render(
+const renderTable = (
+    layerType = 'thematic',
+    props = {},
+    mapViews = [{ id: 'layer1', layer: layerType }]
+) => {
+    const actions = []
+    const recordActions = () => (next) => (action) => {
+        actions.push(action)
+        return next(action)
+    }
+    const store = createStore(
+        combineReducers({ map, dataTable, feature }),
+        { map: { mapViews }, dataTable: 'layer1', feature: null },
+        applyMiddleware(recordActions)
+    )
+    store.getActions = () => actions
+    const table = () => (
         <Provider store={store}>
-            <DataTable availableWidth={800} />
+            <DataTable availableWidth={800} {...props} />
         </Provider>
     )
-    return store
+    const { rerender } = render(table())
+    return { store, rerender: () => rerender(table()) }
 }
 
 const lastSorting = () => {
@@ -66,6 +79,7 @@ const DOWN_ARROW = '4 9 12 9 8 14'
 
 const TABLE_DATA = {
     headers: HEADERS,
+    visibleHeaders: HEADERS,
     rows: [],
     isLoading: false,
     error: null,
@@ -188,6 +202,74 @@ describe('DataTable column headers', () => {
             sortDirection: 'asc',
         })
     })
+
+    test('hiding the sorted column returns the table to its opening order', () => {
+        const { rerender } = renderTable()
+        fireEvent.click(sortButton('Value'))
+        fireEvent.click(sortButton('Value'))
+
+        useTableData.mockReturnValue({
+            ...TABLE_DATA,
+            visibleHeaders: HEADERS.filter((h) => h.dataKey !== 'rawValue'),
+        })
+        rerender()
+
+        expect(lastSorting()).toEqual({
+            sortField: 'name',
+            sortDirection: 'asc',
+        })
+    })
+
+    test("each layer's table keeps its own sort", () => {
+        const { store } = renderTable('thematic', {}, [
+            { id: 'layer1', layer: 'thematic' },
+            { id: 'layer2', layer: 'thematic' },
+        ])
+        fireEvent.click(sortButton('Value'))
+
+        act(() => store.dispatch(toggleDataTable('layer2')))
+        expect(lastSorting()).toEqual({
+            sortField: 'name',
+            sortDirection: 'asc',
+        })
+
+        act(() => store.dispatch(toggleDataTable('layer1')))
+        expect(lastSorting()).toEqual({
+            sortField: 'rawValue',
+            sortDirection: 'asc',
+        })
+    })
+
+    test('a reload keeps the sort while the sorted column is not back yet', () => {
+        const { rerender } = renderTable()
+        fireEvent.click(sortButton('Value'))
+
+        const withoutValue = HEADERS.filter((h) => h.dataKey !== 'rawValue')
+        useTableData.mockReturnValue({
+            ...TABLE_DATA,
+            isLoading: true,
+            visibleHeaders: withoutValue,
+        })
+        rerender()
+        useTableData.mockReturnValue(TABLE_DATA)
+        rerender()
+
+        expect(lastSorting()).toEqual({
+            sortField: 'rawValue',
+            sortDirection: 'asc',
+        })
+    })
+
+    test('are offered to the Columns button only once loaded, as an event layer adds its data elements last', () => {
+        const onHeadersChange = jest.fn()
+        useTableData.mockReturnValue({ ...TABLE_DATA, isLoading: true })
+        const { rerender } = renderTable('event', { onHeadersChange })
+        expect(onHeadersChange).toHaveBeenLastCalledWith(null, 'layer1')
+
+        useTableData.mockReturnValue(TABLE_DATA)
+        rerender()
+        expect(onHeadersChange).toHaveBeenLastCalledWith(HEADERS, 'layer1')
+    })
 })
 
 describe('DataTable message instead of the table', () => {
@@ -199,6 +281,7 @@ describe('DataTable message instead of the table', () => {
     beforeEach(() => {
         useTableData.mockReturnValue({
             headers: null,
+            visibleHeaders: [],
             rows: null,
             isLoading: false,
             error: NO_DATA,
@@ -210,7 +293,7 @@ describe('DataTable message instead of the table', () => {
     })
 
     test('offers to edit the layer, whose settings decide its features', () => {
-        const store = renderTable('thematic')
+        const { store } = renderTable('thematic')
 
         expect(screen.getByText(NO_DATA.title)).toBeInTheDocument()
         expect(screen.getByText(NO_DATA.description)).toBeInTheDocument()

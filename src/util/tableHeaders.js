@@ -27,6 +27,8 @@ import {
     EARTH_ENGINE_LAYER,
     FACILITY_LAYER,
     GEOJSON_URL_LAYER,
+    RENDERING_STRATEGY_SINGLE,
+    RENDERING_STRATEGY_TIMELINE,
 } from '../constants/layers.js'
 import {
     numberValueTypes,
@@ -100,11 +102,17 @@ const ORG_UNIT_ID = ORG_UNIT_ID_DATA_KEY
 export const ERROR_NON_HOMOGENOUS_FEATURES = 'NON_HOMOGENOUS_FEATURES'
 
 const defaultFieldsMap = () => ({
-    [ID]: { name: i18n.t('ID'), dataKey: ID, type: TYPE_STRING },
+    [ID]: {
+        name: i18n.t('ID'),
+        dataKey: ID,
+        type: TYPE_STRING,
+        defaultHidden: true,
+    },
     [ORG_UNIT_ID]: {
         name: i18n.t('Org unit ID'),
         dataKey: ORG_UNIT_ID,
         type: TYPE_STRING,
+        defaultHidden: true,
     },
     [ORG_UNIT]: {
         name: i18n.t('Org unit'),
@@ -116,12 +124,14 @@ const defaultFieldsMap = () => ({
         name: i18n.t('Org unit level'),
         dataKey: LEVEL,
         type: TYPE_NUMBER,
+        defaultHidden: true,
     },
     [TYPE]: {
         name: i18n.t('Geometry type'),
         dataKey: TYPE,
         type: TYPE_STRING,
         renderer: RENDERER_GEOMETRY,
+        defaultHidden: true,
     },
     [VALUE]: { name: i18n.t('Value'), dataKey: VALUE, type: TYPE_NUMBER },
     [LEGEND]: { name: i18n.t('Legend'), dataKey: LEGEND, type: TYPE_STRING },
@@ -136,6 +146,7 @@ const defaultFieldsMap = () => ({
         dataKey: ORG_UNIT_PATH,
         type: TYPE_ORG_UNIT,
         renderer: RENDERER_ORG_UNIT,
+        defaultHidden: true,
     },
     [EVENTDATE]: {
         name: i18n.t('Event date'),
@@ -148,6 +159,7 @@ const defaultFieldsMap = () => ({
         dataKey: LASTUPDATED,
         type: TYPE_DATETIME,
         renderer: RENDERER_DATE,
+        defaultHidden: true,
     },
     [COLOR]: {
         name: i18n.t('Color'),
@@ -183,23 +195,26 @@ const getStyleHeaders = ({
     isColorHidden = false,
 }) => {
     const headers = []
+    // The Legend cell already shows the class's range, group, color or icon
+    const hiddenBesideLegend = hasLegend ? { defaultHidden: true } : {}
     if (hasLegend) {
         headers.push(defaultFieldsMap()[LEGEND])
     }
     if (hasRange) {
-        headers.push(defaultFieldsMap()[RANGE])
+        headers.push({ ...defaultFieldsMap()[RANGE], ...hiddenBesideLegend })
     }
     if (hasGroup) {
-        headers.push(defaultFieldsMap()[GROUP])
+        headers.push({ ...defaultFieldsMap()[GROUP], ...hiddenBesideLegend })
     }
     if (hasColor) {
         headers.push({
             ...defaultFieldsMap()[COLOR],
+            ...hiddenBesideLegend,
             ...(isColorHidden && { defaultHidden: true }),
         })
     }
     if (hasIcon) {
-        headers.push(defaultFieldsMap()[ICON])
+        headers.push({ ...defaultFieldsMap()[ICON], ...hiddenBesideLegend })
     }
     return headers
 }
@@ -218,7 +233,7 @@ const getMultiPeriodThematicHeaders = ({ isTimelineThematic, periods }) => {
               [VALUE, LEGEND, RANGE, COLOR].includes(header.dataKey)
                   ? {
                         ...header,
-                        name: i18n.t('{{column}} (current period)', {
+                        name: i18n.t('{{- column}} (current period)', {
                             column: header.name,
                         }),
                     }
@@ -228,17 +243,27 @@ const getMultiPeriodThematicHeaders = ({ isTimelineThematic, periods }) => {
 
     for (const period of periods ?? []) {
         headers.push({
-            name: i18n.t('Value ({{period}})', { period: period.name }),
+            name: i18n.t('Value ({{- period}})', { period: period.name }),
             dataKey: getPeriodDataKey(period.id),
             type: TYPE_NUMBER,
-            defaultHidden: true,
+            // A split map has no current period: its values are its only data
+            ...(isTimelineThematic && { defaultHidden: true }),
         })
     }
 
     return headers
 }
 
-const getEventHeaders = ({ layerHeaders = [], countEventsOutsideOrgUnits }) => {
+const getEventHeaders = ({
+    layerHeaders = [],
+    styleDataItem,
+    labelDataItem,
+    countEventsOutsideOrgUnits,
+}) => {
+    // The data elements the map styles or labels events by show; the others start hidden
+    const shownDataKeys = new Set(
+        [EVENT_STATUS, styleDataItem?.id, labelDataItem?.id].filter(Boolean)
+    )
     const fields = getOrgUnitCoreFields(i18n.t('Event ID'), {
         includeOrgUnitId: true,
     })
@@ -263,6 +288,7 @@ const getEventHeaders = ({ layerHeaders = [], countEventsOutsideOrgUnits }) => {
                 type,
                 renderer: getCustomFieldRenderer(dataKey, type, valueType),
                 optionSet: optionSet || null,
+                ...(!shownDataKeys.has(dataKey) && { defaultHidden: true }),
             }
         })
 
@@ -377,6 +403,8 @@ export const getHeadersForLayer = (layerType, ctx) => {
             return {
                 headers: getEventHeaders({
                     layerHeaders: ctx.layerHeaders,
+                    styleDataItem: ctx.styleDataItem,
+                    labelDataItem: ctx.labelDataItem,
                     countEventsOutsideOrgUnits: ctx.countEventsOutsideOrgUnits,
                 }),
             }
@@ -410,4 +438,88 @@ export const getHeadersForLayer = (layerType, ctx) => {
         default:
             return { headers: null }
     }
+}
+
+// A thematic layer that displays several periods, as a timeline or a split map
+export const getThematicPeriodDisplay = ({ layer, renderingStrategy }) => {
+    const isMultiPeriodThematic =
+        layer === THEMATIC_LAYER &&
+        !!renderingStrategy &&
+        renderingStrategy !== RENDERING_STRATEGY_SINGLE
+    return {
+        isMultiPeriodThematic,
+        isTimelineThematic:
+            isMultiPeriodThematic &&
+            renderingStrategy === RENDERING_STRATEGY_TIMELINE,
+    }
+}
+
+// The table columns of a layer, from its settings and its table rows
+export const getLayerHeaders = (layer, { data, rawData }) =>
+    getHeadersForLayer(layer.layer, {
+        ...getThematicPeriodDisplay(layer),
+        periods: layer.periods,
+        layerHeaders: layer.headers,
+        styleDataItem: layer.styleDataItem,
+        labelDataItem: layer.labelDataItem,
+        countEventsOutsideOrgUnits: layer.countEventsOutsideOrgUnits,
+        aggregationType: layer.aggregationType,
+        legend: layer.legend,
+        data,
+        rawData,
+    })
+
+// Filters on columns a loaded layer no longer has would hide all its features;
+// without features or after an error, nothing tells which columns remain
+export const getFilterKeysWithoutColumn = (layer) => {
+    const filterKeys = Object.keys(layer.dataFilters ?? {})
+    const features = [...(layer.data ?? []), ...(layer.dataWithoutCoords ?? [])]
+    if (
+        !filterKeys.length ||
+        !layer.isLoaded ||
+        layer.loadError ||
+        !features.length
+    ) {
+        return []
+    }
+
+    const { headers } = getLayerHeaders(layer, {
+        data: features.map((feature) => feature.properties ?? feature),
+        rawData: layer.data,
+    })
+    const columnKeys = new Set(headers?.map(({ dataKey }) => dataKey))
+    return headers ? filterKeys.filter((key) => !columnKeys.has(key)) : []
+}
+
+const CLASS_KEYS = new Set([LEGEND, RANGE, GROUP, COLOR, ICON])
+
+// The classes the layer card shows, which the Legend, Range, Group, Color and Icon columns pick from
+export const getLegendClasses = (legend) => {
+    if (!legend) {
+        return undefined
+    }
+    const items = (legend.items ?? []).map(
+        ({ name, startValue, endValue, color, image }) => [
+            name,
+            startValue,
+            endValue,
+            color,
+            image,
+        ]
+    )
+    // Single color bubbles have no classes: their Legend reads the values they span
+    const { bubbles } = legend
+    const span = bubbles?.color ? [bubbles.minValue, bubbles.maxValue] : []
+    return JSON.stringify([items, span])
+}
+
+// A class picked in the previous legend may name another class, or none, in the new one
+export const getFilterKeysOfChangedClasses = (previousClasses, layer) => {
+    const classes = getLegendClasses(layer.legend)
+    if (!previousClasses || !classes || classes === previousClasses) {
+        return []
+    }
+    return Object.keys(layer.dataFilters ?? {}).filter((key) =>
+        CLASS_KEYS.has(key)
+    )
 }

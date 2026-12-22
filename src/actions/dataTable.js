@@ -20,6 +20,12 @@ export const setDataTableColumnConfig = (layerId, config) => ({
     config,
 })
 
+export const setDataTableSort = (layerId, sort) => ({
+    type: types.DATA_TABLE_SORT_SET,
+    layerId,
+    sort,
+})
+
 export const setActiveTimelinePeriod = (period) => ({
     type: types.ACTIVE_TIMELINE_PERIOD_SET,
     period,

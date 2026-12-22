@@ -15,7 +15,7 @@ const ColumnHeader = ({
     disabled,
     ...columnHeaderProps
 }) => {
-    const sortLabel = i18n.t('Sort by {{column}}', { column: name })
+    const sortLabel = i18n.t('Sort by {{- column}}', { column: name })
 
     return (
         <DataTableColumnHeader name={dataKey} {...columnHeaderProps}>

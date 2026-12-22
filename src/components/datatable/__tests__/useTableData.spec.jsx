@@ -4,6 +4,7 @@ import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
 import useOrgUnitAncestorNames from '../../../hooks/useOrgUnitAncestorNames.js'
 import { addLegendProperties } from '../../../util/styleByDataItem.js'
+import { getColumnConfig } from '../../../util/tableColumns.js'
 import { useTableData } from '../useTableData.js'
 
 jest.mock('../../map/MapApi.js', () => ({
@@ -24,6 +25,33 @@ beforeEach(() => {
     })
 })
 
+const renderTableData = (layer, store) =>
+    renderHook(
+        ({ layer }) =>
+            useTableData({ layer, sortField: 'name', sortDirection: 'asc' }),
+        {
+            initialProps: { layer },
+            wrapper: ({ children }) => (
+                <Provider store={mockStore(store)}>{children}</Provider>
+            ),
+        }
+    )
+
+// Shows the columns as chosen with Columns, by default all of them
+const renderWithColumns = (layer, store, keys) => {
+    const hook = renderTableData(layer, store)
+    const { headers } = hook.result.current
+    const config = getColumnConfig(
+        headers,
+        keys ?? headers.map((h) => h.dataKey)
+    )
+    hook.rerender({ layer: { ...layer, dataTableColumnConfig: config } })
+    return hook
+}
+
+// Rows only hold the cells of the shown columns: show them all to check every cell
+const renderWithAllColumns = (layer, store) => renderWithColumns(layer, store)
+
 describe('useTableData headers', () => {
     test('gets headers and rows for facility layer', () => {
         const store = {
@@ -43,19 +71,7 @@ describe('useTableData headers', () => {
             ],
         }
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         const { headers, rows, isLoading } = result.current
         expect(headers).toHaveLength(5)
@@ -101,19 +117,7 @@ describe('useTableData headers', () => {
             ],
         }
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         const { headers, rows } = result.current
         expect(headers).toContainEqual({
@@ -157,19 +161,7 @@ describe('useTableData headers', () => {
             ],
         }
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         const { headers } = result.current
         expect(headers).toContainEqual(
@@ -203,19 +195,7 @@ describe('useTableData headers', () => {
             ],
         }
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
         const { headers, rows, isLoading } = result.current
         expect(headers).toHaveLength(5)
         expect(headers).toMatchObject([
@@ -265,19 +245,7 @@ describe('useTableData headers', () => {
                 },
             ],
         }
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
         const { headers, rows, isLoading } = result.current
         expect(headers).toHaveLength(9)
         expect(headers).toMatchObject([
@@ -358,19 +326,7 @@ describe('useTableData headers', () => {
                 },
             ],
         }
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
         const { headers, rows } = result.current
         expect(headers).toMatchObject([
             { name: 'Org unit ID', dataKey: 'id' },
@@ -424,19 +380,7 @@ describe('useTableData headers', () => {
                 },
             ],
         }
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
         const { headers, rows } = result.current
         expect(headers).toContainEqual({
             name: 'Value (January 2023)',
@@ -464,7 +408,7 @@ describe('useTableData headers', () => {
         )
     })
 
-    test('split-by-period thematic layer has no default current-period column, only defaultHidden period columns', () => {
+    test('split-by-period thematic layer has no current-period column, and shows its period columns, its only data', () => {
         const store = { aggregations: {} }
         const layer = {
             layer: 'thematic',
@@ -484,19 +428,7 @@ describe('useTableData headers', () => {
                 },
             ],
         }
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
         const { headers, rows } = result.current
         expect(headers).toMatchObject([
             { name: 'Org unit ID', dataKey: 'id' },
@@ -507,9 +439,9 @@ describe('useTableData headers', () => {
             {
                 name: 'Value (January 2023)',
                 dataKey: 'period_202301_rawValue',
-                defaultHidden: true,
             },
         ])
+        expect(headers.at(-1).defaultHidden).toBeUndefined()
         expect(rows[0]).not.toContainEqual(
             expect.objectContaining({ dataKey: 'rawValue' })
         )
@@ -574,19 +506,7 @@ describe('useTableData headers', () => {
                 },
             ],
         }
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
         const { headers, rows, isLoading } = result.current
         expect(headers).toHaveLength(13)
         expect(headers).toMatchObject([
@@ -648,19 +568,7 @@ describe('useTableData headers', () => {
             isExtended: false,
         }
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         expect(result.current.isLoading).toBe(false)
         expect(result.current.loadingReason).toBeNull()
@@ -676,19 +584,7 @@ describe('useTableData headers', () => {
             isExtended: false,
         }
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         expect(result.current.isLoading).toBe(true)
         expect(result.current.loadingReason).toBe('Loading additional events…')
@@ -721,19 +617,7 @@ describe('useTableData headers', () => {
             ],
         }
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         const { headers } = result.current
         const severityHeader = headers.find((h) => h.dataKey === 'AbCdEfGhIjK')
@@ -766,19 +650,7 @@ describe('useTableData headers', () => {
             ],
         }
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         const { headers } = result.current
         const scoreHeader = headers.find((h) => h.dataKey === 'AbCdEfGhIjK')
@@ -830,19 +702,7 @@ describe('useTableData headers', () => {
         }
         layer.data = addLegendProperties(layer.data, layer.legend, {})
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         const { headers, rows } = result.current
         expect(headers).toContainEqual({
@@ -854,6 +714,7 @@ describe('useTableData headers', () => {
             name: 'Range',
             dataKey: 'range',
             type: 'string',
+            defaultHidden: true,
         })
         expect(rows[0]).toContainEqual(
             expect.objectContaining({ value: 'High', dataKey: 'legend' })
@@ -904,19 +765,7 @@ describe('useTableData headers', () => {
             legendDecimalPlaces: layer.legendDecimalPlaces,
         })
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         expect(result.current.rows[0]).toContainEqual(
             expect.objectContaining({ value: '50.3 – 100.8', dataKey: 'range' })
@@ -953,19 +802,7 @@ describe('useTableData headers', () => {
         }
         layer.data = addLegendProperties(layer.data, layer.legend, {})
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         const { rows } = result.current
         expect(rows[0]).toContainEqual(
@@ -1019,19 +856,7 @@ describe('useTableData headers', () => {
                 },
             ],
         }
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
         const { headers, rows, isLoading } = result.current
 
         expect(headers).toHaveLength(7)
@@ -1182,19 +1007,7 @@ describe('useTableData headers', () => {
             ],
         }
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
         const { headers, rows, isLoading } = result.current
 
         expect(headers).toHaveLength(7)
@@ -1254,19 +1067,7 @@ describe('useTableData headers', () => {
             ],
         }
 
-        const { result } = renderHook(
-            () =>
-                useTableData({
-                    layer,
-                    sortField: 'name',
-                    sortDirection: 'asc',
-                }),
-            {
-                wrapper: ({ children }) => (
-                    <Provider store={mockStore(store)}>{children}</Provider>
-                ),
-            }
-        )
+        const { result } = renderWithAllColumns(layer, store)
 
         const { headers, rows } = result.current
         expect(headers).toContainEqual({
@@ -1277,6 +1078,85 @@ describe('useTableData headers', () => {
         })
         expect(rows[0]).toContainEqual(
             expect.objectContaining({ value: '#ff0000', dataKey: 'color' })
+        )
+    })
+})
+
+describe('useTableData shown columns', () => {
+    const store = { aggregations: {} }
+    const layer = {
+        layer: 'orgUnit',
+        dataFilters: null,
+        legend: { items: [] },
+        data: [
+            {
+                properties: {
+                    id: 'ou-1',
+                    name: 'Bo',
+                    orgUnitOwn: 'O6uvpzGd5pu',
+                    orgUnitPath: '/ImspTQPwCqd/O6uvpzGd5pu',
+                    type: 'Polygon',
+                    legend: 'Group A',
+                    color: '#ff0000',
+                },
+            },
+        ],
+    }
+    const cellKeys = (result) => result.current.rows[0].map((c) => c.dataKey)
+
+    test('rows hold the shown columns, plus the row id and the color the Legend cell draws', () => {
+        const { result } = renderTableData(layer, store)
+
+        expect(result.current.visibleHeaders.map((h) => h.dataKey)).toEqual([
+            'orgUnitOwn',
+            'legend',
+        ])
+        expect(cellKeys(result)).toEqual([
+            'id',
+            'orgUnitOwn',
+            'legend',
+            'color',
+        ])
+    })
+
+    test.each([
+        [
+            'filtered',
+            {
+                dataFilters: {
+                    type: { type: 'text', operator: 'in', values: ['Point'] },
+                },
+            },
+        ],
+        ['sorted', { dataTableSort: { sortField: 'type' } }],
+    ])('a %s column hidden by default stays shown', (_, props) => {
+        const { result } = renderTableData({ ...layer, ...props }, store)
+
+        expect(result.current.visibleHeaders.map((h) => h.dataKey)).toEqual([
+            'orgUnitOwn',
+            'legend',
+            'type',
+        ])
+    })
+
+    test('a column shown with Columns gets its cells', () => {
+        const { result } = renderWithColumns(layer, store, [
+            'orgUnitOwn',
+            'type',
+        ])
+
+        expect(cellKeys(result)).toEqual(['id', 'orgUnitOwn', 'color', 'type'])
+    })
+
+    test('org unit hierarchy names are looked up only while that column is shown', () => {
+        renderTableData(layer, store)
+        expect(useOrgUnitAncestorNames.mock.lastCall[0]).not.toContain(
+            '/ImspTQPwCqd/O6uvpzGd5pu'
+        )
+
+        renderWithColumns(layer, store, ['orgUnitOwn', 'orgUnitPath'])
+        expect(useOrgUnitAncestorNames.mock.lastCall[0]).toContain(
+            '/ImspTQPwCqd/O6uvpzGd5pu'
         )
     })
 })
