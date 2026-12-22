@@ -31,7 +31,6 @@ import {
     hasActiveDataTableFilters,
     isDataTableOpen,
     isFilterable,
-    isListOnlyColumn,
     isMonospaceColumn,
     isNamedValueColumn,
     isPresetValueColumn,
@@ -231,17 +230,6 @@ describe('isPresetValueColumn', () => {
         [{ dataKey: 'rawValue' }, false],
     ])('%j is %s', (header, isPreset) => {
         expect(isPresetValueColumn(header)).toBe(isPreset)
-    })
-})
-
-describe('isListOnlyColumn', () => {
-    test.each([
-        [{ renderer: RENDERER_COLOR }, true],
-        [{ renderer: RENDERER_ICON }, true],
-        [{ renderer: RENDERER_BOOLEAN }, false],
-        [{ dataKey: 'legend' }, false],
-    ])('%j is %s', (header, isListOnly) => {
-        expect(isListOnlyColumn(header)).toBe(isListOnly)
     })
 })
 
