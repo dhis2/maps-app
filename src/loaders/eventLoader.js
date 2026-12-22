@@ -24,7 +24,11 @@ import {
 import { cssColor, getContrastColor } from '../util/colors.js'
 import { parseJsonConfig } from '../util/config.js'
 import { loadEventCoordinateFieldName } from '../util/coordinatesName.js'
-import { getAnalyticsRequest, loadData } from '../util/event.js'
+import {
+    getAnalyticsRequest,
+    getEventColumns,
+    loadData,
+} from '../util/event.js'
 import {
     getBounds,
     getContainingOrgUnit,
@@ -128,18 +132,35 @@ const eventLoader = async ({
             ? 'displayName'
             : 'displayShortName'
 
+    // A loaded layer only needs the columns its data table adds
+    const isColumnsLoad =
+        loadExtended &&
+        config.isLoaded &&
+        !config.isExtended &&
+        !config.serverCluster &&
+        Array.isArray(config.headers)
+
     try {
-        await loadEventLayer({
-            config,
-            engine,
-            displayNameProp,
-            keyAnalysisDisplayProperty,
-            userOrgUnitIdsByKeyword,
-            analyticsEngine,
-            periodTypeData,
-            loadExtended,
-            spatialSupport,
-        })
+        if (isColumnsLoad) {
+            await loadDataTableColumns({
+                config,
+                engine,
+                displayNameProp,
+                analyticsEngine,
+            })
+        } else {
+            await loadEventLayer({
+                config,
+                engine,
+                displayNameProp,
+                keyAnalysisDisplayProperty,
+                userOrgUnitIdsByKeyword,
+                analyticsEngine,
+                periodTypeData,
+                loadExtended,
+                spatialSupport,
+            })
+        }
     } catch (e) {
         if (
             e.details?.httpStatusCode === 403 ||
@@ -160,6 +181,116 @@ const eventLoader = async ({
     config.isExpanded = true
 
     return config
+}
+
+const parseNumericFeatures = (features, numericHeaders) =>
+    features.map((feature) => {
+        const properties = { ...feature.properties }
+        numericHeaders.forEach(({ name }) => {
+            properties[name] = parseWithSeparator(feature.properties[name])
+        })
+        return { ...feature, properties }
+    })
+
+const getNumericHeaders = (headers) =>
+    headers.filter(
+        (header) =>
+            isValidUid(header.name) &&
+            numberValueTypes.includes(header.valueType) &&
+            !header.optionSet
+    )
+
+// Number data element values, with or without coordinates
+const parseNumericValues = (config, headers) => {
+    const numericHeaders = getNumericHeaders(headers)
+    if (!numericHeaders.length) {
+        return
+    }
+    config.data = parseNumericFeatures(config.data, numericHeaders)
+    if (config.dataWithoutCoords?.length) {
+        config.dataWithoutCoords = parseNumericFeatures(
+            config.dataWithoutCoords,
+            numericHeaders
+        )
+    }
+}
+
+// Adds the "display in reports" data elements the layer doesn't have yet
+const loadDataTableColumns = async ({
+    config,
+    engine,
+    displayNameProp,
+    analyticsEngine,
+}) => {
+    // Set first, as the full load does: a failed request must not reload the layer again and again
+    config.isExtended = true
+
+    const displayColumns = await getEventColumns(
+        { programStage: config.programStage },
+        { engine, nameProperty: displayNameProp }
+    )
+    const newColumns = displayColumns.filter(
+        (column) =>
+            !config.headers.some((header) => header.name === column.dimension)
+    )
+
+    if (newColumns.length) {
+        const request = await getAnalyticsRequest(
+            {
+                ...config,
+                // The layer's filters, so the same events come back
+                columns: [
+                    ...config.columns.filter((column) => column.filter),
+                    ...newColumns,
+                ],
+                styleDataItem: undefined,
+                labelDataItem: undefined,
+                isExtended: false,
+            },
+            { analyticsEngine, nameProperty: displayNameProp, engine }
+        )
+        const { data, dataWithoutCoords, response } = await loadData({
+            request,
+            config: { ...config, outputIdScheme: 'ID' },
+            analyticsEngine,
+        })
+
+        const newHeaders = response.headers.filter((header) =>
+            newColumns.some((column) => column.dimension === header.name)
+        )
+        const numericNames = new Set(
+            getNumericHeaders(newHeaders).map(({ name }) => name)
+        )
+        const toValue = (name, value) =>
+            numericNames.has(name) ? parseWithSeparator(value) : value
+        const valuesById = new Map(
+            [...data, ...(dataWithoutCoords ?? [])].map(
+                ({ id, properties }) => [
+                    id,
+                    Object.fromEntries(
+                        newHeaders.map(({ name }) => [
+                            name,
+                            toValue(name, properties[name]),
+                        ])
+                    ),
+                ]
+            )
+        )
+        const addColumns = (features) =>
+            features.map((feature) => ({
+                ...feature,
+                properties: {
+                    ...feature.properties,
+                    ...valuesById.get(feature.id),
+                },
+            }))
+
+        config.data = addColumns(config.data)
+        if (config.dataWithoutCoords?.length) {
+            config.dataWithoutCoords = addColumns(config.dataWithoutCoords)
+        }
+        config.headers = [...config.headers, ...newHeaders]
+    }
 }
 
 const loadEventLayer = async ({
@@ -394,27 +525,7 @@ const loadEventLayer = async ({
         // -----
 
         config.headers = response.headers
-
-        const numericDataItemHeaders = config.headers.filter(
-            (header) =>
-                isValidUid(header.name) &&
-                numberValueTypes.includes(header.valueType) &&
-                !header.optionSet
-        )
-
-        if (numericDataItemHeaders.length) {
-            config.data = config.data.map((d) => {
-                const newD = { ...d }
-
-                numericDataItemHeaders.forEach((header) => {
-                    newD.properties[header.name] = parseWithSeparator(
-                        d.properties[header.name]
-                    )
-                })
-
-                return newD
-            })
-        }
+        parseNumericValues(config, config.headers)
     }
 
     // Legend filters
