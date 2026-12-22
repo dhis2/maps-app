@@ -297,8 +297,10 @@ describe('data table', () => {
             .findByDataTest('dhis2-uicore-datatablerow')
             .should('have.length', 2)
 
-        // Sort by Age in years
-        cy.getByDataTest('data-table-column-sort-button-Age in years').click()
+        // Sort by Age in years, centred, as the pinned row actions cover the right edge
+        cy.getByDataTest('data-table-column-sort-button-Age in years').click({
+            scrollBehavior: 'center',
+        })
 
         // Confirm that the rows are sorted by Age in years ascending
         // (the first click on a new column always sorts ascending)
