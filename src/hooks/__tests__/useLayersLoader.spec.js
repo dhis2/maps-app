@@ -273,7 +273,10 @@ describe('useLayersLoader - data table filters after a load', () => {
                     },
                 ],
             },
-            dataTable: null,
+            dataTable: {
+                activeLayerId: null,
+                isPanelVisible: false,
+            },
         })
 
         const clearsLegend = {
