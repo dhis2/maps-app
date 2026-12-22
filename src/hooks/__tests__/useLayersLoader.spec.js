@@ -181,7 +181,9 @@ describe('useLayersLoader - which event layers get the data table columns', () =
     test('a layer with table filters, whose map features follow them', () => {
         const layer = {
             ...baseLayer,
-            dataFilters: { deNumber001: { excluded: [''] } },
+            dataFilters: {
+                deNumber001: { type: 'number', operator: 'notEmpty' },
+            },
         }
         expect(loadedFor(layer, NO_TABLE)).toBe(true)
     })
@@ -193,7 +195,12 @@ describe('useLayersLoader - which event layers get the data table columns', () =
                     {
                         ...baseLayer,
                         isExtended: false,
-                        dataFilters: { deNumber001: { excluded: [''] } },
+                        dataFilters: {
+                            deNumber001: {
+                                type: 'number',
+                                operator: 'notEmpty',
+                            },
+                        },
                     },
                 ],
             },
