@@ -153,6 +153,15 @@ const getComboBox = (element) => element.querySelector('[role="combobox"]')
 const isMenuOpen = (element) =>
     getComboBox(element)?.getAttribute('aria-expanded') === 'true'
 
+// A date input opens its calendar on focus, which would cover the select
+const getFirstField = (row, filterType) => {
+    const input = row.querySelector('input')
+    const isDateInput =
+        filterType === FILTER_DATE &&
+        !!input?.closest('[data-test="data-table-filter-value"]')
+    return input && !isDateInput ? input : getComboBox(row)
+}
+
 // The operator of a column filter, from the list for the column's filter type, and the value inputs
 // or the list of values it uses
 const ConditionRow = ({
@@ -168,14 +177,13 @@ const ConditionRow = ({
 }) => {
     const rowRef = useRef()
     // Goes up each time an operator is picked from the open menu, to move focus to the first input
-    // under the select (a value, the search box or a checkbox), or to the select for is empty and is not empty
+    // under the select (a value, the search box or a checkbox), or to the select for is empty, is not empty and dates
     const [focusRequest, setFocusRequest] = useState(0)
     const selected = operators.find(({ value }) => value === draft.operator)
 
     useEffect(() => {
-        const row = rowRef.current
-        ;(row.querySelector('input') ?? getComboBox(row))?.focus()
-    }, [focusRequest])
+        getFirstField(rowRef.current, filterType)?.focus()
+    }, [focusRequest, filterType])
 
     // SimpleSingleSelect stops every keydown from propagating, so the popover's Escape listener never receives this one
     const closeOnEscape = (event) => {

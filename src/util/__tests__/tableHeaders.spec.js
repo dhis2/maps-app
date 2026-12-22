@@ -568,7 +568,10 @@ describe('getHeadersForLayer - columns shown by default', () => {
 describe('getFilterKeysWithoutColumn', () => {
     const AGE = 'w75KJ2mc4zz'
     const WEIGHT = 'oZg33kd9taw'
-    const dataFilters = { [AGE]: { excluded: [] }, legend: { excluded: [] } }
+    const dataFilters = {
+        [AGE]: { type: 'number', operator: 'gt', value: '5' },
+        legend: { type: 'text', operator: 'in', values: ['Low'] },
+    }
     const eventLayer = (props) => ({
         layer: EVENT_LAYER,
         isLoaded: true,
@@ -599,7 +602,10 @@ describe('getFilterKeysWithoutColumn', () => {
             data: [{ properties: { id: 'ou1' } }],
             aggregationType: ['max'],
             legend: { title: 'Population', items: [] },
-            dataFilters: { mean: { excluded: [] }, max: { excluded: [] } },
+            dataFilters: {
+                mean: { type: 'number', operator: 'gt', value: '5' },
+                max: { type: 'number', operator: 'gt', value: '5' },
+            },
         }
         expect(getFilterKeysWithoutColumn(layer)).toEqual(['mean'])
     })
