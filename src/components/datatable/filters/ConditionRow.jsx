@@ -110,12 +110,10 @@ ConditionInputs.propTypes = {
     onChange: PropTypes.func.isRequired,
 }
 
-const getEmptyHint = (operator, column) =>
+const getEmptyHint = (operator) =>
     operator === OPERATOR_EMPTY
-        ? i18n.t('Keeps the rows where {{- column}} has no value.', { column })
-        : i18n.t('Leaves out the rows where {{- column}} has no value.', {
-              column,
-          })
+        ? i18n.t('Keeps the rows with no value.')
+        : i18n.t('Leaves out the rows with no value.')
 
 const getComboBox = (element) => element.querySelector('[role="combobox"]')
 
@@ -127,7 +125,6 @@ const isMenuOpen = (element) =>
 const ConditionRow = ({
     filterType,
     operators,
-    columnName,
     name,
     titleId,
     draft,
@@ -169,7 +166,7 @@ const ConditionRow = ({
         if (isEmptyOperator(draft.operator)) {
             return (
                 <Help dataTest="data-table-filter-empty-hint">
-                    {getEmptyHint(draft.operator, columnName)}
+                    {getEmptyHint(draft.operator)}
                 </Help>
             )
         }
@@ -201,7 +198,6 @@ const ConditionRow = ({
 }
 
 ConditionRow.propTypes = {
-    columnName: PropTypes.string.isRequired,
     draft: PropTypes.object.isRequired,
     filterType: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,

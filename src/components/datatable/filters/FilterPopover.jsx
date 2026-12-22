@@ -182,7 +182,6 @@ const FilterPopover = ({
                     <ConditionRow
                         filterType={filterType}
                         operators={operators}
-                        columnName={name}
                         name={`data-table-filter-operator-${dataKey}`}
                         titleId={titleId}
                         draft={draft}
