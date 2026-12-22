@@ -13,6 +13,7 @@ import {
     isEmptyOperator,
 } from '../../../util/filter.js'
 import { getOperators } from './filterOperators.js'
+import OperatorOption, { CheckedOperatorOption } from './OperatorOption.jsx'
 import styles from './styles/Filters.module.css'
 
 const INPUT_TYPES = {
@@ -134,6 +135,10 @@ const ConditionRow = ({
     const [focusRequest, setFocusRequest] = useState(0)
     const operators = getOperators(filterType)
     const selected = operators.find(({ value }) => value === draft.operator)
+    const options = operators.map((option) => ({
+        ...option,
+        component: option === selected ? CheckedOperatorOption : OperatorOption,
+    }))
 
     useEffect(() => {
         const row = rowRef.current
@@ -161,9 +166,10 @@ const ConditionRow = ({
             <div onKeyDownCapture={closeOnEscape}>
                 <SimpleSingleSelect
                     dense
+                    className={styles.operatorSelect}
                     name={name}
                     labelledBy={titleId}
-                    options={operators}
+                    options={options}
                     selected={selected}
                     onChange={changeOperator}
                     dataTest="data-table-filter-operator"
