@@ -35,30 +35,43 @@ order. A third click returns the rows to the layer order.
 
 ### Filter rows
 
-Click the filter button in a column header to filter the rows by that column. A filter has two
-parts, and a row shows when it matches both:
+Click the filter button in a column header to filter the rows by that column. A filter has one
+operator, chosen in a list, and what the operator needs:
 
--   **Condition**: a comparison with a value you type, by the kind of values in the column:
+-   A value you type, compared with the column's values. The operators depend on the kind of values
+    in the column:
 
-    -   text: **Contains**, **Does not contain**, **Is**, **Starts with**
-    -   numbers: **Between**, **Equal to (=)**, **Not equal to (≠)**, **Greater than (>)**,
-        **Greater than or equal to (≥)**, **Less than (<)**, **Less than or equal to (≤)**
-    -   dates (yyyy-mm-dd, typed or picked): **Between**, **On**, **Before**, **After**
-    -   times (24-hour, hh:mm): **Between**, **Between, across midnight** (for example 22:00 to
-        06:00), **At**, **Before**, **After**
+    -   text: **contains**, **does not contain**, **exactly**, **is not**, **starts with**, **ends
+        with**
+    -   numbers: **between**, **equal to (=)**, **not equal to (≠)**, **greater than (>)**,
+        **greater than or equal to (≥)**, **less than (<)**, **less than or equal to (≤)**
+    -   dates (yyyy-mm-dd, typed or picked): **between**, **exactly**, **is not**, **after**,
+        **after or including**, **before**, **before or including**
+    -   times (24-hour, hh:mm): **between**, **between, across midnight** (for example 22:00 to
+        06:00), **exactly**, **is not**, **after**, **after or including**, **before**, **before or
+        including**
 
-    **Between** includes both values; **Before** and **After** leave out the date or time typed.
+    **between** includes both values; **after** and **before** leave out the date or time typed.
 
--   **Values**: the values of the column, each with a checkbox and its number of rows. Uncheck a
-    value to leave out its rows. **No value** stands for the rows where the column is empty. Long
-    lists show their first 100 values: set a condition, or on text columns choose **Find in list**,
-    to reach the others. When other columns are filtered, the list shows the values of the rows they
-    keep, and says how many values they hide.
+-   Values picked in a list, on every column: **is one of** keeps the rows with the picked values,
+    **is not one of** leaves them out. The list shows the column's values, each with its number of
+    rows. **No value** stands for the rows where the column is empty, and is listed only when there
+    are such rows. Columns with more than 8 values get a search box. Long lists show their first 100
+    values: search to reach the others. When other columns are filtered, the list shows the values
+    of the rows they keep, and says how many values they hide. Under **is one of**, values hidden by
+    other filters can't be picked, so their rows stay left out after the other filter is removed.
 
-Columns with up to 10 values open on their list of values, the others on their condition; the other
-part is one click away. Setting a condition unchecks **No value**: check it again to keep the rows
-where the column is empty. Click **Apply** to filter the rows, or **Clear** to remove the filter of
-the column.
+-   Nothing, on every column: **is empty** keeps the rows where the column has no value, **is not
+    empty** leaves them out.
+
+Rows where the column is empty are kept by **does not contain**, **is not** and **not equal to
+(≠)**, and by **is not one of** unless **No value** is picked. The other operators that compare with
+a value leave them out.
+
+Columns of preset values open on **is one of**: option sets, Yes/No, **Event status**, **Legend**,
+**Range**, **Group**, **Org unit level**, **Geometry type**, **Color** and **Icon**. The others open
+on their first operator. **Color** and **Icon** only have **is one of** and **is not one of**. Click
+**Apply** to filter the rows, or **Clear** to remove the filter of the column.
 
 Each filter is shown above the table. Click a filter to change it, or its cross to remove it. Click
 **Clear all** to remove every filter. On the layer card, a blue dot on the table button shows that
