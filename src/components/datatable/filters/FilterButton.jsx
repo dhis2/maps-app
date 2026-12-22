@@ -7,7 +7,14 @@ import TopTooltip from '../TopTooltip.jsx'
 import FilterPopover from './FilterPopover.jsx'
 import styles from './styles/Filters.module.css'
 
-const FilterButton = ({ layerId, header, filterType, filter, disabled }) => {
+const FilterButton = ({
+    layerId,
+    header,
+    filterType,
+    column,
+    filter,
+    disabled,
+}) => {
     const anchorRef = useRef()
     const [isOpen, setIsOpen] = useState(false)
     const label = i18n.t('Filter by {{column}}', { column: header.name })
@@ -38,6 +45,7 @@ const FilterButton = ({ layerId, header, filterType, filter, disabled }) => {
                     layerId={layerId}
                     header={header}
                     filterType={filterType}
+                    column={column}
                     filter={filter}
                     onClose={() => setIsOpen(false)}
                 />
@@ -47,6 +55,7 @@ const FilterButton = ({ layerId, header, filterType, filter, disabled }) => {
 }
 
 FilterButton.propTypes = {
+    column: PropTypes.object.isRequired,
     filterType: PropTypes.string.isRequired,
     header: PropTypes.shape({
         dataKey: PropTypes.string.isRequired,

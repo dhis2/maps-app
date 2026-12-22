@@ -48,11 +48,34 @@ const checkEmptyTableCell = ({ row, column }) =>
 const openColumnFilter = (column) =>
     cy.get(`button[aria-label="Filter by ${column}"]`).click()
 
+// Clicking the operator already chosen leaves the menu open, over the fields under it
+const chooseOperator = (operator) =>
+    cy.get('[role="combobox"][aria-labelledby]').then(($select) => {
+        if ($select.text().trim() !== operator) {
+            cy.wrap($select).click()
+            cy.get(`[role="option"][aria-label="${operator}"]`).click()
+        }
+    })
+
 const filterNumberColumn = (column, operator, value) => {
     openColumnFilter(column)
-    cy.getByDataTest('data-table-filter-operator').click()
-    cy.contains('[role="option"]', operator).click()
+    chooseOperator(operator)
     cy.getByDataTest('data-table-filter-value').find('input').type(value)
+    cy.getByDataTest('data-table-filter-apply').click()
+}
+
+const filterContaining = (column, text) => {
+    openColumnFilter(column)
+    cy.getByDataTest('data-table-filter-value').find('input').type(text)
+    cy.getByDataTest('data-table-filter-apply').click()
+}
+
+const filterPickedValue = (column, label, operator = 'is one of') => {
+    openColumnFilter(column)
+    chooseOperator(operator)
+    cy.getByDataTest('data-table-filter-values-list')
+        .contains('label', label)
+        .click()
     cy.getByDataTest('data-table-filter-apply').click()
 }
 
@@ -107,9 +130,7 @@ describe('data table', () => {
             .should('have.length', 9)
 
         // Filter by Org unit
-        cy.getByDataTest('data-table-column-filter-search-Org unit')
-            .find('input')
-            .type('bar{enter}')
+        filterContaining('Org unit', 'bar')
 
         // Check that the filter returned the correct number of rows
         cy.getByDataTest('bottom-panel')
@@ -216,9 +237,7 @@ describe('data table', () => {
 
         // Filter by Org unit
         const ouName = 'Moyowa'
-        cy.getByDataTest('data-table-column-filter-search-Org unit')
-            .find('input')
-            .type(`${ouName}{enter}`)
+        filterPickedValue('Org unit', ouName)
 
         // Check that all the rows have Org unit Moyowa
         checkTableCell({ row: 0, column: 2, expectedContent: ouName })
@@ -230,26 +249,15 @@ describe('data table', () => {
             .should('have.length', 3)
 
         // Filter by Mode of Discharge
-        cy.getByDataTest('data-table-column-filter-search-Mode of Discharge')
-            .find('input')
-            .type('Absconded')
-        cy.contains('label', 'Absconded').click()
+        filterPickedValue('Mode of Discharge', 'Absconded')
 
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-tablebody')
             .findByDataTest('dhis2-uicore-datatablerow')
             .should('have.length', 1)
 
-        cy.get('.backdrop').last().click()
-
-        cy.getByDataTest('data-table-column-filter-search-Mode of Discharge')
-            .find('.clear-button')
-            .click()
-
-        // Leave the field as a mouse would, so its help tooltip closes
-        cy.getByDataTest('data-table-column-filter-search-Mode of Discharge')
-            .closest('[data-test="data-table-filter-help-reference"]')
-            .trigger('mouseout')
+        openColumnFilter('Mode of Discharge')
+        cy.getByDataTest('data-table-filter-clear').click()
 
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-tablebody')

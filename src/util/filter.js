@@ -172,7 +172,8 @@ const prepareValueTest = (filter) => {
     return (value) => (isEmptyValue(value) ? keepsNoValue : condition(value))
 }
 
-const prepareColumnFilter = (filter) => {
+// A column filter as a test on one cell value
+export const prepareColumnFilter = (filter) => {
     const test = prepareValueTest(filter)
     const toShownValue = getShownValueFn(filter.decimals)
     return (rawValue) => test(toShownValue(rawValue))

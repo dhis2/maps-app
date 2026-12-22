@@ -11,8 +11,8 @@ import {
     getFilterMessage,
     hasFilterMessages,
     isEmptyOperator,
+    isListOperator,
 } from '../../../util/filter.js'
-import { getOperators } from './filterOperators.js'
 import OperatorOption, { CheckedOperatorOption } from './OperatorOption.jsx'
 import styles from './styles/Filters.module.css'
 
@@ -121,19 +121,22 @@ const getComboBox = (element) => element.querySelector('[role="combobox"]')
 const isMenuOpen = (element) =>
     getComboBox(element)?.getAttribute('aria-expanded') === 'true'
 
-// The operator of a column filter, from the list for the column's filter type, and the value inputs it uses
+// The operator of a column filter, from the list for the column's filter type, and the value inputs
+// or the list of values it uses
 const ConditionRow = ({
     filterType,
+    operators,
     name,
     titleId,
     draft,
+    valueList,
     onChange,
     onClose,
 }) => {
     const rowRef = useRef()
-    // Goes up each time an operator is picked from the open menu, to move focus to the first value input, or to the select for is empty and is not empty
+    // Goes up each time an operator is picked from the open menu, to move focus to the first input
+    // under the select (a value, the search box or a checkbox), or to the select for is empty and is not empty
     const [focusRequest, setFocusRequest] = useState(0)
-    const operators = getOperators(filterType)
     const selected = operators.find(({ value }) => value === draft.operator)
     const options = operators.map((option) => ({
         ...option,
@@ -161,6 +164,26 @@ const ConditionRow = ({
         }
     }
 
+    const renderOperatorFields = () => {
+        if (isListOperator(draft.operator)) {
+            return valueList
+        }
+        if (isEmptyOperator(draft.operator)) {
+            return (
+                <Help dataTest="data-table-filter-empty-hint">
+                    {getEmptyHint(draft.operator)}
+                </Help>
+            )
+        }
+        return (
+            <ConditionInputs
+                filterType={filterType}
+                draft={draft}
+                onChange={onChange}
+            />
+        )
+    }
+
     return (
         <div className={styles.stack} ref={rowRef}>
             <div onKeyDownCapture={closeOnEscape}>
@@ -175,17 +198,7 @@ const ConditionRow = ({
                     dataTest="data-table-filter-operator"
                 />
             </div>
-            {isEmptyOperator(draft.operator) ? (
-                <Help dataTest="data-table-filter-empty-hint">
-                    {getEmptyHint(draft.operator)}
-                </Help>
-            ) : (
-                <ConditionInputs
-                    filterType={filterType}
-                    draft={draft}
-                    onChange={onChange}
-                />
-            )}
+            {renderOperatorFields()}
         </div>
     )
 }
@@ -194,7 +207,9 @@ ConditionRow.propTypes = {
     draft: PropTypes.object.isRequired,
     filterType: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,
+    operators: PropTypes.arrayOf(PropTypes.object).isRequired,
     titleId: PropTypes.string.isRequired,
+    valueList: PropTypes.node.isRequired,
     onChange: PropTypes.func.isRequired,
     onClose: PropTypes.func.isRequired,
 }

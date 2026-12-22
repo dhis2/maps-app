@@ -61,6 +61,10 @@ const getAscendingClasses = (legendItems) => {
 export const getLegendRank = (legendItems) =>
     rankRows(getAscendingClasses(legendItems ?? []))
 
+// A row's place in the layer card's list
+export const getLegendCardRank = (legendItems) =>
+    rankRows(sortLegendItems(legendItems ?? []))
+
 // Rows outside the legend count as the lowest, as empty cells do
 export const compareLegendRanks = (aRank, bRank, sortDirection) =>
     applyDirection((aRank ?? -1) - (bRank ?? -1), sortDirection)

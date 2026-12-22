@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-22T09:58:12.720Z\n"
-"PO-Revision-Date: 2026-12-22T09:58:12.720Z\n"
+"POT-Creation-Date: 2026-12-22T10:12:09.401Z\n"
+"PO-Revision-Date: 2026-12-22T10:12:09.403Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -281,6 +281,9 @@ msgstr "Leaves out the rows with no value."
 msgid "Filter by {{column}}"
 msgstr "Filter by {{column}}"
 
+msgid "{{kept}} of {{total}} rows"
+msgstr "{{kept}} of {{total}} rows"
+
 msgid "Filter by"
 msgstr "Filter by"
 
@@ -289,6 +292,29 @@ msgstr "Clear"
 
 msgid "Apply"
 msgstr "Apply"
+
+msgid "{{picked}} of {{total}} picked"
+msgstr "{{picked}} of {{total}} picked"
+
+msgid "Select all"
+msgstr "Select all"
+
+msgid "Deselect all"
+msgstr "Deselect all"
+
+msgid "Search values"
+msgstr "Search values"
+
+msgid "No value matches"
+msgstr "No value matches"
+
+msgid "The first {{max}} values are listed. Search to reach the others."
+msgstr "The first {{max}} values are listed. Search to reach the others."
+
+msgid "{{count}} value hidden by other filters"
+msgid_plural "{{count}} value hidden by other filters"
+msgstr[0] "{{count}} value hidden by other filters"
+msgstr[1] "{{count}} values hidden by other filters"
 
 msgid "does not contain"
 msgstr "does not contain"
@@ -322,6 +348,12 @@ msgstr "less than (<)"
 
 msgid "less than or equal to (≤)"
 msgstr "less than or equal to (≤)"
+
+msgid "is one of"
+msgstr "is one of"
+
+msgid "is not one of"
+msgstr "is not one of"
 
 msgid "is empty"
 msgstr "is empty"
