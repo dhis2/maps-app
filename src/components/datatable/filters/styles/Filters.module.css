@@ -213,15 +213,14 @@
     border-radius: 2px;
 }
 
+/* Boxed like the lists of @dhis2/ui Transfer, so its scrolling area shows */
 .optionList {
     list-style: none;
-    margin: 0 calc(-1 * var(--spacers-dp8));
-    padding: 0;
+    margin: 0;
+    padding: 2px 0;
     max-height: 240px;
     overflow-y: auto;
-}
-
-.option {
+    border: 1px solid var(--colors-grey400);
     border-radius: 3px;
 }
 
