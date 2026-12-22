@@ -695,18 +695,48 @@ describe('FilterButton on an icon column', () => {
         expect(labels).toEqual(['No value1', '051', '141', 'Unclassified1'])
     })
 
-    test('offers only "is one of" and "is not one of"', async () => {
+    test('offers the text operators, as other text columns do, and opens on "is one of"', async () => {
         await renderButton(undefined, {
             header: ICON_HEADER,
             column: ICON_COLUMN,
         })
 
+        expect(operatorSelect()).toHaveTextContent('is one of')
         await openOperatorMenu()
 
         expect(
             screen.getAllByRole('option').map((option) => option.textContent)
-        ).toEqual(['is one of', 'is not one of'])
+        ).toEqual([
+            'contains',
+            'does not contain',
+            'exactly',
+            'is not',
+            'starts with',
+            'ends with',
+            'is one of',
+            'is not one of',
+            'is empty',
+            'is not empty',
+        ])
         fireEvent.click(screen.getByRole('option', { name: 'is one of' }))
+    })
+
+    test('compares a text condition with the icon’s file name, not its path', async () => {
+        await renderButton(undefined, {
+            header: ICON_HEADER,
+            column: ICON_COLUMN,
+        })
+        await chooseOperator('contains')
+
+        typeText('05')
+        expect(
+            screen.getByTestId('data-table-filter-preview')
+        ).toHaveTextContent('1 of 4 rows')
+
+        typeText('png')
+        expect(
+            screen.getByTestId('data-table-filter-preview')
+        ).toHaveTextContent('0 of 4 rows')
     })
 })
 
