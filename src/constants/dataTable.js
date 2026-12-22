@@ -30,3 +30,28 @@ export const ORG_UNIT_LEVEL_DATA_KEY = 'level'
 
 // A period's value column, in table rows and on map features
 export const getPeriodDataKey = (periodId) => `period_${periodId}_rawValue`
+
+// Kinds of column filter condition, by the column's values
+export const FILTER_TEXT = 'text'
+export const FILTER_NUMBER = 'number'
+export const FILTER_DATE = 'date'
+export const FILTER_TIME = 'time'
+
+export const OPERATOR_CONTAINS = 'contains'
+export const OPERATOR_NOT_CONTAINS = 'notContains'
+export const OPERATOR_IS = 'is'
+export const OPERATOR_IS_NOT = 'isNot'
+export const OPERATOR_STARTS_WITH = 'startsWith'
+export const OPERATOR_ENDS_WITH = 'endsWith'
+export const OPERATOR_EQUAL = 'eq'
+export const OPERATOR_NOT_EQUAL = 'neq'
+export const OPERATOR_GREATER = 'gt'
+export const OPERATOR_GREATER_OR_EQUAL = 'gte'
+export const OPERATOR_LESS = 'lt'
+export const OPERATOR_LESS_OR_EQUAL = 'lte'
+export const OPERATOR_BETWEEN = 'between'
+// Offered on every column: the values picked in a list, and the rows without a value
+export const OPERATOR_IN = 'in'
+export const OPERATOR_NOT_IN = 'notIn'
+export const OPERATOR_EMPTY = 'empty'
+export const OPERATOR_NOT_EMPTY = 'notEmpty'
