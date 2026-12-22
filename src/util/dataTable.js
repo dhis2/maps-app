@@ -1,6 +1,17 @@
-import { SORT_ASCENDING, SORT_DESCENDING } from '../constants/dataTable.js'
+import {
+    SORT_ASCENDING,
+    SORT_DESCENDING,
+    RENDERER_COLOR,
+    ORG_UNIT_ID_DATA_KEY,
+} from '../constants/dataTable.js'
 
 export const isFilterable = (dataKey, type) => !!type
+
+// Ids and color codes, shown in a monospace font in cells and value lists
+export const isMonospaceColumn = ({ dataKey, renderer }) =>
+    dataKey === 'id' ||
+    dataKey === ORG_UNIT_ID_DATA_KEY ||
+    renderer === RENDERER_COLOR
 
 export const shouldClearFeatureHighlight = (event) =>
     event.relatedTarget?.tagName !== 'TD'

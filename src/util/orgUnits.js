@@ -7,6 +7,7 @@ import i18n from '@dhis2/d2-i18n'
 import { uniqBy } from 'lodash/fp'
 import { qualitativeColors } from '../constants/colors.js'
 import {
+    ICON_UNCLASSIFIED,
     ORG_UNIT_LEVEL_DATA_KEY,
     ORG_UNIT_DATA_KEY,
     ORG_UNIT_ID_DATA_KEY,
@@ -26,6 +27,7 @@ import {
     FIRST_DATA_ELEMENT_QUERY,
     GEOFEATURES_QUERY,
     ORG_UNITS_COUNT_QUERY,
+    ORG_UNITS_GROUPS_QUERY,
     ORG_UNITS_PATHS_QUERY,
     ORG_UNIT_PATH_DETAILS_QUERY,
 } from './requests.js'
@@ -124,6 +126,34 @@ export const getOrgUnitGroupLegendItems = (
               }
     )
 
+// The data table's Icon column shows the icon, or the dot of unclassified facilities
+const getGroupStyleProperties = ({
+    color,
+    symbol,
+    isUnclassified,
+    hasAdditionalGeometry,
+    useColor,
+    unclassifiedLegend,
+    unclassifiedName,
+    baseUrl,
+}) => {
+    if (isUnclassified) {
+        return {
+            color: unclassifiedLegend.color,
+            legend: unclassifiedName,
+            ...(useColor ? {} : { icon: ICON_UNCLASSIFIED }),
+        }
+    }
+    if (useColor && color) {
+        return { color: hasAdditionalGeometry ? ORG_UNIT_COLOR : color }
+    }
+    if (symbol) {
+        const iconUrl = `${baseUrl}/images/orgunitgroup/${symbol}`
+        return { iconUrl, icon: iconUrl }
+    }
+    return {}
+}
+
 export const getStyledOrgUnits = ({
     features = [],
     groupSet = {},
@@ -160,6 +190,7 @@ export const getStyledOrgUnits = ({
     }
 
     const useColor = styleType === STYLE_TYPE_COLOR
+    const unclassifiedName = unclassifiedLegend?.name || i18n.t('Unclassified')
 
     const styledFeatures = features
         .map((f) => {
@@ -170,7 +201,8 @@ export const getStyledOrgUnits = ({
                 color,
                 symbol,
             } = getOrgUnitStyle(f.properties.dimensions, groupSet)
-            const isUnclassified = !!groupSet.id && !color && !symbol
+            const isUnclassified =
+                !!groupSet.id && !color && !symbol && !!unclassifiedLegend
             let radius
 
             if (isPoint) {
@@ -182,20 +214,22 @@ export const getStyledOrgUnits = ({
             const properties = {
                 ...f.properties,
                 radius,
+                ...getGroupStyleProperties({
+                    color,
+                    symbol,
+                    isUnclassified,
+                    hasAdditionalGeometry,
+                    useColor,
+                    unclassifiedLegend,
+                    unclassifiedName,
+                    baseUrl,
+                }),
             }
 
-            if (isUnclassified && unclassifiedLegend) {
-                properties.color = unclassifiedLegend.color
-            } else if (useColor && color) {
-                properties.color = hasAdditionalGeometry
-                    ? ORG_UNIT_COLOR
-                    : color
-            } else if (symbol) {
-                properties.iconUrl = `${baseUrl}/images/orgunitgroup/${symbol}`
-            }
-
+            // The data table's Legend column names the class as the layer card does
             if (groupName) {
                 properties.group = groupName
+                properties.legend = groupName
             }
 
             if (properties.level && levelWeight) {
@@ -220,7 +254,7 @@ export const getStyledOrgUnits = ({
 
     if (unclassifiedLegend && groupSet.id) {
         groupItems.push({
-            name: unclassifiedLegend.name || i18n.t('Unclassified'),
+            name: unclassifiedName,
             color: unclassifiedLegend.color,
             ...(isFacilityLayer && !useColor ? { radius: radiusLow } : {}),
         })
@@ -371,6 +405,40 @@ export const fetchOrgUnitPathDetails = async (engine, ids, nameProperty) => {
         })
         return acc
     }, {})
+}
+
+// Org units without coordinates aren't drawn: they get their group in the layer's group set,
+// but not the legend, icon or color that drawing gives
+export const attachGroupSetGroups = async (features, engine, groupSet) => {
+    const groups = groupSet?.organisationUnitGroups
+    if (!features?.length || !groups?.length) {
+        return features
+    }
+    const groupNameById = new Map(groups.map(({ id, name }) => [id, name]))
+    const results = await fetchInBatches(
+        engine,
+        features.map(getMissingOrgUnitId),
+        {
+            query: ORG_UNITS_GROUPS_QUERY,
+            buildVariables: (batch) => ({ ids: batch.join(',') }),
+        }
+    )
+    const groupByOuId = new Map(
+        results
+            .flatMap((r) => r.organisationUnits.organisationUnits ?? [])
+            .map((ou) => [
+                ou.id,
+                ou.organisationUnitGroups
+                    .map(({ id }) => groupNameById.get(id))
+                    .find(Boolean),
+            ])
+    )
+    return features.map((feature) => {
+        const group = groupByOuId.get(getMissingOrgUnitId(feature))
+        return group
+            ? { ...feature, properties: { ...feature.properties, group } }
+            : feature
+    })
 }
 
 export const attachOrgUnitPaths = async (features, engine, getOuId) => {

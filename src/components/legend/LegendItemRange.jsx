@@ -7,8 +7,7 @@ import {
     formatCompact,
     formatCount,
     formatWithSeparator,
-    getCompactScale,
-    SCIENTIFIC_SCALE,
+    resolveScale,
 } from '../../util/numbers.js'
 import { useCachedData } from '../cachedDataProvider/CachedDataProvider.jsx'
 import styles from './styles/LegendItemRange.module.css'
@@ -337,13 +336,6 @@ const getBoundType = (startValue, endValue) => {
         return 'openLow'
     }
     return 'none'
-}
-
-const resolveScale = (value, useCompact, forceScientific) => {
-    if (forceScientific) {
-        return SCIENTIFIC_SCALE
-    }
-    return useCompact ? getCompactScale([value]) : null
 }
 
 const buildRangeTooltip = ({

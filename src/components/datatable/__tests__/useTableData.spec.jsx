@@ -95,6 +95,7 @@ describe('useTableData headers', () => {
                         name: 'Facility 1',
                         type: 'Point',
                         iconUrl: 'https://server/images/orgunitgroup/1.png',
+                        icon: 'https://server/images/orgunitgroup/1.png',
                         group: 'Hospitals',
                     },
                 },
@@ -118,7 +119,7 @@ describe('useTableData headers', () => {
         const { headers, rows } = result.current
         expect(headers).toContainEqual({
             name: 'Icon',
-            dataKey: 'iconUrl',
+            dataKey: 'icon',
             type: 'string',
             renderer: 'rendericon',
         })
@@ -133,7 +134,7 @@ describe('useTableData headers', () => {
         expect(rows[0]).toContainEqual(
             expect.objectContaining({
                 value: 'https://server/images/orgunitgroup/1.png',
-                dataKey: 'iconUrl',
+                dataKey: 'icon',
             })
         )
     })
@@ -179,7 +180,7 @@ describe('useTableData headers', () => {
             expect.objectContaining({ name: 'Group', dataKey: 'group' })
         )
         expect(headers).not.toContainEqual(
-            expect.objectContaining({ dataKey: 'iconUrl' })
+            expect.objectContaining({ dataKey: 'icon' })
         )
     })
 
@@ -588,7 +589,7 @@ describe('useTableData headers', () => {
             }
         )
         const { headers, rows, isLoading } = result.current
-        expect(headers).toHaveLength(10)
+        expect(headers).toHaveLength(13)
         expect(headers).toMatchObject([
             { name: 'Event ID', dataKey: 'id', type: 'string' },
             { name: 'Org unit ID', dataKey: 'orgUnitId', type: 'string' },
@@ -614,10 +615,13 @@ describe('useTableData headers', () => {
             },
             { name: 'Event status', dataKey: 'eventstatus', type: 'string' },
             { name: 'Gender', dataKey: 'oZg33kd9taw', type: 'string' },
+            { name: 'Legend', dataKey: 'legend', type: 'string' },
+            { name: 'Range', dataKey: 'range', type: 'string' },
+            { name: 'Color', dataKey: 'color', type: 'string' },
             { name: 'Geometry type', dataKey: 'type', type: 'string' },
         ])
         expect(rows).toHaveLength(1)
-        expect(rows[0]).toHaveLength(10)
+        expect(rows[0]).toHaveLength(13)
         expect(rows[0]).toMatchObject([
             { value: 'a9712323629', dataKey: 'id' },
             { value: undefined, dataKey: 'orgUnitId' },
@@ -628,6 +632,9 @@ describe('useTableData headers', () => {
             { value: '2018-04-12 20:58:51.31', dataKey: 'lastupdated' },
             { value: 'ACTIVE', dataKey: 'eventstatus' },
             { value: 'Female', dataKey: 'oZg33kd9taw' },
+            { value: undefined, dataKey: 'legend' },
+            { value: undefined, dataKey: 'range' },
+            { value: '#ff7f00', dataKey: 'color' },
             { value: 'Point', dataKey: 'type' },
         ])
         expect(isLoading).toBe(false)

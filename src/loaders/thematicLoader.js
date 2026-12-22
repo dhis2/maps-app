@@ -31,6 +31,7 @@ import {
     getApiResponseNames,
     applyPeriodFilter,
 } from '../util/analytics.js'
+import { formatSingleColorRange } from '../util/bubbles.js'
 import { getLegendItemForValue } from '../util/classify.js'
 import { parseJsonConfig } from '../util/config.js'
 import { hasValue } from '../util/helpers.js'
@@ -38,13 +39,11 @@ import {
     getPredefinedLegendItems,
     getAutomaticLegendItems,
     buildIsolatedLegendItem,
+    getLegendTextFormatter,
     isRegularLegendItem,
 } from '../util/legend.js'
 import { toGeoJson } from '../util/map.js'
-import {
-    formatRangeWithSeparator,
-    formatWithSeparator,
-} from '../util/numbers.js'
+import { formatWithSeparator } from '../util/numbers.js'
 import {
     getCoordinateField,
     addAssociatedGeometries,
@@ -420,24 +419,35 @@ const thematicLoader = async ({
         return { color: colorScale }
     }
 
+    const getLegendText = getLegendTextFormatter(legend.items, {
+        decimalPlaces: config.legendDecimalPlaces,
+        separator: keyAnalysisDigitGroupSeparator,
+    })
+
+    // Single color layers have no classes: their values read as the range the bubbles span
+    const singleColorRange =
+        isSingleColor &&
+        hasValue(minValue) &&
+        formatSingleColorRange(
+            { minValue, maxValue },
+            {
+                separator: keyAnalysisDigitGroupSeparator,
+                decimalPlaces: config.legendDecimalPlaces,
+            }
+        )
+
     const getFeatureLegend = (legendItem, { isNoData, isUnclassified }) => {
         if (legendItem) {
-            return {
-                legend: legendItem.name,
-                range: formatRangeWithSeparator(
-                    legendItem,
-                    keyAnalysisDigitGroupSeparator,
-                    {
-                        precision: config.legendDecimalPlaces,
-                    }
-                ),
-            }
+            return getLegendText(legendItem)
         }
         if (isNoData) {
             return { legend: noDataLegendItem.name }
         }
         if (isUnclassified) {
             return { legend: unclassifiedLegendItem.name }
+        }
+        if (singleColorRange) {
+            return { legend: singleColorRange, range: singleColorRange }
         }
         return {}
     }

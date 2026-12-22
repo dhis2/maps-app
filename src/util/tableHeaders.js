@@ -6,6 +6,8 @@ import {
     RENDERER_ORG_UNIT,
     RENDERER_ORG_UNIT_NAME,
     RENDERER_BOOLEAN,
+    RENDERER_EVENT_STATUS,
+    RENDERER_GEOMETRY,
     TYPE_NUMBER,
     TYPE_STRING,
     TYPE_DATE,
@@ -60,7 +62,13 @@ const getCustomFieldType = (valueType, hasOptionSet) => {
 
 const DATE_LIKE_TYPES = new Set([TYPE_DATE, TYPE_DATETIME, TYPE_TIME])
 
-const getCustomFieldRenderer = (type, valueType) => {
+// The analytics response's own "eventstatus" column holds status codes, named in the cells
+const EVENT_STATUS = 'eventstatus'
+
+const getCustomFieldRenderer = (dataKey, type, valueType) => {
+    if (dataKey === EVENT_STATUS) {
+        return RENDERER_EVENT_STATUS
+    }
     if (DATE_LIKE_TYPES.has(type)) {
         return RENDERER_DATE
     }
@@ -81,7 +89,7 @@ const LEVEL = ORG_UNIT_LEVEL_DATA_KEY
 const TYPE = 'type'
 const COLOR = 'color'
 const GROUP = 'group'
-const ICON = 'iconUrl'
+const ICON = 'icon'
 const OUBOUNDARY = 'ouBoundary'
 const EVENTDATE = 'eventdate'
 const LASTUPDATED = 'lastupdated'
@@ -109,7 +117,12 @@ const defaultFieldsMap = () => ({
         dataKey: LEVEL,
         type: TYPE_NUMBER,
     },
-    [TYPE]: { name: i18n.t('Geometry type'), dataKey: TYPE, type: TYPE_STRING },
+    [TYPE]: {
+        name: i18n.t('Geometry type'),
+        dataKey: TYPE,
+        type: TYPE_STRING,
+        renderer: RENDERER_GEOMETRY,
+    },
     [VALUE]: { name: i18n.t('Value'), dataKey: VALUE, type: TYPE_NUMBER },
     [LEGEND]: { name: i18n.t('Legend'), dataKey: LEGEND, type: TYPE_STRING },
     [RANGE]: { name: i18n.t('Range'), dataKey: RANGE, type: TYPE_STRING },
@@ -167,6 +180,7 @@ const getStyleHeaders = ({
     hasGroup,
     hasColor,
     hasIcon,
+    isColorHidden = false,
 }) => {
     const headers = []
     if (hasLegend) {
@@ -179,7 +193,10 @@ const getStyleHeaders = ({
         headers.push(defaultFieldsMap()[GROUP])
     }
     if (hasColor) {
-        headers.push(defaultFieldsMap()[COLOR])
+        headers.push({
+            ...defaultFieldsMap()[COLOR],
+            ...(isColorHidden && { defaultHidden: true }),
+        })
     }
     if (hasIcon) {
         headers.push(defaultFieldsMap()[ICON])
@@ -221,11 +238,7 @@ const getMultiPeriodThematicHeaders = ({ isTimelineThematic, periods }) => {
     return headers
 }
 
-const getEventHeaders = ({
-    layerHeaders = [],
-    styleDataItem,
-    countEventsOutsideOrgUnits,
-}) => {
+const getEventHeaders = ({ layerHeaders = [], countEventsOutsideOrgUnits }) => {
     const fields = getOrgUnitCoreFields(i18n.t('Event ID'), {
         includeOrgUnitId: true,
     })
@@ -248,48 +261,59 @@ const getEventHeaders = ({
                 name,
                 dataKey,
                 type,
-                renderer: getCustomFieldRenderer(type, valueType),
+                renderer: getCustomFieldRenderer(dataKey, type, valueType),
                 optionSet: optionSet || null,
             }
         })
 
     customFields.push(
         ...getStyleHeaders({
-            hasLegend: !!styleDataItem,
-            hasRange: !!styleDataItem,
-            hasColor: !!styleDataItem,
+            hasLegend: true,
+            hasRange: true,
+            hasColor: true,
         })
     )
 
     return fields.concat(customFields).concat(defaultFieldsMap()[TYPE])
 }
 
-const getOrgUnitStyleHeaders = (data) => {
+// Facility layers draw icons: the Icon column also shows the unclassified facilities' dot,
+// and the Color column, which only holds that dot's color, starts hidden
+const getOrgUnitStyleHeaders = (data, { drawsIcons = false } = {}) => {
+    let hasLegend = false
     let hasGroup = false
     let hasColor = false
     let hasIcon = false
 
     for (const d of data ?? []) {
+        hasLegend ||= d.legend != null
         hasGroup ||= d.group != null
         hasColor ||= d.color != null
-        hasIcon ||= d.iconUrl != null
+        hasIcon ||= d.icon != null
 
-        if (hasGroup && hasColor && hasIcon) {
+        if (hasLegend && hasGroup && hasColor && hasIcon) {
             break
         }
     }
 
-    return getStyleHeaders({ hasGroup, hasColor, hasIcon })
+    return getStyleHeaders({
+        hasLegend,
+        hasGroup,
+        hasColor,
+        hasIcon,
+        isColorHidden: drawsIcons,
+    })
 }
 
-const getFixedFieldsWithOrgUnitStyle = (data) =>
+const getFixedFieldsWithOrgUnitStyle = (data, options) =>
     getOrgUnitCoreFields(i18n.t('Org unit ID'))
-        .concat(getOrgUnitStyleHeaders(data))
+        .concat(getOrgUnitStyleHeaders(data, options))
         .concat(defaultFieldsMap()[TYPE])
 
 const getOrgUnitHeaders = (data) => getFixedFieldsWithOrgUnitStyle(data)
 
-const getFacilityHeaders = (data) => getFixedFieldsWithOrgUnitStyle(data)
+const getFacilityHeaders = (data) =>
+    getFixedFieldsWithOrgUnitStyle(data, { drawsIcons: true })
 
 const toTitleCase = (str) =>
     str.replace(
@@ -350,7 +374,6 @@ export const getHeadersForLayer = (layerType, ctx) => {
             return {
                 headers: getEventHeaders({
                     layerHeaders: ctx.layerHeaders,
-                    styleDataItem: ctx.styleDataItem,
                     countEventsOutsideOrgUnits: ctx.countEventsOutsideOrgUnits,
                 }),
             }

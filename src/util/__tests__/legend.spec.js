@@ -19,6 +19,7 @@ import {
     isRegularLegendItem,
     buildIsolatedLegendItem,
     legendNamesContainRange,
+    getLegendTextFormatter,
 } from '../legend.js'
 
 describe('sortLegendItems', () => {
@@ -602,5 +603,78 @@ describe('legend utils', () => {
         it('returns null when unknown', () => {
             expect(getRenderingLabel('unknown')).toBeNull()
         })
+    })
+})
+
+describe('getLegendTextFormatter', () => {
+    const textOf = (items, options = {}) =>
+        items.map(
+            getLegendTextFormatter(items, { separator: 'SPACE', ...options })
+        )
+
+    it('rounds every bound to the most decimals in the legend, as the layer card does', () => {
+        const items = [
+            { startValue: 0, endValue: 1.33 },
+            { startValue: 1.33, endValue: 2 },
+        ]
+        expect(textOf(items)).toEqual([
+            { legend: '0.00 – 1.33', range: '0.00 – 1.33' },
+            { legend: '1.33 – 2.00', range: '1.33 – 2.00' },
+        ])
+    })
+
+    it('rounds every bound to the layer’s legend decimal places', () => {
+        const items = [
+            { name: 'Low', startValue: 0, endValue: 1.33 },
+            { name: 'High', startValue: 1.33, endValue: 2 },
+        ]
+        expect(textOf(items, { decimalPlaces: 1 })).toEqual([
+            { legend: 'Low', range: '0.0 – 1.3' },
+            { legend: 'High', range: '1.3 – 2.0' },
+        ])
+    })
+
+    it('shortens a class without a name in Legend only, when the layer card shortens it', () => {
+        const items = [
+            { startValue: 0, endValue: 12345678.5 },
+            { startValue: 12345678.5, endValue: 23456789.5 },
+        ]
+        expect(textOf(items)).toEqual([
+            { legend: '0.0 – 12.3M', range: '0.0 – 12 345 678.5' },
+            {
+                legend: '12.3M – 23.5M',
+                range: '12 345 678.5 – 23 456 789.5',
+            },
+        ])
+    })
+
+    it('keeps bounds in full when they fit, as the layer card does', () => {
+        const items = [
+            { startValue: 0, endValue: 1500 },
+            { startValue: 1500, endValue: 3000 },
+        ]
+        expect(textOf(items)).toEqual([
+            { legend: '0 – 1 500', range: '0 – 1 500' },
+            { legend: '1 500 – 3 000', range: '1 500 – 3 000' },
+        ])
+    })
+
+    it('keeps class names in Legend and full bounds in Range', () => {
+        const items = [
+            { name: 'Low', startValue: 0, endValue: 5000 },
+            { name: 'High', startValue: 5000, endValue: 20000 },
+        ]
+        expect(textOf(items)).toEqual([
+            { legend: 'Low', range: '0 – 5 000' },
+            { legend: 'High', range: '5 000 – 20 000' },
+        ])
+    })
+
+    it('names a class without a range by its name only', () => {
+        const items = [
+            { startValue: 0, endValue: 10 },
+            { name: 'No data', isNoData: true },
+        ]
+        expect(textOf(items)[1]).toEqual({ legend: 'No data' })
     })
 })
