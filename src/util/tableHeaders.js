@@ -238,11 +238,7 @@ const getMultiPeriodThematicHeaders = ({ isTimelineThematic, periods }) => {
     return headers
 }
 
-const getEventHeaders = ({
-    layerHeaders = [],
-    styleDataItem,
-    countEventsOutsideOrgUnits,
-}) => {
+const getEventHeaders = ({ layerHeaders = [], countEventsOutsideOrgUnits }) => {
     const fields = getOrgUnitCoreFields(i18n.t('Event ID'), {
         includeOrgUnitId: true,
     })
@@ -272,9 +268,9 @@ const getEventHeaders = ({
 
     customFields.push(
         ...getStyleHeaders({
-            hasLegend: !!styleDataItem,
-            hasRange: !!styleDataItem,
-            hasColor: !!styleDataItem,
+            hasLegend: true,
+            hasRange: true,
+            hasColor: true,
         })
     )
 
@@ -381,7 +377,6 @@ export const getHeadersForLayer = (layerType, ctx) => {
             return {
                 headers: getEventHeaders({
                     layerHeaders: ctx.layerHeaders,
-                    styleDataItem: ctx.styleDataItem,
                     countEventsOutsideOrgUnits: ctx.countEventsOutsideOrgUnits,
                 }),
             }
