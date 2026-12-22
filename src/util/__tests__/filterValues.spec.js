@@ -5,6 +5,7 @@ import {
     countValuesHiddenByOtherFilters,
     getListedValues,
     getRowsForColumn,
+    listPickedFirst,
     searchValues,
     toAppliedFilter,
 } from '../filterValues.js'
@@ -382,6 +383,29 @@ describe('getListedValues', () => {
             getLabel,
         })
         expect(listed.at(-1)).toMatchObject({ key: '', isGone: true })
+    })
+})
+
+describe('listPickedFirst', () => {
+    test('lists "No value" first, then the picked values, then the others, each in their listed order', () => {
+        expect(keys(listPickedFirst(numbers(), ['12']))).toEqual([
+            '',
+            '12',
+            '5',
+        ])
+    })
+
+    test('keeps a picked value no row has any more among the picked values', () => {
+        const listed = getListedValues(orgUnits(), ['ou9', 'ou3'], {
+            allValues: orgUnits(),
+            getLabel: String,
+        })
+        expect(keys(listPickedFirst(listed, ['ou9', 'ou3']))).toEqual([
+            'ou3',
+            'ou9',
+            'ou1',
+            'ou2',
+        ])
     })
 })
 
