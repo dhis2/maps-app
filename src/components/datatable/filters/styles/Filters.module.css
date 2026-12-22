@@ -132,6 +132,39 @@
 }
 /* Condition */
 
+/* Cursor and options of @dhis2/ui SingleSelect, which the app's other selects use */
+.operatorSelect [role='combobox'] {
+    user-select: none;
+}
+
+.operatorOption {
+    display: flex;
+    align-items: center;
+    padding: var(--spacers-dp8) var(--spacers-dp12) var(--spacers-dp8) 6px;
+    font-size: 14px;
+    line-height: 16px;
+    color: var(--colors-grey900);
+    cursor: pointer;
+}
+
+.operatorOption:hover {
+    background-color: var(--colors-grey200);
+}
+
+.operatorOption:active,
+.operatorOptionHighlighted,
+.operatorOptionHighlighted:hover {
+    background-color: var(--colors-teal050);
+}
+
+.operatorCheckmark {
+    display: flex;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 6px;
+}
+
 .conditionInputs {
     display: flex;
     align-items: center;
@@ -154,18 +187,6 @@
     margin-top: calc(-1 * var(--spacers-dp8));
 }
 /* Options */
-
-.listHeader {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacers-dp4);
-}
-
-.listHeading {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--colors-grey900);
-}
 
 .optionsMeta {
     display: flex;
@@ -192,15 +213,14 @@
     border-radius: 2px;
 }
 
+/* Boxed like the lists of @dhis2/ui Transfer, so its scrolling area shows */
 .optionList {
     list-style: none;
-    margin: 0 calc(-1 * var(--spacers-dp8));
-    padding: 0;
+    margin: 0;
+    padding: 2px 0;
     max-height: 240px;
     overflow-y: auto;
-}
-
-.option {
+    border: 1px solid var(--colors-grey400);
     border-radius: 3px;
 }
 
@@ -248,11 +268,6 @@
     padding: var(--spacers-dp8);
     font-size: 12px;
     color: var(--colors-grey600);
-}
-
-/* A picked value no row has any more */
-.optionGone {
-    color: var(--colors-grey500);
 }
 
 .listNote {
