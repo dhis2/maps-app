@@ -486,6 +486,18 @@ describe('getHeadersForLayer - columns shown by default', () => {
             'Legend',
         ])
     })
+
+    test('an event layer not styled by a data element shows its Legend, which names the event', () => {
+        const result = getHeadersForLayer(EVENT_LAYER, {
+            layerHeaders: [{ name: 'eventstatus', column: 'Event status' }],
+        })
+        expect(shown(result)).toEqual([
+            'Org unit',
+            'Event date',
+            'Event status',
+            'Legend',
+        ])
+    })
 })
 
 describe('getFilterKeysWithoutColumn', () => {
@@ -515,7 +527,7 @@ describe('getFilterKeysWithoutColumn', () => {
 
     test('lists the filters of columns the layer no longer has, which would hide every feature', () => {
         const layer = eventLayer({ headers: [], styleDataItem: undefined })
-        expect(getFilterKeysWithoutColumn(layer)).toEqual([AGE, 'legend'])
+        expect(getFilterKeysWithoutColumn(layer)).toEqual([AGE])
     })
 
     test('lists the filter of an Earth Engine statistic no longer calculated', () => {
