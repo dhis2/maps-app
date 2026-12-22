@@ -1089,3 +1089,60 @@ describe('eventLoader - data table columns', () => {
         expect(result.data[0].properties[AGE]).toBe(12)
     })
 })
+
+describe('eventLoader - layers not styled by a data item', () => {
+    test('gives every event the legend card item and the point color, for the data table', async () => {
+        const args = {
+            config: {
+                program: { id: 'prog1' },
+                programStage: { id: 'stage1', name: 'Stage 1' },
+                columns: [],
+                filters: [],
+                rows: [],
+                eventPointColor: '#ff0000',
+                startDate: '2024-01-01',
+                endDate: '2024-01-31',
+            },
+            engine: {
+                query: jest.fn().mockResolvedValue({
+                    programStage: { programStageDataElements: [] },
+                    organisationUnits: { organisationUnits: [] },
+                }),
+            },
+            keyAnalysisDisplayProperty: 'name',
+            keyAnalysisDigitGroupSeparator: 'NONE',
+            analyticsEngine: {
+                request: FakeAnalyticsRequest,
+                events: {
+                    getQuery: jest.fn().mockResolvedValue({
+                        headers: [
+                            { name: 'psi' },
+                            { name: 'ou' },
+                            { name: 'geometry' },
+                        ],
+                        metaData: { items: {}, pager: { total: 1 } },
+                        rows: [
+                            [
+                                'ev1',
+                                'ou1',
+                                '{"type":"Point","coordinates":[1,2]}',
+                            ],
+                        ],
+                    }),
+                },
+            },
+            periodTypeData: undefined,
+            loadExtended: true,
+        }
+
+        const result = await eventLoader(args)
+
+        expect(result.legend.items).toEqual([
+            expect.objectContaining({ name: 'Event', color: '#ff0000' }),
+        ])
+        expect(result.data[0].properties).toEqual(
+            expect.objectContaining({ legend: 'Event', color: '#ff0000' })
+        )
+        expect(result.data[0].properties.range).toBeUndefined()
+    })
+})

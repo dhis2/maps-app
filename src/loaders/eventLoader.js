@@ -465,15 +465,19 @@ const loadEventLayer = async ({
             count = config.data.length
         }
 
-        config.legend.items = [
-            {
-                name: i18n.t('Event'),
-                color,
-                strokeColor,
-                radius: eventPointRadius || EVENT_RADIUS,
-                count,
-            },
-        ]
+        const eventItem = {
+            name: i18n.t('Event'),
+            color,
+            strokeColor,
+            radius: eventPointRadius || EVENT_RADIUS,
+            count,
+        }
+        config.legend.items = [eventItem]
+
+        // Every event shows the card's one item, as styled events show their class
+        config.data?.forEach(({ properties }) =>
+            Object.assign(properties, { legend: eventItem.name, color })
+        )
     }
 
     const explanation = []
