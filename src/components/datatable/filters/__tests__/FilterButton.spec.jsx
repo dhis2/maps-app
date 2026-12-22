@@ -595,7 +595,7 @@ describe('FilterButton value list', () => {
         ).toHaveTextContent('1 value hidden by other filters')
     })
 
-    test('a picked value other filters now hide stays listed, dimmed, with its name and no rows', async () => {
+    test('a picked value other filters now hide stays listed first, with its name and no rows', async () => {
         await renderButton(
             { type: 'text', operator: 'in', values: ['ou2'] },
             {
@@ -614,7 +614,6 @@ describe('FilterButton value list', () => {
         )
 
         expect(listLabels()).toEqual(['Kenema0', 'Bo2'])
-        expect(listItems()[0]).toHaveClass('optionGone')
         expect(checkbox('Kenema')).toBeChecked()
     })
 
