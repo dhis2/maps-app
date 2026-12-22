@@ -7,23 +7,35 @@ import {
     clearDataFilter,
     clearDataFilters,
 } from '../../../actions/dataFilters.js'
-import { TYPE_NUMBER } from '../../../constants/dataTable.js'
+import {
+    ICON_UNCLASSIFIED,
+    RENDERER_ICON,
+    TYPE_NUMBER,
+} from '../../../constants/dataTable.js'
 import { getFilterType } from '../../../util/dataTable.js'
+import { getIconLabel } from '../../../util/filterValues.js'
 import { formatCellText } from '../../../util/tableCells.js'
 import FilterPopover from './FilterPopover.jsx'
 import { getFilterSummary } from './filterSummary.js'
 import styles from './styles/Filters.module.css'
 
-// Picked values read as the table cells
-const getKeyFormatter =
-    ({ renderer, type }, { orgUnitIdToName, keyAnalysisDigitGroupSeparator }) =>
-    (key) =>
+// Picked values read as in the value list
+const getKeyFormatter = ({ renderer, type, dataKey }, column) => {
+    if (renderer === RENDERER_ICON) {
+        const unclassified = column.rows.find(
+            (row) => row[dataKey] === ICON_UNCLASSIFIED
+        )
+        return (key) => getIconLabel(key, unclassified?.legend)
+    }
+    const { orgUnitIdToName, keyAnalysisDigitGroupSeparator } = column
+    return (key) =>
         formatCellText(type === TYPE_NUMBER ? Number(key) : key, {
             renderer,
             type,
             orgUnitIdToName,
             keyAnalysisDigitGroupSeparator,
         })
+}
 
 // The chip opens its column's filter, so it can be edited even when the
 // column is hidden or scrolled out of view

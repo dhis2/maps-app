@@ -1,8 +1,9 @@
-import { RENDERER_ICON } from '../../constants/dataTable.js'
+import { ICON_UNCLASSIFIED, RENDERER_ICON } from '../../constants/dataTable.js'
 import {
     countColumnValues,
     countKeptRows,
     countValuesHiddenByOtherFilters,
+    getIconLabel,
     getListedValues,
     getRowsForColumn,
     listPickedFirst,
@@ -406,6 +407,18 @@ describe('listPickedFirst', () => {
             'ou1',
             'ou2',
         ])
+    })
+})
+
+describe('getIconLabel', () => {
+    test('names an icon by its file name, without its folder or extension', () => {
+        expect(
+            getIconLabel('https://dhis2/images/orgunitgroup/05.png', 'Other')
+        ).toBe('05')
+    })
+
+    test('names the dot of unclassified facilities by their class', () => {
+        expect(getIconLabel(ICON_UNCLASSIFIED, 'Other')).toBe('Other')
     })
 })
 
