@@ -111,7 +111,9 @@ describe('Columns modal', () => {
 
     test('lists a filtered or sorted column as selected, even one hidden by default', () => {
         renderColumnPicker({
-            dataFilters: { id: { excluded: ['a'] } },
+            dataFilters: {
+                id: { type: 'text', operator: 'notIn', values: ['a'] },
+            },
             dataTableSort: { sortField: 'id', sortDirection: 'asc' },
         })
         openPicker()
@@ -122,8 +124,8 @@ describe('Columns modal', () => {
     test('hiding a filtered column drops its filter, as it would still hide rows and map features', () => {
         const { store } = renderColumnPicker({
             dataFilters: {
-                rawValue: { type: 'number', operator: 'GT', value: '5' },
-                legend: { excluded: ['Low'] },
+                rawValue: { type: 'number', operator: 'gt', value: '5' },
+                legend: { type: 'text', operator: 'notIn', values: ['Low'] },
             },
         })
         openPicker()
