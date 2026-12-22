@@ -294,9 +294,9 @@ const getEventHeaders = ({
 
     customFields.push(
         ...getStyleHeaders({
-            hasLegend: !!styleDataItem,
-            hasRange: !!styleDataItem,
-            hasColor: !!styleDataItem,
+            hasLegend: true,
+            hasRange: true,
+            hasColor: true,
         })
     )
 

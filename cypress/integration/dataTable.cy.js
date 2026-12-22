@@ -264,7 +264,7 @@ describe('data table', () => {
         showAllColumns()
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
-            .should('have.length', 12)
+            .should('have.length', 15)
 
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
