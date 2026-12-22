@@ -144,7 +144,7 @@ describe('FilterButton', () => {
         ).not.toBeInTheDocument()
         expect(
             screen.getByTestId('data-table-filter-empty-hint')
-        ).toHaveTextContent('Keeps the rows where Event ID has no value.')
+        ).toHaveTextContent('Keeps the rows with no value.')
 
         fireEvent.click(applyButton())
 
@@ -160,7 +160,7 @@ describe('FilterButton', () => {
         await chooseOperator('is not empty')
         expect(
             screen.getByTestId('data-table-filter-empty-hint')
-        ).toHaveTextContent('Leaves out the rows where Event ID has no value.')
+        ).toHaveTextContent('Leaves out the rows with no value.')
         fireEvent.click(applyButton())
 
         expect(store.getActions()[0].filter).toEqual({
