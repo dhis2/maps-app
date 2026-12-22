@@ -2,7 +2,9 @@ import {
     createBubbleItems,
     createSingleColorBubbles,
     computeLayout,
+    formatSingleColorRange,
 } from '../bubbles.js'
+import { formatWithSeparator } from '../numbers.js'
 
 // Mocks
 jest.mock('@dhis2/d2-i18n', () => ({
@@ -150,6 +152,23 @@ describe('createSingleColorBubbles', () => {
                 stroke: '#fff',
                 text: '0',
             },
+        ])
+    })
+})
+
+describe('formatSingleColorRange', () => {
+    it('formats both ends as the bubble legend does, with its separator and decimal places', () => {
+        formatWithSeparator.mockClear()
+
+        const range = formatSingleColorRange(
+            { minValue: 6, maxValue: 3878 },
+            { separator: 'COMMA', decimalPlaces: 1 }
+        )
+
+        expect(range).toBe('6 – 3878')
+        expect(formatWithSeparator.mock.calls).toEqual([
+            ['6', 'COMMA', { force: true, precision: 1 }],
+            ['3878', 'COMMA', { force: true, precision: 1 }],
         ])
     })
 })

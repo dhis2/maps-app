@@ -226,14 +226,9 @@ describe('getHeadersForLayer - event', () => {
         })
     })
 
-    test('adds legend/range/color only when styled by a data item', () => {
-        const unstyled = getHeadersForLayer(EVENT_LAYER, { layerHeaders: [] })
-        const styled = getHeadersForLayer(EVENT_LAYER, {
-            layerHeaders: [],
-            styleDataItem: { id: 'abc' },
-        })
-        expect(dataKeys(unstyled)).not.toContain('color')
-        expect(dataKeys(styled)).toEqual(
+    test('adds legend/range/color whether styled by a data item or not, as the layer card always shows a legend', () => {
+        const result = getHeadersForLayer(EVENT_LAYER, { layerHeaders: [] })
+        expect(dataKeys(result)).toEqual(
             expect.arrayContaining(['legend', 'range', 'color'])
         )
     })
