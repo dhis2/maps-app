@@ -31,6 +31,7 @@ import {
     getApiResponseNames,
     applyPeriodFilter,
 } from '../util/analytics.js'
+import { formatSingleColorRange } from '../util/bubbles.js'
 import { getLegendItemForValue } from '../util/classify.js'
 import { parseJsonConfig } from '../util/config.js'
 import { hasValue } from '../util/helpers.js'
@@ -423,6 +424,18 @@ const thematicLoader = async ({
         separator: keyAnalysisDigitGroupSeparator,
     })
 
+    // Single color layers have no classes: their values read as the range the bubbles span
+    const singleColorRange =
+        isSingleColor &&
+        hasValue(minValue) &&
+        formatSingleColorRange(
+            { minValue, maxValue },
+            {
+                separator: keyAnalysisDigitGroupSeparator,
+                decimalPlaces: config.legendDecimalPlaces,
+            }
+        )
+
     const getFeatureLegend = (legendItem, { isNoData, isUnclassified }) => {
         if (legendItem) {
             return getLegendText(legendItem)
@@ -432,6 +445,9 @@ const thematicLoader = async ({
         }
         if (isUnclassified) {
             return { legend: unclassifiedLegendItem.name }
+        }
+        if (singleColorRange) {
+            return { legend: singleColorRange, range: singleColorRange }
         }
         return {}
     }
