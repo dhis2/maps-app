@@ -20,8 +20,11 @@ import {
     OPERATOR_BETWEEN,
     OPERATOR_BETWEEN_ACROSS_MIDNIGHT,
     OPERATOR_ON,
+    OPERATOR_NOT_ON,
     OPERATOR_BEFORE,
+    OPERATOR_ON_OR_BEFORE,
     OPERATOR_AFTER,
+    OPERATOR_ON_OR_AFTER,
     OPERATOR_IN,
     OPERATOR_NOT_IN,
     OPERATOR_EMPTY,
@@ -95,8 +98,11 @@ const numberOperators = {
 // Dates and times compare as text: YYYY-MM-DD (by day) and HH:MM
 const orderedOperators = {
     [OPERATOR_ON]: (text, a) => text === a,
+    [OPERATOR_NOT_ON]: (text, a) => text !== a,
     [OPERATOR_BEFORE]: (text, a) => text < a,
+    [OPERATOR_ON_OR_BEFORE]: (text, a) => text <= a,
     [OPERATOR_AFTER]: (text, a) => text > a,
+    [OPERATOR_ON_OR_AFTER]: (text, a) => text >= a,
     [OPERATOR_BETWEEN]: (text, a, b) => text >= a && text <= b,
 }
 
@@ -122,6 +128,7 @@ const NEGATIVE_OPERATORS = new Set([
     OPERATOR_NOT_CONTAINS,
     OPERATOR_IS_NOT,
     OPERATOR_NOT_EQUAL,
+    OPERATOR_NOT_ON,
 ])
 
 export const isListOperator = (operator) => LIST_OPERATORS.has(operator)
@@ -295,17 +302,6 @@ const isUnfinished = (value, type) =>
     !isBlank(value) &&
     !COMPLETE_VALUE_PATTERNS[type].test(toTypedValue(value, type))
 
-// A date or time typed only in part, such as 2025-03
-const hasUnfinishedValue = (filter) =>
-    !!COMPLETE_VALUE_PATTERNS[filter.type] &&
-    (isUnfinished(filter.value, filter.type) ||
-        (needsSecondValue(filter) && isUnfinished(filter.value2, filter.type)))
-
-const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER, FILTER_DATE, FILTER_TIME])
-
-// The filter types getFilterMessage can say something about
-export const hasFilterMessages = (type) => TYPES_WITH_MESSAGES.has(type)
-
 // Only the values with an input on screen, so a hidden one can't block Apply
 const getShownValues = (filter) => {
     if (isEmptyOperator(filter.operator) || isListOperator(filter.operator)) {
@@ -315,6 +311,16 @@ const getShownValues = (filter) => {
         ? [filter.value, filter.value2]
         : [filter.value]
 }
+
+// A date or time typed only in part, such as 2025-03
+const hasUnfinishedValue = (filter) =>
+    !!COMPLETE_VALUE_PATTERNS[filter.type] &&
+    getShownValues(filter).some((value) => isUnfinished(value, filter.type))
+
+const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER, FILTER_DATE, FILTER_TIME])
+
+// The filter types getFilterMessage can say something about
+export const hasFilterMessages = (type) => TYPES_WITH_MESSAGES.has(type)
 
 // Shown under the inputs: a missing or unfinished value is a hint, the rest are errors
 export const getFilterMessage = (filter) => {
