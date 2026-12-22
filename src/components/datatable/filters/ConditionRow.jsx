@@ -18,6 +18,7 @@ import {
 } from '../../../util/filter.js'
 import { useCachedData } from '../../cachedDataProvider/CachedDataProvider.jsx'
 import DateInput from './DateInput.jsx'
+import OperatorOption, { CheckedOperatorOption } from './OperatorOption.jsx'
 import styles from './styles/Filters.module.css'
 import TimeInput from './TimeInput.jsx'
 
@@ -141,12 +142,10 @@ ConditionInputs.propTypes = {
     onChange: PropTypes.func.isRequired,
 }
 
-const getEmptyHint = (operator, column) =>
+const getEmptyHint = (operator) =>
     operator === OPERATOR_EMPTY
-        ? i18n.t('Keeps the rows where {{- column}} has no value.', { column })
-        : i18n.t('Leaves out the rows where {{- column}} has no value.', {
-              column,
-          })
+        ? i18n.t('Keeps the rows with no value.')
+        : i18n.t('Leaves out the rows with no value.')
 
 const getComboBox = (element) => element.querySelector('[role="combobox"]')
 
@@ -167,7 +166,6 @@ const getFirstField = (row, filterType) => {
 const ConditionRow = ({
     filterType,
     operators,
-    columnName,
     name,
     titleId,
     draft,
@@ -180,6 +178,10 @@ const ConditionRow = ({
     // under the select (a value, the search box or a checkbox), or to the select for is empty, is not empty and dates
     const [focusRequest, setFocusRequest] = useState(0)
     const selected = operators.find(({ value }) => value === draft.operator)
+    const options = operators.map((option) => ({
+        ...option,
+        component: option === selected ? CheckedOperatorOption : OperatorOption,
+    }))
 
     useEffect(() => {
         getFirstField(rowRef.current, filterType)?.focus()
@@ -208,7 +210,7 @@ const ConditionRow = ({
         if (isEmptyOperator(draft.operator)) {
             return (
                 <Help dataTest="data-table-filter-empty-hint">
-                    {getEmptyHint(draft.operator, columnName)}
+                    {getEmptyHint(draft.operator)}
                 </Help>
             )
         }
@@ -226,9 +228,10 @@ const ConditionRow = ({
             <div onKeyDownCapture={closeOnEscape}>
                 <SimpleSingleSelect
                     dense
+                    className={styles.operatorSelect}
                     name={name}
                     labelledBy={titleId}
-                    options={operators}
+                    options={options}
                     selected={selected}
                     onChange={changeOperator}
                     dataTest="data-table-filter-operator"
@@ -240,7 +243,6 @@ const ConditionRow = ({
 }
 
 ConditionRow.propTypes = {
-    columnName: PropTypes.string.isRequired,
     draft: PropTypes.object.isRequired,
     filterType: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,
