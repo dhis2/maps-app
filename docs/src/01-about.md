@@ -48,8 +48,11 @@ to right are:
 
 -   A slider modifies the layer transparency.
 
--   A more actions (three dots) button provides additional options, including showing or hiding the
-    data table, downloading the layer data, duplicating the layer, and removing the layer.
+-   A table button shows or hides the [data table](#using_maps_data_table) of the layer. A blue dot
+    on it shows that the table has filters.
+
+-   A more actions (three dots) button provides additional options, including downloading the layer
+    data, duplicating the layer, and removing the layer.
 
 ### Map controls
 

@@ -12,7 +12,7 @@ You can open the organisation unit profile in three ways:
 
 2. Right-click one of the organisation units on the map, and choose **View profile** from the menu.
 
-3. Click an organisation unit row in the **data table**.
+3. In the **data table**, click **View profile** at the end of an organisation unit row.
 
 The profile will show on the right side of the map. The profile content is set by the system
 administrator.
