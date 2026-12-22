@@ -1,3 +1,4 @@
+import i18n from '@dhis2/d2-i18n'
 import {
     SENTINEL_ANY_VALUE,
     SENTINEL_NO_VALUE,
@@ -21,6 +22,7 @@ import {
     OPERATOR_EMPTY,
     OPERATOR_NOT_EMPTY,
 } from '../constants/dataTable.js'
+import { getRoundToPrecisionFn } from './numbers.js'
 
 // A column filter is { type, operator, value, value2, values, excludedByCondition }: one
 // operator, with the value(s) a condition compares to, or the values picked in a list.
@@ -37,6 +39,15 @@ export const isEmptyValue = (value) => {
         return Number.isNaN(value)
     }
     return String(value).trim() === ''
+}
+
+// Columns whose cells round their numbers (Earth Engine) are filtered on the rounded number
+export const getShownValueFn = (decimals) => {
+    if (decimals === undefined) {
+        return (value) => value
+    }
+    const round = getRoundToPrecisionFn(decimals)
+    return (value) => (isEmptyValue(value) ? value : round(Number(value)))
 }
 
 // A value's key in a filter's list of values, the same for every missing value
@@ -140,7 +151,7 @@ const prepareListFilter = ({ operator, values }) => {
     return (value) => keys.has(toFilterKey(value)) === isIn
 }
 
-const prepareColumnFilter = (filter) => {
+const prepareValueTest = (filter) => {
     const { operator } = filter
     if (operator === OPERATOR_EMPTY) {
         return isEmptyValue
@@ -159,6 +170,12 @@ const prepareColumnFilter = (filter) => {
     }
     const keepsNoValue = NEGATIVE_OPERATORS.has(operator)
     return (value) => (isEmptyValue(value) ? keepsNoValue : condition(value))
+}
+
+const prepareColumnFilter = (filter) => {
+    const test = prepareValueTest(filter)
+    const toShownValue = getShownValueFn(filter.decimals)
+    return (rawValue) => test(toShownValue(rawValue))
 }
 
 export const isOrgUnitValueFilter = (filter) =>
@@ -252,6 +269,62 @@ export const filterData = (data, filters) => {
 // A filter that can't be applied, so it keeps every row
 export const isEmptyFilter = (filter) => !filter || !isCompleteFilter(filter)
 
+const BOUNDS_ERRORS = {
+    [FILTER_NUMBER]: () =>
+        i18n.t('The second number must be greater than the first'),
+}
+
+const isNotNumber = (text) => !isBlank(text) && Number.isNaN(Number(text))
+
+const areBoundsReversed = ({ type, value, value2 }) => {
+    if (type === FILTER_NUMBER) {
+        return Number(value) > Number(value2)
+    }
+    return false
+}
+
+const TYPES_WITH_MESSAGES = new Set([FILTER_NUMBER])
+
+// The filter types getFilterMessage can say something about
+export const hasFilterMessages = (type) => TYPES_WITH_MESSAGES.has(type)
+
+// Only the values with an input on screen, so a hidden one can't block Apply
+const getShownValues = (filter) => {
+    if (isEmptyOperator(filter.operator) || isListOperator(filter.operator)) {
+        return []
+    }
+    return needsSecondValue(filter)
+        ? [filter.value, filter.value2]
+        : [filter.value]
+}
+
+// Shown under the inputs: a missing value is a hint, the rest are errors
+export const getFilterMessage = (filter) => {
+    if (!filter?.operator) {
+        return null
+    }
+    if (
+        filter.type === FILTER_NUMBER &&
+        getShownValues(filter).some(isNotNumber)
+    ) {
+        return { text: i18n.t('Enter a number'), isError: true }
+    }
+    if (!needsSecondValue(filter)) {
+        return null
+    }
+    if (isBlank(filter.value) !== isBlank(filter.value2)) {
+        return { text: i18n.t('Fill in both values'), isError: false }
+    }
+    if (!isBlank(filter.value) && areBoundsReversed(filter)) {
+        const text = BOUNDS_ERRORS[filter.type]?.()
+        return text ? { text, isError: true } : null
+    }
+    return null
+}
+
+// A filter with a message can't be applied
+export const getFilterError = (filter) => getFilterMessage(filter)?.text ?? null
+
 const sortedKeys = (keys) =>
     [...(keys ?? [])].sort((a, b) => a.localeCompare(b))
 
@@ -264,8 +337,15 @@ export const normalizeFilter = (filter) => {
     if (isEmptyOperator(operator)) {
         return { type, operator }
     }
+    const rounding =
+        filter.decimals === undefined ? {} : { decimals: filter.decimals }
     if (isListOperator(operator)) {
-        return { type, operator, values: sortedKeys(filter.values) }
+        return {
+            type,
+            operator,
+            values: sortedKeys(filter.values),
+            ...rounding,
+        }
     }
     const normalized = { type, operator, value: String(filter.value).trim() }
     if (needsSecondValue(filter)) {
@@ -274,7 +354,7 @@ export const normalizeFilter = (filter) => {
     if (filter.excludedByCondition) {
         normalized.excludedByCondition = sortedKeys(filter.excludedByCondition)
     }
-    return normalized
+    return { ...normalized, ...rounding }
 }
 
 // Tells whether applying a draft would change the column's filter
