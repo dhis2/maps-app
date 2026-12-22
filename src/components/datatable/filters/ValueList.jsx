@@ -177,12 +177,7 @@ const ValueList = ({
                 data-test="data-table-filter-values-list"
             >
                 {shown.map((entry) => (
-                    <li
-                        key={entry.key}
-                        className={cx(styles.option, {
-                            [styles.optionGone]: entry.isGone,
-                        })}
-                    >
+                    <li key={entry.key} className={styles.option}>
                         <Checkbox
                             dense
                             className={styles.optionCheckbox}
