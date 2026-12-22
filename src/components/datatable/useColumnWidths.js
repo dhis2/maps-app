@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 
 const MIN_COLUMN_WIDTH = 100
 
-export const useColumnWidths = ({ availableWidth, headers, error }) => {
+// A last column of fixedLastWidth (the row actions) is left out of the
+// measured and scaled widths
+export const useColumnWidths = ({
+    availableWidth,
+    headers,
+    error,
+    fixedLastWidth = 0,
+}) => {
     const headerRowRef = useRef(null)
     const minColumnWidthsRef = useRef([])
     const [columnWidths, setColumnWidths] = useState([])
@@ -16,8 +23,12 @@ export const useColumnWidths = ({ availableWidth, headers, error }) => {
                 }
 
                 const measuredColumnWidths = []
+                const cells = [...headerRowRef.current.cells]
+                if (fixedLastWidth) {
+                    cells.pop()
+                }
 
-                for (const cell of headerRowRef.current.cells) {
+                for (const cell of cells) {
                     const rect = cell.getBoundingClientRect()
                     measuredColumnWidths.push(
                         Math.max(MIN_COLUMN_WIDTH, Math.floor(rect.width))
@@ -30,7 +41,7 @@ export const useColumnWidths = ({ availableWidth, headers, error }) => {
 
             return () => cancelAnimationFrame(frameId)
         }
-    }, [columnWidths])
+    }, [columnWidths, fixedLastWidth])
 
     // The table rebuilds its headers on every data change, timeline periods included
     const columnsKey = (headers ?? [])
@@ -60,12 +71,14 @@ export const useColumnWidths = ({ availableWidth, headers, error }) => {
                 return prev.map((w, i) =>
                     Math.max(
                         minWidths[i] ?? 0,
-                        Math.round((w / prevTotal) * availableWidth)
+                        Math.round(
+                            (w / prevTotal) * (availableWidth - fixedLastWidth)
+                        )
                     )
                 )
             })
         }
-    }, [availableWidth, error])
+    }, [availableWidth, error, fixedLastWidth])
 
     return { headerRowRef, columnWidths }
 }

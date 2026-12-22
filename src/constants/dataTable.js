@@ -61,3 +61,6 @@ export const OPERATOR_IN = 'in'
 export const OPERATOR_NOT_IN = 'notIn'
 export const OPERATOR_EMPTY = 'empty'
 export const OPERATOR_NOT_EMPTY = 'notEmpty'
+
+// Fired on the map by "Zoom to feature", so an open popup on that feature can follow it
+export const MAP_EVENT_FEATURE_FIT = 'dhis2.featurefit'

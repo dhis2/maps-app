@@ -6,10 +6,14 @@ import { setActiveDataTableLayer } from '../../../actions/dataTable.js'
 import dataTable from '../../../reducers/dataTable.js'
 import featureReducer from '../../../reducers/feature.js'
 import map from '../../../reducers/map.js'
+import MapObjectProvider from '../../MapObjectProvider.jsx'
 import DataTable from '../DataTable.jsx'
 import { useTableData } from '../useTableData.js'
 
 jest.mock('../useTableData.js', () => ({ useTableData: jest.fn() }))
+jest.mock('../../map/MapApi.js', () => ({
+    poleOfInaccessibility: jest.fn(),
+}))
 jest.mock('../useColumnWidths.js', () => ({
     useColumnWidths: () => ({
         headerRowRef: { current: null },
@@ -79,7 +83,9 @@ const renderTable = (
     store.getActions = () => actions
     const table = () => (
         <Provider store={store}>
-            <DataTable availableWidth={800} {...props} />
+            <MapObjectProvider>
+                <DataTable availableWidth={800} {...props} />
+            </MapObjectProvider>
         </Provider>
     )
     const { rerender } = render(table())

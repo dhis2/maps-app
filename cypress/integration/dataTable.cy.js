@@ -138,10 +138,10 @@ describe('data table', () => {
         // Collapse the Layers Panel to give the table more width
         cy.getByDataTest('layers-toggle-button').click()
 
-        // Org unit, Value and Legend show by default
+        // Org unit, Value and Legend show by default, then the row actions
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
-            .should('have.length', 3)
+            .should('have.length', 4)
 
         // Filter by Org unit
         filterContaining('Org unit', 'bar')
@@ -252,7 +252,7 @@ describe('data table', () => {
         showAllColumns()
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
-            .should('have.length', 15)
+            .should('have.length', 16)
 
         cy.getByDataTest('bottom-panel')
             .findByDataTest('dhis2-uicore-datatablecellhead')
@@ -297,8 +297,10 @@ describe('data table', () => {
             .findByDataTest('dhis2-uicore-datatablerow')
             .should('have.length', 2)
 
-        // Sort by Age in years
-        cy.getByDataTest('data-table-column-sort-button-Age in years').click()
+        // Sort by Age in years, centred, as the pinned row actions cover the right edge
+        cy.getByDataTest('data-table-column-sort-button-Age in years').click({
+            scrollBehavior: 'center',
+        })
 
         // Confirm that the rows are sorted by Age in years ascending
         // (the first click on a new column always sorts ascending)
