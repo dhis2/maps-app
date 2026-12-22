@@ -19,8 +19,10 @@ import {
 } from '../../constants/layers.js'
 import {
     ERROR_NON_HOMOGENOUS_FEATURES,
+    getFilterKeysOfChangedClasses,
     getFilterKeysWithoutColumn,
     getHeadersForLayer,
+    getLegendClasses,
 } from '../tableHeaders.js'
 
 jest.mock('../../components/map/MapApi.js', () => ({
@@ -552,5 +554,86 @@ describe('getFilterKeysWithoutColumn', () => {
     ])('keeps the filters while the layer %s', (_, props) => {
         const layer = eventLayer({ headers: [], ...props })
         expect(getFilterKeysWithoutColumn(layer)).toEqual([])
+    })
+})
+
+describe('getFilterKeysOfChangedClasses', () => {
+    const dataFilters = {
+        legend: { type: 'text', operator: 'in', values: ['Low'] },
+        range: { type: 'text', operator: 'in', values: ['0 – 10'] },
+        color: { type: 'text', operator: 'in', values: ['#ffffb2'] },
+        group: { type: 'text', operator: 'in', values: ['CHC'] },
+        icon: { type: 'text', operator: 'in', values: ['05.png'] },
+        rawValue: { type: 'number', operator: 'gt', value: '5' },
+    }
+    const CLASS_KEYS = ['legend', 'range', 'color', 'group', 'icon']
+    const low = { name: 'Low', startValue: 0, endValue: 10, color: '#ffffb2' }
+    const high = {
+        name: 'High',
+        startValue: 10,
+        endValue: 20,
+        color: '#bd0026',
+    }
+    const changedKeys = (previousLegend, legend) =>
+        getFilterKeysOfChangedClasses(getLegendClasses(previousLegend), {
+            legend,
+            dataFilters,
+        })
+
+    test.each([
+        [
+            'an event layer is no longer styled by a data element',
+            { items: [low, high] },
+            { items: [{ name: 'Event', color: '#333333' }] },
+        ],
+        [
+            'automatic classes keep their names but span other values',
+            { items: [low, high] },
+            {
+                items: [
+                    { ...low, endValue: 12 },
+                    { ...high, startValue: 12 },
+                ],
+            },
+        ],
+        [
+            'an org unit layer shows another group set',
+            { items: [{ name: 'CHC', image: '/images/orgunitgroup/05.png' }] },
+            {
+                items: [
+                    { name: 'Public', image: '/images/orgunitgroup/21.png' },
+                ],
+            },
+        ],
+        [
+            'single color bubbles span other values',
+            {
+                items: [],
+                bubbles: { color: '#1d91c0', minValue: 6, maxValue: 3878 },
+            },
+            {
+                items: [],
+                bubbles: { color: '#1d91c0', minValue: 2, maxValue: 950 },
+            },
+        ],
+    ])('removes the class filters when %s', (_, previousLegend, legend) => {
+        expect(changedKeys(previousLegend, legend)).toEqual(CLASS_KEYS)
+    })
+
+    test('keeps the filters when the classes stay, whatever their counts, as for a legend set after a period change', () => {
+        expect(
+            changedKeys(
+                { items: [{ ...low, count: 4 }, high] },
+                { items: [{ ...low, count: 9 }, high] }
+            )
+        ).toEqual([])
+    })
+
+    test('keeps the filters on a first load, with no legend to compare', () => {
+        expect(changedKeys(undefined, { items: [low] })).toEqual([])
+    })
+
+    test('keeps the filters when the load failed, with no new legend', () => {
+        expect(changedKeys({ items: [low] }, undefined)).toEqual([])
     })
 })

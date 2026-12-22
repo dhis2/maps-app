@@ -490,3 +490,36 @@ export const getFilterKeysWithoutColumn = (layer) => {
     const columnKeys = new Set(headers?.map(({ dataKey }) => dataKey))
     return headers ? filterKeys.filter((key) => !columnKeys.has(key)) : []
 }
+
+const CLASS_KEYS = new Set([LEGEND, RANGE, GROUP, COLOR, ICON])
+
+// The classes the layer card shows, which the Legend, Range, Group, Color and Icon columns pick from
+export const getLegendClasses = (legend) => {
+    if (!legend) {
+        return undefined
+    }
+    const items = (legend.items ?? []).map(
+        ({ name, startValue, endValue, color, image }) => [
+            name,
+            startValue,
+            endValue,
+            color,
+            image,
+        ]
+    )
+    // Single color bubbles have no classes: their Legend reads the values they span
+    const { bubbles } = legend
+    const span = bubbles?.color ? [bubbles.minValue, bubbles.maxValue] : []
+    return JSON.stringify([items, span])
+}
+
+// A class picked in the previous legend may name another class, or none, in the new one
+export const getFilterKeysOfChangedClasses = (previousClasses, layer) => {
+    const classes = getLegendClasses(layer.legend)
+    if (!previousClasses || !classes || classes === previousClasses) {
+        return []
+    }
+    return Object.keys(layer.dataFilters ?? {}).filter((key) =>
+        CLASS_KEYS.has(key)
+    )
+}
