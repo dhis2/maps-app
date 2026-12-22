@@ -540,6 +540,30 @@ describe('FilterButton value list', () => {
         ).not.toBeInTheDocument()
     })
 
+    test('lists the values picked before first, keeps them in place when unticked, and counts them in the first 100', async () => {
+        await renderButton(
+            { type: 'text', operator: 'in', values: ['e1150'] },
+            {
+                column: {
+                    ...COLUMN,
+                    rows: Array.from({ length: 1200 }, (_, i) => ({
+                        id: `e${i}`,
+                    })),
+                },
+            }
+        )
+
+        expect(listLabels()[0]).toBe('e11501')
+
+        fireEvent.click(checkbox('e1150'))
+        expect(checkbox('e1150')).not.toBeChecked()
+        expect(listLabels()[0]).toBe('e11501')
+
+        fireEvent.click(screen.getByText('Select all'))
+        expect(picked()).toBe('1200 of 1200 picked')
+        expect(listItems()).toHaveLength(100)
+    })
+
     test('groups the digits of each value’s row count as the instance does', async () => {
         await renderButton(undefined, {
             header: GENDER_OPTIONS_HEADER,
@@ -589,8 +613,8 @@ describe('FilterButton value list', () => {
             }
         )
 
-        expect(listLabels()).toEqual(['Bo2', 'Kenema0'])
-        expect(listItems()[1]).toHaveClass('optionGone')
+        expect(listLabels()).toEqual(['Kenema0', 'Bo2'])
+        expect(listItems()[0]).toHaveClass('optionGone')
         expect(checkbox('Kenema')).toBeChecked()
     })
 

@@ -9,7 +9,11 @@ import {
     RENDERER_GEOMETRY,
     RENDERER_ICON,
 } from '../../../constants/dataTable.js'
-import { isNoValueEntry, searchValues } from '../../../util/filterValues.js'
+import {
+    isNoValueEntry,
+    listPickedFirst,
+    searchValues,
+} from '../../../util/filterValues.js'
 import ColorChip from '../ColorChip.jsx'
 import GeometrySymbol from '../GeometrySymbol.jsx'
 import LegendSymbol from '../LegendSymbol.jsx'
@@ -98,9 +102,14 @@ const ValueList = ({
 }) => {
     // Never stored: it only narrows the list while the popover is open
     const [searchText, setSearchText] = useState('')
+    // Values picked before the popover opened come first; ticking a box never moves a value under the cursor
+    const [pickedAtOpen] = useState(picked)
     const pickedKeys = new Set(picked)
     const valueCount = listed.filter((entry) => !isNoValueEntry(entry)).length
-    const matched = searchValues(listed, searchText)
+    const matched = searchValues(
+        listPickedFirst(listed, pickedAtOpen),
+        searchText
+    )
     // "No value" comes first, on top of the values shown
     const noValueRows = matched[0] && isNoValueEntry(matched[0]) ? 1 : 0
     const shown = matched.slice(0, MAX_LISTED + noValueRows)

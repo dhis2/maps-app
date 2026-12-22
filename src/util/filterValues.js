@@ -178,6 +178,17 @@ export const getListedValues = (values, picked, { allValues, getLabel }) => {
     return [...values, ...gone]
 }
 
+// "No value" stays on top, then the given picked values, then the others, each in their listed order
+export const listPickedFirst = (listed, picked) => {
+    const pickedKeys = new Set(picked)
+    const values = listed.filter((entry) => !isNoValueEntry(entry))
+    return [
+        ...listed.filter(isNoValueEntry),
+        ...values.filter(({ key }) => pickedKeys.has(key)),
+        ...values.filter(({ key }) => !pickedKeys.has(key)),
+    ]
+}
+
 const getEntryLabel = (entry) =>
     isNoValueEntry(entry) ? i18n.t('No value') : entry.label
 
