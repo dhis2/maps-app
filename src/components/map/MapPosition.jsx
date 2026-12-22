@@ -6,12 +6,13 @@ import { getSplitViewLayer } from '../../util/helpers.js'
 import DownloadMapInfo from '../download/DownloadMapInfo.jsx'
 import NorthArrow from '../download/NorthArrow.jsx'
 import MapContainer from '../map/MapContainer.jsx'
+import { useMapObject } from '../MapObjectProvider.jsx'
 import styles from './styles/MapPosition.module.css'
 
 const incrementCount = (c) => c + 1
 
 const MapPosition = () => {
-    const [map, setMap] = useState()
+    const { map, setMap } = useMapObject()
     const [resizeCount, setResizeCount] = useState(0)
     const outerRef = useRef(null)
     const {
