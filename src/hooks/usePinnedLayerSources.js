@@ -19,6 +19,7 @@ const resourcePinnedLayerSources = `userDataStore/${MAPS_APP_NAMESPACE}/${MAPS_A
 // One save at a time, so an older save never overwrites a newer one
 let saveQueue = Promise.resolve()
 
+// The data store request only: create the key the first time, update it afterwards
 const writePins = async (engine, { ids, stored }) => {
     const mutate = (type) =>
         engine.mutate({ resource: resourcePinnedLayerSources, type, data: ids })
@@ -36,7 +37,7 @@ const writePins = async (engine, { ids, stored }) => {
     }
 }
 
-// Sends the pins shown when the save starts, so quick changes share a save
+// One turn of the save queue: sends the pins shown when it starts, then marks them saved or undoes them
 const savePins = async ({ engine, dispatch, getState, onError }) => {
     const pinned = getState().pinnedLayerSources
     if (pinned.ids === pinned.savedIds) {
