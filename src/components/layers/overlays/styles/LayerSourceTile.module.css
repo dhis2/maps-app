@@ -97,6 +97,6 @@
 
 .container:hover .actions,
 .container.infoOpen .actions,
-.actions:focus-within {
+.actions:has(:focus-visible) {
     opacity: 1;
 }
