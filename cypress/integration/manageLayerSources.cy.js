@@ -59,13 +59,10 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('add-layer-button').click()
         cy.getByDataTest('addlayerpopover').should('be.visible')
         cy.getByDataTest('managelayersources-button').should('be.visible')
-        cy.getByDataTest('managelayersources-button').contains(
-            'Manage available layer sources'
-        )
+        cy.getByDataTest('managelayersources-button').contains('Manage')
 
         // Opening manage layers modal and checking content
         cy.getByDataTest('managelayersources-button').click()
-        cy.getByDataTest('addlayerpopover').should('not.exist')
         cy.getByDataTest('managelayersourcesmodal').should('be.visible')
         cy.getByDataTest('managelayersourcesmodal-title').should('be.visible')
         cy.getByDataTest('managelayersourcesmodal-content').should('be.visible')
@@ -80,6 +77,7 @@ describe('Manage Layer Sources', () => {
         // Closing manage layers modal
         cy.getByDataTest('managelayersourcesmodal-button').click()
         cy.getByDataTest('managelayersourcesmodal').should('not.exist')
+        cy.getByDataTest('addlayerpopover').should('be.visible')
     })
 
     it('w/ admin authority: add and remove layers', () => {
@@ -128,7 +126,6 @@ describe('Manage Layer Sources', () => {
 
         cy.wait('@putManagedList', EXTENDED_TIMEOUT)
         cy.log('check there is n-1 layers available')
-        cy.getByDataTest('add-layer-button').click()
         const n1 = LAYER_SOURCES_DEFAULT_ALL - 1
         cy.waitForLayerContainers(n1).then((elements) => {
             cy.wrap(elements.length).should('equal', n1)
@@ -145,7 +142,6 @@ describe('Manage Layer Sources', () => {
 
         cy.wait('@putManagedList', EXTENDED_TIMEOUT)
         cy.log('check there is n-2 layers available')
-        cy.getByDataTest('add-layer-button').click()
         const n2 = LAYER_SOURCES_DEFAULT_ALL - 2
         cy.waitForLayerContainers(n2).then((elements) => {
             cy.wrap(elements.length).should('equal', n2)
@@ -162,7 +158,6 @@ describe('Manage Layer Sources', () => {
 
         cy.wait('@putManagedList', EXTENDED_TIMEOUT)
         cy.log('check there is n-1 layers available')
-        cy.getByDataTest('add-layer-button').click()
         const n3 = LAYER_SOURCES_DEFAULT_ALL - 1
         cy.waitForLayerContainers(n3).then((elements) => {
             cy.wrap(elements.length).should('equal', n3)

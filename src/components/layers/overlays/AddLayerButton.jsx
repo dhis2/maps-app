@@ -12,10 +12,14 @@ const AddLayerButton = () => {
 
     const toggleDialog = () => setIsOpen(!isOpen)
 
-    const onManaging = () => {
-        setIsManaging(true)
-        setIsOpen(false)
+    // The Manage dialog takes Escape and outside clicks while it is open
+    const closePopover = () => {
+        if (!isManaging) {
+            setIsOpen(false)
+        }
     }
+
+    const onManaging = () => setIsManaging(true)
 
     return (
         <>
@@ -34,7 +38,7 @@ const AddLayerButton = () => {
             {isOpen && (
                 <AddLayerPopover
                     anchorEl={buttonRef}
-                    onClose={toggleDialog}
+                    onClose={closePopover}
                     onManaging={onManaging}
                 />
             )}

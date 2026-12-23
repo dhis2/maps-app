@@ -19,7 +19,7 @@ export default function createConfig() {
         format: 'ImageCollection',
         img: 'images/humidity.png',
         name: i18n.t('Relative humidity monthly'),
-        description: i18n.t('Amount of water vapour present in air.'),
+        description: i18n.t('Water vapor in the air near the ground.'),
         descriptionComplement: i18n.t(
             'Relative humidity is expressed as a percentage of the maximum amount of water vapor the air can hold at the same temperature.'
         ),
