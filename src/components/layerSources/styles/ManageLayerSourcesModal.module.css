@@ -1,3 +1,8 @@
+/* Same flex order as ModalTitle, so it stays below the title and above the scrolling list */
+.header {
+    order: 1;
+}
+
 .description {
     font-size: 0.9rem;
     line-height: 1.5rem;

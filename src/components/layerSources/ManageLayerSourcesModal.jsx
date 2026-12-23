@@ -84,7 +84,7 @@ const ManageLayerSourcesModal = ({ onClose }) => {
             <ModalTitle dataTest="managelayersourcesmodal-title">
                 {i18n.t('Configure available layer sources')}
             </ModalTitle>
-            <ModalContent dataTest="managelayersourcesmodal-content">
+            <div className={styles.header}>
                 <div className={styles.description}>
                     {i18n.t(
                         'Choose which layer sources are available to add to maps. This selection applies to all users.'
@@ -104,6 +104,8 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                         onStatusChange={setStatus}
                     />
                 </div>
+            </div>
+            <ModalContent dataTest="managelayersourcesmodal-content">
                 {shownSections.length === 0 && (
                     <div
                         className={styles.empty}
