@@ -261,7 +261,7 @@ describe('DHIS2-21453 pins', () => {
             .click()
         cy.getByDataTest('addlayersource-details').should(
             'contain',
-            'More information'
+            'Open user guide'
         )
         cy.wait(500)
         // Row and details in one box, so it doesn't cover the details' pointer
