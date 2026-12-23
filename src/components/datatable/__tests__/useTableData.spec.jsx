@@ -29,7 +29,7 @@ beforeEach(() => {
         idToName: new Map(),
         loading: false,
     })
-    useOptionSet.mockReturnValue({ optionSet: null, loading: false })
+    useOptionSet.mockReturnValue({ optionSet: null })
 })
 
 const renderTableData = (layer, store) =>
@@ -1565,7 +1565,7 @@ describe('useTableData option sets', () => {
         })
 
         test('sorts in the option set order, values outside it as the lowest with empty cells', () => {
-            useOptionSet.mockReturnValue({ optionSet, loading: false })
+            useOptionSet.mockReturnValue({ optionSet })
             expect(sortByDischarge('asc')).toEqual([
                 undefined,
                 'Other',
@@ -1595,7 +1595,6 @@ describe('useTableData option sets', () => {
         test('sorts alphabetically while another option set is loaded', () => {
             useOptionSet.mockReturnValue({
                 optionSet: { ...optionSet, id: 'otherSet' },
-                loading: false,
             })
             expect(sortByDischarge('asc')).toEqual([
                 undefined,
