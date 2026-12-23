@@ -109,7 +109,7 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                         className={styles.empty}
                         data-test="managelayersources-empty"
                     >
-                        {i18n.t('No layers match the search and filters')}
+                        {i18n.t('No layers match the search and filters.')}
                     </div>
                 )}
                 {shownSections.map((section) => (
