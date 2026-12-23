@@ -16,13 +16,21 @@ import styles from './styles/LayerSourceDetails.module.css'
 
 export const LAYER_SOURCE_DETAILS_ID = 'addlayersource-details'
 
-const LayerSourceDetails = ({ layer, className, onClose, onSelect }) => {
+const LayerSourceDetails = ({
+    layer,
+    className,
+    focusOnOpen = true,
+    onClose,
+    onSelect,
+}) => {
     const closeRef = useRef(null)
 
     // Keyboard and screen reader users land in the details they opened
     useEffect(() => {
-        closeRef.current.focus({ preventScroll: true })
-    }, [])
+        if (focusOnOpen) {
+            closeRef.current.focus({ preventScroll: true })
+        }
+    }, [focusOnOpen])
 
     const description = getLayerSourceDescriptionWithComplement(layer)
     const link = getLayerSourceLink(layer)
@@ -132,6 +140,7 @@ LayerSourceDetails.propTypes = {
     layer: PropTypes.object.isRequired,
     onClose: PropTypes.func.isRequired,
     className: PropTypes.string,
+    focusOnOpen: PropTypes.bool,
     onSelect: PropTypes.func,
 }
 

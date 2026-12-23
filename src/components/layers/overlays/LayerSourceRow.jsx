@@ -18,6 +18,7 @@ const LayerSourceRow = ({
     isHighlighted,
     isInfoOpen,
     showOrigin = true,
+    onCheck,
     onClick,
     onPin,
     onShowInfo,
@@ -25,25 +26,6 @@ const LayerSourceRow = ({
     const label = getLayerSourceLabel(layer)
     const description = getLayerSourceDescription(layer)
     const ref = useRef(null)
-
-    const content = (
-        <>
-            {layer.img ? (
-                <img src={layer.img} className={styles.image} alt="" />
-            ) : (
-                <span className={styles.noImage} />
-            )}
-            <span className={styles.text}>
-                <span className={styles.title}>
-                    <span className={styles.name}>{label}</span>
-                    {showOrigin && <LayerSourceOriginTag layer={layer} />}
-                </span>
-                {description && (
-                    <span className={styles.description}>{description}</span>
-                )}
-            </span>
-        </>
-    )
 
     return (
         <div
@@ -54,25 +36,35 @@ const LayerSourceRow = ({
             })}
             data-test={getLayerSourceDataTest(label)}
         >
-            {checked === undefined ? (
-                <button
-                    type="button"
-                    className={styles.select}
-                    onClick={() => onClick(layer)}
-                >
-                    {content}
-                </button>
-            ) : (
-                // The checkbox's click reaches the row, so the whole row toggles
-                <div className={styles.select} onClick={() => onClick(layer)}>
-                    <Checkbox
-                        dataTest="layersource-checkbox"
-                        checked={checked}
-                        onChange={() => {}}
-                    />
-                    {content}
-                </div>
+            {onCheck && (
+                <Checkbox
+                    dataTest="layersource-checkbox"
+                    checked={checked}
+                    onChange={() => onCheck(layer)}
+                />
             )}
+            <button
+                type="button"
+                className={styles.select}
+                onClick={() => onClick(layer)}
+            >
+                {layer.img ? (
+                    <img src={layer.img} className={styles.image} alt="" />
+                ) : (
+                    <span className={styles.noImage} />
+                )}
+                <span className={styles.text}>
+                    <span className={styles.title}>
+                        <span className={styles.name}>{label}</span>
+                        {showOrigin && <LayerSourceOriginTag layer={layer} />}
+                    </span>
+                    {description && (
+                        <span className={styles.description}>
+                            {description}
+                        </span>
+                    )}
+                </span>
+            </button>
             <LayerSourceActions
                 layer={layer}
                 label={label}
@@ -91,11 +83,12 @@ LayerSourceRow.propTypes = {
     isInfoOpen: PropTypes.bool.isRequired,
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
-    onShowInfo: PropTypes.func.isRequired,
     checked: PropTypes.bool,
     isHighlighted: PropTypes.bool,
     showOrigin: PropTypes.bool,
+    onCheck: PropTypes.func,
     onPin: PropTypes.func,
+    onShowInfo: PropTypes.func,
 }
 
 export default LayerSourceRow

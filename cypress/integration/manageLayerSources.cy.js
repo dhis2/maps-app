@@ -235,7 +235,8 @@ describe('Manage Layer Sources', () => {
         const toggleInDialog = (origin, name) =>
             cy
                 .getByDataTest(`managelayersources-section-${origin}`)
-                .contains(name)
+                .contains('[data-test^="addlayeritem-"]', name)
+                .find('[data-test="layersource-checkbox"]')
                 .click()
         const popoverItem = (dataTest) =>
             cy

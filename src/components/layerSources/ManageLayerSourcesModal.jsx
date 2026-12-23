@@ -67,9 +67,6 @@ const ManageLayerSourcesModal = ({ onClose }) => {
         }
     }
 
-    const onShowInfo = (id, layer) =>
-        setInfo((current) => (current?.id === id ? null : { id, layer }))
-
     const states = sections.flatMap((section) =>
         section.layerSources.map((layer) => isEnabled(section.origin, layer))
     )
@@ -142,11 +139,11 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                                         )}
                                         isInfoOpen={id === info?.id}
                                         showOrigin={false}
-                                        onClick={() =>
+                                        onCheck={() =>
                                             toggle(section.origin, id)
                                         }
-                                        onShowInfo={() =>
-                                            onShowInfo(id, layerSource)
+                                        onClick={() =>
+                                            setInfo({ id, layer: layerSource })
                                         }
                                     />
                                 )
@@ -159,13 +156,12 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                         key={info.id}
                         layer={info.layer}
                         className={styles.details}
+                        focusOnOpen={false}
                         onClose={() => setInfo(null)}
                     />
                 ) : (
                     <div className={cx(styles.details, styles.noDetails)}>
-                        {i18n.t(
-                            'Click the info button of a layer to see its details.'
-                        )}
+                        {i18n.t('Click a layer to see its details.')}
                     </div>
                 )}
             </div>
