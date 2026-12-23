@@ -11,7 +11,7 @@ import PropTypes from 'prop-types'
 import React from 'react'
 import getEarthEngineLayers from '../../constants/earthEngineLayers/index.js'
 import useKeyDown from '../../hooks/useKeyDown.js'
-import useManagedLayerSourcesStore from '../../hooks/useManagedLayerSourcesStore.js'
+import useManagedLayerSources from '../../hooks/useManagedLayerSources.js'
 import LayerSource from './LayerSource.jsx'
 import styles from './styles/ManageLayerSourcesModal.module.css'
 
@@ -22,7 +22,7 @@ const layerSources = [...nonLegacyEarthEngineLayers]
 
 const ManageLayerSourcesModal = ({ onClose }) => {
     const { managedLayerSources, showLayerSource, hideLayerSource } =
-        useManagedLayerSourcesStore()
+        useManagedLayerSources()
 
     useKeyDown('Escape', onClose)
 

@@ -47,7 +47,7 @@ const commonRequests = getRequests([
     'getOrgUnitsProvider_OrganisationUnitLevels',
     // --
 
-    // -- useLoadDataStore - src/components/app/useLoadDataStore.js
+    // -- useLoadManagedLayerSources - src/components/app/useLoadManagedLayerSources.js
     // -- engine.query
     'getLoadDataStore_DataStore1',
     'getLoadDataStore_DataStore2',
