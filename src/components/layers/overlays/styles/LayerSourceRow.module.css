@@ -15,6 +15,11 @@
     box-shadow: inset 3px 0 0 var(--colors-blue600);
 }
 
+/* Centred on the row like the image */
+.row .checkbox {
+    margin: 0;
+}
+
 .select {
     flex: 1 1 auto;
     display: flex;
@@ -71,6 +76,14 @@
 
 .row:hover .name {
     color: var(--colors-grey900);
+}
+
+.summary {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--colors-grey600);
 }
 
 .description {

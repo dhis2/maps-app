@@ -35,10 +35,21 @@ const useManagedLayerSources = () => {
         [changeIds]
     )
 
+    // Of the given datasets, only the shown ones stay available
+    const setShownLayerSources = useCallback(
+        (layerIds, shownIds) =>
+            changeIds((ids) => [
+                ...ids.filter((id) => !layerIds.includes(id)),
+                ...shownIds,
+            ]),
+        [changeIds]
+    )
+
     return {
         managedLayerSources: ids ?? [],
         showLayerSource,
         hideLayerSource,
+        setShownLayerSources,
     }
 }
 

@@ -235,7 +235,8 @@ describe('Manage Layer Sources', () => {
         const toggleInDialog = (origin, name) =>
             cy
                 .getByDataTest(`managelayersources-section-${origin}`)
-                .contains('h2', name)
+                .contains('[data-test^="addlayeritem-"]', name)
+                .find('[data-test="layersource-checkbox"]')
                 .click()
         const popoverItem = (dataTest) =>
             cy
@@ -325,7 +326,10 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('managelayersourcesmodal-content')
             .find('[data-test="layersource-checkbox"] input')
             .then(($inputs) => {
-                const checked = [...$inputs].filter((input) => input.checked)
+                // A half-ticked Earth Engine layer still shows in Add layer
+                const checked = [...$inputs].filter(
+                    (input) => input.checked || input.indeterminate
+                )
                 cy.getByDataTest('managelayersources-count').should(
                     'have.text',
                     `${checked.length} of ${$inputs.length} layers enabled`
@@ -340,9 +344,9 @@ describe('Manage Layer Sources', () => {
         sectionsShouldBe(['dhis2'])
         choose('status', 'Disabled')
         cy.getByDataTest('managelayersources-section-dhis2')
-            .find('h2')
+            .find('[data-test^="addlayeritem-"]')
             .should('have.length', 1)
-            .and('have.text', 'Events')
+            .and('contain.text', 'Events')
 
         search().type('thematic')
         cy.getByDataTest('managelayersources-empty').should('be.visible')

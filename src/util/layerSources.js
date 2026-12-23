@@ -345,6 +345,20 @@ export const getGroupedLayerNames = (entry) =>
         item.items ? getGroupedLayerNames(item) : [item.name]
     )
 
+// The Earth Engine dataset ids an Add layer entry stands for
+export const getEarthEngineLayerIds = (entry) =>
+    entry?.items
+        ? entry.items.flatMap((item) =>
+              item.items ? getEarthEngineLayerIds(item) : [item.layerId]
+          )
+        : [entry?.layerId]
+
+// The datasets of a group, by sub-group when it has some (Precipitation: CHIRPS, ERA5)
+export const getEarthEngineDatasetGroups = (entry) =>
+    entry.items.some((item) => item.items)
+        ? entry.items.map(({ id, name, items }) => ({ id, name, items }))
+        : [{ id: entry.id, items: entry.items }]
+
 // The link is typed by an admin: only web pages may open from it
 export const getLayerSourceLink = (entry) =>
     isWebLink(entry?.descriptionUrl) ? entry.descriptionUrl : undefined

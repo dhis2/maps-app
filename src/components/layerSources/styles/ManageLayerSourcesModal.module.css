@@ -3,6 +3,38 @@
     order: 1;
 }
 
+/* As wide as the Add layer popover with its details open (1004px), padding of the modal left out */
+.body {
+    order: 2;
+    display: flex;
+    flex: 0 1 560px;
+    min-height: 0;
+    width: 956px;
+    max-width: 100%;
+    border-top: 1px solid var(--colors-grey300);
+    border-bottom: 1px solid var(--colors-grey300);
+}
+
+/* Room set aside from the start, so the rows keep their width when details open */
+.details {
+    flex: 0 0 auto;
+    /* After ModalContent, which has order 2 */
+    order: 3;
+}
+
+.noDetails {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 320px;
+    padding: var(--spacers-dp24);
+    border-left: 1px solid var(--colors-grey300);
+    font-size: 13px;
+    text-align: center;
+    color: var(--colors-grey600);
+}
+
 .description {
     font-size: 0.9rem;
     line-height: 1.5rem;
@@ -39,7 +71,7 @@
 }
 
 .sectionTitle {
-    margin: 0 0 var(--spacers-dp8);
+    margin: var(--spacers-dp8) var(--spacers-dp16) var(--spacers-dp4);
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--colors-grey700);

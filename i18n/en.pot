@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-23T16:22:55.013Z\n"
-"PO-Revision-Date: 2026-12-23T16:22:55.015Z\n"
+"POT-Creation-Date: 2026-12-23T18:21:37.224Z\n"
+"PO-Revision-Date: 2026-12-23T18:21:37.224Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -631,6 +631,13 @@ msgstr "Group set"
 msgid "Style by group set"
 msgstr "Style by group set"
 
+msgid ""
+"Choose the {{name}} datasets users can add to maps. In the layer dialog, "
+"users switch between the datasets chosen here."
+msgstr ""
+"Choose the {{name}} datasets users can add to maps. In the layer dialog, "
+"users switch between the datasets chosen here."
+
 msgid "Manage"
 msgstr "Manage"
 
@@ -646,6 +653,18 @@ msgstr "Disabled"
 msgid "Status"
 msgstr "Status"
 
+msgid "{{enabled}} of {{total}} datasets enabled"
+msgstr "{{enabled}} of {{total}} datasets enabled"
+
+msgid "Configure {{name}}"
+msgstr "Configure {{name}}"
+
+msgid "Back to all layer sources"
+msgstr "Back to all layer sources"
+
+msgid "Save"
+msgstr "Save"
+
 msgid "Configure available layer sources"
 msgstr "Configure available layer sources"
 
@@ -658,6 +677,9 @@ msgstr ""
 
 msgid "No layers match the search and filters."
 msgstr "No layers match the search and filters."
+
+msgid "Click a layer to see its details."
+msgstr "Click a layer to see its details."
 
 msgid "{{enabled}} of {{total}} layers enabled"
 msgstr "{{enabled}} of {{total}} layers enabled"
