@@ -1,4 +1,8 @@
 {
+    "cypress/integration/addLayerPopover.cy.js": {
+        "include": true,
+        "duration": 11
+    },
     "cypress/integration/basemaps.cy.js": {
         "include": true,
         "duration": 92
