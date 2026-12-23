@@ -12,6 +12,7 @@ import DetailsPanel from './DetailsPanel.jsx'
 import ModalContainer from './ModalContainer.jsx'
 import './App.css'
 import styles from './styles/App.module.css'
+import { useLoadDisabledLayerSources } from './useLoadDisabledLayerSources.js'
 import { useLoadExternalLayerDetails } from './useLoadExternalLayerDetails.js'
 import { useLoadManagedLayerSources } from './useLoadManagedLayerSources.js'
 import { useLoadMap } from './useLoadMap.js'
@@ -32,6 +33,7 @@ const App = () => {
 
     useLoadMap()
     useLoadManagedLayerSources()
+    useLoadDisabledLayerSources()
     useLoadExternalLayerDetails()
     useLoadPinnedLayerSources()
     useLayersLoader()

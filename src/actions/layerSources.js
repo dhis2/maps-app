@@ -18,3 +18,9 @@ export const setPinnedLayerSources = (pinned) => ({
     type: types.PINNED_LAYER_SOURCES_SET,
     payload: pinned,
 })
+
+// DHIS2 layer types and external layers an admin turned off, with their save state (see useLayerSourceIds)
+export const setDisabledLayerSources = (disabled) => ({
+    type: types.DISABLED_LAYER_SOURCES_SET,
+    payload: disabled,
+})

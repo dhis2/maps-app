@@ -46,6 +46,10 @@
     line-height: 1.2rem;
 }
 
+.layerSourceInfo .notice {
+    color: var(--colors-yellow800);
+}
+
 .layerSourceInfo .source {
     color: var(--colors-grey600);
     padding-top: var(--spacers-dp8);

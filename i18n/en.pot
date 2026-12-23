@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-23T14:51:44.525Z\n"
-"PO-Revision-Date: 2026-12-23T14:51:44.525Z\n"
+"POT-Creation-Date: 2026-12-23T15:24:44.496Z\n"
+"PO-Revision-Date: 2026-12-23T15:24:44.496Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -644,6 +644,9 @@ msgstr ""
 "Choose which layer sources are available to add to maps. This selection "
 "applies to all users."
 
+msgid "Split view maps only take thematic layers, so no layer can be added to them."
+msgstr "Split view maps only take thematic layers, so no layer can be added to them."
+
 msgid "Collapse"
 msgstr "Collapse"
 
@@ -677,6 +680,12 @@ msgstr "Use human-readable keys"
 
 msgid "Data download failed."
 msgstr "Data download failed."
+
+msgid "No layers are available for split view maps."
+msgstr "No layers are available for split view maps."
+
+msgid "No layers are available."
+msgstr "No layers are available."
 
 msgid "About {{name}}"
 msgstr "About {{name}}"

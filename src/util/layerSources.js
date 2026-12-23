@@ -177,6 +177,17 @@ export const movePinnedId = (pinnedIds, id, targetId) => {
     return ids
 }
 
+export const getStoredDisabledIds = (storedIds) =>
+    Array.isArray(storedIds) ? storedIds : []
+
+// DHIS2 layer types and external layers an admin turned off are left out
+export const excludeDisabledLayerSources = (layerSources, disabledIds = []) => {
+    const disabledIdSet = new Set(disabledIds)
+    return layerSources.filter(
+        (layer) => !disabledIdSet.has(getManagedLayerSourceId(layer))
+    )
+}
+
 // Id of a single layer source, as stored in the managed layer sources
 export const getManagedLayerSourceId = (entry) =>
     entry?.layerId ?? entry?.config?.id ?? entry?.layer ?? entry?.id
@@ -260,12 +271,42 @@ export const sortLayerSources = (layers, sortBy = SORT_BY_TYPE) => {
     return sortBy === SORT_BY_NAME_DESC ? sorted.reverse() : sorted
 }
 
-export const getLayerSourceOriginLabel = (entry) =>
+export const getOriginLabel = (origin) =>
     ({
         [LAYER_SOURCE_ORIGIN_DHIS2]: i18n.t('DHIS2'),
         [LAYER_SOURCE_ORIGIN_EARTH_ENGINE]: i18n.t('Earth Engine'),
         [LAYER_SOURCE_ORIGIN_EXTERNAL]: i18n.t('External'),
-    }[getLayerSourceOrigin(entry)])
+    }[origin])
+
+export const getLayerSourceOriginLabel = (entry) =>
+    getOriginLabel(getLayerSourceOrigin(entry))
+
+// The Manage dialog's sections: layer types in tile order, the others by name
+export const groupLayerSourcesByOrigin = (
+    defaultLayerSources,
+    earthEngineLayers
+) => {
+    const byName = (a, b) =>
+        nameCollator.compare(getLayerSourceLabel(a), getLayerSourceLabel(b))
+    const ofOrigin = (origin) =>
+        defaultLayerSources.filter(
+            (layer) => getLayerSourceOrigin(layer) === origin
+        )
+    return [
+        {
+            origin: LAYER_SOURCE_ORIGIN_DHIS2,
+            layerSources: ofOrigin(LAYER_SOURCE_ORIGIN_DHIS2),
+        },
+        {
+            origin: LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
+            layerSources: [...earthEngineLayers].sort(byName),
+        },
+        {
+            origin: LAYER_SOURCE_ORIGIN_EXTERNAL,
+            layerSources: ofOrigin(LAYER_SOURCE_ORIGIN_EXTERNAL).sort(byName),
+        },
+    ].filter(({ layerSources }) => layerSources.length > 0)
+}
 
 export const isWebLink = (url) => /^https?:\/\//i.test(url ?? '')
 
