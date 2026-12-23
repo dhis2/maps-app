@@ -121,7 +121,7 @@ export const groupLayerSources = (layers) => {
 
 export const includeEarthEngineLayers = (
     defaultLayerSources,
-    managedLayerSources
+    managedLayerSources = []
 ) => {
     // Earth Engine layers that are added to this DHIS2 instance
     const managedEarthEngineLayers = getEarthEngineLayers().filter(

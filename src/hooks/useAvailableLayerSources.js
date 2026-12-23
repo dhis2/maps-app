@@ -9,7 +9,7 @@ import {
 
 const useAvailableLayerSources = () => {
     const { defaultLayerSources } = useCachedData()
-    const managedLayerSources = useSelector((state) => state.layerSources)
+    const managedLayerSources = useSelector((state) => state.layerSources?.ids)
     const externalLayerDetails = useSelector(
         (state) => state.externalLayerDetails
     )

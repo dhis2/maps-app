@@ -82,11 +82,6 @@ const requests = {
         method: 'GET',
         url: '**/organisationUnitLevels?fields=id,displayName~rename(name),level&order=level%3Aasc&paging=false',
     },
-    getLoadDataStore_DataStore1: {
-        method: 'GET',
-        url: '**/dataStore',
-        alias: '',
-    },
     getLoadDataStore_DataStore2: {
         method: 'GET',
         url: '**/dataStore/DHIS2_MAPS_APP_CORE/MANAGED_LAYER_SOURCES',

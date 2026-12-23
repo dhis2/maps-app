@@ -49,7 +49,6 @@ const commonRequests = getRequests([
 
     // -- useLoadManagedLayerSources - src/components/app/useLoadManagedLayerSources.js
     // -- engine.query
-    'getLoadDataStore_DataStore1',
     'getLoadDataStore_DataStore2',
     // --
 

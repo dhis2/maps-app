@@ -169,6 +169,50 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('managelayersourcesmodal-button').click()
     })
 
+    it('w/ admin authority: keeps both changes when the second is made before the first is saved', () => {
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+        ).as('getManagedList')
+        const savedLists = []
+        cy.intercept(
+            'PUT',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (req) => {
+                savedLists.push(req.body)
+                req.reply({
+                    statusCode: 200,
+                    body: { httpStatus: 'OK', httpStatusCode: 200 },
+                    delay: 1000,
+                })
+            }
+        ).as('putManagedList')
+
+        cy.visit('/')
+        cy.wait('@getManagedList', EXTENDED_TIMEOUT)
+        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('managelayersources-button').click()
+
+        cy.getByDataTest('layersource-checkbox', EXTENDED_TIMEOUT)
+            .eq(0)
+            .find('input')
+            .should('be.checked')
+        cy.getByDataTest('layersource-checkbox').eq(0).click()
+        cy.getByDataTest('layersource-checkbox').eq(1).click()
+        cy.getByDataTest('layersource-checkbox')
+            .eq(1)
+            .find('input')
+            .should('not.be.checked')
+
+        // The list is also written once at load, for the renamed WorldPop ids
+        cy.wrap(null, EXTENDED_TIMEOUT).should(() => {
+            expect(savedLists.at(-1)).to.have.length(
+                LAYER_SOURCES_DEFAULT_MANAGED_LIST.length - 2
+            )
+        })
+    })
+
     it('w/o admin authority: check managelayersources button is hidden', () => {
         // Remove admin authority
         cy.intercept(
@@ -213,14 +257,16 @@ describe('Manage Layer Sources', () => {
         })
     })
 
-    it('at start, if dataStore = [], app initializes namespace', () => {
-        // Mock empty dataStore
-        cy.intercept('GET', '**/dataStore', (request) => {
-            delete request.headers['if-none-match']
-            request.continue((response) => {
-                response.send([])
-            })
-        }).as('getDataStoreEmpty')
+    it('at start, if the key is missing, app creates it with the default layers', () => {
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (request) =>
+                request.reply({
+                    statusCode: 404,
+                    body: { httpStatusCode: 404 },
+                })
+        ).as('getDataStoreEmpty')
 
         // Checks app sends namespace initialization request
         cy.intercept(
