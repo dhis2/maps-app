@@ -8,6 +8,7 @@ import {
     getLayerSourceDescriptionWithComplement,
     getLayerSourceLabel,
     getLayerSourceLink,
+    getLayerSourceLinkLabel,
 } from '../../../util/layerSources.js'
 import LayerSourceOriginTag from './LayerSourceOriginTag.jsx'
 import styles from './styles/LayerSourceDetails.module.css'
@@ -60,16 +61,6 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
                     {description && (
                         <p className={styles.description}>{description}</p>
                     )}
-                    {link && (
-                        <a
-                            href={link}
-                            className={styles.link}
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            {i18n.t('More information')}
-                        </a>
-                    )}
                     {propertyTables.map(({ name, properties }) => (
                         <div key={name ?? 'properties'}>
                             {name && (
@@ -108,6 +99,16 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
                                 ))}
                             </ul>
                         </div>
+                    )}
+                    {link && (
+                        <a
+                            href={link}
+                            className={styles.link}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            {getLayerSourceLinkLabel(layer)}
+                        </a>
                     )}
                 </div>
             </div>

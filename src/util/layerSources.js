@@ -278,5 +278,11 @@ export const getGroupedLayerNames = (entry) =>
 export const getLayerSourceLink = (entry) =>
     isWebLink(entry?.descriptionUrl) ? entry.descriptionUrl : undefined
 
+// Layer types link to the Maps user guide, external layers to a page an admin chose
+export const getLayerSourceLinkLabel = (entry) =>
+    getLayerSourceOrigin(entry) === LAYER_SOURCE_ORIGIN_DHIS2
+        ? i18n.t('Open user guide')
+        : i18n.t('More information')
+
 export const getLayerSourceDataTest = (label) =>
     `addlayeritem-${label.toLowerCase().replaceAll(/\s/g, '_')}`
