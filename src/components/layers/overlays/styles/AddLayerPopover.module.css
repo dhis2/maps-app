@@ -1,3 +1,8 @@
+/* Focused only when it has no search field */
+.dialog:focus {
+    outline: none;
+}
+
 .columns {
     position: relative;
     width: 684px;

@@ -32,16 +32,19 @@
 }
 
 .button:hover:enabled,
-.button:active {
+.button:active,
+.button.open {
     background-color: var(--colors-grey200);
 }
 
 .button:hover:enabled .content svg,
-.button:active .content svg {
+.button:active .content svg,
+.button.open .content svg {
     color: var(--colors-grey900);
 }
 
 .button:focus {
+    outline: 3px solid var(--theme-focus);
     outline-offset: -3px;
 }
 
