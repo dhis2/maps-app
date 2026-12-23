@@ -10,6 +10,7 @@ const Checkbox = ({
     checked = false,
     disabled,
     dense = true,
+    indeterminate,
     tooltip,
     onChange,
     className,
@@ -24,6 +25,7 @@ const Checkbox = ({
         <UiCheckbox
             label={label}
             checked={checked}
+            indeterminate={indeterminate}
             dense={dense}
             disabled={disabled}
             onChange={({ checked }) => onChange(checked)}
@@ -43,6 +45,7 @@ Checkbox.propTypes = {
     dataTest: PropTypes.string,
     dense: PropTypes.bool,
     disabled: PropTypes.bool,
+    indeterminate: PropTypes.bool,
     label: PropTypes.string,
     style: PropTypes.object,
     tooltip: PropTypes.string,

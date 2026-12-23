@@ -326,7 +326,10 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('managelayersourcesmodal-content')
             .find('[data-test="layersource-checkbox"] input')
             .then(($inputs) => {
-                const checked = [...$inputs].filter((input) => input.checked)
+                // A half-ticked Earth Engine layer still shows in Add layer
+                const checked = [...$inputs].filter(
+                    (input) => input.checked || input.indeterminate
+                )
                 cy.getByDataTest('managelayersources-count').should(
                     'have.text',
                     `${checked.length} of ${$inputs.length} layers enabled`

@@ -1,5 +1,5 @@
 import i18n from '@dhis2/d2-i18n'
-import { IconInfo16 } from '@dhis2/ui'
+import { IconEdit16, IconInfo16 } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React, { useEffect, useRef } from 'react'
@@ -7,7 +7,7 @@ import { LAYER_SOURCE_DETAILS_ID } from './LayerSourceDetails.jsx'
 import PinIcon from './PinIcon.jsx'
 import styles from './styles/LayerSourceActions.module.css'
 
-// Info and pin buttons of a layer tile or row
+// Edit, info and pin buttons of a layer tile or row
 const LayerSourceActions = ({
     layer,
     label,
@@ -16,6 +16,7 @@ const LayerSourceActions = ({
     isHighlighted,
     isInfoOpen,
     quiet,
+    onEdit,
     onShowInfo,
     onTogglePin,
 }) => {
@@ -33,6 +34,20 @@ const LayerSourceActions = ({
 
     return (
         <>
+            {onEdit && (
+                <button
+                    type="button"
+                    className={actionClassName}
+                    aria-label={i18n.t('Configure {{name}}', { name: label })}
+                    onClick={(event) => {
+                        event.stopPropagation()
+                        onEdit(layer)
+                    }}
+                    data-test="layersource-edit"
+                >
+                    <IconEdit16 />
+                </button>
+            )}
             {onShowInfo && (
                 <button
                     type="button"
@@ -86,6 +101,7 @@ LayerSourceActions.propTypes = {
     isInfoOpen: PropTypes.bool,
     isPinned: PropTypes.bool,
     quiet: PropTypes.bool,
+    onEdit: PropTypes.func,
     onShowInfo: PropTypes.func,
     onTogglePin: PropTypes.func,
 }

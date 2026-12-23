@@ -150,7 +150,7 @@ export const getLayerSourceProperties = (entry) => {
     return properties.filter(({ value }) => value)
 }
 
-const getEarthEnginePeriodLabel = ({ periodType, resolution }) =>
+export const getEarthEnginePeriodLabel = ({ periodType, resolution }) =>
     ({
         [EE_DAILY]: i18n.t('Daily'),
         [EE_WEEKLY]: i18n.t('Weekly'),

@@ -15,11 +15,14 @@ import styles from './styles/LayerSourceRow.module.css'
 const LayerSourceRow = ({
     layer,
     checked,
+    indeterminate,
     isHighlighted,
     isInfoOpen,
     showOrigin = true,
+    summary,
     onCheck,
     onClick,
+    onEdit,
     onPin,
     onShowInfo,
 }) => {
@@ -39,7 +42,9 @@ const LayerSourceRow = ({
             {onCheck && (
                 <Checkbox
                     dataTest="layersource-checkbox"
+                    className={styles.checkbox}
                     checked={checked}
+                    indeterminate={indeterminate}
                     onChange={() => onCheck(layer)}
                 />
             )}
@@ -63,6 +68,9 @@ const LayerSourceRow = ({
                             {description}
                         </span>
                     )}
+                    {summary && (
+                        <span className={styles.summary}>{summary}</span>
+                    )}
                 </span>
             </button>
             <LayerSourceActions
@@ -72,6 +80,7 @@ const LayerSourceRow = ({
                 isHighlighted={isHighlighted}
                 isInfoOpen={isInfoOpen}
                 quiet
+                onEdit={onEdit}
                 onShowInfo={onShowInfo}
                 onTogglePin={onPin}
             />
@@ -84,9 +93,12 @@ LayerSourceRow.propTypes = {
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
     checked: PropTypes.bool,
+    indeterminate: PropTypes.bool,
     isHighlighted: PropTypes.bool,
     showOrigin: PropTypes.bool,
+    summary: PropTypes.string,
     onCheck: PropTypes.func,
+    onEdit: PropTypes.func,
     onPin: PropTypes.func,
     onShowInfo: PropTypes.func,
 }

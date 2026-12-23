@@ -6,6 +6,7 @@ import {
     ModalActions,
     Button,
     ButtonStrip,
+    IconArrowLeft16,
 } from '@dhis2/ui'
 import cx from 'classnames'
 import PropTypes from 'prop-types'
@@ -19,22 +20,26 @@ import {
     LAYER_SOURCE_FILTER_ALL,
     LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
     filterLayerSourceSections,
+    getEarthEngineLayerIds,
     getManagedLayerSourceId,
     getOriginLabel,
+    groupLayerSources,
     groupLayerSourcesByOrigin,
 } from '../../util/layerSources.js'
 import LayerSourceDetails from '../layers/overlays/LayerSourceDetails.jsx'
 import LayerSourceRow from '../layers/overlays/LayerSourceRow.jsx'
 import LayerSourceSearch from '../layers/overlays/LayerSourceSearch.jsx'
+import ManageEarthEngineLayer from './ManageEarthEngineLayer.jsx'
 import ManageLayerSourcesFilters from './ManageLayerSourcesFilters.jsx'
 import styles from './styles/ManageLayerSourcesModal.module.css'
 
-const nonLegacyEarthEngineLayers = getEarthEngineLayers().filter(
-    (l) => !l.legacy
+// Grouped as in the Add layer list: one entry per layer, its datasets inside
+const earthEngineEntries = groupLayerSources(
+    getEarthEngineLayers().filter((l) => !l.legacy)
 )
 
 const ManageLayerSourcesModal = ({ onClose }) => {
-    const { managedLayerSources, showLayerSource, hideLayerSource } =
+    const { managedLayerSources, setShownLayerSources } =
         useManagedLayerSources()
     const { disabledIds, toggleDisabled } = useDisabledLayerSources()
     const defaultLayerSources = useDefaultLayerSources()
@@ -42,29 +47,131 @@ const ManageLayerSourcesModal = ({ onClose }) => {
     const [origin, setOrigin] = useState(LAYER_SOURCE_FILTER_ALL)
     const [status, setStatus] = useState(LAYER_SOURCE_FILTER_ALL)
     const [info, setInfo] = useState(null)
+    const [editing, setEditing] = useState(null)
     const sections = groupLayerSourcesByOrigin(
         defaultLayerSources,
-        nonLegacyEarthEngineLayers
+        earthEngineEntries
     )
 
     useKeyDown('Escape', onClose)
 
-    // Earth Engine layers are on when listed, the others when not listed
-    const isEnabled = (sectionOrigin, layerSource) => {
-        const id = getManagedLayerSourceId(layerSource)
-        return sectionOrigin === LAYER_SOURCE_ORIGIN_EARTH_ENGINE
-            ? managedLayerSources.includes(id)
-            : !disabledIds.includes(id)
+    const getShownIds = (layerSource) =>
+        getEarthEngineLayerIds(layerSource).filter((id) =>
+            managedLayerSources.includes(id)
+        )
+
+    // Earth Engine layers are on when one of their datasets is listed, the others when not listed
+    const isEnabled = (sectionOrigin, layerSource) =>
+        sectionOrigin === LAYER_SOURCE_ORIGIN_EARTH_ENGINE
+            ? getShownIds(layerSource).length > 0
+            : !disabledIds.includes(getManagedLayerSourceId(layerSource))
+
+    const isPartlyEnabled = (sectionOrigin, layerSource) => {
+        if (sectionOrigin !== LAYER_SOURCE_ORIGIN_EARTH_ENGINE) {
+            return false
+        }
+        const shown = getShownIds(layerSource).length
+        return shown > 0 && shown < getEarthEngineLayerIds(layerSource).length
     }
 
-    const toggle = (sectionOrigin, id) => {
+    // A partly enabled Earth Engine layer is turned fully on
+    const toggle = (sectionOrigin, layerSource) => {
         if (sectionOrigin !== LAYER_SOURCE_ORIGIN_EARTH_ENGINE) {
-            toggleDisabled(id)
-        } else if (managedLayerSources.includes(id)) {
-            hideLayerSource(id)
-        } else {
-            showLayerSource(id)
+            toggleDisabled(getManagedLayerSourceId(layerSource))
+            return
         }
+        const layerIds = getEarthEngineLayerIds(layerSource)
+        const allShown = getShownIds(layerSource).length === layerIds.length
+        setShownLayerSources(layerIds, allShown ? [] : layerIds)
+    }
+
+    const getSummary = (sectionOrigin, layerSource) => {
+        if (sectionOrigin !== LAYER_SOURCE_ORIGIN_EARTH_ENGINE) {
+            return undefined
+        }
+        if (layerSource.items) {
+            return i18n.t('{{enabled}} of {{total}} datasets enabled', {
+                enabled: getShownIds(layerSource).length,
+                total: getEarthEngineLayerIds(layerSource).length,
+            })
+        }
+        const { spatial, temporalCoverage } = layerSource.resolution ?? {}
+        return [spatial, temporalCoverage].filter(Boolean).join(' · ')
+    }
+
+    const onEdit = (layerSource) =>
+        setEditing({
+            layer: layerSource,
+            selectedIds: getShownIds(layerSource),
+        })
+
+    const onSave = () => {
+        setShownLayerSources(
+            getEarthEngineLayerIds(editing.layer),
+            editing.selectedIds
+        )
+        setEditing(null)
+    }
+
+    if (editing) {
+        return (
+            <Modal
+                onClose={onClose}
+                fluid
+                position="middle"
+                dataTest="managelayersourcesmodal"
+            >
+                <ModalTitle dataTest="managelayersourcesmodal-title">
+                    {i18n.t('Configure {{name}}', {
+                        name: editing.layer.name,
+                    })}
+                </ModalTitle>
+                <div className={cx(styles.header, styles.toolbar)}>
+                    <Button
+                        small
+                        secondary
+                        icon={<IconArrowLeft16 />}
+                        onClick={() => setEditing(null)}
+                        dataTest="managelayersources-back"
+                    >
+                        {i18n.t('Back to all layer sources')}
+                    </Button>
+                </div>
+                <div className={styles.body}>
+                    {/* A new element, so it opens at the top whatever the list's scroll */}
+                    <ModalContent
+                        key="configure"
+                        dataTest="managelayersourcesmodal-content"
+                    >
+                        <ManageEarthEngineLayer
+                            layer={editing.layer}
+                            selectedIds={editing.selectedIds}
+                            onChange={(selectedIds) =>
+                                setEditing({ ...editing, selectedIds })
+                            }
+                        />
+                    </ModalContent>
+                </div>
+                <ModalActions dataTest="managelayersourcesmodal-actions">
+                    <ButtonStrip end>
+                        <Button
+                            secondary
+                            onClick={() => setEditing(null)}
+                            dataTest="managelayersources-cancel"
+                        >
+                            {i18n.t('Cancel')}
+                        </Button>
+                        <Button
+                            primary
+                            onClick={onSave}
+                            dataTest="managelayersources-save"
+                        >
+                            {i18n.t('Save')}
+                        </Button>
+                    </ButtonStrip>
+                </ModalActions>
+            </Modal>
+        )
     }
 
     const states = sections.flatMap((section) =>
@@ -133,17 +240,36 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                                     <LayerSourceRow
                                         key={id}
                                         layer={layerSource}
-                                        checked={isEnabled(
+                                        checked={
+                                            isEnabled(
+                                                section.origin,
+                                                layerSource
+                                            ) &&
+                                            !isPartlyEnabled(
+                                                section.origin,
+                                                layerSource
+                                            )
+                                        }
+                                        indeterminate={isPartlyEnabled(
                                             section.origin,
                                             layerSource
                                         )}
                                         isInfoOpen={id === info?.id}
                                         showOrigin={false}
+                                        summary={getSummary(
+                                            section.origin,
+                                            layerSource
+                                        )}
                                         onCheck={() =>
-                                            toggle(section.origin, id)
+                                            toggle(section.origin, layerSource)
                                         }
                                         onClick={() =>
                                             setInfo({ id, layer: layerSource })
+                                        }
+                                        onEdit={
+                                            layerSource.items
+                                                ? onEdit
+                                                : undefined
                                         }
                                     />
                                 )
