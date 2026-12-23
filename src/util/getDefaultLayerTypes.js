@@ -18,7 +18,7 @@ export const getDefaultLayerTypes = () => [
         opacity: 0.9,
         description: i18n.t('Aggregated data by organisation unit.'),
         descriptionComplement: i18n.t(
-            'Works with indicators, data elements, reporting rates, program indicators, event data items and calculations. Shown as colored areas or sized bubbles, for one period, a timeline or periods side by side. Values come from the analytics tables.'
+            'Use this layer to compare values between organisation units, on one map or over time.'
         ),
         descriptionUrl: `${DOCS_URL}#using_maps_thematic_layer`,
     },
@@ -30,7 +30,7 @@ export const getDefaultLayerTypes = () => [
         eventClustering: true,
         description: i18n.t('Locations of individual program events.'),
         descriptionComplement: i18n.t(
-            'Events can be placed at their own location or their organisation unit, or, depending on the program, at their enrollment, tracked entity, or a data element or attribute holding a location. Show every event or group nearby ones, color them by a data item and filter them by data values. Events come from the analytics tables.'
+            'Use this layer to see where events happen, for example to find clusters of cases. Events can be placed at their own location, their organisation unit or a data element holding a location, and in tracker programs also at the enrollment, the tracked entity or an attribute holding a location.'
         ),
         descriptionUrl: `${DOCS_URL}#using_maps_event_layer`,
     },
@@ -41,7 +41,7 @@ export const getDefaultLayerTypes = () => [
         opacity: 0.5,
         description: i18n.t('Locations of individual tracked entities.'),
         descriptionComplement: i18n.t(
-            'Choose a tracked entity type, optionally narrowed by program, enrollment status, follow-up, and enrollment or last updated date. Each tracked entity can have a buffer around it, and relationships between tracked entities can be drawn as lines.'
+            'Use this layer to see tracked entities, such as people, at their recorded location, and the relationships between them. Only tracked entities with a location are shown.'
         ),
         descriptionUrl: `${DOCS_URL}#using_maps_tracked_entity_layer`,
     },
@@ -52,7 +52,7 @@ export const getDefaultLayerTypes = () => [
         opacity: 1,
         description: i18n.t('Locations of facilities, by type.'),
         descriptionComplement: i18n.t(
-            'Shows organisation units that have a point location. Icons come from an organisation unit group set, such as facility type or ownership; without one, facilities are circles. Catchment areas can be shown from associated geometry, or a buffer drawn around each facility.'
+            'Use this layer to see how facilities cover an area. Only organisation units with a point location are shown. Icons come from an organisation unit group set, such as facility type or ownership; without one, facilities are circles. With associated geometry, it can also show catchment areas.'
         ),
         descriptionUrl: `${DOCS_URL}#using_maps_facility_layer`,
     },
@@ -63,7 +63,7 @@ export const getDefaultLayerTypes = () => [
         opacity: 1,
         description: i18n.t('Borders and locations of organisation units.'),
         descriptionComplement: i18n.t(
-            'Choose them by level, group or user organisation unit. Color them by an organisation unit group set, label them with their names, or show associated geometry such as catchment areas. Needs no data, and gives context when no basemap is available, for example offline.'
+            'Use this layer as a backdrop for other layers, or to color organisation units by an organisation unit group set. It shows no data values, and gives context when no basemap is available, for example offline. With associated geometry, it can also show catchment areas.'
         ),
         descriptionUrl: `${DOCS_URL}#using_maps_org_unit_layer`,
     },
