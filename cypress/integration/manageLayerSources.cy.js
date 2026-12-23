@@ -235,7 +235,7 @@ describe('Manage Layer Sources', () => {
         const toggleInDialog = (origin, name) =>
             cy
                 .getByDataTest(`managelayersources-section-${origin}`)
-                .contains('h2', name)
+                .contains(name)
                 .click()
         const popoverItem = (dataTest) =>
             cy
@@ -340,9 +340,9 @@ describe('Manage Layer Sources', () => {
         sectionsShouldBe(['dhis2'])
         choose('status', 'Disabled')
         cy.getByDataTest('managelayersources-section-dhis2')
-            .find('h2')
+            .find('[data-test^="addlayeritem-"]')
             .should('have.length', 1)
-            .and('have.text', 'Events')
+            .and('contain.text', 'Events')
 
         search().type('thematic')
         cy.getByDataTest('managelayersources-empty').should('be.visible')

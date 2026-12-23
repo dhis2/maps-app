@@ -1,5 +1,6 @@
 import i18n from '@dhis2/d2-i18n'
 import { Button, IconCross16 } from '@dhis2/ui'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React, { useEffect, useRef } from 'react'
 import { getLayerSourcePropertyTables } from '../../../util/layerSourceProperties.js'
@@ -15,7 +16,7 @@ import styles from './styles/LayerSourceDetails.module.css'
 
 export const LAYER_SOURCE_DETAILS_ID = 'addlayersource-details'
 
-const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
+const LayerSourceDetails = ({ layer, className, onClose, onSelect }) => {
     const closeRef = useRef(null)
 
     // Keyboard and screen reader users land in the details they opened
@@ -35,7 +36,7 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
         <section
             id={LAYER_SOURCE_DETAILS_ID}
             aria-label={label}
-            className={styles.details}
+            className={cx(styles.details, className)}
             data-test="addlayersource-details"
         >
             <div className={styles.hero}>
@@ -112,15 +113,17 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
                     )}
                 </div>
             </div>
-            <div className={styles.actions}>
-                <Button
-                    primary
-                    onClick={() => onSelect(layer)}
-                    dataTest="addlayersource-details-add"
-                >
-                    {i18n.t('Add layer')}
-                </Button>
-            </div>
+            {onSelect && (
+                <div className={styles.actions}>
+                    <Button
+                        primary
+                        onClick={() => onSelect(layer)}
+                        dataTest="addlayersource-details-add"
+                    >
+                        {i18n.t('Add layer')}
+                    </Button>
+                </div>
+            )}
         </section>
     )
 }
@@ -128,7 +131,8 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
 LayerSourceDetails.propTypes = {
     layer: PropTypes.object.isRequired,
     onClose: PropTypes.func.isRequired,
-    onSelect: PropTypes.func.isRequired,
+    className: PropTypes.string,
+    onSelect: PropTypes.func,
 }
 
 export default LayerSourceDetails

@@ -7,6 +7,7 @@ import {
     Button,
     ButtonStrip,
 } from '@dhis2/ui'
+import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React, { useState } from 'react'
 import getEarthEngineLayers from '../../constants/earthEngineLayers/index.js'
@@ -22,8 +23,9 @@ import {
     getOriginLabel,
     groupLayerSourcesByOrigin,
 } from '../../util/layerSources.js'
+import LayerSourceDetails from '../layers/overlays/LayerSourceDetails.jsx'
+import LayerSourceRow from '../layers/overlays/LayerSourceRow.jsx'
 import LayerSourceSearch from '../layers/overlays/LayerSourceSearch.jsx'
-import LayerSource from './LayerSource.jsx'
 import ManageLayerSourcesFilters from './ManageLayerSourcesFilters.jsx'
 import styles from './styles/ManageLayerSourcesModal.module.css'
 
@@ -39,6 +41,7 @@ const ManageLayerSourcesModal = ({ onClose }) => {
     const [search, setSearch] = useState('')
     const [origin, setOrigin] = useState(LAYER_SOURCE_FILTER_ALL)
     const [status, setStatus] = useState(LAYER_SOURCE_FILTER_ALL)
+    const [info, setInfo] = useState(null)
     const sections = groupLayerSourcesByOrigin(
         defaultLayerSources,
         nonLegacyEarthEngineLayers
@@ -64,6 +67,9 @@ const ManageLayerSourcesModal = ({ onClose }) => {
         }
     }
 
+    const onShowInfo = (id, layer) =>
+        setInfo((current) => (current?.id === id ? null : { id, layer }))
+
     const states = sections.flatMap((section) =>
         section.layerSources.map((layer) => isEnabled(section.origin, layer))
     )
@@ -77,7 +83,7 @@ const ManageLayerSourcesModal = ({ onClose }) => {
     return (
         <Modal
             onClose={onClose}
-            large
+            fluid
             position="middle"
             dataTest="managelayersourcesmodal"
         >
@@ -105,41 +111,64 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                     />
                 </div>
             </div>
-            <ModalContent dataTest="managelayersourcesmodal-content">
-                {shownSections.length === 0 && (
-                    <div
-                        className={styles.empty}
-                        data-test="managelayersources-empty"
-                    >
-                        {i18n.t('No layers match the search and filters.')}
+            <div className={styles.body}>
+                <ModalContent dataTest="managelayersourcesmodal-content">
+                    {shownSections.length === 0 && (
+                        <div
+                            className={styles.empty}
+                            data-test="managelayersources-empty"
+                        >
+                            {i18n.t('No layers match the search and filters.')}
+                        </div>
+                    )}
+                    {shownSections.map((section) => (
+                        <section
+                            key={section.origin}
+                            className={styles.section}
+                            data-test={`managelayersources-section-${section.origin}`}
+                        >
+                            <h3 className={styles.sectionTitle}>
+                                {getOriginLabel(section.origin)}
+                            </h3>
+                            {section.layerSources.map((layerSource) => {
+                                const id = getManagedLayerSourceId(layerSource)
+                                return (
+                                    <LayerSourceRow
+                                        key={id}
+                                        layer={layerSource}
+                                        checked={isEnabled(
+                                            section.origin,
+                                            layerSource
+                                        )}
+                                        isInfoOpen={id === info?.id}
+                                        showOrigin={false}
+                                        onClick={() =>
+                                            toggle(section.origin, id)
+                                        }
+                                        onShowInfo={() =>
+                                            onShowInfo(id, layerSource)
+                                        }
+                                    />
+                                )
+                            })}
+                        </section>
+                    ))}
+                </ModalContent>
+                {info ? (
+                    <LayerSourceDetails
+                        key={info.id}
+                        layer={info.layer}
+                        className={styles.details}
+                        onClose={() => setInfo(null)}
+                    />
+                ) : (
+                    <div className={cx(styles.details, styles.noDetails)}>
+                        {i18n.t(
+                            'Click the info button of a layer to see its details.'
+                        )}
                     </div>
                 )}
-                {shownSections.map((section) => (
-                    <section
-                        key={section.origin}
-                        className={styles.section}
-                        data-test={`managelayersources-section-${section.origin}`}
-                    >
-                        <h3 className={styles.sectionTitle}>
-                            {getOriginLabel(section.origin)}
-                        </h3>
-                        {section.layerSources.map((layerSource) => {
-                            const id = getManagedLayerSourceId(layerSource)
-                            return (
-                                <LayerSource
-                                    key={id}
-                                    layerSource={layerSource}
-                                    isEnabled={isEnabled(
-                                        section.origin,
-                                        layerSource
-                                    )}
-                                    onToggle={() => toggle(section.origin, id)}
-                                />
-                            )
-                        })}
-                    </section>
-                ))}
-            </ModalContent>
+            </div>
             <ModalActions dataTest="managelayersourcesmodal-actions">
                 <div className={styles.actions}>
                     <span
