@@ -18,8 +18,12 @@ import {
     getLayerSourceOrigin,
     getLayerSourceLabel,
     getLayerSourceDescription,
+    getLayerSourceDescriptionWithComplement,
     matchesLayerSourceFilter,
     getLayerSourceDataTest,
+    getLayerSourceOriginLabel,
+    getGroupedLayerNames,
+    getLayerSourceLink,
     LAYER_SOURCE_ORIGIN_DHIS2,
     LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
     LAYER_SOURCE_ORIGIN_EXTERNAL,
@@ -487,6 +491,45 @@ describe('getLayerSourceDescription', () => {
     })
 })
 
+describe('getLayerSourceDescriptionWithComplement', () => {
+    test('joins the description and its complement', () => {
+        const chirps = precipitationMonthlyCHIRPSLayerSource()
+
+        expect(getLayerSourceDescriptionWithComplement(chirps)).toBe(
+            `${chirps.description} ${chirps.descriptionComplement}`
+        )
+    })
+
+    test('gives a group with a description of its own its own complement', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+        ])[0]
+        const { description, descriptionComplement } =
+            precipitationMonthlyCHIRPSLayerSource().grouping.group
+
+        expect(getLayerSourceDescriptionWithComplement(group)).toBe(
+            `${description} ${descriptionComplement}`
+        )
+    })
+
+    test('gives a group without a description of its own the description and complement of its first layer', () => {
+        const group = groupLayerSources([vegetationMonthlyLayerSource()])[0]
+        const { description, descriptionComplement } =
+            vegetationMonthlyLayerSource()
+
+        expect(getLayerSourceDescriptionWithComplement(group)).toBe(
+            `${description} ${descriptionComplement}`
+        )
+    })
+
+    test('is empty for a layer source without description', () => {
+        expect(
+            getLayerSourceDescriptionWithComplement(externalLayerSource)
+        ).toBe('')
+    })
+})
+
 describe('matchesLayerSourceFilter', () => {
     const precipitationGroup = groupLayerSources([
         precipitationMonthlyCHIRPSLayerSource(),
@@ -524,6 +567,18 @@ describe('matchesLayerSourceFilter', () => {
         ).toBe(false)
     })
 
+    test('matches the origin shown in the tag of each layer source', () => {
+        expect(
+            matchesLayerSourceFilter(precipitationGroup, 'earth engine')
+        ).toBe(true)
+        expect(matchesLayerSourceFilter(externalLayerSource, 'external')).toBe(
+            true
+        )
+        expect(
+            matchesLayerSourceFilter(externalLayerSource, 'earth engine')
+        ).toBe(false)
+    })
+
     test('matches every word of the search in any order, as the DHIS2 token search does', () => {
         expect(
             matchesLayerSourceFilter(precipitationGroup, ' era5  precipitation')
@@ -548,5 +603,43 @@ describe('getLayerSourceDataTest', () => {
         expect(getLayerSourceDataTest('Precipitation monthly ERA5')).toBe(
             'addlayeritem-precipitation_monthly_era5'
         )
+    })
+})
+
+describe('getLayerSourceOriginLabel', () => {
+    test('names where an Earth Engine or external layer comes from', () => {
+        expect(getLayerSourceOriginLabel(buildingsLayerSource())).toBe(
+            'Earth Engine'
+        )
+        expect(getLayerSourceOriginLabel(externalLayerSource)).toBe('External')
+    })
+})
+
+describe('getGroupedLayerNames', () => {
+    test('lists the names of the layers in a group and its sub-groups', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+            precipitationWeeklyERA5LayerSource(),
+        ])[0]
+
+        expect(getGroupedLayerNames(group)).toEqual([
+            'Precipitation monthly CHIRPS',
+            'Precipitation monthly ERA5',
+            'Precipitation weekly ERA5',
+        ])
+        expect(getGroupedLayerNames(buildingsLayerSource())).toEqual([])
+    })
+})
+
+describe('getLayerSourceLink', () => {
+    test('only gives web page links, since an admin types them', () => {
+        expect(
+            getLayerSourceLink({ descriptionUrl: 'https://example.org/flood' })
+        ).toBe('https://example.org/flood')
+        expect(
+            getLayerSourceLink({ descriptionUrl: 'javascript:alert(1)' })
+        ).toBeUndefined()
+        expect(getLayerSourceLink(externalLayerSource)).toBeUndefined()
     })
 })

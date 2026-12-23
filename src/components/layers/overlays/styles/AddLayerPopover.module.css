@@ -1,3 +1,14 @@
+.columns {
+    position: relative;
+    width: 684px;
+    overflow: hidden;
+    transition: width 160ms ease-out;
+}
+
+.columns.withDetails {
+    width: 1004px;
+}
+
 .catalog {
     display: flex;
     flex-direction: column;
@@ -18,4 +29,10 @@
 /* Empty for users who can't manage layer sources and have nothing to search */
 .listHeader:empty {
     display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .columns {
+        transition: none;
+    }
 }
