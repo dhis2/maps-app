@@ -10,7 +10,6 @@ import {
 import PropTypes from 'prop-types'
 import React from 'react'
 import getEarthEngineLayers from '../../constants/earthEngineLayers/index.js'
-import { THEMATIC_LAYER } from '../../constants/layers.js'
 import { useDefaultLayerSources } from '../../hooks/useAvailableLayerSources.js'
 import useDisabledLayerSources from '../../hooks/useDisabledLayerSources.js'
 import useKeyDown from '../../hooks/useKeyDown.js'
@@ -83,19 +82,11 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                         </h3>
                         {layerSources.map((layerSource) => {
                             const id = getManagedLayerSourceId(layerSource)
-                            const enabled = isEnabled(origin, id)
                             return (
                                 <LayerSource
                                     key={id}
                                     layerSource={layerSource}
-                                    isEnabled={enabled}
-                                    notice={
-                                        id === THEMATIC_LAYER && !enabled
-                                            ? i18n.t(
-                                                  'Split view maps only take thematic layers, so no layer can be added to them.'
-                                              )
-                                            : undefined
-                                    }
+                                    isEnabled={isEnabled(origin, id)}
                                     onToggle={() => toggle(origin, id)}
                                 />
                             )

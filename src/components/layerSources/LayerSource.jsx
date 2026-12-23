@@ -5,7 +5,7 @@ import { getLayerSourceLabel } from '../../util/layerSources.js'
 import { Checkbox } from '../core/index.js'
 import styles from './styles/LayerSource.module.css'
 
-const LayerSource = ({ layerSource, isEnabled, notice, onToggle }) => {
+const LayerSource = ({ layerSource, isEnabled, onToggle }) => {
     const { img, description, descriptionComplement, source } = layerSource
 
     return (
@@ -26,7 +26,6 @@ const LayerSource = ({ layerSource, isEnabled, notice, onToggle }) => {
                         {i18n.t('Source')}: {source}
                     </div>
                 )}
-                {notice && <p className={styles.notice}>{notice}</p>}
             </div>
         </div>
     )
@@ -36,7 +35,6 @@ LayerSource.propTypes = {
     isEnabled: PropTypes.bool.isRequired,
     layerSource: PropTypes.object.isRequired,
     onToggle: PropTypes.func.isRequired,
-    notice: PropTypes.string,
 }
 
 export default LayerSource
