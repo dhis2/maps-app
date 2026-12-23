@@ -8,19 +8,23 @@ import {
     ButtonStrip,
 } from '@dhis2/ui'
 import PropTypes from 'prop-types'
-import React from 'react'
+import React, { useState } from 'react'
 import getEarthEngineLayers from '../../constants/earthEngineLayers/index.js'
 import { useDefaultLayerSources } from '../../hooks/useAvailableLayerSources.js'
 import useDisabledLayerSources from '../../hooks/useDisabledLayerSources.js'
 import useKeyDown from '../../hooks/useKeyDown.js'
 import useManagedLayerSources from '../../hooks/useManagedLayerSources.js'
 import {
+    LAYER_SOURCE_FILTER_ALL,
     LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
+    filterLayerSourceSections,
     getManagedLayerSourceId,
     getOriginLabel,
     groupLayerSourcesByOrigin,
 } from '../../util/layerSources.js'
+import LayerSourceSearch from '../layers/overlays/LayerSourceSearch.jsx'
 import LayerSource from './LayerSource.jsx'
+import ManageLayerSourcesFilters from './ManageLayerSourcesFilters.jsx'
 import styles from './styles/ManageLayerSourcesModal.module.css'
 
 const nonLegacyEarthEngineLayers = getEarthEngineLayers().filter(
@@ -32,6 +36,9 @@ const ManageLayerSourcesModal = ({ onClose }) => {
         useManagedLayerSources()
     const { disabledIds, toggleDisabled } = useDisabledLayerSources()
     const defaultLayerSources = useDefaultLayerSources()
+    const [search, setSearch] = useState('')
+    const [origin, setOrigin] = useState(LAYER_SOURCE_FILTER_ALL)
+    const [status, setStatus] = useState(LAYER_SOURCE_FILTER_ALL)
     const sections = groupLayerSourcesByOrigin(
         defaultLayerSources,
         nonLegacyEarthEngineLayers
@@ -40,13 +47,15 @@ const ManageLayerSourcesModal = ({ onClose }) => {
     useKeyDown('Escape', onClose)
 
     // Earth Engine layers are on when listed, the others when not listed
-    const isEnabled = (origin, id) =>
-        origin === LAYER_SOURCE_ORIGIN_EARTH_ENGINE
+    const isEnabled = (sectionOrigin, layerSource) => {
+        const id = getManagedLayerSourceId(layerSource)
+        return sectionOrigin === LAYER_SOURCE_ORIGIN_EARTH_ENGINE
             ? managedLayerSources.includes(id)
             : !disabledIds.includes(id)
+    }
 
-    const toggle = (origin, id) => {
-        if (origin !== LAYER_SOURCE_ORIGIN_EARTH_ENGINE) {
+    const toggle = (sectionOrigin, id) => {
+        if (sectionOrigin !== LAYER_SOURCE_ORIGIN_EARTH_ENGINE) {
             toggleDisabled(id)
         } else if (managedLayerSources.includes(id)) {
             hideLayerSource(id)
@@ -54,6 +63,16 @@ const ManageLayerSourcesModal = ({ onClose }) => {
             showLayerSource(id)
         }
     }
+
+    const states = sections.flatMap((section) =>
+        section.layerSources.map((layer) => isEnabled(section.origin, layer))
+    )
+    const shownSections = filterLayerSourceSections(sections, {
+        search,
+        origin,
+        status,
+        isEnabled,
+    })
 
     return (
         <Modal
@@ -65,29 +84,56 @@ const ManageLayerSourcesModal = ({ onClose }) => {
             <ModalTitle dataTest="managelayersourcesmodal-title">
                 {i18n.t('Configure available layer sources')}
             </ModalTitle>
-            <ModalContent dataTest="managelayersourcesmodal-content">
+            <div className={styles.header}>
                 <div className={styles.description}>
                     {i18n.t(
                         'Choose which layer sources are available to add to maps. This selection applies to all users.'
                     )}
                 </div>
-                {sections.map(({ origin, layerSources }) => (
+                <div className={styles.toolbar}>
+                    <LayerSourceSearch
+                        value={search}
+                        total={states.length}
+                        onChange={setSearch}
+                        dataTest="managelayersources-search"
+                    />
+                    <ManageLayerSourcesFilters
+                        origin={origin}
+                        status={status}
+                        onOriginChange={setOrigin}
+                        onStatusChange={setStatus}
+                    />
+                </div>
+            </div>
+            <ModalContent dataTest="managelayersourcesmodal-content">
+                {shownSections.length === 0 && (
+                    <div
+                        className={styles.empty}
+                        data-test="managelayersources-empty"
+                    >
+                        {i18n.t('No layers match the search and filters.')}
+                    </div>
+                )}
+                {shownSections.map((section) => (
                     <section
-                        key={origin}
+                        key={section.origin}
                         className={styles.section}
-                        data-test={`managelayersources-section-${origin}`}
+                        data-test={`managelayersources-section-${section.origin}`}
                     >
                         <h3 className={styles.sectionTitle}>
-                            {getOriginLabel(origin)}
+                            {getOriginLabel(section.origin)}
                         </h3>
-                        {layerSources.map((layerSource) => {
+                        {section.layerSources.map((layerSource) => {
                             const id = getManagedLayerSourceId(layerSource)
                             return (
                                 <LayerSource
                                     key={id}
                                     layerSource={layerSource}
-                                    isEnabled={isEnabled(origin, id)}
-                                    onToggle={() => toggle(origin, id)}
+                                    isEnabled={isEnabled(
+                                        section.origin,
+                                        layerSource
+                                    )}
+                                    onToggle={() => toggle(section.origin, id)}
                                 />
                             )
                         })}
@@ -95,15 +141,26 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                 ))}
             </ModalContent>
             <ModalActions dataTest="managelayersourcesmodal-actions">
-                <ButtonStrip end>
-                    <Button
-                        dataTest="managelayersourcesmodal-button"
-                        secondary
-                        onClick={onClose}
+                <div className={styles.actions}>
+                    <span
+                        className={styles.count}
+                        data-test="managelayersources-count"
                     >
-                        {i18n.t('Close')}
-                    </Button>
-                </ButtonStrip>
+                        {i18n.t('{{enabled}} of {{total}} layers enabled', {
+                            enabled: states.filter(Boolean).length,
+                            total: states.length,
+                        })}
+                    </span>
+                    <ButtonStrip end>
+                        <Button
+                            dataTest="managelayersourcesmodal-button"
+                            secondary
+                            onClick={onClose}
+                        >
+                            {i18n.t('Close')}
+                        </Button>
+                    </ButtonStrip>
+                </div>
             </ModalActions>
         </Modal>
     )

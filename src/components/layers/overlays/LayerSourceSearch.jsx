@@ -4,7 +4,12 @@ import PropTypes from 'prop-types'
 import React from 'react'
 import styles from './styles/LayerSourceSearch.module.css'
 
-const LayerSourceSearch = ({ value, total, onChange }) => (
+const LayerSourceSearch = ({
+    value,
+    total,
+    onChange,
+    dataTest = 'addlayersearch',
+}) => (
     <div className={styles.search}>
         <Input
             dense
@@ -18,7 +23,7 @@ const LayerSourceSearch = ({ value, total, onChange }) => (
             })}
             value={value}
             onChange={({ value }) => onChange(value)}
-            dataTest="addlayersearch"
+            dataTest={dataTest}
         />
     </div>
 )
@@ -27,6 +32,7 @@ LayerSourceSearch.propTypes = {
     total: PropTypes.number.isRequired,
     value: PropTypes.string.isRequired,
     onChange: PropTypes.func.isRequired,
+    dataTest: PropTypes.string,
 }
 
 export default LayerSourceSearch

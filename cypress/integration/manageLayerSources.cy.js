@@ -275,6 +275,80 @@ describe('Manage Layer Sources', () => {
         cy.wrap(null).should(() => expect(disabledList).to.deep.equal([]))
     })
 
+    it('w/ admin authority: searches the layers of the dialog and shows them by type and status', () => {
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/DISABLED_LAYER_SOURCES`,
+            (req) => req.reply(['event'])
+        ).as('getDisabledList')
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+        )
+        cy.intercept(
+            {
+                method: /POST|PUT/,
+                url: `**/dataStore/${MAPS_APP_NAMESPACE}/**`,
+            },
+            { statusCode: 200, body: {} }
+        )
+
+        const choose = (select, label) => {
+            cy.getByDataTest(`managelayersources-${select}`).click()
+            cy.getByDataTest('dhis2-uicore-singleselectoption')
+                .contains(label)
+                .click()
+        }
+        const sectionsShouldBe = (origins) =>
+            cy
+                .getByDataTest('managelayersourcesmodal-content')
+                .find('[data-test^="managelayersources-section-"]')
+                .should(($sections) => {
+                    expect(
+                        [...$sections].map((section) =>
+                            section.dataset.test.replace(
+                                'managelayersources-section-',
+                                ''
+                            )
+                        )
+                    ).to.deep.equal(origins)
+                })
+        const search = () =>
+            cy.getByDataTest('managelayersources-search').find('input')
+
+        cy.visit('/')
+        cy.wait('@getDisabledList', EXTENDED_TIMEOUT)
+        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('managelayersources-button').click()
+        sectionsShouldBe(['dhis2', 'earthEngine', 'external'])
+        cy.getByDataTest('managelayersourcesmodal-content')
+            .find('[data-test="layersource-checkbox"] input')
+            .then(($inputs) => {
+                const checked = [...$inputs].filter((input) => input.checked)
+                cy.getByDataTest('managelayersources-count').should(
+                    'have.text',
+                    `${checked.length} of ${$inputs.length} layers enabled`
+                )
+            })
+
+        search().type('labels overlay')
+        sectionsShouldBe(['external'])
+        search().clear()
+
+        choose('type', 'DHIS2')
+        sectionsShouldBe(['dhis2'])
+        choose('status', 'Disabled')
+        cy.getByDataTest('managelayersources-section-dhis2')
+            .find('h2')
+            .should('have.length', 1)
+            .and('have.text', 'Events')
+
+        search().type('thematic')
+        cy.getByDataTest('managelayersources-empty').should('be.visible')
+        sectionsShouldBe([])
+    })
+
     it('w/o admin authority: check managelayersources button is hidden', () => {
         // Remove admin authority
         cy.intercept(

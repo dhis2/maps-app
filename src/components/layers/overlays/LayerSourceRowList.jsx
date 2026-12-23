@@ -31,7 +31,7 @@ const LayerSourceRowList = ({
             })
         ) : (
             <div className={styles.empty}>
-                {i18n.t('No layers match the search')}
+                {i18n.t('No layers match the search.')}
             </div>
         )}
     </div>
