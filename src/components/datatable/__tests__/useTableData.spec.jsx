@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react'
 import React from 'react'
 import { Provider } from 'react-redux'
 import configureMockStore from 'redux-mock-store'
+import useOptionSet from '../../../hooks/useOptionSet.js'
 import useOrgUnitAncestorNames from '../../../hooks/useOrgUnitAncestorNames.js'
 import { addLegendProperties } from '../../../util/styleByDataItem.js'
 import { getColumnConfig } from '../../../util/tableColumns.js'
@@ -16,6 +17,11 @@ jest.mock('../../../hooks/useOrgUnitAncestorNames.js', () => ({
     default: jest.fn(),
 }))
 
+jest.mock('../../../hooks/useOptionSet.js', () => ({
+    __esModule: true,
+    default: jest.fn(),
+}))
+
 const mockStore = configureMockStore()
 
 beforeEach(() => {
@@ -23,6 +29,7 @@ beforeEach(() => {
         idToName: new Map(),
         loading: false,
     })
+    useOptionSet.mockReturnValue({ optionSet: null })
 })
 
 const renderTableData = (layer, store) =>
@@ -1468,7 +1475,7 @@ describe('useTableData option sets', () => {
                     name: 'AbCdEfGhIjK',
                     column: 'Case classification',
                     valueType: 'TEXT',
-                    optionSet: { id: 'xyz123' },
+                    optionSet: 'xyz123',
                 },
             ],
             data: [
@@ -1487,7 +1494,116 @@ describe('useTableData option sets', () => {
         const { current } = renderTableData(layer)
 
         const header = current.headers.find((h) => h.dataKey === 'AbCdEfGhIjK')
-        expect(header.optionSet).toEqual({ id: 'xyz123' })
+        expect(header.optionSet).toBe('xyz123')
+    })
+
+    describe('sorting by an option set column', () => {
+        const DISCHARGE = 'fWIAEtYVEGk'
+        const layer = {
+            id: 'events',
+            layer: 'event',
+            dataFilters: null,
+            isExtended: true,
+            headers: [
+                {
+                    name: DISCHARGE,
+                    column: 'Mode of Discharge',
+                    valueType: 'TEXT',
+                    optionSet: 'iDFPKpFTiVw',
+                },
+            ],
+            data: ['Died', 'Absconded', undefined, 'Other', 'Discharged'].map(
+                (value, i) => ({
+                    properties: {
+                        id: `evt${i}`,
+                        type: 'Point',
+                        ouname: 'Test OU',
+                        eventdate: '2023-01-01',
+                        [DISCHARGE]: value,
+                    },
+                })
+            ),
+        }
+        const optionSet = {
+            id: 'iDFPKpFTiVw',
+            options: ['Discharged', 'Died', 'Transferred', 'Absconded'].map(
+                (name) => ({ name })
+            ),
+        }
+
+        const sortByDischarge = (sortDirection) => {
+            const hook = renderHook(
+                ({ layer }) =>
+                    useTableData({
+                        layer,
+                        sortField: DISCHARGE,
+                        sortDirection,
+                    }),
+                {
+                    initialProps: { layer },
+                    wrapper: ({ children }) => (
+                        <Provider store={mockStore(store)}>{children}</Provider>
+                    ),
+                }
+            )
+            const { headers } = hook.result.current
+            const config = getColumnConfig(
+                headers,
+                headers.map((h) => h.dataKey)
+            )
+            hook.rerender({
+                layer: { ...layer, dataTableColumnConfig: config },
+            })
+            return hook.result.current.rows.map(
+                (row) => row.find((c) => c.dataKey === DISCHARGE).value
+            )
+        }
+
+        test('fetches the option set of the sorted column', () => {
+            sortByDischarge('asc')
+            expect(useOptionSet).toHaveBeenLastCalledWith('iDFPKpFTiVw')
+        })
+
+        test('sorts in the option set order, values outside it as the lowest with empty cells', () => {
+            useOptionSet.mockReturnValue({ optionSet })
+            expect(sortByDischarge('asc')).toEqual([
+                undefined,
+                'Other',
+                'Discharged',
+                'Died',
+                'Absconded',
+            ])
+            expect(sortByDischarge('desc')).toEqual([
+                'Absconded',
+                'Died',
+                'Discharged',
+                undefined,
+                'Other',
+            ])
+        })
+
+        test('sorts alphabetically until the option set has loaded', () => {
+            expect(sortByDischarge('asc')).toEqual([
+                undefined,
+                'Absconded',
+                'Died',
+                'Discharged',
+                'Other',
+            ])
+        })
+
+        test('sorts alphabetically while another option set is loaded', () => {
+            useOptionSet.mockReturnValue({
+                optionSet: { ...optionSet, id: 'otherSet' },
+            })
+            expect(sortByDischarge('asc')).toEqual([
+                undefined,
+                'Absconded',
+                'Died',
+                'Discharged',
+                'Other',
+            ])
+        })
     })
 })
 

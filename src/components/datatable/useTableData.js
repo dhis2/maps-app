@@ -10,6 +10,7 @@ import {
     EARTH_ENGINE_LAYER,
     GEOJSON_URL_LAYER,
 } from '../../constants/layers.js'
+import useOptionSet from '../../hooks/useOptionSet.js'
 import useOrgUnitAncestorNames from '../../hooks/useOrgUnitAncestorNames.js'
 import { filterData } from '../../util/filter.js'
 import { buildKnownOrgUnitNames } from '../../util/orgUnits.js'
@@ -28,6 +29,7 @@ import { ERROR_NO_VALID_DATA, buildTableData } from '../../util/tableRows.js'
 import {
     compareRows,
     getLegendRank,
+    getOptionRank,
     isLegendColumn,
 } from '../../util/tableSort.js'
 
@@ -230,6 +232,12 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
     const isWaitingForNames =
         isLoadingNames || deferredDataForOptions !== dataWithAggregations
 
+    // An option set column sorts in its options' order once its option set has loaded
+    const sortOptionSetId = headers?.find(
+        (h) => h.dataKey === sortField
+    )?.optionSet
+    const { optionSet: sortOptionSet } = useOptionSet(sortOptionSetId)
+
     const rows = useMemo(() => {
         if (errorCode.current) {
             return null
@@ -239,9 +247,15 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
 
         // Sort
         const sortHeader = headers.find((h) => h.dataKey === sortField)
-        const getRank = isLegendColumn(sortHeader)
-            ? getLegendRank(legend?.items)
-            : null
+        let getRank = null
+        if (isLegendColumn(sortHeader)) {
+            getRank = getLegendRank(legend?.items)
+        } else if (
+            sortOptionSet &&
+            sortOptionSet.id === sortHeader?.optionSet
+        ) {
+            getRank = getOptionRank(sortOptionSet.options, sortField)
+        }
         filteredData.sort((a, b) =>
             compareRows(a, b, {
                 sortField,
@@ -262,6 +276,7 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
         sortDirection,
         orgUnitIdToName,
         legend,
+        sortOptionSet,
     ])
 
     // EE layers and event layers may be loading additional data

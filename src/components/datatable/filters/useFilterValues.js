@@ -21,7 +21,7 @@ const useFilterValues = ({
     sortDirection,
     legendItems,
 }) => {
-    const { optionSet } = useOptionSet(header.optionSet?.id)
+    const { optionSet } = useOptionSet(header.optionSet)
     const sorting = useMemo(
         () => ({ sortField, sortDirection, idToName: orgUnitIdToName }),
         [sortField, sortDirection, orgUnitIdToName]
@@ -30,24 +30,26 @@ const useFilterValues = ({
 
     const getLabel = useMemo(() => {
         const { renderer, type } = header
-        const optionNames = new Map(
-            optionSet?.options.map(({ code, name }) => [code, name])
-        )
         return (value, row) => {
             if (renderer === RENDERER_ICON) {
                 return getIconLabel(value, row.legend)
             }
-            return (
-                optionNames.get(String(value)) ??
-                formatCellText(type === TYPE_NUMBER ? Number(value) : value, {
+            return formatCellText(
+                type === TYPE_NUMBER ? Number(value) : value,
+                {
                     renderer,
                     type,
                     orgUnitIdToName,
                     keyAnalysisDigitGroupSeparator,
-                })
+                }
             )
         }
-    }, [header, optionSet, orgUnitIdToName, keyAnalysisDigitGroupSeparator])
+    }, [header, orgUnitIdToName, keyAnalysisDigitGroupSeparator])
+    // An option set column lists its values in its options' order once its option set has loaded
+    const options =
+        optionSet && optionSet.id === header.optionSet
+            ? optionSet.options
+            : undefined
 
     const allValues = useMemo(
         () =>
@@ -57,8 +59,9 @@ const useFilterValues = ({
                 byLabel: matchOnLabel,
                 sorting,
                 legendItems,
+                options,
             }),
-        [rows, header, getLabel, matchOnLabel, sorting, legendItems]
+        [rows, header, getLabel, matchOnLabel, sorting, legendItems, options]
     )
 
     const values = useMemo(
@@ -69,8 +72,18 @@ const useFilterValues = ({
                 byLabel: matchOnLabel,
                 sorting,
                 legendItems,
+                options,
             }),
-        [rows, filters, header, getLabel, matchOnLabel, sorting, legendItems]
+        [
+            rows,
+            filters,
+            header,
+            getLabel,
+            matchOnLabel,
+            sorting,
+            legendItems,
+            options,
+        ]
     )
 
     return { allValues, values, matchOnLabel, getLabel }

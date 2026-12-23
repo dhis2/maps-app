@@ -22,6 +22,7 @@ import {
     compareRangeValues,
     getLegendCardRank,
     getLegendRank,
+    getOptionRank,
     isLegendColumn,
 } from './tableSort.js'
 
@@ -46,8 +47,8 @@ const compareDefault = (header, byLabel) => (a, b) => {
 }
 
 // The column the table is sorted by lists its values in the rows' order
-const compareAsTable = (header, { sortDirection, idToName }) => {
-    if (isLegendColumn(header)) {
+const compareAsTable = (header, { sortDirection, idToName }, isRanked) => {
+    if (isRanked) {
         return (a, b) =>
             compareLegendRanks(a.legendRank, b.legendRank, sortDirection)
     }
@@ -62,16 +63,16 @@ const compareAsTable = (header, { sortDirection, idToName }) => {
 
 const toCardPlace = (rank) => rank ?? Number.MAX_SAFE_INTEGER
 
-// Values outside the legend come after it, in the default order
+// Values outside the legend or option set come after it, in the default order
 const compareByLegend = (compare) => (a, b) =>
     toCardPlace(a.legendRank) - toCardPlace(b.legendRank) || compare(a, b)
 
-const getCompare = (header, { byLabel, sorting }) => {
+const getCompare = (header, { byLabel, sorting, isRanked }) => {
     if (sorting?.sortField === header.dataKey) {
-        return compareAsTable(header, sorting)
+        return compareAsTable(header, sorting, isRanked)
     }
     const compare = compareDefault(header, byLabel)
-    return isLegendColumn(header) ? compareByLegend(compare) : compare
+    return isRanked ? compareByLegend(compare) : compare
 }
 
 export const isNoValueEntry = (entry) => entry.key === SENTINEL_NO_VALUE
@@ -98,7 +99,7 @@ const compareEntries = (header, options) => {
     }
 }
 
-// A legend column's value takes its row's place in the legend; Legend also shows its class
+// A value takes its row's place in the legend or option set; Legend also shows its class
 // icon or color, Icon the color of the unclassified facilities' dot
 const getLegendFields = (row, header, getRank) =>
     getRank && {
@@ -110,8 +111,12 @@ const getLegendFields = (row, header, getRank) =>
         ...(header.renderer === RENDERER_ICON && { color: row.color }),
     }
 
-// A legend column lists its values as the table sorts them when sorted by it, else as the layer card does
-const getListRank = (header, sorting, legendItems) => {
+// A legend column lists its values as the table sorts them when sorted by it, else as the layer card does;
+// an option set column in its options' order
+const getListRank = (header, sorting, { legendItems, options }) => {
+    if (options) {
+        return getOptionRank(options, header.dataKey)
+    }
     if (!isLegendColumn(header)) {
         return null
     }
@@ -123,9 +128,9 @@ const getListRank = (header, sorting, legendItems) => {
 // Each value of a column with its label and row count, "No value" first when rows have none
 export const countColumnValues = (
     rows,
-    { header, getLabel, byLabel, sorting, legendItems }
+    { header, getLabel, byLabel, sorting, legendItems, options }
 ) => {
-    const getRank = getListRank(header, sorting, legendItems)
+    const getRank = getListRank(header, sorting, { legendItems, options })
     const toShownValue = getShownValueFn(header.decimals)
     const byKey = new Map()
     for (const row of rows) {
@@ -147,7 +152,7 @@ export const countColumnValues = (
         }
     }
     return [...byKey.values()].sort(
-        compareEntries(header, { byLabel, sorting })
+        compareEntries(header, { byLabel, sorting, isRanked: !!getRank })
     )
 }
 

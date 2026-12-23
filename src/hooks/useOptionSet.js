@@ -1,5 +1,6 @@
-import { useDataQuery } from '@dhis2/app-runtime'
-import { useState, useEffect } from 'react'
+import { useDataEngine } from '@dhis2/app-runtime'
+import log from 'loglevel'
+import { useEffect, useState } from 'react'
 
 const OPTION_SET_QUERY = {
     optionSet: {
@@ -16,27 +17,48 @@ const OPTION_SET_QUERY = {
     },
 }
 
-const useOptionSet = (optionSetId) => {
-    const [optionSet, setOptionSet] = useState(null)
+// Option sets load once per session, so components showing the same one don't fetch it again
+const optionSetSessionCache = new Map()
+const optionSetRequests = new Map()
 
-    const { refetch, loading } = useDataQuery(OPTION_SET_QUERY, {
-        lazy: true,
-        onComplete: (data) => {
-            setOptionSet(data.optionSet)
-        },
-    })
+export const __resetOptionSetSessionCacheForTests = () => {
+    optionSetSessionCache.clear()
+    optionSetRequests.clear()
+}
+
+// Components asking for the same option set at once share one request
+const requestOptionSet = (engine, id) => {
+    if (!optionSetRequests.has(id)) {
+        const request = engine
+            .query(OPTION_SET_QUERY, { variables: { id } })
+            .then(({ optionSet }) => {
+                optionSetSessionCache.set(id, optionSet)
+            })
+            .finally(() => optionSetRequests.delete(id))
+        optionSetRequests.set(id, request)
+    }
+    return optionSetRequests.get(id)
+}
+
+const useOptionSet = (optionSetId) => {
+    const engine = useDataEngine()
+    // Re-renders once the requested option set is in the cache
+    const [, setLoadedId] = useState(null)
 
     useEffect(() => {
-        setOptionSet(null)
-
-        if (optionSetId) {
-            refetch({
-                id: optionSetId,
-            })
+        if (!optionSetId || optionSetSessionCache.has(optionSetId)) {
+            return
         }
-    }, [optionSetId, refetch])
+        let cancelled = false
+        requestOptionSet(engine, optionSetId)
+            .then(() => !cancelled && setLoadedId(optionSetId))
+            .catch(log.error)
+        return () => {
+            cancelled = true
+        }
+    }, [engine, optionSetId])
 
-    return { optionSet, loading }
+    return { optionSet: optionSetSessionCache.get(optionSetId) ?? null }
 }
 
 export default useOptionSet

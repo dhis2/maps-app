@@ -9,6 +9,7 @@ import {
     compareRangeValues,
     compareRows,
     getLegendRank,
+    getOptionRank,
     isLegendColumn,
 } from '../tableSort.js'
 
@@ -252,6 +253,43 @@ describe('compareRows', () => {
                     'Unclassified',
                 ])
             })
+        })
+    })
+
+    describe('option set columns', () => {
+        const OPTIONS = ['Discharged', 'Died', 'Transferred', 'Absconded'].map(
+            (name) => ({ name })
+        )
+        const sortRows = (values, sortDirection) => {
+            const getRank = getOptionRank(OPTIONS, 'discharge')
+            return values
+                .map((discharge, index) => ({ discharge, index }))
+                .sort((a, b) =>
+                    compareRows(a, b, {
+                        sortField: 'discharge',
+                        sortDirection,
+                        getRank,
+                    })
+                )
+                .map(({ discharge }) => discharge)
+        }
+
+        it('sorts in the order the options are set to, not alphabetically', () => {
+            expect(
+                sortRows(['Absconded', 'Died', 'Discharged'], 'asc')
+            ).toEqual(['Discharged', 'Died', 'Absconded'])
+            expect(
+                sortRows(['Absconded', 'Died', 'Discharged'], 'desc')
+            ).toEqual(['Absconded', 'Died', 'Discharged'])
+        })
+
+        it('counts values outside the option set as the lowest, as empty cells, in row order', () => {
+            expect(
+                sortRows(['Died', 'Other', undefined, 'Discharged'], 'asc')
+            ).toEqual(['Other', undefined, 'Discharged', 'Died'])
+            expect(
+                sortRows(['Died', 'Other', undefined, 'Discharged'], 'desc')
+            ).toEqual(['Died', 'Discharged', 'Other', undefined])
         })
     })
 })
