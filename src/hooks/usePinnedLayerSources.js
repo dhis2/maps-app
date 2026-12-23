@@ -10,6 +10,7 @@ import {
 } from '../constants/settings.js'
 import {
     DEFAULT_PINNED_LAYER_SOURCE_IDS,
+    movePinnedId,
     togglePinnedId,
 } from '../util/layerSources.js'
 
@@ -111,9 +112,15 @@ const usePinnedLayerSources = () => {
         [changePins]
     )
 
+    const movePin = useCallback(
+        (id, targetId) => changePins((ids) => movePinnedId(ids, id, targetId)),
+        [changePins]
+    )
+
     return {
         pinnedIds: pinnedIds ?? DEFAULT_PINNED_LAYER_SOURCE_IDS,
         togglePin,
+        movePin,
     }
 }
 
