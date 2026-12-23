@@ -8,6 +8,7 @@ import {
     getLayerSourceDescriptionWithComplement,
     getLayerSourceLabel,
     getLayerSourceLink,
+    getLayerSourceLinkLabel,
 } from '../../../util/layerSources.js'
 import LayerSourceOriginTag from './LayerSourceOriginTag.jsx'
 import styles from './styles/LayerSourceDetails.module.css'
@@ -106,7 +107,7 @@ const LayerSourceDetails = ({ layer, onClose, onSelect }) => {
                             target="_blank"
                             rel="noreferrer"
                         >
-                            {i18n.t('More information')}
+                            {getLayerSourceLinkLabel(layer)}
                         </a>
                     )}
                 </div>

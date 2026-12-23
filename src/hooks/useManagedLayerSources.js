@@ -9,7 +9,7 @@ import {
 
 const resourceLayerSourcesVisibility = `dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`
 
-const useManagedLayerSourcesStore = () => {
+const useManagedLayerSources = () => {
     const [error, setError] = useState()
     const engine = useDataEngine()
     const dispatch = useDispatch()
@@ -64,4 +64,4 @@ const useManagedLayerSourcesStore = () => {
     return { managedLayerSources, showLayerSource, hideLayerSource, error }
 }
 
-export default useManagedLayerSourcesStore
+export default useManagedLayerSources

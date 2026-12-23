@@ -24,7 +24,7 @@ const applyUpdates = (currentIds) => {
     return { ids: updatedIds, changed: true }
 }
 
-export const useLoadDataStore = () => {
+export const useLoadManagedLayerSources = () => {
     // Keys: MAPS_APP_KEY_MANAGED_LAYER_SOURCES
     const resourceLayerSourcesVisibility = `dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`
     const layerSourceDefaultIds = [...earthEngineLayersDefaultIds()]

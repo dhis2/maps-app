@@ -1,16 +1,31 @@
 import i18n from '@dhis2/d2-i18n'
 import getEarthEngineLayers, {
+    earthEngineLayersUpdates,
     getEarthEngineLayer,
 } from '../constants/earthEngineLayers/index.js'
 import {
     EARTH_ENGINE_LAYER,
+    EVENT_LAYER,
     EXTERNAL_LAYER,
+    FACILITY_LAYER,
     GEOJSON_URL_LAYER,
+    ORG_UNIT_LAYER,
+    THEMATIC_LAYER,
+    TRACKED_ENTITY_LAYER,
 } from '../constants/layers.js'
 
 export const LAYER_SOURCE_ORIGIN_DHIS2 = 'dhis2'
 export const LAYER_SOURCE_ORIGIN_EARTH_ENGINE = 'earthEngine'
 export const LAYER_SOURCE_ORIGIN_EXTERNAL = 'external'
+
+// Pinned for users who never changed their pins
+export const DEFAULT_PINNED_LAYER_SOURCE_IDS = [
+    THEMATIC_LAYER,
+    EVENT_LAYER,
+    TRACKED_ENTITY_LAYER,
+    FACILITY_LAYER,
+    ORG_UNIT_LAYER,
+]
 
 export const resolveGroupKey = (layer) => {
     return (
@@ -125,6 +140,32 @@ export const includeEarthEngineLayers = (
 // Id of an entry in the Add layer list, where Earth Engine layers are grouped
 export const getLayerSourceId = (entry) => entry?.id ?? resolveGroupKey(entry)
 
+// Earth Engine datasets keep their pins when an app update renames them
+export const getStoredPinnedIds = (storedIds) =>
+    Array.isArray(storedIds)
+        ? storedIds.map((id) => earthEngineLayersUpdates[id] ?? id)
+        : DEFAULT_PINNED_LAYER_SOURCE_IDS
+
+// Pinned layer sources in pin order, the others in catalogue order.
+// Pins of layer sources that are not available are left out.
+export const splitPinnedLayerSources = (layerSources, pinnedIds) => {
+    const layerSourcesById = new Map(
+        layerSources.map((layer) => [getLayerSourceId(layer), layer])
+    )
+    const pinnedIdSet = new Set(pinnedIds)
+    return {
+        pinned: pinnedIds.map((id) => layerSourcesById.get(id)).filter(Boolean),
+        unpinned: layerSources.filter(
+            (layer) => !pinnedIdSet.has(getLayerSourceId(layer))
+        ),
+    }
+}
+
+export const togglePinnedId = (pinnedIds, id) =>
+    pinnedIds.includes(id)
+        ? pinnedIds.filter((pinnedId) => pinnedId !== id)
+        : [...pinnedIds, id]
+
 // Id of a single layer source, as stored in the managed layer sources
 export const getManagedLayerSourceId = (entry) =>
     entry?.layerId ?? entry?.config?.id ?? entry?.layer ?? entry?.id
@@ -190,6 +231,7 @@ export const matchesLayerSourceFilter = (entry, filter = '') => {
 
 export const getLayerSourceOriginLabel = (entry) =>
     ({
+        [LAYER_SOURCE_ORIGIN_DHIS2]: i18n.t('DHIS2'),
         [LAYER_SOURCE_ORIGIN_EARTH_ENGINE]: i18n.t('Earth Engine'),
         [LAYER_SOURCE_ORIGIN_EXTERNAL]: i18n.t('External'),
     }[getLayerSourceOrigin(entry)])
@@ -204,6 +246,12 @@ export const getGroupedLayerNames = (entry) =>
 // The link is typed by an admin: only web pages may open from it
 export const getLayerSourceLink = (entry) =>
     isWebLink(entry?.descriptionUrl) ? entry.descriptionUrl : undefined
+
+// Layer types link to the Maps user guide, external layers to a page an admin chose
+export const getLayerSourceLinkLabel = (entry) =>
+    getLayerSourceOrigin(entry) === LAYER_SOURCE_ORIGIN_DHIS2
+        ? i18n.t('Open user guide')
+        : i18n.t('More information')
 
 export const getLayerSourceDataTest = (label) =>
     `addlayeritem-${label.toLowerCase().replaceAll(/\s/g, '_')}`
