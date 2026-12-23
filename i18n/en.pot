@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-18T15:12:29.314Z\n"
-"PO-Revision-Date: 2026-12-18T15:12:29.315Z\n"
+"POT-Creation-Date: 2026-12-23T09:41:51.740Z\n"
+"PO-Revision-Date: 2026-12-23T09:41:51.740Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -686,9 +686,6 @@ msgstr "Unpin {{name}}"
 
 msgid "Pin {{name}}"
 msgstr "Pin {{name}}"
-
-msgid "More information"
-msgstr "More information"
 
 msgid "Includes"
 msgstr "Includes"
@@ -2108,6 +2105,12 @@ msgstr "DHIS2"
 
 msgid "External"
 msgstr "External"
+
+msgid "Open user guide"
+msgstr "Open user guide"
+
+msgid "More information"
+msgstr "More information"
 
 msgid "Facility"
 msgstr "Facility"
