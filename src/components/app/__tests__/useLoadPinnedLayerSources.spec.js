@@ -32,9 +32,7 @@ describe('useLoadPinnedLayerSources', () => {
     })
 
     it('loads the pins of the current user from their user data store', async () => {
-        setupEngine(() =>
-            Promise.resolve({ pinned: ['thematic', 'elevation'] })
-        )
+        setupEngine(() => Promise.resolve({ ids: ['thematic', 'elevation'] }))
         renderHook(() => useLoadPinnedLayerSources())
 
         await waitFor(() =>
@@ -47,7 +45,7 @@ describe('useLoadPinnedLayerSources', () => {
             )
         )
         expect(mockEngine.query).toHaveBeenCalledWith({
-            pinned: {
+            ids: {
                 resource:
                     'userDataStore/DHIS2_MAPS_APP_CORE/PINNED_LAYER_SOURCES',
             },
@@ -71,7 +69,7 @@ describe('useLoadPinnedLayerSources', () => {
 
     it('keeps pins of Earth Engine datasets renamed by an app update', async () => {
         const [oldId, newId] = Object.entries(earthEngineLayersUpdates)[0]
-        setupEngine(() => Promise.resolve({ pinned: [oldId] }))
+        setupEngine(() => Promise.resolve({ ids: [oldId] }))
         renderHook(() => useLoadPinnedLayerSources())
 
         await waitFor(() =>
