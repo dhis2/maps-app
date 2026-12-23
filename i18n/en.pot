@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-23T15:52:31.815Z\n"
-"PO-Revision-Date: 2026-12-23T15:52:31.815Z\n"
+"POT-Creation-Date: 2026-12-23T15:55:21.468Z\n"
+"PO-Revision-Date: 2026-12-23T15:55:21.468Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -634,6 +634,18 @@ msgstr "Style by group set"
 msgid "Manage"
 msgstr "Manage"
 
+msgid "All"
+msgstr "All"
+
+msgid "Enabled"
+msgstr "Enabled"
+
+msgid "Disabled"
+msgstr "Disabled"
+
+msgid "Status"
+msgstr "Status"
+
 msgid "Configure available layer sources"
 msgstr "Configure available layer sources"
 
@@ -643,6 +655,12 @@ msgid ""
 msgstr ""
 "Choose which layer sources are available to add to maps. This selection "
 "applies to all users."
+
+msgid "No layers match the search and filters"
+msgstr "No layers match the search and filters"
+
+msgid "{{enabled}} of {{total}} layers enabled"
+msgstr "{{enabled}} of {{total}} layers enabled"
 
 msgid "Collapse"
 msgstr "Collapse"
@@ -914,9 +932,6 @@ msgstr ""
 
 msgid "no value"
 msgstr "no value"
-
-msgid "All"
-msgstr "All"
 
 msgid "Loading data"
 msgstr "Loading data"
