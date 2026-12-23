@@ -20,6 +20,14 @@ const LAYER_SOURCES_DEFAULT_ALL =
     LAYER_SOURCES_DEFAULT_STANDARD -
     LAYER_SOURCES_DEFAULT_GROUPED
 
+const earthEngineCheckboxes = () =>
+    cy
+        .getByDataTest(
+            'managelayersources-section-earthEngine',
+            EXTENDED_TIMEOUT
+        )
+        .find('[data-test="layersource-checkbox"]')
+
 Cypress.Commands.add('waitForLayerContainers', (n) => {
     cy.getByDataTest('addlayerpopover', EXTENDED_TIMEOUT)
         .find('[data-test^="addlayeritem-"]')
@@ -82,10 +90,7 @@ describe('Manage Layer Sources', () => {
 
     it('w/ admin authority: add and remove layers', () => {
         Cypress.Commands.add('waitForCheckbox', (index, assertion) => {
-            cy.getByDataTest('layersource-checkbox', EXTENDED_TIMEOUT)
-                .eq(index)
-                .find('input')
-                .should(assertion)
+            earthEngineCheckboxes().eq(index).find('input').should(assertion)
         })
 
         let managedList = [...LAYER_SOURCES_DEFAULT_MANAGED_LIST]
@@ -121,7 +126,7 @@ describe('Manage Layer Sources', () => {
         cy.log('remove one layer')
         cy.getByDataTest('managelayersources-button').click()
         cy.waitForCheckbox(0, 'be.checked')
-        cy.getByDataTest('layersource-checkbox').eq(0).click()
+        earthEngineCheckboxes().eq(0).click()
         cy.getByDataTest('managelayersourcesmodal-button').click()
 
         cy.wait('@putManagedList', EXTENDED_TIMEOUT)
@@ -137,7 +142,7 @@ describe('Manage Layer Sources', () => {
 
         cy.log('remove one more layer')
         cy.waitForCheckbox(1, 'be.checked')
-        cy.getByDataTest('layersource-checkbox').eq(1).click()
+        earthEngineCheckboxes().eq(1).click()
         cy.getByDataTest('managelayersourcesmodal-button').click()
 
         cy.wait('@putManagedList', EXTENDED_TIMEOUT)
@@ -153,7 +158,7 @@ describe('Manage Layer Sources', () => {
 
         cy.log('add one layer')
         cy.waitForCheckbox(0, 'not.be.checked')
-        cy.getByDataTest('layersource-checkbox').eq(0).click()
+        earthEngineCheckboxes().eq(0).click()
         cy.getByDataTest('managelayersourcesmodal-button').click()
 
         cy.wait('@putManagedList', EXTENDED_TIMEOUT)
@@ -167,6 +172,107 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('managelayersources-button').click()
         cy.waitForCheckbox(0, 'be.checked')
         cy.getByDataTest('managelayersourcesmodal-button').click()
+    })
+
+    it('w/ admin authority: keeps both changes when the second is made before the first is saved', () => {
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+        ).as('getManagedList')
+        const savedLists = []
+        cy.intercept(
+            'PUT',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (req) => {
+                savedLists.push(req.body)
+                req.reply({
+                    statusCode: 200,
+                    body: { httpStatus: 'OK', httpStatusCode: 200 },
+                    delay: 1000,
+                })
+            }
+        ).as('putManagedList')
+
+        cy.visit('/')
+        cy.wait('@getManagedList', EXTENDED_TIMEOUT)
+        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('managelayersources-button').click()
+
+        earthEngineCheckboxes().eq(0).find('input').should('be.checked')
+        earthEngineCheckboxes().eq(0).click()
+        earthEngineCheckboxes().eq(1).click()
+        earthEngineCheckboxes().eq(1).find('input').should('not.be.checked')
+
+        // The list is also written once at load, for the renamed WorldPop ids
+        cy.wrap(null, EXTENDED_TIMEOUT).should(() => {
+            expect(savedLists.at(-1)).to.have.length(
+                LAYER_SOURCES_DEFAULT_MANAGED_LIST.length - 2
+            )
+        })
+    })
+
+    it('w/ admin authority: turns off layer types and external layers for all users, until turned on again', () => {
+        // The list applies to the whole instance: answered here, never written
+        let disabledList
+        const disabledRoute = `**/dataStore/${MAPS_APP_NAMESPACE}/DISABLED_LAYER_SOURCES`
+        cy.intercept('GET', disabledRoute, (req) =>
+            disabledList
+                ? req.reply(disabledList)
+                : req.reply({ statusCode: 404, body: { httpStatusCode: 404 } })
+        ).as('getDisabledList')
+        cy.intercept({ method: /POST|PUT/, url: disabledRoute }, (req) => {
+            disabledList = req.body
+            req.reply({ statusCode: 200, body: {} })
+        }).as('saveDisabledList')
+        cy.intercept(
+            'GET',
+            `**/userDataStore/${MAPS_APP_NAMESPACE}/PINNED_LAYER_SOURCES`,
+            (req) =>
+                req.reply({ statusCode: 404, body: { httpStatusCode: 404 } })
+        )
+
+        const toggleInDialog = (origin, name) =>
+            cy
+                .getByDataTest(`managelayersources-section-${origin}`)
+                .contains('h2', name)
+                .click()
+        const popoverItem = (dataTest) =>
+            cy
+                .getByDataTest('addlayerpopover')
+                .find(`[data-test="${dataTest}"]`)
+
+        cy.visit('/')
+        cy.wait('@getDisabledList', EXTENDED_TIMEOUT)
+        cy.getByDataTest('add-layer-button').click()
+        popoverItem('addlayeritem-events').should('exist')
+        popoverItem('addlayeritem-labels_overlay').should('exist')
+
+        cy.getByDataTest('managelayersources-button').click()
+        toggleInDialog('dhis2', 'Events')
+        cy.wait('@saveDisabledList')
+        toggleInDialog('external', 'Labels overlay')
+        cy.wait('@saveDisabledList').then(() => {
+            expect(disabledList).to.have.length(2).and.include('event')
+        })
+        cy.getByDataTest('managelayersourcesmodal-button').click()
+        popoverItem('addlayeritem-events').should('not.exist')
+        popoverItem('addlayeritem-labels_overlay').should('not.exist')
+
+        cy.visit('/')
+        cy.wait('@getDisabledList', EXTENDED_TIMEOUT)
+        cy.getByDataTest('add-layer-button').click()
+        popoverItem('addlayeritem-thematic').should('exist')
+        popoverItem('addlayeritem-events').should('not.exist')
+        popoverItem('addlayeritem-labels_overlay').should('not.exist')
+
+        cy.getByDataTest('managelayersources-button').click()
+        toggleInDialog('dhis2', 'Events')
+        toggleInDialog('external', 'Labels overlay')
+        cy.getByDataTest('managelayersourcesmodal-button').click()
+        popoverItem('addlayeritem-events').should('exist')
+        popoverItem('addlayeritem-labels_overlay').should('exist')
+        cy.wrap(null).should(() => expect(disabledList).to.deep.equal([]))
     })
 
     it('w/o admin authority: check managelayersources button is hidden', () => {
@@ -213,14 +319,16 @@ describe('Manage Layer Sources', () => {
         })
     })
 
-    it('at start, if dataStore = [], app initializes namespace', () => {
-        // Mock empty dataStore
-        cy.intercept('GET', '**/dataStore', (request) => {
-            delete request.headers['if-none-match']
-            request.continue((response) => {
-                response.send([])
-            })
-        }).as('getDataStoreEmpty')
+    it('at start, if the key is missing, app creates it with the default layers', () => {
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (request) =>
+                request.reply({
+                    statusCode: 404,
+                    body: { httpStatusCode: 404 },
+                })
+        ).as('getDataStoreEmpty')
 
         // Checks app sends namespace initialization request
         cy.intercept(

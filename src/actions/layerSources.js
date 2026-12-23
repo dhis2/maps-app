@@ -1,21 +1,9 @@
 import * as types from '../constants/actionTypes.js'
 
-// Initialize visible layerSources
-export const initLayerSources = (newArray) => ({
-    type: types.LAYER_SOURCES_INIT,
-    payload: newArray,
-})
-
-// Add layerSource
-export const addLayerSource = (id) => ({
-    type: types.LAYER_SOURCE_ADD,
-    payload: id,
-})
-
-// Remove layerSource
-export const removeLayerSource = (id) => ({
-    type: types.LAYER_SOURCE_REMOVE,
-    payload: id,
+// Earth Engine layer ids an admin made available, with their save state (see useLayerSourceIds)
+export const setManagedLayerSources = (managed) => ({
+    type: types.MANAGED_LAYER_SOURCES_SET,
+    payload: managed,
 })
 
 // Description, link and image of external layers, by external layer id
@@ -29,4 +17,10 @@ export const setExternalLayerDetails = (detailsById) => ({
 export const setPinnedLayerSources = (pinned) => ({
     type: types.PINNED_LAYER_SOURCES_SET,
     payload: pinned,
+})
+
+// DHIS2 layer types and external layers an admin turned off, with their save state (see useLayerSourceIds)
+export const setDisabledLayerSources = (disabled) => ({
+    type: types.DISABLED_LAYER_SOURCES_SET,
+    payload: disabled,
 })

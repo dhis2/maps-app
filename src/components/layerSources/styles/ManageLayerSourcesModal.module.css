@@ -4,6 +4,17 @@
     padding-bottom: var(--spacers-dp12);
 }
 
+.section + .section {
+    padding-top: var(--spacers-dp12);
+}
+
+.sectionTitle {
+    margin: 0 0 var(--spacers-dp8);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--colors-grey700);
+}
+
 .layersTable {
     border-collapse: collapse;
     width: 100%;

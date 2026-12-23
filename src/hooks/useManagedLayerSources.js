@@ -1,67 +1,45 @@
-import { useDataEngine } from '@dhis2/app-runtime'
-import { useState, useCallback } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { addLayerSource, removeLayerSource } from '../actions/layerSources.js'
+import i18n from '@dhis2/d2-i18n'
+import { useCallback } from 'react'
+import { setManagedLayerSources } from '../actions/layerSources.js'
 import {
     MAPS_APP_NAMESPACE,
     MAPS_APP_KEY_MANAGED_LAYER_SOURCES,
 } from '../constants/settings.js'
+import useLayerSourceIds from './useLayerSourceIds.js'
 
-const resourceLayerSourcesVisibility = `dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`
+const resourceManagedLayerSources = `dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`
+
+const selectManagedLayerSources = (state) => state.layerSources
 
 const useManagedLayerSources = () => {
-    const [error, setError] = useState()
-    const engine = useDataEngine()
-    const dispatch = useDispatch()
-    const managedLayerSources = useSelector((state) => state.layerSources)
+    const { ids, changeIds } = useLayerSourceIds({
+        resource: resourceManagedLayerSources,
+        select: selectManagedLayerSources,
+        set: setManagedLayerSources,
+        saveErrorMessage: i18n.t('Layer source changes could not be saved'),
+        loadErrorMessage: i18n.t(
+            'Layer sources could not be loaded. Reload the page to try again.'
+        ),
+    })
 
-    // Add layer id to data store & redux store
     const showLayerSource = useCallback(
-        (layerId) => {
-            if (!managedLayerSources.includes(layerId)) {
-                engine
-                    .mutate({
-                        resource: resourceLayerSourcesVisibility,
-                        type: 'update',
-                        data: [...managedLayerSources, layerId],
-                    })
-                    .then((response) => {
-                        if ([200, 201].includes(response.httpStatusCode)) {
-                            dispatch(addLayerSource(layerId))
-                        } else {
-                            setError(response)
-                        }
-                    })
-                    .catch(setError)
-            }
-        },
-        [engine, dispatch, managedLayerSources]
+        (layerId) =>
+            changeIds((ids) =>
+                ids.includes(layerId) ? ids : [...ids, layerId]
+            ),
+        [changeIds]
     )
 
-    // Remove layer id from data store & redux store
     const hideLayerSource = useCallback(
-        (layerId) => {
-            if (managedLayerSources.includes(layerId)) {
-                engine
-                    .mutate({
-                        resource: resourceLayerSourcesVisibility,
-                        type: 'update',
-                        data: managedLayerSources.filter((l) => l !== layerId),
-                    })
-                    .then((response) => {
-                        if ([200, 201].includes(response.httpStatusCode)) {
-                            dispatch(removeLayerSource(layerId))
-                        } else {
-                            setError(response)
-                        }
-                    })
-                    .catch(setError)
-            }
-        },
-        [engine, dispatch, managedLayerSources]
+        (layerId) => changeIds((ids) => ids.filter((id) => id !== layerId)),
+        [changeIds]
     )
 
-    return { managedLayerSources, showLayerSource, hideLayerSource, error }
+    return {
+        managedLayerSources: ids ?? [],
+        showLayerSource,
+        hideLayerSource,
+    }
 }
 
 export default useManagedLayerSources

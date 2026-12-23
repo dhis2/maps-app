@@ -36,6 +36,14 @@
     display: none;
 }
 
+.noLayers {
+    min-width: 300px;
+    padding: var(--spacers-dp16);
+    font-size: 14px;
+    color: var(--colors-grey600);
+    text-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .columns {
         transition: none;
