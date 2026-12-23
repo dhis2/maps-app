@@ -13,16 +13,24 @@ import { isSplitViewMap } from '../../../util/helpers.js'
 import {
     getLayerSourceId,
     matchesLayerSourceFilter,
+    sortLayerSources,
     splitPinnedLayerSources,
 } from '../../../util/layerSources.js'
 import ManageLayerSourcesButton from '../../layerSources/ManageLayerSourcesButton.jsx'
 import LayerSourceDetails from './LayerSourceDetails.jsx'
 import LayerSourceRowList from './LayerSourceRowList.jsx'
 import LayerSourceSearch from './LayerSourceSearch.jsx'
+import LayerSourceSort from './LayerSourceSort.jsx'
 import LayerSourceTileList from './LayerSourceTileList.jsx'
 import styles from './styles/AddLayerPopover.module.css'
 
-const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
+const AddLayerPopover = ({
+    anchorEl,
+    sortBy,
+    onClose,
+    onManaging,
+    onSortChange,
+}) => {
     const isSplitView = useSelector((state) =>
         isSplitViewMap(state.map.mapViews)
     )
@@ -37,8 +45,9 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         groupedLayerSources,
         pinnedIds
     )
-    const matchingLayerSources = unpinned.filter((layer) =>
-        matchesLayerSourceFilter(layer, search)
+    const matchingLayerSources = sortLayerSources(
+        unpinned.filter((layer) => matchesLayerSourceFilter(layer, search)),
+        sortBy
     )
 
     const onTogglePin = (layer) => {
@@ -97,6 +106,11 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
         setToggledId(null)
     }
 
+    const onSortByChange = (value) => {
+        onSortChange(value)
+        setInfo(null)
+    }
+
     const onLayerSelect = (layer) => {
         let selectedLayer = layer
         if (layer.items) {
@@ -152,11 +166,17 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
                         )}
                         <div className={styles.listHeader}>
                             {unpinned.length > 0 && (
-                                <LayerSourceSearch
-                                    value={search}
-                                    total={unpinned.length}
-                                    onChange={onSearchChange}
-                                />
+                                <>
+                                    <LayerSourceSearch
+                                        value={search}
+                                        total={unpinned.length}
+                                        onChange={onSearchChange}
+                                    />
+                                    <LayerSourceSort
+                                        sortBy={sortBy}
+                                        onChange={onSortByChange}
+                                    />
+                                </>
                             )}
                             <ManageLayerSourcesButton onClick={onManageClick} />
                         </div>
@@ -186,8 +206,10 @@ const AddLayerPopover = ({ anchorEl, onClose, onManaging }) => {
 }
 
 AddLayerPopover.propTypes = {
+    sortBy: PropTypes.string.isRequired,
     onClose: PropTypes.func.isRequired,
     onManaging: PropTypes.func.isRequired,
+    onSortChange: PropTypes.func.isRequired,
     anchorEl: PropTypes.object,
 }
 
