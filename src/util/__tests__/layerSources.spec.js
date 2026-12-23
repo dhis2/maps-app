@@ -28,6 +28,7 @@ import {
     getLayerSourceOriginLabel,
     getGroupedLayerNames,
     getLayerSourceLink,
+    getLayerSourceLinkLabel,
     DEFAULT_PINNED_LAYER_SOURCE_IDS,
     getStoredPinnedIds,
     splitPinnedLayerSources,
@@ -697,6 +698,17 @@ describe('getLayerSourceLink', () => {
             )
             expect(getLayerSourceDescription(layerType)).not.toBe('')
         })
+    })
+})
+
+describe('getLayerSourceLinkLabel', () => {
+    test('names the user guide for layer types only', () => {
+        getDefaultLayerTypes().forEach((layerType) => {
+            expect(getLayerSourceLinkLabel(layerType)).toBe('Open user guide')
+        })
+        expect(getLayerSourceLinkLabel(externalLayerSource)).toBe(
+            'More information'
+        )
     })
 })
 

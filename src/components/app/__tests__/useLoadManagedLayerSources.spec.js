@@ -6,7 +6,7 @@ import {
     earthEngineLayersUpdates,
 } from '../../../constants/earthEngineLayers/index.js'
 import { MAPS_APP_NAMESPACE } from '../../../constants/settings.js'
-import { useLoadDataStore } from '../useLoadDataStore.js'
+import { useLoadManagedLayerSources } from '../useLoadManagedLayerSources.js'
 
 const mockDispatch = jest.fn()
 let mockEngine
@@ -44,14 +44,14 @@ const setupEngine = ({
     }
 }
 
-describe('useLoadDataStore', () => {
+describe('useLoadManagedLayerSources', () => {
     beforeEach(() => {
         mockDispatch.mockClear()
     })
 
     it('queries the datastore once on mount, not on every render', async () => {
         setupEngine({ namespaces: [] })
-        const { rerender } = renderHook(() => useLoadDataStore())
+        const { rerender } = renderHook(() => useLoadManagedLayerSources())
 
         // Force several re-renders, as App does on any redux state change
         rerender()
@@ -67,7 +67,7 @@ describe('useLoadDataStore', () => {
 
     it('creates the namespace key once with defaults when the namespace is missing', async () => {
         setupEngine({ namespaces: ['SOME_OTHER_APP'] })
-        renderHook(() => useLoadDataStore())
+        renderHook(() => useLoadManagedLayerSources())
 
         await waitFor(() =>
             expect(mockDispatch).toHaveBeenCalledWith(
@@ -86,7 +86,7 @@ describe('useLoadDataStore', () => {
             stored.includes(id)
         )
         setupEngine({ namespaces: [MAPS_APP_NAMESPACE], visibility: stored })
-        renderHook(() => useLoadDataStore())
+        renderHook(() => useLoadManagedLayerSources())
 
         await waitFor(() =>
             expect(mockDispatch).toHaveBeenCalledWith(
@@ -105,7 +105,7 @@ describe('useLoadDataStore', () => {
             updatedIds.includes(id)
         )
         setupEngine({ namespaces: [MAPS_APP_NAMESPACE], visibility: stored })
-        renderHook(() => useLoadDataStore())
+        renderHook(() => useLoadManagedLayerSources())
 
         await waitFor(() =>
             expect(mockDispatch).toHaveBeenCalledWith(
@@ -120,7 +120,7 @@ describe('useLoadDataStore', () => {
 
     it('resets the key to defaults when stored value is not an array', async () => {
         setupEngine({ namespaces: [MAPS_APP_NAMESPACE], visibility: {} })
-        renderHook(() => useLoadDataStore())
+        renderHook(() => useLoadManagedLayerSources())
 
         await waitFor(() =>
             expect(mockDispatch).toHaveBeenCalledWith(
@@ -138,7 +138,7 @@ describe('useLoadDataStore', () => {
             namespaces: [MAPS_APP_NAMESPACE],
             visibilityRejects: true,
         })
-        renderHook(() => useLoadDataStore())
+        renderHook(() => useLoadManagedLayerSources())
 
         await waitFor(() =>
             expect(mockDispatch).toHaveBeenCalledWith(

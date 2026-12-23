@@ -8,6 +8,7 @@ import precipitationWeeklyERA5LayerSource from '../../constants/earthEngineLayer
 import vegetation16dayLayerSource from '../../constants/earthEngineLayers/vegetation_16day_MOD13Q1.js' // Grouping: vegetation
 import vegetationMonthlyLayerSource from '../../constants/earthEngineLayers/vegetation_monthly_MOD13Q1.js' // Grouping: vegetation
 import vegetationWeeklyLayerSource from '../../constants/earthEngineLayers/vegetation_weekly_MOD13Q1.js' // Grouping: vegetation
+import { getDefaultLayerTypes } from '../getDefaultLayerTypes.js'
 import {
     getLayerSourceProperties,
     getLayerSourcePropertyTables,
@@ -114,14 +115,44 @@ describe('getLayerSourceProperties', () => {
         ])
     })
 
-    test('lists no properties for a group, whose layers differ, or for a layer type', () => {
+    test('lists what the tabs of a layer type dialog offer, then where its data comes from', () => {
+        const getLabels = (layerType) =>
+            getLayerSourceProperties(layerType).map(({ label }) => label)
+        const [thematic, events, trackedEntities, facilities, orgUnits] =
+            getDefaultLayerTypes()
+
+        expect(getLayerSourceProperties(thematic)).toEqual([
+            {
+                label: 'Data',
+                value: 'Indicators, data elements, data sets, event data items, program indicators, calculations',
+            },
+            {
+                label: 'Period',
+                value: 'Presets or start-end dates, shown as one map, a timeline or split maps',
+            },
+            { label: 'Filter', value: 'Categories, group sets' },
+            { label: 'Style', value: 'Choropleth, bubble map, labels' },
+            { label: 'Source', value: 'Analytics tables' },
+        ])
+        expect(getLabels(events)).toEqual(getLabels(thematic))
+        expect(getLabels(trackedEntities)).toEqual([
+            'Data',
+            'Relationships',
+            'Period',
+            'Style',
+            'Source',
+        ])
+        expect(getLabels(facilities)).toEqual(['Style', 'Source'])
+        expect(getLabels(orgUnits)).toEqual(getLabels(facilities))
+    })
+
+    test('lists no properties for a group, whose layers differ', () => {
         const group = groupLayerSources([
             precipitationMonthlyCHIRPSLayerSource(),
             precipitationMonthlyERA5LayerSource(),
         ])[0]
 
         expect(getLayerSourceProperties(group)).toEqual([])
-        expect(getLayerSourceProperties(standardLayerSource)).toEqual([])
     })
 })
 
@@ -129,7 +160,7 @@ describe('getLayerSourcePropertyTables', () => {
     const getTemporalResolution = ({ properties }) =>
         properties.find(({ label }) => label === 'Temporal resolution').value
 
-    test('gives a single layer one table without a name, and a layer type none', () => {
+    test('gives a single layer one table without a name, and a layer without properties none', () => {
         const buildings = buildingsLayerSource()
 
         expect(getLayerSourcePropertyTables(buildings)).toEqual([

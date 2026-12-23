@@ -1,8 +1,13 @@
 import i18n from '@dhis2/d2-i18n'
 import {
     EARTH_ENGINE_LAYER,
+    EVENT_LAYER,
+    FACILITY_LAYER,
     GEOJSON_LAYER,
+    ORG_UNIT_LAYER,
+    THEMATIC_LAYER,
     TILE_LAYER,
+    TRACKED_ENTITY_LAYER,
     VECTOR_STYLE,
     WMS_LAYER,
 } from '../constants/layers.js'
@@ -10,6 +15,7 @@ import { EE_DAILY, EE_MONTHLY, EE_WEEKLY } from '../constants/periods.js'
 import {
     getLayerSourceOrigin,
     isWebLink,
+    LAYER_SOURCE_ORIGIN_DHIS2,
     LAYER_SOURCE_ORIGIN_EXTERNAL,
 } from './layerSources.js'
 
@@ -69,12 +75,77 @@ const getExternalProperties = ({ config = {} }) => {
     ]
 }
 
+// The tabs of the layer dialog that differ between layer types, in its order,
+// then where the data comes from
+const getLayerTypeRows = () => [
+    { key: 'data', label: i18n.t('Data') },
+    { key: 'relationships', label: i18n.t('Relationships') },
+    { key: 'period', label: i18n.t('Period') },
+    { key: 'filter', label: i18n.t('Filter') },
+    { key: 'style', label: i18n.t('Style') },
+    { key: 'source', label: i18n.t('Source') },
+]
+
+const getLayerTypeValues = (layer) => {
+    const analytics = i18n.t('Analytics tables')
+    return {
+        [THEMATIC_LAYER]: {
+            data: i18n.t(
+                'Indicators, data elements, data sets, event data items, program indicators, calculations'
+            ),
+            period: i18n.t(
+                'Presets or start-end dates, shown as one map, a timeline or split maps'
+            ),
+            filter: i18n.t('Categories, group sets'),
+            style: i18n.t('Choropleth, bubble map, labels'),
+            source: analytics,
+        },
+        [EVENT_LAYER]: {
+            data: i18n.t('Program, stage, coordinate field, event status'),
+            period: i18n.t('Presets or start-end dates'),
+            filter: i18n.t('Data values'),
+            style: i18n.t(
+                'Grouped or single events, colors by data item, labels, buffer'
+            ),
+            source: analytics,
+        },
+        [TRACKED_ENTITY_LAYER]: {
+            data: i18n.t('Tracked entity type, program'),
+            relationships: i18n.t('Lines between related tracked entities'),
+            period: i18n.t('Start-end dates, by last update or enrollment'),
+            style: i18n.t('Color, point size, buffer'),
+            source: i18n.t(
+                'Analytics tables or captured data, depending on the options'
+            ),
+        },
+        [FACILITY_LAYER]: {
+            style: i18n.t('Group set icons, labels, buffer'),
+            source: i18n.t('Organisation units'),
+        },
+        [ORG_UNIT_LAYER]: {
+            style: i18n.t('Group set colors, labels'),
+            source: i18n.t('Organisation units'),
+        },
+    }[layer]
+}
+
+const getLayerTypeProperties = ({ layer }) => {
+    const values = getLayerTypeValues(layer) ?? {}
+    return getLayerTypeRows().map(({ key, label }) => ({
+        label,
+        value: values[key],
+    }))
+}
+
 export const getLayerSourceProperties = (entry) => {
     let properties = []
+    const origin = getLayerSourceOrigin(entry)
     if (entry?.layer === EARTH_ENGINE_LAYER) {
         properties = getEarthEngineProperties(entry)
-    } else if (getLayerSourceOrigin(entry) === LAYER_SOURCE_ORIGIN_EXTERNAL) {
+    } else if (origin === LAYER_SOURCE_ORIGIN_EXTERNAL) {
         properties = getExternalProperties(entry)
+    } else if (origin === LAYER_SOURCE_ORIGIN_DHIS2) {
+        properties = getLayerTypeProperties(entry)
     }
     return properties.filter(({ value }) => value)
 }
