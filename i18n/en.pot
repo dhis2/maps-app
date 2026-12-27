@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-11-03T09:39:28.361Z\n"
-"PO-Revision-Date: 2026-11-03T09:39:28.362Z\n"
+"POT-Creation-Date: 2026-12-27T21:02:31.861Z\n"
+"PO-Revision-Date: 2026-12-27T21:02:31.862Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -452,6 +452,15 @@ msgstr "You can style events by data element after selecting a program."
 msgid "Event status"
 msgstr "Event status"
 
+msgid "There is no data for {{date}}. Data is available from {{first}} to {{last}}"
+msgstr "There is no data for {{date}}. Data is available from {{first}} to {{last}}"
+
+msgid "Data is available from {{first}} to {{last}}"
+msgstr "Data is available from {{first}} to {{last}}"
+
+msgid "The dataset is not available"
+msgstr "The dataset is not available"
+
 msgid "Boundary color"
 msgstr "Boundary color"
 
@@ -643,6 +652,46 @@ msgid ""
 msgstr ""
 "Choose which layer sources are available to add to maps. This selection "
 "applies to all users."
+
+msgid "Google Earth Engine"
+msgstr "Google Earth Engine"
+
+msgid "Could not connect to an Open Geo Service at this address"
+msgstr "Could not connect to an Open Geo Service at this address"
+
+msgid "Could not save the available datasets"
+msgstr "Could not save the available datasets"
+
+msgid "Open Geo Service"
+msgstr "Open Geo Service"
+
+msgid ""
+"Climate and earth observation data published by an Open Geo Service "
+"instance."
+msgstr ""
+"Climate and earth observation data published by an Open Geo Service "
+"instance."
+
+msgid "Linked to"
+msgstr "Linked to"
+
+msgid "default"
+msgstr "default"
+
+msgid "Change"
+msgstr "Change"
+
+msgid "Use default"
+msgstr "Use default"
+
+msgid "Address"
+msgstr "Address"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "The Open Geo Service is not responding"
+msgstr "The Open Geo Service is not responding"
 
 msgid "Collapse"
 msgstr "Collapse"
@@ -864,6 +913,9 @@ msgstr "All"
 msgid "Loading data"
 msgstr "Loading data"
 
+msgid "No value"
+msgstr "No value"
+
 msgid "acres"
 msgstr "acres"
 
@@ -982,17 +1034,11 @@ msgstr "Closed date"
 msgid "URL"
 msgstr "URL"
 
-msgid "Link"
-msgstr "Link"
-
 msgid "Contact"
 msgstr "Contact"
 
 msgid "Email"
 msgstr "Email"
-
-msgid "Address"
-msgstr "Address"
 
 msgid "Phone"
 msgstr "Phone"
@@ -1882,6 +1928,20 @@ msgstr "Line"
 
 msgid "Point"
 msgstr "Point"
+
+msgid "The dataset is not available from {{url}}"
+msgstr "The dataset is not available from {{url}}"
+
+msgid "The map style of the dataset is not available"
+msgstr "The map style of the dataset is not available"
+
+msgid "{{count}} features"
+msgid_plural "{{count}} features"
+msgstr[0] "{{count}} features"
+msgstr[1] "{{count}} features"
+
+msgid "Open Geo Service layer"
+msgstr "Open Geo Service layer"
 
 msgid "Organisation units"
 msgstr "Organisation units"

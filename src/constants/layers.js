@@ -17,6 +17,7 @@ export const TRACKED_ENTITY_LAYER = 'trackedEntity'
 export const GEOJSON_LAYER = 'geoJson'
 export const GROUP_LAYER = 'group'
 export const GEOJSON_URL_LAYER = 'geoJsonUrl'
+export const OPEN_GEO_SERVICE_LAYER = 'openGeoService'
 
 export const MAP_SERVICE_KEY_TESTS = {
     keyBingMapsApiKey: [
@@ -43,6 +44,7 @@ export const DOWNLOADABLE_LAYER_TYPES = [
     ORG_UNIT_LAYER,
     EVENT_LAYER,
     EARTH_ENGINE_LAYER,
+    OPEN_GEO_SERVICE_LAYER,
     GEOJSON_URL_LAYER,
 ]
 
@@ -52,6 +54,7 @@ export const DATA_TABLE_LAYER_TYPES = [
     ORG_UNIT_LAYER,
     EVENT_LAYER,
     EARTH_ENGINE_LAYER,
+    OPEN_GEO_SERVICE_LAYER,
     GEOJSON_URL_LAYER,
 ]
 
