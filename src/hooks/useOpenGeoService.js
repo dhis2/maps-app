@@ -11,11 +11,17 @@ import {
 // The stored settings, shared by all components (undefined until loaded)
 let storedSettings
 
+// Saves run one after the other, each from the settings the last one stored, so two quick
+// changes do not overwrite each other
+let pendingSave = Promise.resolve()
+
 // The Open Geo Service linked to this DHIS2 instance, and its published
 // raster and vector datasets as layer sources. An administrator chooses which datasets
 // are available to add to maps. Until another instance is linked, the default instance
 // is used; `settings` stays null until an administrator saves a choice.
-const useOpenGeoService = () => {
+// The instance is contacted only for the datasets made available, so a DHIS2 instance where
+// none are sends it no request; `all` lists every dataset, for the administrator choosing them.
+const useOpenGeoService = ({ all = false } = {}) => {
     const engine = useDataEngine()
     const [settings, setSettings] = useState(storedSettings)
     const [layerSources, setLayerSources] = useState([])
@@ -39,12 +45,12 @@ const useOpenGeoService = () => {
     }, [engine])
 
     useEffect(() => {
-        if (!url) {
+        if (!url || (!all && !enabled.length)) {
             setLayerSources([])
             return
         }
         let cancelled = false
-        fetchCollections(url)
+        fetchCollections(url, all ? undefined : enabled)
             .then((layerSources) => {
                 if (!cancelled) {
                     setLayerSources(layerSources)
@@ -55,7 +61,7 @@ const useOpenGeoService = () => {
         return () => {
             cancelled = true
         }
-    }, [url])
+    }, [url, all, enabled])
 
     const save = useCallback(
         async (newSettings) => {
@@ -91,14 +97,22 @@ const useOpenGeoService = () => {
     }, [engine])
 
     const setVisibility = useCallback(
-        (datasetId, isVisible) =>
-            save({
-                url,
-                enabled: isVisible
-                    ? [...enabled, datasetId]
-                    : enabled.filter((id) => id !== datasetId),
-            }),
-        [save, url, enabled]
+        (datasetId, isVisible) => {
+            const next = pendingSave
+                .catch(() => {})
+                .then(() => {
+                    const current = (storedSettings?.enabled || []).filter(
+                        (id) => id !== datasetId
+                    )
+                    return save({
+                        url,
+                        enabled: isVisible ? [...current, datasetId] : current,
+                    })
+                })
+            pendingSave = next
+            return next
+        },
+        [save, url]
     )
 
     return {

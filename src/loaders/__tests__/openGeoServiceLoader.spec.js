@@ -135,7 +135,8 @@ describe('openGeoServiceLoader', () => {
         const result = await openGeoServiceLoader({
             config: {
                 id: 'layer1',
-                config: { datasetId: rainfall.id },
+                // A saved month the dataset no longer has: the latest is shown
+                config: { datasetId: rainfall.id, selection: { t: '1990-01' } },
                 rows: [
                     {
                         dimension: 'ou',
@@ -148,6 +149,7 @@ describe('openGeoServiceLoader', () => {
 
         expect(service.tables).toHaveBeenCalledWith(rainfall)
         expect(result.data.map((f) => f.id)).toEqual(['Bo', 'F1'])
+        expect(result.render.states[0].index).toBe(1)
         expect(result.aggregationType).toEqual(['mean'])
         // The latest month from the table; the facility it does not hold, from the raster
         expect(result.orgUnitValues).toEqual({

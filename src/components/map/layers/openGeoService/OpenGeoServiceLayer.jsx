@@ -27,6 +27,11 @@ export default class OpenGeoServiceLayer extends Layer {
         error: null,
     }
 
+    componentDidMount() {
+        this.hasMounted = true
+        this.publishAggregations()
+    }
+
     componentDidUpdate(prev) {
         super.componentDidUpdate(prev)
 
@@ -60,20 +65,16 @@ export default class OpenGeoServiceLayer extends Layer {
                       onError: this.onError.bind(this),
                   })
 
-        map.addLayer(this.layer)
+        // A raster opens its repository as it is added: a failure is shown, not left unhandled
+        Promise.resolve(map.addLayer(this.layer)).catch((error) =>
+            this.onError(error)
+        )
         this.createOrgUnitLayer()
         this.fitBoundsOnce()
     }
 
     createOrgUnitLayer() {
-        const {
-            id,
-            index = 0,
-            opacity,
-            isVisible,
-            data,
-            orgUnitValues,
-        } = this.props
+        const { id, index = 0, opacity, isVisible, data } = this.props
         const { map, isPlugin } = this.context
 
         if (!data?.length) {
@@ -96,8 +97,18 @@ export default class OpenGeoServiceLayer extends Layer {
         })
         map.addLayer(this.orgUnitLayer)
 
-        // For the data table and data download (not available in the map plugin)
-        this.props.setAggregations?.({ [id]: orgUnitValues || {} })
+        // Not while the base class creates the layer during the first render
+        if (this.hasMounted) {
+            this.publishAggregations()
+        }
+    }
+
+    // The values for the data table and data download (not available in the map plugin)
+    publishAggregations() {
+        const { id, data, orgUnitValues, setAggregations } = this.props
+        if (data?.length) {
+            setAggregations?.({ [id]: orgUnitValues || {} })
+        }
     }
 
     // The org units left after the data table's filters, with their values for filtering
@@ -120,7 +131,15 @@ export default class OpenGeoServiceLayer extends Layer {
 
     async updateLayer(filterChange) {
         if (filterChange && this.orgUnitLayer) {
+            // maps-gl keeps the features but does not redraw them, so the source is updated too
             this.orgUnitLayer.setFeatures(this.getOrgUnitFeatures())
+            this.orgUnitLayer
+                .getMapGL()
+                ?.getSource(this.orgUnitLayer.getId())
+                ?.setData({
+                    type: 'FeatureCollection',
+                    features: this.orgUnitLayer.getFeatures(),
+                })
             return
         }
         await super.updateLayer()

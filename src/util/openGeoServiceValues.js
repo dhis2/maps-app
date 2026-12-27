@@ -26,36 +26,82 @@ export const getPeriodStart = (step) => {
     return name.slice(0, 10)
 }
 
-// The class column is the key column whose values are the raster's class codes; the reducer
-// column, the other key column a reader picks a value of
-const getColumns = (table, classes) => {
+// The reducers a table can hold, as GeoService names them: how the values within a feature were
+// combined, or for a class, its share of the feature or the feature's majority class
+const REDUCERS = new Set([
+    'mean',
+    'sum',
+    'min',
+    'max',
+    'median',
+    'stdDev',
+    'variance',
+    'count',
+    'share',
+    'majority',
+])
+
+// What each of a table's key columns a reader picks a value of is: the class column holds the
+// raster's class codes; a column named as one of the raster's own axes (a month, a sex) is that
+// axis; the reducer column holds reducer names. Any other is fixed at its first value, so no
+// two rows give an org unit the same value.
+const getColumns = (table, classes, dimensions) => {
     const meanings = columnMeanings(table)
-    const dimensions = table['cube:dimensions'] || {}
+    const cube = table['cube:dimensions'] || {}
+    const valuesOf = (name) => (cube[name]?.values || []).map(String)
     const codes = new Set(classes.map(({ value }) => String(value)))
+    const axes = new Set(
+        dimensions.filter((dim) => !dim.isTemporal).map((dim) => dim.key)
+    )
     const classColumn = codes.size
         ? meanings.choices.find((name) =>
-              (dimensions[name]?.values || []).every((value) =>
-                  codes.has(String(value))
-              )
+              valuesOf(name).every((value) => codes.has(value))
           )
         : undefined
-    const reducerColumn = meanings.choices.find((name) => name !== classColumn)
-    return { meanings, classColumn, reducerColumn }
+    const axisColumns = meanings.choices.filter((name) => axes.has(name))
+    const rest = meanings.choices.filter(
+        (name) => name !== classColumn && !axes.has(name)
+    )
+    const reducerColumn = rest.find(
+        (name) =>
+            valuesOf(name).length &&
+            valuesOf(name).every((value) => REDUCERS.has(value))
+    )
+    const fixed = Object.fromEntries(
+        rest
+            .filter((name) => name !== reducerColumn && valuesOf(name).length)
+            .map((name) => [name, valuesOf(name)[0]])
+    )
+    return { meanings, classColumn, reducerColumn, axisColumns, fixed }
 }
 
 /**
- * Each org unit's values in one period, keyed by org unit id as the Earth Engine layer keys its
- * aggregations: by reducer (`{ mean: 21.3 }`), or for a categorical raster by class code, as a
- * percentage (`{ 10: 42.5, 50: 3.1 }`). `period` is the step chosen on the raster's time axis,
- * or undefined for a raster without one.
+ * Each org unit's values in the slice of the raster shown, keyed by org unit id as the Earth
+ * Engine layer keys its aggregations: by reducer (`{ mean: 21.3 }`), or for a categorical raster
+ * by class code, as a percentage (`{ 10: 42.5, 50: 3.1 }`). `dimensions` and `selection` are the
+ * raster's axes and the step shown on each: the period, and any other axis the table also has.
  */
-export const getOrgUnitValues = ({ table, rows, period, classes = [] }) => {
-    const { meanings, classColumn, reducerColumn } = getColumns(table, classes)
+export const getOrgUnitValues = ({
+    table,
+    rows,
+    dimensions = [],
+    selection = {},
+    classes = [],
+}) => {
+    const { meanings, classColumn, reducerColumn, axisColumns, fixed } =
+        getColumns(table, classes, dimensions)
     const [valueColumn] = meanings.values
+    const time = dimensions.find((dim) => dim.isTemporal)
     const start =
-        period !== undefined && meanings.period_start
-            ? getPeriodStart(period)
+        time && meanings.period_start
+            ? getPeriodStart(selection[time.key])
             : null
+    const picked = {
+        ...fixed,
+        ...Object.fromEntries(
+            axisColumns.map((name) => [name, String(selection[name])])
+        ),
+    }
     const values = {}
     const reducers = new Set()
 
@@ -64,7 +110,11 @@ export const getOrgUnitValues = ({ table, rows, period, classes = [] }) => {
         if (
             value === null ||
             value === undefined ||
-            (start && String(row[meanings.period_start]).slice(0, 10) !== start)
+            (start &&
+                String(row[meanings.period_start]).slice(0, 10) !== start) ||
+            Object.entries(picked).some(
+                ([name, chosen]) => String(row[name]) !== chosen
+            )
         ) {
             continue
         }

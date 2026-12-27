@@ -76,18 +76,22 @@ export const fetchCollection = (url, datasetId) =>
 
 const collectionsCache = {}
 
-// Published rasters and feature collections of an instance, as layer sources, fetched once per
-// url. Tables are not layers of their own: a raster's values per org unit are read from them.
-export const fetchCollections = (url) => {
-    if (!collectionsCache[url]) {
+// Published rasters and feature collections of an instance, as layer sources: all of them, or
+// only the datasets named in `ids`, fetched once per url and ids. Tables are not layers of their
+// own: a raster's values per org unit are read from them.
+export const fetchCollections = (url, ids) => {
+    const key = ids ? `${url} ${[...ids].sort().join(',')}` : url
+    if (!collectionsCache[key]) {
         const service = getGeoService(url)
-        collectionsCache[url] = service
+        collectionsCache[key] = service
             .datasets()
             .then((entries) =>
                 Promise.allSettled(
                     entries
                         .filter(
-                            ({ kind }) => kind === 'raster' || kind === 'vector'
+                            ({ id, kind }) =>
+                                (kind === 'raster' || kind === 'vector') &&
+                                (!ids || ids.includes(id))
                         )
                         .map(async (entry) => ({
                             entry,
@@ -107,11 +111,11 @@ export const fetchCollections = (url) => {
                     .map(getLayerSource)
             )
             .catch((error) => {
-                delete collectionsCache[url]
+                delete collectionsCache[key]
                 throw error
             })
     }
-    return collectionsCache[url]
+    return collectionsCache[key]
 }
 
 // A dataset as an entry in the add layer popover, by its dataset id (the catalog's, not the
@@ -184,6 +188,20 @@ export const getDefaultSelection = (dimensions) =>
         ])
     )
 
+// The step shown on each axis: the saved one while the dataset still has it, else the default,
+// so the raster, its legend and its values per org unit show the same period
+export const resolveSelection = (dimensions, selection = {}) => {
+    const defaults = getDefaultSelection(dimensions)
+    return Object.fromEntries(
+        dimensions.map(({ key, steps }) => {
+            const saved = steps.find(
+                (value) => String(value) === String(selection[key])
+            )
+            return [key, saved ?? defaults[key]]
+        })
+    )
+}
+
 // Saved selections are values (stable as a dataset grows), the layer needs indexes
 export const getSelectionIndexes = (dimensions, selection = {}) => {
     const defaults = getDefaultSelection(dimensions)
@@ -205,8 +223,8 @@ const formatMonth = (month) =>
     })
 
 export const formatStep = (value, { key, isTemporal, step }) => {
-    if (key === 'month' && Number.isInteger(value)) {
-        return formatMonth(value) // Climate normals have a month dimension
+    if (key === 'month' && /^\d{1,2}$/.test(String(value))) {
+        return formatMonth(Number(value)) // Climate normals have a month dimension
     }
     if (!isTemporal) {
         return String(value)

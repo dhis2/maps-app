@@ -18,7 +18,8 @@ const OpenGeoServiceSource = () => {
         link,
         unlink,
         setVisibility,
-    } = useOpenGeoService()
+    } = useOpenGeoService({ all: true })
+    const [saveError, setSaveError] = useState()
     const [isChanging, setIsChanging] = useState(false)
     const [value, setValue] = useState('')
     const [linkError, setLinkError] = useState()
@@ -43,6 +44,13 @@ const OpenGeoServiceSource = () => {
                 )
             )
             .finally(() => setIsLinking(false))
+    }
+
+    const onVisibility = (datasetId, isVisible) => {
+        setSaveError(null)
+        setVisibility(datasetId, isVisible).catch(() =>
+            setSaveError(i18n.t('Could not save the available datasets'))
+        )
     }
 
     return (
@@ -100,6 +108,11 @@ const OpenGeoServiceSource = () => {
                         </Button>
                     </div>
                 )}
+                {saveError && (
+                    <NoticeBox error className={styles.notice}>
+                        {saveError}
+                    </NoticeBox>
+                )}
                 {url && error && (
                     <NoticeBox warning className={styles.notice}>
                         {i18n.t('The Open Geo Service is not responding')}
@@ -113,8 +126,8 @@ const OpenGeoServiceSource = () => {
                         key={layerSource.layerId}
                         layerSource={layerSource}
                         isAdded={enabled.includes(datasetId)}
-                        onShow={() => setVisibility(datasetId, true)}
-                        onHide={() => setVisibility(datasetId, false)}
+                        onShow={() => onVisibility(datasetId, true)}
+                        onHide={() => onVisibility(datasetId, false)}
                     />
                 )
             })}

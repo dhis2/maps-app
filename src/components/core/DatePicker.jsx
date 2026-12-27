@@ -4,7 +4,15 @@ import React, { useRef, useEffect } from 'react'
 import styles from './styles/DatePicker.module.css'
 
 // Fallback on browser native until full DatePicker support in @dhis2/ui
-const DatePicker = ({ label, name, defaultVal, onBlur, className }) => {
+const DatePicker = ({
+    label,
+    name,
+    defaultVal,
+    min,
+    max,
+    onBlur,
+    className,
+}) => {
     const inputEl = useRef(null)
 
     useEffect(() => {
@@ -24,6 +32,8 @@ const DatePicker = ({ label, name, defaultVal, onBlur, className }) => {
                             ref={inputEl}
                             type="date"
                             name={name}
+                            min={min}
+                            max={max}
                             onBlur={(e) => onBlur(e.target.value)}
                         />
                     </div>
@@ -38,6 +48,8 @@ DatePicker.propTypes = {
     onBlur: PropTypes.func.isRequired,
     className: PropTypes.string,
     defaultVal: PropTypes.string,
+    max: PropTypes.string,
+    min: PropTypes.string,
     name: PropTypes.string,
 }
 

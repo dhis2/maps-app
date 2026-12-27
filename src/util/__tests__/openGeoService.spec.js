@@ -9,6 +9,7 @@ import {
     isRasterCollection,
     isVectorCollection,
     normalizeUrl,
+    resolveSelection,
 } from '../openGeoService.js'
 
 const collection = {
@@ -75,12 +76,18 @@ describe('openGeoService', () => {
             t: 3,
             month: 0,
         })
+        expect(
+            resolveSelection(dimensions, { t: '1990-01', month: 3 })
+        ).toEqual({ t: '2026-02', month: '3' })
     })
 
     it('formats steps by cadence', () => {
         const [time] = getDimensions(collection)
         expect(formatStep('2026-01', time)).toMatch(/2026/)
         expect(formatStep('2026', { ...time, step: 'P1Y' })).toBe('2026')
+        const [month] = getDimensions(normal)
+        expect(formatStep('3', month)).toBe(formatStep(3, month))
+        expect(formatStep('3', month)).not.toBe('3')
         expect(formatStep('2026-01-05', { ...time, step: 'P1D' })).toBe(
             '2026-01-05'
         )

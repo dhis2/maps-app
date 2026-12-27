@@ -11,6 +11,8 @@ const rainfall = {
         feature_id: { type: 'geometry', bbox: [-13, 7, -10, 10] },
         period_start: { type: 'temporal', extent: [], step: 'P1M' },
         collection_id: { type: 'other', values: ['dhis2_org_units'] },
+        // Listed before the reducer: the reducer column is found by its values
+        member: { type: 'other', values: ['1', '2'] },
         reducer: { type: 'other', values: ['mean', 'max'] },
     },
     'cube:variables': {
@@ -25,13 +27,18 @@ const rainfall = {
     ],
 }
 
-const row = ([feature_id, period_start, reducer, value]) => ({
+const row = ([feature_id, period_start, reducer, value, member = 1]) => ({
     collection_id: 'dhis2_org_units',
     feature_id,
     period_start,
+    member,
     reducer,
     value,
 })
+
+// The raster's axes as the layer reads them: the period, and an axis the table also has
+const time = { key: 't', isTemporal: true }
+const dimensions = [time, { key: 'member', isTemporal: false }]
 
 describe('openGeoServiceValues', () => {
     it('names the first day of a step', () => {
@@ -40,15 +47,21 @@ describe('openGeoServiceValues', () => {
         expect(getPeriodStart('2026-03-11')).toBe('2026-03-11')
     })
 
-    it('keys the values of one period by org unit and reducer', () => {
+    it('keys the values of the slice shown by org unit and reducer', () => {
         const rows = [
             row(['A', '2026-02-01', 'mean', 4.5]),
             row(['A', '2026-02-01', 'max', 12]),
+            row(['A', '2026-02-01', 'mean', 9, 2]),
             row(['A', '2026-01-01', 'mean', 1]),
             row(['B', '2026-02-01', 'mean', null]),
         ]
         expect(
-            getOrgUnitValues({ table: rainfall, rows, period: '2026-02' })
+            getOrgUnitValues({
+                table: rainfall,
+                rows,
+                dimensions,
+                selection: { t: '2026-02', member: 1 },
+            })
         ).toEqual({
             values: { A: { mean: 4.5, max: 12 } },
             aggregationType: ['max', 'mean'],
@@ -65,6 +78,7 @@ describe('openGeoServiceValues', () => {
                 reducer: { type: 'other', values: ['share'] },
             },
         }
+        delete landCover['cube:dimensions'].member
         const rows = [
             { ...row(['A', '2025-01-01', 'share', 0.75]), class: '10' },
             { ...row(['A', '2025-01-01', 'share', 0.25]), class: '50' },
@@ -73,7 +87,8 @@ describe('openGeoServiceValues', () => {
             getOrgUnitValues({
                 table: landCover,
                 rows,
-                period: '2025',
+                dimensions: [time],
+                selection: { t: '2025' },
                 classes: [{ value: 10 }, { value: 50 }, { value: 60 }],
             })
         ).toEqual({

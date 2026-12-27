@@ -4,6 +4,7 @@ import {
     EVENT_LAYER,
     FACILITY_LAYER,
     GEOJSON_URL_LAYER,
+    OPEN_GEO_SERVICE_LAYER,
     ORG_UNIT_LAYER,
     THEMATIC_LAYER,
     TRACKED_ENTITY_LAYER,
@@ -263,6 +264,9 @@ const models2objects = (layer, cleanMapviewConfig) => {
             )
         }
         deleteTrackedEntityLayerProps(layer)
+    } else if (layerType === OPEN_GEO_SERVICE_LAYER) {
+        // The reducers a table holds, set when the layer loads: not a DHIS2 aggregation type
+        delete layer.aggregationType
     } else if (layerType === GEOJSON_URL_LAYER) {
         if (cleanMapviewConfig) {
             layer.config = {

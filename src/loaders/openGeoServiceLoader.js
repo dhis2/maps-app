@@ -12,7 +12,6 @@ import {
     fetchCollection,
     fetchOpenGeoServiceUrl,
     fetchStyle,
-    getDefaultSelection,
     getDimensions,
     getGeoService,
     getRenderOptions,
@@ -20,6 +19,7 @@ import {
     getVectorColor,
     getVectorOptions,
     isVectorCollection,
+    resolveSelection,
 } from '../util/openGeoService.js'
 import {
     addPointValues,
@@ -162,10 +162,7 @@ const openGeoServiceLoader = async ({
     }
 
     const dimensions = getDimensions(collection)
-    const selection = {
-        ...getDefaultSelection(dimensions),
-        ...config.selection,
-    }
+    const selection = resolveSelection(dimensions, config.selection)
     const render = {
         ...getRenderOptions(collection, dimensions, selection),
         url,
@@ -195,11 +192,11 @@ const openGeoServiceLoader = async ({
             const service = getGeoService(url)
             const table = await fetchValueTable(service, collection)
             if (table) {
-                const time = dimensions.find((dim) => dim.isTemporal)
                 const result = getOrgUnitValues({
                     table,
                     rows: await service.rows(table),
-                    period: time ? selection[time.key] : undefined,
+                    dimensions,
+                    selection,
                     classes,
                 })
                 aggregationType = result.aggregationType

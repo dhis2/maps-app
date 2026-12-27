@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-27T20:48:31.406Z\n"
-"PO-Revision-Date: 2026-12-27T20:48:31.408Z\n"
+"POT-Creation-Date: 2026-12-27T21:02:31.861Z\n"
+"PO-Revision-Date: 2026-12-27T21:02:31.862Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -452,6 +452,9 @@ msgstr "You can style events by data element after selecting a program."
 msgid "Event status"
 msgstr "Event status"
 
+msgid "There is no data for {{date}}. Data is available from {{first}} to {{last}}"
+msgstr "There is no data for {{date}}. Data is available from {{first}} to {{last}}"
+
 msgid "Data is available from {{first}} to {{last}}"
 msgstr "Data is available from {{first}} to {{last}}"
 
@@ -655,6 +658,9 @@ msgstr "Google Earth Engine"
 
 msgid "Could not connect to an Open Geo Service at this address"
 msgstr "Could not connect to an Open Geo Service at this address"
+
+msgid "Could not save the available datasets"
+msgstr "Could not save the available datasets"
 
 msgid "Open Geo Service"
 msgstr "Open Geo Service"

@@ -13,9 +13,9 @@ import {
     fetchCollection,
     fetchOpenGeoServiceUrl,
     formatStep,
-    getDefaultSelection,
     getDimensions,
     isRasterCollection,
+    resolveSelection,
 } from '../../../util/openGeoService.js'
 import { DatePicker, SelectField, Tab, Tabs } from '../../core/index.js'
 import OrgUnitSelect from '../../orgunits/OrgUnitSelect.jsx'
@@ -33,6 +33,7 @@ const getLabel = ({ key, isTemporal }) => {
 const DimensionSelect = ({ dimension, value, onChange }) => {
     const { isTemporal, step, steps } = dimension
     const label = getLabel(dimension)
+    const [missingDate, setMissingDate] = useState()
 
     // Daily datasets have too many steps for a select
     if (isTemporal && step === DAILY_STEP) {
@@ -43,13 +44,26 @@ const DimensionSelect = ({ dimension, value, onChange }) => {
                 <DatePicker
                     label={label}
                     defaultVal={String(value)}
-                    onBlur={(date) => steps.includes(date) && onChange(date)}
+                    min={first}
+                    max={last}
+                    onBlur={(date) => {
+                        const isStep = steps.includes(date)
+                        setMissingDate(isStep ? undefined : date)
+                        if (isStep) {
+                            onChange(date)
+                        }
+                    }}
                 />
                 <div className={styles.paragraph}>
-                    {i18n.t('Data is available from {{first}} to {{last}}', {
-                        first,
-                        last,
-                    })}
+                    {missingDate
+                        ? i18n.t(
+                              'There is no data for {{date}}. Data is available from {{first}} to {{last}}',
+                              { date: missingDate, first, last }
+                          )
+                        : i18n.t(
+                              'Data is available from {{first}} to {{last}}',
+                              { first, last }
+                          )}
                 </div>
             </>
         )
@@ -105,7 +119,8 @@ const OpenGeoServiceDialog = ({
         () => (collection ? getDimensions(collection) : []),
         [collection]
     )
-    const values = { ...getDefaultSelection(dimensions), ...selection }
+    // A saved step the dataset no longer has shows the step the map draws instead
+    const values = resolveSelection(dimensions, selection)
     const isRaster = isRasterCollection(collection)
 
     // Org units over a raster, at the default level as for an Earth Engine layer, with the
