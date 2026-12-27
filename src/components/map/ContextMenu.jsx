@@ -21,6 +21,7 @@ import { setOrgUnitProfile } from '../../actions/orgUnits.js'
 import {
     FACILITY_LAYER,
     EARTH_ENGINE_LAYER,
+    OPEN_GEO_SERVICE_LAYER,
     RENDERING_STRATEGY_SPLIT_BY_PERIOD,
 } from '../../constants/layers.js'
 import { drillUpDown } from '../../util/map.js'
@@ -186,8 +187,12 @@ ContextMenu.propTypes = {
 export default connect(
     ({ contextMenu, map }) => ({
         ...contextMenu,
+        // Layers whose value at a point can be shown: Earth Engine and Open Geo Service rasters
         earthEngineLayers: map.mapViews.filter(
-            (view) => view.layer === EARTH_ENGINE_LAYER
+            (view) =>
+                view.layer === EARTH_ENGINE_LAYER ||
+                (view.layer === OPEN_GEO_SERVICE_LAYER &&
+                    view.render?.kind === 'raster')
         ),
     }),
     {

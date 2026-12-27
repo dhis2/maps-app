@@ -1,136 +1,178 @@
+import { fetchCollection, getGeoService } from '../../util/openGeoService.js'
 import openGeoServiceLoader from '../openGeoServiceLoader.js'
 
 jest.mock('../../components/map/MapApi.js', () => ({
     loadEarthEngineWorker: jest.fn(),
 }))
 
-const collection = {
-    id: 'chirps3_precipitation_monthly_normal_1991_2020',
-    title: 'Precipitation monthly normal',
-    description: 'Average CHIRPS rainfall for each calendar month',
+jest.mock('../../util/openGeoService.js', () => ({
+    ...jest.requireActual('../../util/openGeoService.js'),
+    fetchCollection: jest.fn(),
+    fetchStyle: jest.fn(),
+    getGeoService: jest.fn(),
+}))
+
+const rainfall = {
+    id: 'chirps3_precipitation_monthly',
+    title: 'Precipitation monthly',
     'cube:dimensions': {
-        month: { type: 'other', values: [1, 2, 3], step: 1 },
-    },
-    'cube:variables': { precip: { unit: 'mm/d' } },
-    renders: {
-        default: {
-            rescale: [[0, 20]],
-            colormap_name: 'blues',
-            'ogs:variable': 'precip',
-            nodata: -9999,
+        t: {
+            type: 'temporal',
+            extent: ['2026-01-01T00:00:00Z', '2026-02-01T00:00:00Z'],
+            step: 'P1M',
         },
     },
+    'cube:variables': { precip: { type: 'data', unit: 'mm' } },
+    renders: { default: { rescale: [[0, 300]], nodata: -9999 } },
     assets: {
-        icechunk: { href: 'http://ocs/stac/rasters/normal/normal.icechunk/' },
+        icechunk: {
+            href: 'http://ocs/stac/rasters/chirps/data.icechunk/',
+            type: 'application/vnd.zarr+icechunk',
+        },
     },
 }
 
-const engine = (settings) => ({
-    query: jest.fn().mockResolvedValue({ settings }),
+const table = {
+    id: 'chirps3_precipitation_monthly_org_units',
+    'table:primary_datetime': 'period_start',
+    'cube:dimensions': {
+        feature_id: { type: 'geometry', bbox: [-13, 7, -10, 10] },
+        period_start: { type: 'temporal', extent: [], step: 'P1M' },
+        collection_id: { type: 'other', values: ['dhis2_org_units'] },
+        reducer: { type: 'other', values: ['mean'] },
+    },
+    'cube:variables': { value: { type: 'data', unit: 'mm' } },
+    links: [
+        {
+            rel: 'related',
+            href: '../../vectors/dhis2_org_units/collection.json',
+        },
+    ],
+}
+
+const district = {
+    id: 'Bo',
+    type: 'Polygon',
+    co: '[[[-12,7],[-11,7],[-11,8],[-12,7]]]',
+    na: 'Bo',
+    le: 2,
+}
+const facility = {
+    id: 'F1',
+    type: 'Point',
+    co: '[-11.5,7.5]',
+    na: 'Clinic',
+    le: 4,
+}
+
+// DHIS2: the linked instance, then the org units' geometries
+const engine = (settings, geoFeatures = []) => ({
+    query: jest.fn((query) =>
+        Promise.resolve(query.settings ? { settings } : { geoFeatures })
+    ),
 })
+
+const service = {
+    tables: jest.fn().mockResolvedValue([table]),
+    rows: jest.fn().mockResolvedValue([
+        {
+            feature_id: 'Bo',
+            period_start: '2026-02-01',
+            reducer: 'mean',
+            value: 120,
+        },
+        {
+            feature_id: 'Bo',
+            period_start: '2026-01-01',
+            reducer: 'mean',
+            value: 80,
+        },
+    ]),
+    valuesAt: jest.fn().mockResolvedValue([95]),
+}
 
 describe('openGeoServiceLoader', () => {
     beforeEach(() => {
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            json: () => Promise.resolve(collection),
-        })
+        fetchCollection.mockResolvedValue(rainfall)
+        getGeoService.mockReturnValue(service)
     })
 
-    it('loads a saved layer', async () => {
+    it('loads a saved raster at its saved step', async () => {
         const result = await openGeoServiceLoader({
             config: {
                 id: 'layer1',
                 layer: 'openGeoService',
                 config: JSON.stringify({
-                    datasetId: collection.id,
-                    selection: { month: 3 },
+                    datasetId: rainfall.id,
+                    selection: { t: '2026-01' },
                 }),
             },
             engine: engine({ url: 'http://ocs/' }),
         })
 
-        expect(global.fetch).toHaveBeenCalledWith(
-            'http://ocs/collections/chirps3_precipitation_monthly_normal_1991_2020'
-        )
-        expect(result.name).toBe('Precipitation monthly normal')
-        expect(result.render.selector).toEqual({ month: 2 })
-        expect(result.render.fillValue).toBe(-9999)
-        expect(result.legend.unit).toBe('mm/d')
+        expect(fetchCollection).toHaveBeenCalledWith('http://ocs', rainfall.id)
+        expect(result.name).toBe('Precipitation monthly')
+        expect(result.render.states[0].index).toBe(0)
+        expect(result.render.url).toBe('http://ocs')
+        expect(result.legend.unit).toBe('mm')
         expect(result.legend.items).toHaveLength(7)
-        expect(result.isLoaded).toBe(true)
-        expect(result.alerts).toBeUndefined()
-    })
-
-    it('keeps the saved config, so unset dimensions follow the latest data', async () => {
-        const config = { datasetId: collection.id }
-        const result = await openGeoServiceLoader({
-            config: { id: 'layer1', config },
-            engine: engine({ url: 'http://ocs' }),
-        })
-        expect(result.config).toEqual(config)
-        expect(result.render.selector).toEqual({ month: 0 })
+        expect(result.data).toBeUndefined()
+        expect(result.alerts).toEqual([])
     })
 
     it('uses the default instance when none is linked', async () => {
-        const result = await openGeoServiceLoader({
-            config: { id: 'layer1', config: { datasetId: collection.id } },
+        await openGeoServiceLoader({
+            config: { id: 'layer1', config: { datasetId: rainfall.id } },
             engine: { query: jest.fn().mockRejectedValue(new Error()) },
         })
-        expect(global.fetch).toHaveBeenCalledWith(
-            'https://geoservice.dhis2.org/nepal/collections/chirps3_precipitation_monthly_normal_1991_2020'
+        expect(fetchCollection).toHaveBeenCalledWith(
+            'https://geoservice.dhis2.org/nepal',
+            rainfall.id
         )
-        expect(result.isLoaded).toBe(true)
-        expect(result.alerts).toBeUndefined()
     })
 
-    it('loads a vector collection with its published style', async () => {
-        const districts = {
-            id: 'overture_divisions',
-            title: 'Administrative divisions',
-            'table:row_count': 15,
-            extent: { spatial: { bbox: [[-13.3, 6.9, -10.3, 10.0]] } },
-            assets: {
-                data: {
-                    href: 'http://ocs/features/overture_divisions/data.parquet',
-                },
-                tiles: {
-                    href: 'http://ocs/features/overture_divisions/data.pmtiles',
-                },
-                style: {
-                    href: 'http://ocs/features/overture_divisions/styles/default.json',
-                },
-            },
-        }
-        const style = {
-            sources: { features: { type: 'vector', url: 'pmtiles://x' } },
-            layers: [{ type: 'fill', paint: { 'fill-color': '#0066cc' } }],
-        }
-        global.fetch = jest.fn((url) =>
-            Promise.resolve({
-                ok: true,
-                json: () =>
-                    Promise.resolve(
-                        url.endsWith('default.json') ? style : districts
-                    ),
-            })
-        )
-
+    it('gives the org units their values in the period shown, as an Earth Engine layer', async () => {
         const result = await openGeoServiceLoader({
-            config: { id: 'layer1', config: { datasetId: districts.id } },
-            engine: engine({ url: 'http://ocs' }),
+            config: {
+                id: 'layer1',
+                config: { datasetId: rainfall.id },
+                rows: [
+                    {
+                        dimension: 'ou',
+                        items: [{ id: 'Bo' }, { id: 'F1' }],
+                    },
+                ],
+            },
+            engine: engine({ url: 'http://ocs' }, [district, facility]),
         })
 
-        expect(global.fetch).toHaveBeenCalledWith(districts.assets.style.href)
-        expect(result.render.kind).toBe('vector')
-        expect(result.render.style).toEqual(style)
-        expect(result.render.bounds).toEqual([
-            [-13.3, 6.9],
-            [-10.3, 10.0],
-        ])
-        expect(result.legend.items).toEqual([
-            { color: '#0066cc', name: '15 features' },
-        ])
-        expect(result.alerts).toBeUndefined()
+        expect(service.tables).toHaveBeenCalledWith(rainfall)
+        expect(result.data.map((f) => f.id)).toEqual(['Bo', 'F1'])
+        expect(result.aggregationType).toEqual(['mean'])
+        // The latest month from the table; the facility it does not hold, from the raster
+        expect(result.orgUnitValues).toEqual({
+            Bo: { mean: 120 },
+            F1: { mean: 95 },
+        })
+        expect(service.valuesAt).toHaveBeenCalledWith(
+            rainfall,
+            [[-11.5, 7.5]],
+            result.render.states
+        )
+    })
+
+    it('warns when no values per org unit are published', async () => {
+        service.tables.mockResolvedValueOnce([])
+        const result = await openGeoServiceLoader({
+            config: {
+                id: 'layer1',
+                config: { datasetId: rainfall.id },
+                rows: [{ dimension: 'ou', items: [{ id: 'Bo' }] }],
+            },
+            engine: engine({ url: 'http://ocs' }, [district]),
+        })
+        expect(result.orgUnitValues).toBeUndefined()
+        expect(result.alerts).toHaveLength(1)
+        expect(result.alerts[0].warning).toBe(true)
     })
 })

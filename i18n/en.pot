@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-11-03T09:39:28.361Z\n"
-"PO-Revision-Date: 2026-11-03T09:39:28.362Z\n"
+"POT-Creation-Date: 2026-12-27T20:48:31.406Z\n"
+"PO-Revision-Date: 2026-12-27T20:48:31.408Z\n"
 
 msgid "2020"
 msgstr "2020"
@@ -906,6 +906,9 @@ msgstr "All"
 
 msgid "Loading data"
 msgstr "Loading data"
+
+msgid "No value"
+msgstr "No value"
 
 msgid "acres"
 msgstr "acres"
@@ -1930,6 +1933,9 @@ msgid "{{count}} features"
 msgid_plural "{{count}} features"
 msgstr[0] "{{count}} features"
 msgstr[1] "{{count}} features"
+
+msgid "Open Geo Service layer"
+msgstr "Open Geo Service layer"
 
 msgid "Organisation units"
 msgstr "Organisation units"

@@ -79,6 +79,7 @@
         "lodash": "^4.18.1",
         "loglevel": "^1.9.2",
         "maplibre-gl": "^5.24.0",
+        "open-geo-service": "file:./vendor/open-geo-service-0.0.0-main.97119cc5.tgz",
         "pmtiles": "4.5.0",
         "prop-types": "^15.8.1",
         "query-string": "^9.5.1",

@@ -6,6 +6,7 @@ import {
     THEMATIC_LAYER,
     ORG_UNIT_LAYER,
     EARTH_ENGINE_LAYER,
+    OPEN_GEO_SERVICE_LAYER,
     FACILITY_LAYER,
     GEOJSON_URL_LAYER,
 } from '../../constants/layers.js'
@@ -268,6 +269,7 @@ export const useTableData = ({ layer, sortField, sortDirection }) => {
                 headers = getOrgUnitHeaders()
                 break
             case EARTH_ENGINE_LAYER:
+            case OPEN_GEO_SERVICE_LAYER:
                 headers = getEarthEngineHeaders({
                     aggregationType,
                     legend,

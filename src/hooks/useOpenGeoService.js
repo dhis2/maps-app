@@ -5,7 +5,6 @@ import {
     OPEN_GEO_SERVICE_RESOURCE,
     fetchOpenGeoServiceSettings,
     fetchCollections,
-    getLayerSource,
     normalizeUrl,
 } from '../util/openGeoService.js'
 
@@ -46,9 +45,9 @@ const useOpenGeoService = () => {
         }
         let cancelled = false
         fetchCollections(url)
-            .then((collections) => {
+            .then((layerSources) => {
                 if (!cancelled) {
-                    setLayerSources(collections.map(getLayerSource))
+                    setLayerSources(layerSources)
                     setError(null)
                 }
             })

@@ -8,10 +8,13 @@ module.exports = {
             '<rootDir>/node_modules/@dhis2/cli-app-scripts/config/jest.transform.js',
     },
     transformIgnorePatterns: [
-        '/node_modules/(?!d3-(array|axis|color|format|interpolate|scale|selection|time)|internmap|array-move|chroma-js)',
+        '/node_modules/(?!d3-(array|axis|color|format|interpolate|scale|selection|time)|internmap|array-move|chroma-js|open-geo-service)',
     ],
     moduleNameMapper: {
         '\\.(css)$': 'identity-obj-proxy',
+        // This jest does not read a package's subpath exports
+        '^open-geo-service/maplibre$':
+            '<rootDir>/node_modules/open-geo-service/dist/maplibre.js',
     },
     testURL: 'http://localhost/',
 

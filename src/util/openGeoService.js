@@ -1,22 +1,25 @@
-import { scale } from 'chroma-js'
+import {
+    GeoService,
+    featureTiles,
+    rasterSource,
+    rasterStyle,
+    stepLabel,
+} from 'open-geo-service'
+import { readFeatureStyle } from 'open-geo-service/maplibre'
 import { OPEN_GEO_SERVICE_LAYER } from '../constants/layers.js'
 import {
     MAPS_APP_NAMESPACE,
     MAPS_APP_KEY_OPEN_GEO_SERVICE,
 } from '../constants/settings.js'
 
-// Client for an Open Geo Service instance. Published datasets are
-// listed in the instance's STAC catalog, and each raster collection points to
-// a GeoZarr store that is rendered in the browser (see ZarrLayer.js).
-// Mirrors the GeoService map viewer, so a dataset looks the same in both places.
+// An Open Geo Service instance, read through its JavaScript package (open-geo-service): the
+// published STAC catalog and the files it names, as the GeoService map viewer reads them, so a
+// dataset looks the same in both places.
 
 export const OPEN_GEO_SERVICE_RESOURCE = `dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_OPEN_GEO_SERVICE}`
 
 // Used until an administrator links another instance. Its datasets are still off by default.
 export const DEFAULT_OPEN_GEO_SERVICE_URL = 'https://geoservice.dhis2.org/nepal'
-
-const MAX_STEPS = 50000
-const LEGEND_CLASSES = 7
 
 // Trims whitespace and trailing slashes
 export const normalizeUrl = (url = '') => {
@@ -45,38 +48,63 @@ export const fetchOpenGeoServiceUrl = async (engine) =>
     (await fetchOpenGeoServiceSettings(engine))?.url ||
     DEFAULT_OPEN_GEO_SERVICE_URL
 
-const fetchJson = async (url) => {
-    const response = await fetch(url)
-    if (!response.ok) {
-        throw new Error(`${url} returned HTTP ${response.status}`)
-    }
-    return response.json()
+const services = {}
+
+// One client per instance, so a raster's repository is opened once
+export const getGeoService = (url) => {
+    services[url] ??= new GeoService(url)
+    return services[url]
 }
 
-// From openEO's /collections rather than /stac: its collections keep the dataset id as their id
-// and their assets absolute, while the STAC catalog nests collections by kind with relative links.
-export const fetchCollection = (url, datasetId) =>
-    fetchJson(`${url}/collections/${encodeURIComponent(datasetId)}`)
+// A raster collection has an Icechunk repository, read in the browser as the Open Geo Service map
+// viewer reads it, so the instance only serves files
+export const isRasterCollection = (collection) => {
+    try {
+        return Boolean(rasterSource(collection).repository)
+    } catch {
+        return false
+    }
+}
 
-// Raster collections have an Icechunk asset, read in the browser as the Open Geo Service map
-// viewer reads it, so the instance only serves files and no /zarr translation is needed
-export const isRasterCollection = (collection) =>
-    Boolean(collection?.assets?.icechunk?.href)
-
-// Vector collections can be shown when they have vector tiles and a style
+// A vector collection is drawn from its vector tiles, with its published style
 export const isVectorCollection = (collection) =>
-    Boolean(collection?.assets?.tiles?.href && collection?.assets?.style?.href)
+    Boolean(featureTiles(collection))
+
+// One published dataset's STAC collection, by its id
+export const fetchCollection = (url, datasetId) =>
+    getGeoService(url).dataset(datasetId)
 
 const collectionsCache = {}
 
-// Published collections of an instance that can be shown on a map, fetched once per url
+// Published rasters and feature collections of an instance, as layer sources, fetched once per
+// url. Tables are not layers of their own: a raster's values per org unit are read from them.
 export const fetchCollections = (url) => {
     if (!collectionsCache[url]) {
-        collectionsCache[url] = fetchJson(`${url}/collections`)
-            .then((listing) =>
-                (listing.collections || []).filter(
-                    (c) => isRasterCollection(c) || isVectorCollection(c)
+        const service = getGeoService(url)
+        collectionsCache[url] = service
+            .datasets()
+            .then((entries) =>
+                Promise.allSettled(
+                    entries
+                        .filter(
+                            ({ kind }) => kind === 'raster' || kind === 'vector'
+                        )
+                        .map(async (entry) => ({
+                            entry,
+                            collection: await service.collection(entry.href),
+                        }))
                 )
+            )
+            .then((results) =>
+                results
+                    .filter(({ status }) => status === 'fulfilled')
+                    .map(({ value }) => value)
+                    .filter(
+                        ({ collection }) =>
+                            isRasterCollection(collection) ||
+                            isVectorCollection(collection)
+                    )
+                    .map(getLayerSource)
             )
             .catch((error) => {
                 delete collectionsCache[url]
@@ -86,19 +114,21 @@ export const fetchCollections = (url) => {
     return collectionsCache[url]
 }
 
-// A collection as an entry in the add layer popover
-export const getLayerSource = (collection) => ({
+// A dataset as an entry in the add layer popover, by its dataset id (the catalog's, not the
+// collection's own id, which names its kind)
+export const getLayerSource = ({ entry, collection }) => ({
     layer: OPEN_GEO_SERVICE_LAYER,
-    layerId: `${OPEN_GEO_SERVICE_LAYER}:${collection.id}`,
-    name: collection.title || collection.id,
+    layerId: `${OPEN_GEO_SERVICE_LAYER}:${entry.id}`,
+    name: entry.title || entry.id,
     img: collection.assets?.thumbnail?.href,
     description: collection.description,
     source: 'Open Geo Service',
-    config: { datasetId: collection.id },
+    config: { datasetId: entry.id },
 })
 
-export const fetchStyle = (collection) =>
-    fetchJson(collection.assets.style.href)
+// The style GeoService publishes for a vector collection, over its PMTiles archive
+export const fetchStyle = (url, collection) =>
+    readFeatureStyle(getGeoService(url), collection)
 
 const getBounds = (collection) => {
     const [x1, y1, x2, y2] = collection.extent?.spatial?.bbox?.[0] || []
@@ -110,8 +140,7 @@ const getBounds = (collection) => {
           ] // WGS84
 }
 
-// What the layer needs to draw a vector collection: the MapLibre style OCS
-// publishes for it, over its PMTiles archive
+// What the layer needs to draw a vector collection
 export const getVectorOptions = (collection, style) => ({
     kind: 'vector',
     style,
@@ -129,105 +158,22 @@ export const getVectorColor = (style) => {
     return typeof (fill || circle) === 'string' ? fill || circle : '#0066cc'
 }
 
-const DATE_UNITS = { Y: 'years', M: 'months', W: 'weeks', D: 'days' }
-const TIME_UNITS = { H: 'hours', M: 'minutes', S: 'seconds' }
-
-// ISO 8601 duration, e.g. P1M or P7D
-const parseDuration = (iso) => {
-    if (!iso.startsWith('P')) {
-        return null
-    }
-    const [datePart, timePart = ''] = iso.slice(1).split('T')
-    const duration = {
-        years: 0,
-        months: 0,
-        weeks: 0,
-        days: 0,
-        hours: 0,
-        minutes: 0,
-        seconds: 0,
-    }
-    const parts = [
-        [datePart, DATE_UNITS],
-        [timePart, TIME_UNITS],
-    ]
-    for (const [part, units] of parts) {
-        let value = ''
-        for (const char of part) {
-            if (char >= '0' && char <= '9') {
-                value += char
-            } else if (units[char] && value) {
-                duration[units[char]] = Number(value)
-                value = ''
-            } else {
-                return null
-            }
-        }
-        if (value) {
-            return null // A number without a unit
-        }
-    }
-    return Object.values(duration).some(Boolean) ? duration : null
-}
-
-const advance = (date, d) => {
-    const next = new Date(date)
-    next.setUTCFullYear(next.getUTCFullYear() + d.years)
-    next.setUTCMonth(next.getUTCMonth() + d.months)
-    next.setUTCDate(next.getUTCDate() + d.weeks * 7 + d.days)
-    next.setUTCHours(next.getUTCHours() + d.hours)
-    next.setUTCMinutes(next.getUTCMinutes() + d.minutes)
-    next.setUTCSeconds(next.getUTCSeconds() + d.seconds)
-    return next
-}
-
-// Expand a temporal extent by its step into date strings
-const getTemporalSteps = ([start, end], step) => {
-    const duration = parseDuration(String(step))
-    let current = new Date(start)
-    const last = new Date(end)
-    if (
-        !duration ||
-        Number.isNaN(current.getTime()) ||
-        Number.isNaN(last.getTime())
-    ) {
-        return []
-    }
-    const isSubDaily = duration.hours || duration.minutes || duration.seconds
-    const steps = []
-    while (current <= last && steps.length < MAX_STEPS) {
-        const iso = current.toISOString()
-        steps.push(isSubDaily ? iso.slice(0, 16) : iso.slice(0, 10))
-        const next = advance(current, duration)
-        if (next <= current) {
-            break
-        }
-        current = next
-    }
-    return steps
-}
-
-const getSteps = (dim) => {
-    if (Array.isArray(dim.values)) {
-        return dim.values
-    }
-    if (dim.type === 'temporal' && Array.isArray(dim.extent)) {
-        return getTemporalSteps(dim.extent, dim.step)
-    }
-    return []
-}
-
-// Non-spatial dimensions to select a slice from (time, month, etc.)
-export const getDimensions = (collection) =>
-    Object.entries(collection['cube:dimensions'] || {})
-        .filter(([, dim]) => dim.type !== 'spatial' && dim.type !== 'bands')
-        .map(([key, dim]) => ({
-            key,
-            isTemporal: dim.type === 'temporal',
-            step: dim.step,
-            steps: getSteps(dim),
+// The axes a reader steps through (time, month, ...), each step named as the package names it:
+// `2026-03` for a month, `2026` for a year, a date for a day. A saved selection keeps these
+// names, which stay valid as a dataset grows.
+export const getDimensions = (collection) => {
+    const cube = collection['cube:dimensions'] || {}
+    return rasterStyle(collection)
+        .dimensions.map((state) => ({
+            key: state.key,
+            isTemporal: cube[state.key]?.type === 'temporal',
+            step: cube[state.key]?.step,
+            steps: Array.from({ length: state.count }, (_, i) =>
+                stepLabel(state, i)
+            ),
         }))
         .filter((dim) => dim.steps.length > 0)
+}
 
 // Default to the latest time step and the first value of other dimensions
 export const getDefaultSelection = (dimensions) =>
@@ -285,53 +231,18 @@ export const getSelectionName = (dimensions, selection = {}) =>
         .filter(Boolean)
         .join(', ')
 
-// A colormap name (ColorBrewer/D3, `_r` reverses) as a list of colors
-export const getColormap = (name = 'viridis', count = 256) => {
-    const reversed = name.endsWith('_r')
-    const scaleName = reversed ? name.slice(0, -2) : name
-    let colors
-    try {
-        colors = scale(scaleName).colors(count)
-    } catch {
-        colors = scale('viridis').colors(count)
-    }
-    return reversed ? colors.reverse() : colors
-}
-
-// What the layer needs to render a collection, from its render hints
-export const getRenderOptions = (collection) => {
-    const render = collection.renders?.default || {}
-    const icechunk = collection.assets.icechunk
-    const variable =
-        render['ogs:variable'] ||
-        Object.keys(collection['cube:variables'] || {})[0]
-    const [min, max] = render.rescale?.[0] || [0, 100]
-    let crs = collection['proj:code'] || 'EPSG:4326'
-
-    // CRS84 aliases are geographic WGS84, which ZarrLayer knows as EPSG:4326
-    if (
-        crs
-            .toUpperCase()
-            .replace(/[^A-Z0-9]/g, '')
-            .endsWith('CRS84')
-    ) {
-        crs = 'EPSG:4326'
-    }
-
+// What the layer needs to draw a raster at the steps chosen, by index
+export const getRenderOptions = (collection, dimensions, selection) => {
+    const style = rasterStyle(collection)
+    const indexes = getSelectionIndexes(dimensions, selection)
     return {
         kind: 'raster',
-        source: icechunk.href,
-        variable,
-        min,
-        max,
-        colormapName: render.colormap_name || 'viridis',
-        fillValue: render.nodata ?? null,
-        zarrVersion: 3, // Icechunk stores Zarr v3
-        crs,
-        unit: collection['cube:variables']?.[variable]?.unit,
+        collection,
+        states: style.dimensions.map((state) => ({
+            ...state,
+            index: indexes[state.key] ?? state.index,
+        })),
+        unit: style.units,
         bounds: getBounds(collection),
     }
 }
-
-export const getLegendColors = (colormapName) =>
-    getColormap(colormapName, LEGEND_CLASSES)

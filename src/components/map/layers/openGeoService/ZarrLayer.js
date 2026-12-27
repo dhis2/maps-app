@@ -1,4 +1,5 @@
-import { getColormap } from '../../../../util/openGeoService.js'
+import { rasterSource } from 'open-geo-service'
+import { zarrLayerOptions } from 'open-geo-service/maplibre'
 
 // Renders a GeoZarr store with @carbonplan/zarr-layer (a MapLibre custom layer).
 // Implements the layer interface that the maps-gl map expects (addTo, removeFrom,
@@ -23,10 +24,9 @@ class ZarrLayer {
                 import('@carbonplan/zarr-layer'),
                 import('icechunk-js'),
             ])
-        // `main` is the published version; the instance's writer syncs on another branch
-        const store = await IcechunkStore.open(render.source, {
-            branch: 'main',
-        })
+        // The published version of the raster, as the GeoService map viewer reads it
+        const { repository, branch } = rasterSource(render.collection)
+        const store = await IcechunkStore.open(repository, { branch })
 
         // Removed while loading
         if (this._map !== map) {
@@ -36,22 +36,8 @@ class ZarrLayer {
         this._layer = new ZarrCustomLayer({
             id: this._id,
             store,
-            variable: render.variable,
-            clim: [render.min, render.max],
-            colormap: getColormap(render.colormapName),
             opacity: this._isVisible ? opacity : 0,
-            // Select a slice by index, not by coordinate value
-            selector: Object.fromEntries(
-                Object.entries(render.selector).map(([key, index]) => [
-                    key,
-                    { selected: index, type: 'index' },
-                ])
-            ),
-            crs: render.crs,
-            ...(render.zarrVersion !== null && {
-                zarrVersion: render.zarrVersion,
-            }),
-            ...(render.fillValue !== null && { fillValue: render.fillValue }),
+            ...zarrLayerOptions(render.collection, render.states),
             onLoadingStateChange: this.onLoadingStateChange,
         })
 

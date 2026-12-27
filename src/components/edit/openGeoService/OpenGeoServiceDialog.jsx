@@ -4,15 +4,21 @@ import { CircularLoader } from '@dhis2/ui'
 import PropTypes from 'prop-types'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { setOpenGeoServiceSelection } from '../../../actions/layerEdit.js'
+import {
+    setOpenGeoServiceSelection,
+    setOrgUnits,
+} from '../../../actions/layerEdit.js'
+import { DEFAULT_ORG_UNIT_LEVEL } from '../../../constants/layers.js'
 import {
     fetchCollection,
     fetchOpenGeoServiceUrl,
     formatStep,
     getDefaultSelection,
     getDimensions,
+    isRasterCollection,
 } from '../../../util/openGeoService.js'
 import { DatePicker, SelectField, Tab, Tabs } from '../../core/index.js'
+import OrgUnitSelect from '../../orgunits/OrgUnitSelect.jsx'
 import styles from '../styles/LayerDialog.module.css'
 
 const DAILY_STEP = 'P1D'
@@ -74,7 +80,13 @@ DimensionSelect.propTypes = {
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 }
 
-const OpenGeoServiceDialog = ({ config, validateLayer, onLayerValidation }) => {
+const OpenGeoServiceDialog = ({
+    config,
+    orgUnits,
+    rows,
+    validateLayer,
+    onLayerValidation,
+}) => {
     const [collection, setCollection] = useState()
     const [error, setError] = useState()
     const [tab, setTab] = useState('data')
@@ -94,6 +106,26 @@ const OpenGeoServiceDialog = ({ config, validateLayer, onLayerValidation }) => {
         [collection]
     )
     const values = { ...getDefaultSelection(dimensions), ...selection }
+    const isRaster = isRasterCollection(collection)
+
+    // Org units over a raster, at the default level as for an Earth Engine layer, with the
+    // values GeoService computed for them
+    useEffect(() => {
+        const defaultLevel = orgUnits?.levels?.[DEFAULT_ORG_UNIT_LEVEL]
+        if (isRaster && !rows && defaultLevel) {
+            dispatch(
+                setOrgUnits({
+                    dimension: 'ou',
+                    items: [
+                        {
+                            id: `LEVEL-${defaultLevel.id}`,
+                            name: defaultLevel.name,
+                        },
+                    ],
+                })
+            )
+        }
+    }, [isRaster, rows, orgUnits, dispatch])
 
     useEffect(() => {
         if (validateLayer) {
@@ -137,8 +169,13 @@ const OpenGeoServiceDialog = ({ config, validateLayer, onLayerValidation }) => {
         <div className={styles.content}>
             <Tabs value={tab} onChange={setTab}>
                 <Tab value="data">{i18n.t('Data')}</Tab>
+                {isRaster && (
+                    <Tab value="orgunits">{i18n.t('Organisation Units')}</Tab>
+                )}
             </Tabs>
-            <div className={styles.tabContent}>{content}</div>
+            <div className={styles.tabContent}>
+                {tab === 'orgunits' && isRaster ? <OrgUnitSelect /> : content}
+            </div>
         </div>
     )
 }
@@ -150,6 +187,8 @@ OpenGeoServiceDialog.propTypes = {
     }).isRequired,
     validateLayer: PropTypes.bool.isRequired,
     onLayerValidation: PropTypes.func.isRequired,
+    orgUnits: PropTypes.object,
+    rows: PropTypes.array,
 }
 
 export default OpenGeoServiceDialog
