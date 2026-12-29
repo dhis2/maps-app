@@ -1,8 +1,4 @@
-import { useDataEngine } from '@dhis2/app-runtime'
-import log from 'loglevel'
-import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import { initLayerSources } from '../../actions/layerSources.js'
+import { setManagedLayerSources } from '../../actions/layerSources.js'
 import {
     earthEngineLayersUpdates,
     earthEngineLayersIds,
@@ -12,6 +8,14 @@ import {
     MAPS_APP_NAMESPACE,
     MAPS_APP_KEY_MANAGED_LAYER_SOURCES,
 } from '../../constants/settings.js'
+import {
+    loadLayerSourceIds,
+    useLoadLayerSourceIds,
+} from './useLoadLayerSourceIds.js'
+
+const resourceManagedLayerSources = `dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`
+
+const NO_LAYER_SOURCES = []
 
 const applyUpdates = (currentIds) => {
     const hasUpdates = currentIds.some((id) => id in earthEngineLayersUpdates)
@@ -24,91 +28,43 @@ const applyUpdates = (currentIds) => {
     return { ids: updatedIds, changed: true }
 }
 
-export const useLoadManagedLayerSources = () => {
-    // Keys: MAPS_APP_KEY_MANAGED_LAYER_SOURCES
-    const resourceLayerSourcesVisibility = `dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`
-    const layerSourceDefaultIds = [...earthEngineLayersDefaultIds()]
-    const dispatch = useDispatch()
-    const engine = useDataEngine()
+const loadManagedLayerSources = async (engine) => {
+    const defaultIds = earthEngineLayersDefaultIds()
+    const { ids, stored } = await loadLayerSourceIds(engine, {
+        resource: resourceManagedLayerSources,
+        defaultIds,
+        parse: (storedIds) => storedIds,
+    })
 
-    useEffect(() => {
-        // Guard against dispatching/mutating after unmount (and against
-        // React 18 StrictMode running the effect twice in development)
-        let cancelled = false
+    const write = async (type, data) => {
+        await engine.mutate({
+            resource: resourceManagedLayerSources,
+            type,
+            data,
+        })
+        return { ids: data, savedIds: data, stored: true }
+    }
 
-        // Write the default layer sources to the key and load them
-        const resetToDefaults = async (type) => {
-            await engine.mutate({
-                resource: resourceLayerSourcesVisibility,
-                type,
-                data: layerSourceDefaultIds,
-            })
-            if (!cancelled) {
-                dispatch(initLayerSources(layerSourceDefaultIds))
-            }
-        }
+    // Stored at once, so defaults added by later app versions stay off
+    if (!stored) {
+        return write('create', defaultIds)
+    }
+    if (!Array.isArray(ids)) {
+        return write('update', defaultIds)
+    }
 
-        const loadDataStore = async () => {
-            const { dataStore } = await engine.query({
-                dataStore: { resource: 'dataStore' },
-            })
-
-            if (cancelled) {
-                return
-            }
-
-            if (!dataStore.includes(MAPS_APP_NAMESPACE)) {
-                // Create namespace/key if missing in datastore
-                await resetToDefaults('create')
-                return
-            }
-
-            try {
-                const { layerSourcesVisibility } = await engine.query({
-                    layerSourcesVisibility: {
-                        resource: resourceLayerSourcesVisibility,
-                    },
-                })
-
-                if (cancelled) {
-                    return
-                }
-
-                if (!Array.isArray(layerSourcesVisibility)) {
-                    // Reset namespace/key if integrity has been broken
-                    await resetToDefaults('update')
-                    return
-                }
-
-                const { ids, changed } = applyUpdates(layerSourcesVisibility)
-                const validIds = earthEngineLayersIds().filter((id) =>
-                    ids.includes(id)
-                )
-                if (changed) {
-                    await engine.mutate({
-                        resource: resourceLayerSourcesVisibility,
-                        type: 'update',
-                        data: validIds,
-                    })
-                }
-                if (!cancelled) {
-                    dispatch(initLayerSources(validIds))
-                }
-            } catch {
-                if (!cancelled) {
-                    // Create key if missing in namespace
-                    await resetToDefaults('create')
-                }
-            }
-        }
-
-        loadDataStore().catch((error) =>
-            log.error('Failed to load managed layer sources', error)
-        )
-
-        return () => {
-            cancelled = true
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    const { ids: updatedIds, changed } = applyUpdates(ids)
+    const validIds = earthEngineLayersIds().filter((id) =>
+        updatedIds.includes(id)
+    )
+    return changed
+        ? write('update', validIds)
+        : { ids: validIds, savedIds: validIds, stored: true }
 }
+
+export const useLoadManagedLayerSources = () =>
+    useLoadLayerSourceIds({
+        load: loadManagedLayerSources,
+        set: setManagedLayerSources,
+        fallbackIds: NO_LAYER_SOURCES,
+    })

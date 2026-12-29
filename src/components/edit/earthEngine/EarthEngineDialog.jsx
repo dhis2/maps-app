@@ -64,7 +64,7 @@ const EarthEngineDialog = (props) => {
         onLayerValidation,
     } = props
 
-    const managedLayerSources = useSelector((state) => state.layerSources)
+    const managedLayerSources = useSelector((state) => state.layerSources?.ids)
     const grouping = useMemo(
         () => getLayerSourceGrouping(layerId, managedLayerSources),
         [layerId, managedLayerSources]

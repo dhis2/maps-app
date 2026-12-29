@@ -5,7 +5,7 @@ import PropTypes from 'prop-types'
 import React, { useCallback, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { addLayer, editLayer } from '../../../actions/layers.js'
-import { EXTERNAL_LAYER } from '../../../constants/layers.js'
+import { EXTERNAL_LAYER, THEMATIC_LAYER } from '../../../constants/layers.js'
 import useAvailableLayerSources from '../../../hooks/useAvailableLayerSources.js'
 import useKeyDown from '../../../hooks/useKeyDown.js'
 import usePinnedLayerSources from '../../../hooks/usePinnedLayerSources.js'
@@ -128,6 +128,25 @@ const AddLayerPopover = ({
         onClose()
     }
 
+    // Admins can turn off every layer, Thematic included
+    const noLayers = (message) => (
+        <div className={styles.noLayers} data-test="addlayerpopover-nolayers">
+            {message}
+        </div>
+    )
+
+    const splitViewContent = groupedLayerSources.some(
+        (layer) => layer.layer === THEMATIC_LAYER
+    ) ? (
+        <LayerSourceTileList
+            layers={groupedLayerSources}
+            isSplitView={isSplitView}
+            onLayerSelect={onLayerSelect}
+        />
+    ) : (
+        noLayers(i18n.t('No layers are available for split view maps.'))
+    )
+
     return (
         <Popover
             arrow={false}
@@ -139,11 +158,7 @@ const AddLayerPopover = ({
         >
             {isSplitView ? (
                 <div {...dialogProps} className={styles.dialog}>
-                    <LayerSourceTileList
-                        layers={groupedLayerSources}
-                        isSplitView={isSplitView}
-                        onLayerSelect={onLayerSelect}
-                    />
+                    {splitViewContent}
                 </div>
             ) : (
                 <div
@@ -180,6 +195,8 @@ const AddLayerPopover = ({
                             )}
                             <ManageLayerSourcesButton onClick={onManageClick} />
                         </div>
+                        {groupedLayerSources.length === 0 &&
+                            noLayers(i18n.t('No layers are available.'))}
                         {unpinned.length > 0 && (
                             <LayerSourceRowList
                                 layers={matchingLayerSources}

@@ -3,6 +3,7 @@ import aggregations from './aggregations.js'
 import analyticalObject from './analyticalObject.js'
 import contextMenu from './contextMenu.js'
 import dataTable from './dataTable.js'
+import disabledLayerSources from './disabledLayerSources.js'
 import download from './download.js'
 import externalLayerDetails from './externalLayerDetails.js'
 import feature from './feature.js'
@@ -20,6 +21,7 @@ export default combineReducers({
     analyticalObject,
     contextMenu,
     dataTable,
+    disabledLayerSources,
     download,
     externalLayerDetails,
     interpretation,

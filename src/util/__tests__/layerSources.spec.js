@@ -26,6 +26,10 @@ import {
     SORT_BY_TYPE,
     getLayerSourceDataTest,
     getLayerSourceOriginLabel,
+    getOriginLabel,
+    getStoredDisabledIds,
+    excludeDisabledLayerSources,
+    groupLayerSourcesByOrigin,
     getGroupedLayerNames,
     getLayerSourceLink,
     getLayerSourceLinkLabel,
@@ -407,6 +411,79 @@ describe('includeEarthEngineLayers', () => {
     })
 })
 
+describe('turned off layer sources', () => {
+    const defaultLayerSources = [...getDefaultLayerTypes(), externalLayerSource]
+
+    test('getStoredDisabledIds keeps a stored list and turns anything else into an empty one', () => {
+        expect(getStoredDisabledIds(['event'])).toEqual(['event'])
+        expect(getStoredDisabledIds({})).toEqual([])
+        expect(getStoredDisabledIds(undefined)).toEqual([])
+    })
+
+    test('excludeDisabledLayerSources leaves out layer types and external layers by their stored id', () => {
+        const layerSources = excludeDisabledLayerSources(
+            includeEarthEngineLayers(defaultLayerSources, [
+                buildingsLayerSource().layerId,
+            ]),
+            ['event', 'suB1SFdc6RD']
+        )
+
+        expect(layerSources.map(getManagedLayerSourceId)).toEqual([
+            'thematic',
+            'trackedEntity',
+            'facility',
+            'orgUnit',
+            buildingsLayerSource().layerId,
+        ])
+    })
+
+    test('excludeDisabledLayerSources keeps everything until the list is loaded', () => {
+        expect(excludeDisabledLayerSources(defaultLayerSources)).toEqual(
+            defaultLayerSources
+        )
+    })
+
+    test('groupLayerSourcesByOrigin gives the Manage dialog sections: layer types in tile order, the others by name, empty ones left out', () => {
+        const otherExternal = {
+            ...externalLayerSource,
+            name: 'Admin boundaries',
+            config: { ...externalLayerSource.config, id: 'abc123DEF45' },
+        }
+        const sections = groupLayerSourcesByOrigin(
+            [...defaultLayerSources, otherExternal],
+            [vegetationMonthlyLayerSource(), buildingsLayerSource()]
+        )
+
+        expect(
+            sections.map(({ origin, layerSources }) => [
+                origin,
+                layerSources.map(getLayerSourceLabel),
+            ])
+        ).toEqual([
+            [
+                LAYER_SOURCE_ORIGIN_DHIS2,
+                getDefaultLayerTypes().map(getLayerSourceLabel),
+            ],
+            [
+                LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
+                [
+                    buildingsLayerSource().name,
+                    vegetationMonthlyLayerSource().name,
+                ],
+            ],
+            [
+                LAYER_SOURCE_ORIGIN_EXTERNAL,
+                ['Admin boundaries', 'Labels overlay'],
+            ],
+        ])
+        expect(
+            groupLayerSourcesByOrigin(getDefaultLayerTypes(), []).map(
+                ({ origin }) => origin
+            )
+        ).toEqual([LAYER_SOURCE_ORIGIN_DHIS2])
+    })
+})
+
 describe('layer source ids', () => {
     const precipitationGroup = groupLayerSources([
         precipitationMonthlyCHIRPSLayerSource(),
@@ -660,6 +737,12 @@ describe('getLayerSourceOriginLabel', () => {
             'Earth Engine'
         )
         expect(getLayerSourceOriginLabel(externalLayerSource)).toBe('External')
+    })
+
+    test('getOriginLabel names an origin without a layer', () => {
+        expect(getOriginLabel(LAYER_SOURCE_ORIGIN_EARTH_ENGINE)).toBe(
+            'Earth Engine'
+        )
     })
 })
 
