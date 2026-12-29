@@ -15,14 +15,14 @@ const getSortOptions = () => [
     { value: SORT_BY_NAME_DESC, label: i18n.t('Name Z to A') },
 ]
 
-const LayerSourceSort = ({ sortBy, onChange }) => (
+const LayerSourceSort = ({ sortBy, onChange, dataTest = 'addlayersort' }) => (
     <div className={styles.sort}>
         <SingleSelect
             dense
             prefix={i18n.t('Sort by')}
             selected={sortBy}
             onChange={({ selected }) => onChange(selected)}
-            dataTest="addlayersort"
+            dataTest={dataTest}
         >
             {getSortOptions().map(({ value, label }) => (
                 <SingleSelectOption key={value} value={value} label={label} />
@@ -34,6 +34,7 @@ const LayerSourceSort = ({ sortBy, onChange }) => (
 LayerSourceSort.propTypes = {
     sortBy: PropTypes.string.isRequired,
     onChange: PropTypes.func.isRequired,
+    dataTest: PropTypes.string,
 }
 
 export default LayerSourceSort

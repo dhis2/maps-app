@@ -1,7 +1,37 @@
+/* Same flex order as ModalTitle, so it stays below the title and above the scrolling list */
+.header {
+    order: 1;
+}
+
 .description {
     font-size: 0.9rem;
     line-height: 1.5rem;
     padding-bottom: var(--spacers-dp12);
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp8);
+    padding-bottom: var(--spacers-dp12);
+}
+
+.empty {
+    padding: var(--spacers-dp16);
+    font-size: 14px;
+    color: var(--colors-grey600);
+    text-align: center;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp16);
+}
+
+.count {
+    font-size: 14px;
+    color: var(--colors-grey700);
 }
 
 .section + .section {

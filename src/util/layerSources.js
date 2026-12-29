@@ -308,6 +308,36 @@ export const groupLayerSourcesByOrigin = (
     ].filter(({ layerSources }) => layerSources.length > 0)
 }
 
+export const LAYER_SOURCE_FILTER_ALL = 'all'
+export const LAYER_SOURCE_STATUS_ENABLED = 'enabled'
+export const LAYER_SOURCE_STATUS_DISABLED = 'disabled'
+
+// The Manage dialog's sections narrowed by its search, Type and Status; isEnabled(origin, layer)
+export const filterLayerSourceSections = (
+    sections,
+    { search, origin, status, isEnabled }
+) => {
+    const matchesStatus = (sectionOrigin, layer) =>
+        status === LAYER_SOURCE_FILTER_ALL ||
+        isEnabled(sectionOrigin, layer) ===
+            (status === LAYER_SOURCE_STATUS_ENABLED)
+
+    return sections
+        .filter(
+            (section) =>
+                origin === LAYER_SOURCE_FILTER_ALL || section.origin === origin
+        )
+        .map((section) => ({
+            ...section,
+            layerSources: section.layerSources.filter(
+                (layer) =>
+                    matchesLayerSourceFilter(layer, search) &&
+                    matchesStatus(section.origin, layer)
+            ),
+        }))
+        .filter(({ layerSources }) => layerSources.length > 0)
+}
+
 export const isWebLink = (url) => /^https?:\/\//i.test(url ?? '')
 
 export const getGroupedLayerNames = (entry) =>

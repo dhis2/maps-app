@@ -30,6 +30,10 @@ import {
     getStoredDisabledIds,
     excludeDisabledLayerSources,
     groupLayerSourcesByOrigin,
+    filterLayerSourceSections,
+    LAYER_SOURCE_FILTER_ALL,
+    LAYER_SOURCE_STATUS_ENABLED,
+    LAYER_SOURCE_STATUS_DISABLED,
     getGroupedLayerNames,
     getLayerSourceLink,
     getLayerSourceLinkLabel,
@@ -481,6 +485,83 @@ describe('turned off layer sources', () => {
                 ({ origin }) => origin
             )
         ).toEqual([LAYER_SOURCE_ORIGIN_DHIS2])
+    })
+})
+
+describe('filterLayerSourceSections', () => {
+    const sections = groupLayerSourcesByOrigin(
+        [...getDefaultLayerTypes(), externalLayerSource],
+        [buildingsLayerSource(), vegetationMonthlyLayerSource()]
+    )
+    // Events and Building footprints turned off
+    const isEnabled = (origin, layer) =>
+        !['event', buildingsLayerSource().layerId].includes(
+            getManagedLayerSourceId(layer)
+        )
+    const shown = (filters) =>
+        filterLayerSourceSections(sections, {
+            search: '',
+            origin: LAYER_SOURCE_FILTER_ALL,
+            status: LAYER_SOURCE_FILTER_ALL,
+            isEnabled,
+            ...filters,
+        }).map(({ origin, layerSources }) => [
+            origin,
+            layerSources.map(getManagedLayerSourceId),
+        ])
+
+    test('shows every section and layer with nothing chosen', () => {
+        expect(shown({})).toEqual(
+            sections.map(({ origin, layerSources }) => [
+                origin,
+                layerSources.map(getManagedLayerSourceId),
+            ])
+        )
+    })
+
+    test('keeps the layers matching the search, leaving out emptied sections', () => {
+        expect(shown({ search: 'labels' })).toEqual([
+            [LAYER_SOURCE_ORIGIN_EXTERNAL, ['suB1SFdc6RD']],
+        ])
+    })
+
+    test('keeps the section of the chosen type', () => {
+        expect(shown({ origin: LAYER_SOURCE_ORIGIN_EARTH_ENGINE })).toEqual([
+            [
+                LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
+                [
+                    buildingsLayerSource().layerId,
+                    vegetationMonthlyLayerSource().layerId,
+                ],
+            ],
+        ])
+    })
+
+    test('keeps the enabled or the disabled layers', () => {
+        expect(shown({ status: LAYER_SOURCE_STATUS_DISABLED })).toEqual([
+            [LAYER_SOURCE_ORIGIN_DHIS2, ['event']],
+            [
+                LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
+                [buildingsLayerSource().layerId],
+            ],
+        ])
+        expect(
+            shown({
+                status: LAYER_SOURCE_STATUS_ENABLED,
+                origin: LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
+            })
+        ).toEqual([
+            [
+                LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
+                [vegetationMonthlyLayerSource().layerId],
+            ],
+        ])
+    })
+
+    test('shows nothing when no layer matches', () => {
+        expect(
+            shown({ search: 'labels', status: LAYER_SOURCE_STATUS_DISABLED })
+        ).toEqual([])
     })
 })
 

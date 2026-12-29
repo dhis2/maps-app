@@ -275,6 +275,150 @@ describe('Manage Layer Sources', () => {
         cy.wrap(null).should(() => expect(disabledList).to.deep.equal([]))
     })
 
+    it('w/ admin authority: searches the layers of the dialog and shows them by type and status', () => {
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/DISABLED_LAYER_SOURCES`,
+            (req) => req.reply(['event'])
+        ).as('getDisabledList')
+        cy.intercept(
+            'GET',
+            `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`,
+            (req) => req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+        )
+        cy.intercept(
+            {
+                method: /POST|PUT/,
+                url: `**/dataStore/${MAPS_APP_NAMESPACE}/**`,
+            },
+            { statusCode: 200, body: {} }
+        )
+
+        const choose = (select, label) => {
+            cy.getByDataTest(`managelayersources-${select}`).click()
+            cy.getByDataTest('dhis2-uicore-singleselectoption')
+                .contains(label)
+                .click()
+        }
+        const sectionsShouldBe = (origins) =>
+            cy
+                .getByDataTest('managelayersourcesmodal-content')
+                .find('[data-test^="managelayersources-section-"]')
+                .should(($sections) => {
+                    expect(
+                        [...$sections].map((section) =>
+                            section.dataset.test.replace(
+                                'managelayersources-section-',
+                                ''
+                            )
+                        )
+                    ).to.deep.equal(origins)
+                })
+        const search = () =>
+            cy.getByDataTest('managelayersources-search').find('input')
+
+        cy.visit('/')
+        cy.wait('@getDisabledList', EXTENDED_TIMEOUT)
+        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('managelayersources-button').click()
+        sectionsShouldBe(['dhis2', 'earthEngine', 'external'])
+        cy.getByDataTest('managelayersourcesmodal-content')
+            .find('[data-test="layersource-checkbox"] input')
+            .then(($inputs) => {
+                const checked = [...$inputs].filter((input) => input.checked)
+                cy.getByDataTest('managelayersources-count').should(
+                    'have.text',
+                    `${checked.length} of ${$inputs.length} layers enabled`
+                )
+            })
+
+        search().type('labels overlay')
+        sectionsShouldBe(['external'])
+        search().clear()
+
+        choose('type', 'DHIS2')
+        sectionsShouldBe(['dhis2'])
+        choose('status', 'Disabled')
+        cy.getByDataTest('managelayersources-section-dhis2')
+            .find('h2')
+            .should('have.length', 1)
+            .and('have.text', 'Events')
+
+        search().type('thematic')
+        cy.getByDataTest('managelayersources-empty').should('be.visible')
+        sectionsShouldBe([])
+    })
+
+    it('w/ admin authority: sorts the layers of the dialog by name in one list, each row saved to the list of its type', () => {
+        // Both lists apply to the whole instance: answered here, never written
+        let disabledList
+        let managedList
+        const managedRoute = `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`
+        const disabledRoute = `**/dataStore/${MAPS_APP_NAMESPACE}/DISABLED_LAYER_SOURCES`
+        cy.intercept('GET', disabledRoute, (req) => req.reply(['event'])).as(
+            'getDisabledList'
+        )
+        cy.intercept('GET', managedRoute, (req) =>
+            req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+        )
+        cy.intercept({ method: /POST|PUT/, url: disabledRoute }, (req) => {
+            disabledList = req.body
+            req.reply({ statusCode: 200, body: {} })
+        })
+        cy.intercept({ method: /POST|PUT/, url: managedRoute }, (req) => {
+            managedList = req.body
+            req.reply({ statusCode: 200, body: {} })
+        })
+
+        const content = () =>
+            cy.getByDataTest('managelayersourcesmodal-content')
+        const collator = new Intl.Collator(undefined, {
+            numeric: true,
+            sensitivity: 'base',
+        })
+
+        cy.visit('/')
+        cy.wait('@getDisabledList', EXTENDED_TIMEOUT)
+        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('managelayersources-button').click()
+        cy.getByDataTest('managelayersources-sort').click()
+        cy.getByDataTest('dhis2-uicore-singleselectoption')
+            .contains('Name Z to A')
+            .click()
+
+        content()
+            .find('[data-test^="managelayersources-section-"]')
+            .should('not.exist')
+        content()
+            .find('h2')
+            .should(($names) => {
+                const names = [...$names].map((name) => name.textContent)
+                expect(names).to.deep.equal(
+                    [...names].sort(collator.compare).reverse()
+                )
+            })
+            .then(($names) => {
+                content()
+                    .find('[data-test="addlayersource-origin"]')
+                    .should('have.length', $names.length)
+            })
+
+        content().contains('h2', 'Events').click()
+        cy.wrap(null).should(() => expect(disabledList).to.deep.equal([]))
+        content().contains('h2', 'Elevation').click()
+        cy.wrap(null).should(() =>
+            expect(managedList)
+                .to.have.length(LAYER_SOURCES_DEFAULT_MANAGED - 1)
+                .and.not.include('USGS/SRTMGL1_003')
+        )
+
+        cy.getByDataTest('managelayersourcesmodal-button').click()
+        cy.getByDataTest('managelayersources-button').click()
+        content()
+            .find('[data-test^="managelayersources-section-"]')
+            .should('have.length', 3)
+    })
+
     it('w/o admin authority: check managelayersources button is hidden', () => {
         // Remove admin authority
         cy.intercept(
