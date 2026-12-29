@@ -63,7 +63,7 @@ const ManageLayerSourcesModal = ({ onClose }) => {
             dataTest="managelayersourcesmodal"
         >
             <ModalTitle dataTest="managelayersourcesmodal-title">
-                {i18n.t('Configure available layer sources')}
+                {i18n.t('Manage available layer sources')}
             </ModalTitle>
             <ModalContent dataTest="managelayersourcesmodal-content">
                 <div className={styles.description}>
