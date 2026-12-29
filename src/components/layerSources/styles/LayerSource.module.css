@@ -33,6 +33,12 @@
     align-self: start;
 }
 
+.layerSourceInfo .title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp8);
+}
+
 .layerSourceInfo h2 {
     margin: 0;
     padding-top: 2px;

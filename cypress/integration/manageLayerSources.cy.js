@@ -349,6 +349,76 @@ describe('Manage Layer Sources', () => {
         sectionsShouldBe([])
     })
 
+    it('w/ admin authority: sorts the layers of the dialog by name in one list, each row saved to the list of its type', () => {
+        // Both lists apply to the whole instance: answered here, never written
+        let disabledList
+        let managedList
+        const managedRoute = `**/dataStore/${MAPS_APP_NAMESPACE}/${MAPS_APP_KEY_MANAGED_LAYER_SOURCES}`
+        const disabledRoute = `**/dataStore/${MAPS_APP_NAMESPACE}/DISABLED_LAYER_SOURCES`
+        cy.intercept('GET', disabledRoute, (req) => req.reply(['event'])).as(
+            'getDisabledList'
+        )
+        cy.intercept('GET', managedRoute, (req) =>
+            req.reply(LAYER_SOURCES_DEFAULT_MANAGED_LIST)
+        )
+        cy.intercept({ method: /POST|PUT/, url: disabledRoute }, (req) => {
+            disabledList = req.body
+            req.reply({ statusCode: 200, body: {} })
+        })
+        cy.intercept({ method: /POST|PUT/, url: managedRoute }, (req) => {
+            managedList = req.body
+            req.reply({ statusCode: 200, body: {} })
+        })
+
+        const content = () =>
+            cy.getByDataTest('managelayersourcesmodal-content')
+        const collator = new Intl.Collator(undefined, {
+            numeric: true,
+            sensitivity: 'base',
+        })
+
+        cy.visit('/')
+        cy.wait('@getDisabledList', EXTENDED_TIMEOUT)
+        cy.getByDataTest('add-layer-button').click()
+        cy.getByDataTest('managelayersources-button').click()
+        cy.getByDataTest('managelayersources-sort').click()
+        cy.getByDataTest('dhis2-uicore-singleselectoption')
+            .contains('Name Z to A')
+            .click()
+
+        content()
+            .find('[data-test^="managelayersources-section-"]')
+            .should('not.exist')
+        content()
+            .find('h2')
+            .should(($names) => {
+                const names = [...$names].map((name) => name.textContent)
+                expect(names).to.deep.equal(
+                    [...names].sort(collator.compare).reverse()
+                )
+            })
+            .then(($names) => {
+                content()
+                    .find('[data-test="addlayersource-origin"]')
+                    .should('have.length', $names.length)
+            })
+
+        content().contains('h2', 'Events').click()
+        cy.wrap(null).should(() => expect(disabledList).to.deep.equal([]))
+        content().contains('h2', 'Elevation').click()
+        cy.wrap(null).should(() =>
+            expect(managedList)
+                .to.have.length(LAYER_SOURCES_DEFAULT_MANAGED - 1)
+                .and.not.include('USGS/SRTMGL1_003')
+        )
+
+        cy.getByDataTest('managelayersourcesmodal-button').click()
+        cy.getByDataTest('managelayersources-button').click()
+        content()
+            .find('[data-test^="managelayersources-section-"]')
+            .should('have.length', 3)
+    })
+
     it('w/o admin authority: check managelayersources button is hidden', () => {
         // Remove admin authority
         cy.intercept(
