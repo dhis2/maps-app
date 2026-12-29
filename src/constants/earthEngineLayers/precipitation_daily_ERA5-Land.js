@@ -39,6 +39,7 @@ export default function createConfig() {
         source: 'Copernicus Climate Data Store / Google Earth Engine',
         sourceUrl:
             'https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR',
+        sourceDataset: 'ERA5',
         unit: i18n.t('millimeter'),
         resolution: {
             spatial: i18n.t('~9 kilometers'),

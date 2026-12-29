@@ -6,6 +6,7 @@ import {
     getLayerSourceDescription,
     getLayerSourceLabel,
 } from '../../../util/layerSources.js'
+import { Checkbox } from '../../core/index.js'
 import LayerSourceActions from './LayerSourceActions.jsx'
 import LayerSourceOriginTag from './LayerSourceOriginTag.jsx'
 import actionStyles from './styles/LayerSourceActions.module.css'
@@ -13,9 +14,16 @@ import styles from './styles/LayerSourceRow.module.css'
 
 const LayerSourceRow = ({
     layer,
+    checked,
+    indeterminate,
     isHighlighted,
     isInfoOpen,
+    propertyLines,
+    showOrigin = true,
+    status,
+    onCheck,
     onClick,
+    onEdit,
     onPin,
     onShowInfo,
 }) => {
@@ -32,6 +40,15 @@ const LayerSourceRow = ({
             })}
             data-test={getLayerSourceDataTest(label)}
         >
+            {onCheck && (
+                <Checkbox
+                    dataTest="layersource-checkbox"
+                    className={styles.checkbox}
+                    checked={checked}
+                    indeterminate={indeterminate}
+                    onChange={() => onCheck(layer)}
+                />
+            )}
             <button
                 type="button"
                 className={styles.select}
@@ -45,12 +62,20 @@ const LayerSourceRow = ({
                 <span className={styles.text}>
                     <span className={styles.title}>
                         <span className={styles.name}>{label}</span>
-                        <LayerSourceOriginTag layer={layer} />
+                        {showOrigin && <LayerSourceOriginTag layer={layer} />}
                     </span>
                     {description && (
                         <span className={styles.description}>
                             {description}
                         </span>
+                    )}
+                    {propertyLines?.map((line) => (
+                        <span key={line} className={styles.properties}>
+                            {line}
+                        </span>
+                    ))}
+                    {status && (
+                        <span className={styles.properties}>{status}</span>
                     )}
                 </span>
             </button>
@@ -61,6 +86,7 @@ const LayerSourceRow = ({
                 isHighlighted={isHighlighted}
                 isInfoOpen={isInfoOpen}
                 quiet
+                onEdit={onEdit}
                 onShowInfo={onShowInfo}
                 onTogglePin={onPin}
             />
@@ -72,9 +98,16 @@ LayerSourceRow.propTypes = {
     isInfoOpen: PropTypes.bool.isRequired,
     layer: PropTypes.object.isRequired,
     onClick: PropTypes.func.isRequired,
-    onPin: PropTypes.func.isRequired,
-    onShowInfo: PropTypes.func.isRequired,
+    checked: PropTypes.bool,
+    indeterminate: PropTypes.bool,
     isHighlighted: PropTypes.bool,
+    propertyLines: PropTypes.arrayOf(PropTypes.string),
+    showOrigin: PropTypes.bool,
+    status: PropTypes.string,
+    onCheck: PropTypes.func,
+    onEdit: PropTypes.func,
+    onPin: PropTypes.func,
+    onShowInfo: PropTypes.func,
 }
 
 export default LayerSourceRow

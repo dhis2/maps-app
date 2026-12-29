@@ -11,6 +11,7 @@ import vegetationWeeklyLayerSource from '../../constants/earthEngineLayers/veget
 import { getDefaultLayerTypes } from '../getDefaultLayerTypes.js'
 import {
     getLayerSourceProperties,
+    getLayerSourcePropertyLines,
     getLayerSourcePropertyTables,
 } from '../layerSourceProperties.js'
 import { groupLayerSources } from '../layerSources.js'
@@ -160,11 +161,14 @@ describe('getLayerSourcePropertyTables', () => {
     const getTemporalResolution = ({ properties }) =>
         properties.find(({ label }) => label === 'Temporal resolution').value
 
-    test('gives a single layer one table without a name, and a layer without properties none', () => {
+    test('gives a single layer one table named after its dataset, and a layer without properties none', () => {
         const buildings = buildingsLayerSource()
 
         expect(getLayerSourcePropertyTables(buildings)).toEqual([
-            { properties: getLayerSourceProperties(buildings) },
+            {
+                name: 'Open Buildings',
+                properties: getLayerSourceProperties(buildings),
+            },
         ])
         expect(getLayerSourcePropertyTables(standardLayerSource)).toEqual([])
     })
@@ -178,7 +182,7 @@ describe('getLayerSourcePropertyTables', () => {
         const tables = getLayerSourcePropertyTables(group)
 
         expect(tables).toHaveLength(1)
-        expect(tables[0].name).toBeUndefined()
+        expect(tables[0].name).toBe('MODIS')
         expect(getTemporalResolution(tables[0])).toBe('Monthly, 16-day, weekly')
         expect(tables[0].properties).toContainEqual({
             label: 'Unit',
@@ -245,5 +249,77 @@ describe('getLayerSourcePropertyTables', () => {
                 )
             }
         }
+    })
+
+    test('names every Earth Engine layer after its dataset, the same in every layer of a dataset, so its table and line have one name', () => {
+        const firstNameByDataset = new Map()
+
+        for (const layer of getEarthEngineLayers()) {
+            if (!layer.legacy) {
+                expect(layer.sourceDataset).toBeTruthy()
+            }
+            if (layer.grouping && !layer.legacy) {
+                const { group, subGroup } = layer.grouping
+                const datasetId = subGroup?.id ?? group.id
+                if (!firstNameByDataset.has(datasetId)) {
+                    firstNameByDataset.set(datasetId, layer.sourceDataset)
+                }
+                expect(layer.sourceDataset).toBe(
+                    firstNameByDataset.get(datasetId)
+                )
+            }
+        }
+    })
+})
+
+describe('getLayerSourcePropertyLines', () => {
+    test('gives an Earth Engine layer one line with its dataset, period, spatial resolution and temporal coverage', () => {
+        const group = groupLayerSources([
+            vegetationMonthlyLayerSource(),
+            vegetation16dayLayerSource(),
+            vegetationWeeklyLayerSource(),
+        ])[0]
+
+        expect(getLayerSourcePropertyLines(buildingsLayerSource())).toEqual([
+            'Open Buildings · Single point in time · ~0.5 meter · May 2023',
+        ])
+        expect(getLayerSourcePropertyLines(group)).toEqual([
+            'MODIS · Monthly, 16-day, weekly · ~250 meters · Since February 2000',
+        ])
+    })
+
+    test('gives a group whose sub-groups differ one line per sub-group, named after its dataset', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+            precipitationWeeklyERA5LayerSource(),
+        ])[0]
+
+        expect(getLayerSourcePropertyLines(group)).toEqual([
+            'CHIRPS · Monthly · ~5.5 kilometers · Since January 1981',
+            'ERA5 · Monthly, weekly · ~9 kilometers · Since February 1950',
+        ])
+    })
+
+    test('gives an external layer its service and source, and a layer type where its data comes from', () => {
+        const [thematic, , , facilities] = getDefaultLayerTypes()
+        const wms = {
+            ...externalLayerSource,
+            config: {
+                type: 'wmsLayer',
+                url: 'https://ows.globalfloods.eu/glofas-ows/ows.py',
+            },
+        }
+
+        expect(getLayerSourcePropertyLines(wms)).toEqual([
+            'WMS · ows.globalfloods.eu',
+        ])
+        expect(getLayerSourcePropertyLines(thematic)).toEqual([
+            'Analytics tables',
+        ])
+        expect(getLayerSourcePropertyLines(facilities)).toEqual([
+            'Organisation units',
+        ])
+        expect(getLayerSourcePropertyLines(standardLayerSource)).toEqual([])
     })
 })

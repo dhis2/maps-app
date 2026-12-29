@@ -1,0 +1,62 @@
+.configure {
+    font-size: 14px;
+    color: var(--colors-grey900);
+}
+
+.intro {
+    margin: 0 0 var(--spacers-dp16);
+    font-size: 0.9rem;
+    line-height: 1.5rem;
+}
+
+.group + .group {
+    margin-top: var(--spacers-dp16);
+}
+
+.groupName {
+    margin: 0 0 var(--spacers-dp8);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--colors-grey700);
+}
+
+/* Same columns in every table of a group, so CHIRPS and ERA5 line up */
+.table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.table th:nth-child(1) {
+    width: 34%;
+}
+
+.table th:nth-child(2) {
+    width: 11%;
+}
+
+.table th:nth-child(3),
+.table th:nth-child(4) {
+    width: 16%;
+}
+
+.table th {
+    padding: var(--spacers-dp8);
+    border-bottom: 1px solid var(--colors-grey400);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    color: var(--colors-grey700);
+}
+
+/* Level with the other cells of its row */
+.table .checkbox {
+    margin: 0;
+}
+
+.table td {
+    padding: 6px var(--spacers-dp8);
+    border-bottom: 1px solid var(--colors-grey300);
+    font-size: 13px;
+    color: var(--colors-grey800);
+}

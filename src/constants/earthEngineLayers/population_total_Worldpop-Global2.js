@@ -30,6 +30,7 @@ export default function createConfig() {
         ),
         source: 'WorldPop / Google Earth Engine',
         sourceUrl: 'https://gee-community-catalog.org/projects/worldpop',
+        sourceDataset: 'WorldPop',
         unit: i18n.t('people per hectare'),
         resolution: {
             spatial: i18n.t('~100 meters'),

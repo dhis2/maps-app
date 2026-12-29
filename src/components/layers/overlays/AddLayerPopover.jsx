@@ -212,6 +212,7 @@ const AddLayerPopover = ({
                         <LayerSourceDetails
                             key={info.id}
                             layer={info.layer}
+                            className={styles.details}
                             onClose={closeInfo}
                             onSelect={onLayerSelect}
                         />

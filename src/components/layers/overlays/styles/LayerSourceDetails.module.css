@@ -1,9 +1,5 @@
-/* A column on the right of the popover, as tall as the list next to it */
+/* A column next to a list; the caller places it */
 .details {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 684px;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;

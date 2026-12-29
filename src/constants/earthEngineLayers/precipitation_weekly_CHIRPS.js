@@ -39,6 +39,7 @@ export default function createConfig() {
         source: 'Climate Hazards Center / UCSB',
         sourceUrl:
             'https://developers.google.com/earth-engine/datasets/catalog/UCSB-CHG_CHIRPS_DAILY',
+        sourceDataset: 'CHIRPS',
         unit: i18n.t('millimeter'),
         resolution: {
             spatial: i18n.t('~5.5 kilometers'),

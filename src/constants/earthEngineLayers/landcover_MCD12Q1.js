@@ -15,6 +15,7 @@ export default function createConfig() {
         source: 'NASA LP DAAC / Google Earth Engine',
         sourceUrl:
             'https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MCD12Q1',
+        sourceDataset: 'MODIS',
         unit: i18n.t('unitless'),
         resolution: {
             spatial: i18n.t('~500 meters'),

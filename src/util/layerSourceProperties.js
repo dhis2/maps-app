@@ -13,6 +13,7 @@ import {
 } from '../constants/layers.js'
 import { EE_DAILY, EE_MONTHLY, EE_WEEKLY } from '../constants/periods.js'
 import {
+    getEarthEngineDatasetGroups,
     getLayerSourceOrigin,
     isWebLink,
     LAYER_SOURCE_ORIGIN_DHIS2,
@@ -150,7 +151,7 @@ export const getLayerSourceProperties = (entry) => {
     return properties.filter(({ value }) => value)
 }
 
-const getEarthEnginePeriodLabel = ({ periodType, resolution }) =>
+export const getEarthEnginePeriodLabel = ({ periodType, resolution }) =>
     ({
         [EE_DAILY]: i18n.t('Daily'),
         [EE_WEEKLY]: i18n.t('Weekly'),
@@ -170,17 +171,44 @@ const getDatasetProperties = (layers) =>
         layers.length > 1 ? getPeriodList(layers) : undefined
     ).filter(({ value }) => value)
 
-// One table per dataset of a group, named after its sub-group if it has one
+// One table per dataset, named after it (ERA5, CHIRPS)
 export const getLayerSourcePropertyTables = (entry) => {
     if (!entry?.items) {
         const properties = getLayerSourceProperties(entry)
-        return properties.length ? [{ properties }] : []
+        return properties.length
+            ? [{ name: entry.sourceDataset, properties }]
+            : []
     }
-    const datasets = entry.items.some((item) => item.items)
-        ? entry.items
-        : [{ items: entry.items }]
-    return datasets.map(({ name, items }) => ({
+    return getEarthEngineDatasetGroups(entry).map(({ name, items }) => ({
         name,
         properties: getDatasetProperties(items),
     }))
+}
+
+const joinValues = (values) => values.filter(Boolean).join(' · ')
+
+const getDatasetValues = (layers) => [
+    getPeriodList(layers),
+    layers[0].resolution?.spatial,
+    layers[0].resolution?.temporalCoverage,
+]
+
+// The short values of the details' tables, one line per table, without labels
+export const getLayerSourcePropertyLines = (entry) => {
+    let lines = []
+    const origin = getLayerSourceOrigin(entry)
+    if (entry?.items) {
+        lines = getEarthEngineDatasetGroups(entry).map(({ name, items }) =>
+            joinValues([name, ...getDatasetValues(items)])
+        )
+    } else if (entry?.layer === EARTH_ENGINE_LAYER) {
+        lines = [
+            joinValues([entry.sourceDataset, ...getDatasetValues([entry])]),
+        ]
+    } else if (origin === LAYER_SOURCE_ORIGIN_EXTERNAL) {
+        lines = [joinValues(getExternalProperties(entry).map((p) => p.value))]
+    } else if (origin === LAYER_SOURCE_ORIGIN_DHIS2) {
+        lines = [joinValues([getLayerTypeValues(entry.layer)?.source])]
+    }
+    return lines.filter(Boolean)
 }

@@ -235,7 +235,8 @@ describe('Manage Layer Sources', () => {
         const toggleInDialog = (origin, name) =>
             cy
                 .getByDataTest(`managelayersources-section-${origin}`)
-                .contains('h2', name)
+                .contains('[data-test^="addlayeritem-"]', name)
+                .find('[data-test="layersource-checkbox"]')
                 .click()
         const popoverItem = (dataTest) =>
             cy
@@ -325,7 +326,10 @@ describe('Manage Layer Sources', () => {
         cy.getByDataTest('managelayersourcesmodal-content')
             .find('[data-test="layersource-checkbox"] input')
             .then(($inputs) => {
-                const checked = [...$inputs].filter((input) => input.checked)
+                // A half-ticked Earth Engine layer still shows in Add layer
+                const checked = [...$inputs].filter(
+                    (input) => input.checked || input.indeterminate
+                )
                 cy.getByDataTest('managelayersources-count').should(
                     'have.text',
                     `${checked.length} of ${$inputs.length} layers enabled`
@@ -340,9 +344,9 @@ describe('Manage Layer Sources', () => {
         sectionsShouldBe(['dhis2'])
         choose('status', 'Disabled')
         cy.getByDataTest('managelayersources-section-dhis2')
-            .find('h2')
+            .find('[data-test^="addlayeritem-"]')
             .should('have.length', 1)
-            .and('have.text', 'Events')
+            .and('contain.text', 'Events')
 
         search().type('thematic')
         cy.getByDataTest('managelayersources-empty').should('be.visible')
@@ -390,22 +394,27 @@ describe('Manage Layer Sources', () => {
             .find('[data-test^="managelayersources-section-"]')
             .should('not.exist')
         content()
-            .find('h2')
-            .should(($names) => {
-                const names = [...$names].map((name) => name.textContent)
+            .find('[data-test^="addlayeritem-"]')
+            .should(($rows) => {
+                // The name comes just before the type tag
+                const names = [...$rows].map(
+                    (row) =>
+                        row.querySelector('[data-test="addlayersource-origin"]')
+                            .previousElementSibling.textContent
+                )
                 expect(names).to.deep.equal(
                     [...names].sort(collator.compare).reverse()
                 )
             })
-            .then(($names) => {
-                content()
-                    .find('[data-test="addlayersource-origin"]')
-                    .should('have.length', $names.length)
-            })
+        const toggleRow = (name) =>
+            content()
+                .contains('[data-test^="addlayeritem-"]', name)
+                .find('[data-test="layersource-checkbox"]')
+                .click()
 
-        content().contains('h2', 'Events').click()
+        toggleRow('Events')
         cy.wrap(null).should(() => expect(disabledList).to.deep.equal([]))
-        content().contains('h2', 'Elevation').click()
+        toggleRow('Elevation')
         cy.wrap(null).should(() =>
             expect(managedList)
                 .to.have.length(LAYER_SOURCES_DEFAULT_MANAGED - 1)
