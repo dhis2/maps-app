@@ -16,6 +16,7 @@ import { useDefaultLayerSources } from '../../hooks/useAvailableLayerSources.js'
 import useDisabledLayerSources from '../../hooks/useDisabledLayerSources.js'
 import useKeyDown from '../../hooks/useKeyDown.js'
 import useManagedLayerSources from '../../hooks/useManagedLayerSources.js'
+import { getLayerSourcePropertyLines } from '../../util/layerSourceProperties.js'
 import {
     LAYER_SOURCE_FILTER_ALL,
     LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
@@ -85,19 +86,13 @@ const ManageLayerSourcesModal = ({ onClose }) => {
         setShownLayerSources(layerIds, allShown ? [] : layerIds)
     }
 
-    const getSummary = (sectionOrigin, layerSource) => {
-        if (sectionOrigin !== LAYER_SOURCE_ORIGIN_EARTH_ENGINE) {
-            return undefined
-        }
-        if (layerSource.items) {
-            return i18n.t('{{enabled}} of {{total}} datasets enabled', {
-                enabled: getShownIds(layerSource).length,
-                total: getEarthEngineLayerIds(layerSource).length,
-            })
-        }
-        const { spatial, temporalCoverage } = layerSource.resolution ?? {}
-        return [spatial, temporalCoverage].filter(Boolean).join(' · ')
-    }
+    const getStatus = (layerSource) =>
+        layerSource.items
+            ? i18n.t('{{enabled}} of {{total}} datasets enabled', {
+                  enabled: getShownIds(layerSource).length,
+                  total: getEarthEngineLayerIds(layerSource).length,
+              })
+            : undefined
 
     const onEdit = (layerSource) =>
         setEditing({
@@ -256,10 +251,10 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                                         )}
                                         isInfoOpen={id === info?.id}
                                         showOrigin={false}
-                                        summary={getSummary(
-                                            section.origin,
+                                        propertyLines={getLayerSourcePropertyLines(
                                             layerSource
                                         )}
+                                        status={getStatus(layerSource)}
                                         onCheck={() =>
                                             toggle(section.origin, layerSource)
                                         }
@@ -283,7 +278,6 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                         layer={info.layer}
                         className={styles.details}
                         focusOnOpen={false}
-                        onClose={() => setInfo(null)}
                     />
                 ) : (
                     <div className={cx(styles.details, styles.noDetails)}>

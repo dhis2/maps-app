@@ -28,7 +28,7 @@ const LayerSourceDetails = ({
     // Keyboard and screen reader users land in the details they opened
     useEffect(() => {
         if (focusOnOpen) {
-            closeRef.current.focus({ preventScroll: true })
+            closeRef.current?.focus({ preventScroll: true })
         }
     }, [focusOnOpen])
 
@@ -49,15 +49,17 @@ const LayerSourceDetails = ({
         >
             <div className={styles.hero}>
                 {image && <img src={image} className={styles.image} alt="" />}
-                <button
-                    ref={closeRef}
-                    type="button"
-                    className={styles.close}
-                    aria-label={i18n.t('Close')}
-                    onClick={onClose}
-                >
-                    <IconCross16 />
-                </button>
+                {onClose && (
+                    <button
+                        ref={closeRef}
+                        type="button"
+                        className={styles.close}
+                        aria-label={i18n.t('Close')}
+                        onClick={onClose}
+                    >
+                        <IconCross16 />
+                    </button>
+                )}
             </div>
             <div className={styles.title}>
                 <div className={styles.name}>{label}</div>
@@ -138,9 +140,9 @@ const LayerSourceDetails = ({
 
 LayerSourceDetails.propTypes = {
     layer: PropTypes.object.isRequired,
-    onClose: PropTypes.func.isRequired,
     className: PropTypes.string,
     focusOnOpen: PropTypes.bool,
+    onClose: PropTypes.func,
     onSelect: PropTypes.func,
 }
 

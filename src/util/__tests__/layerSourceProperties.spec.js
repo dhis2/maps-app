@@ -11,6 +11,7 @@ import vegetationWeeklyLayerSource from '../../constants/earthEngineLayers/veget
 import { getDefaultLayerTypes } from '../getDefaultLayerTypes.js'
 import {
     getLayerSourceProperties,
+    getLayerSourcePropertyLines,
     getLayerSourcePropertyTables,
 } from '../layerSourceProperties.js'
 import { groupLayerSources } from '../layerSources.js'
@@ -245,5 +246,57 @@ describe('getLayerSourcePropertyTables', () => {
                 )
             }
         }
+    })
+})
+
+describe('getLayerSourcePropertyLines', () => {
+    test('gives an Earth Engine layer one line with its period, spatial resolution and temporal coverage', () => {
+        const group = groupLayerSources([
+            vegetationMonthlyLayerSource(),
+            vegetation16dayLayerSource(),
+            vegetationWeeklyLayerSource(),
+        ])[0]
+
+        expect(getLayerSourcePropertyLines(buildingsLayerSource())).toEqual([
+            'Single point in time · ~0.5 meter · May 2023',
+        ])
+        expect(getLayerSourcePropertyLines(group)).toEqual([
+            'Monthly, 16-day, weekly · ~250 meters · Since February 2000',
+        ])
+    })
+
+    test('gives a group whose sub-groups differ one line per sub-group, named after it', () => {
+        const group = groupLayerSources([
+            precipitationMonthlyCHIRPSLayerSource(),
+            precipitationMonthlyERA5LayerSource(),
+            precipitationWeeklyERA5LayerSource(),
+        ])[0]
+
+        expect(getLayerSourcePropertyLines(group)).toEqual([
+            'CHIRPS · Monthly · ~5.5 kilometers · Since January 1981',
+            'ERA5 · Monthly, weekly · ~9 kilometers · Since February 1950',
+        ])
+    })
+
+    test('gives an external layer its service and source, and a layer type where its data comes from', () => {
+        const [thematic, , , facilities] = getDefaultLayerTypes()
+        const wms = {
+            ...externalLayerSource,
+            config: {
+                type: 'wmsLayer',
+                url: 'https://ows.globalfloods.eu/glofas-ows/ows.py',
+            },
+        }
+
+        expect(getLayerSourcePropertyLines(wms)).toEqual([
+            'WMS · ows.globalfloods.eu',
+        ])
+        expect(getLayerSourcePropertyLines(thematic)).toEqual([
+            'Analytics tables',
+        ])
+        expect(getLayerSourcePropertyLines(facilities)).toEqual([
+            'Organisation units',
+        ])
+        expect(getLayerSourcePropertyLines(standardLayerSource)).toEqual([])
     })
 })

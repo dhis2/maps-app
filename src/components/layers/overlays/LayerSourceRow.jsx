@@ -18,8 +18,9 @@ const LayerSourceRow = ({
     indeterminate,
     isHighlighted,
     isInfoOpen,
+    propertyLines,
     showOrigin = true,
-    summary,
+    status,
     onCheck,
     onClick,
     onEdit,
@@ -68,8 +69,13 @@ const LayerSourceRow = ({
                             {description}
                         </span>
                     )}
-                    {summary && (
-                        <span className={styles.summary}>{summary}</span>
+                    {propertyLines?.map((line) => (
+                        <span key={line} className={styles.properties}>
+                            {line}
+                        </span>
+                    ))}
+                    {status && (
+                        <span className={styles.properties}>{status}</span>
                     )}
                 </span>
             </button>
@@ -95,8 +101,9 @@ LayerSourceRow.propTypes = {
     checked: PropTypes.bool,
     indeterminate: PropTypes.bool,
     isHighlighted: PropTypes.bool,
+    propertyLines: PropTypes.arrayOf(PropTypes.string),
     showOrigin: PropTypes.bool,
-    summary: PropTypes.string,
+    status: PropTypes.string,
     onCheck: PropTypes.func,
     onEdit: PropTypes.func,
     onPin: PropTypes.func,

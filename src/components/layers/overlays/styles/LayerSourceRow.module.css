@@ -78,12 +78,15 @@
     color: var(--colors-grey900);
 }
 
-.summary {
+.properties {
     display: block;
     margin-top: 2px;
     font-size: 12px;
     line-height: 16px;
     color: var(--colors-grey600);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .description {
