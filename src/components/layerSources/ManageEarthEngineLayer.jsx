@@ -22,7 +22,7 @@ const ManageEarthEngineLayer = ({ layer, selectedIds, onChange }) => {
         >
             <p className={styles.intro}>
                 {i18n.t(
-                    'Choose the {{name}} layer sources users can add to maps. In the layer dialog, users switch between the datasets chosen here.',
+                    'Choose the {{name}} layer sources users can add to maps. In the layer dialog, users switch between the layer sources chosen here.',
                     { name: layer.name }
                 )}
             </p>
