@@ -619,13 +619,13 @@ describe('DHIS2-21453 Manage dialog', () => {
         shoot('3897-after-external', dialog())
     })
 
-    it('3898: search and filters', () => {
+    it('3898: search, filters and sort', () => {
         if (preview !== '3898') {
             return
         }
         mark(
             cy.get(
-                '[data-test="managelayersources-search"], [data-test="managelayersources-type"], [data-test="managelayersources-status"]'
+                '[data-test="managelayersources-search"], [data-test="managelayersources-type"], [data-test="managelayersources-status"], [data-test="managelayersources-sort"]'
             )
         )
         mark(
@@ -650,5 +650,33 @@ describe('DHIS2-21453 Manage dialog', () => {
             )
         )
         shoot('3898-after-filters', dialog())
+    })
+
+    it('3898: sorted by name', () => {
+        if (preview !== '3898') {
+            return
+        }
+        choose('sort', 'Name A to Z')
+        cy.getByDataTest('managelayersourcesmodal-content')
+            .find('[data-test^="managelayersources-section-"]')
+            .should('not.exist')
+        cy.getByDataTest('managelayersourcesmodal-content')
+            .find('h2')
+            .first()
+            .should('have.text', 'Building footprints')
+        cy.getByDataTest('managelayersourcesmodal-title').click()
+        scrollPageToTop()
+        cy.wait(500)
+        markInList(
+            cy.get(
+                '[data-test="managelayersources-sort"], [data-test="managelayersourcesmodal-content"]'
+            )
+        )
+        shoot('3898-after-sort', dialog())
+
+        cy.getByDataTest('managelayersourcesmodal-button').click()
+        cy.getByDataTest('managelayersources-button').click()
+        section('dhis2').should('exist')
+        cy.getByDataTest('managelayersources-sort').should('contain', 'Type')
     })
 })
