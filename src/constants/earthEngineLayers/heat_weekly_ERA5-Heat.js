@@ -25,6 +25,7 @@ export default function createConfig() {
         ),
         source: 'Copernicus Climate Data Store / Google Earth Engine',
         sourceUrl: 'https://gee-community-catalog.org/projects/era5_heat',
+        sourceDataset: 'ERA5-HEAT',
         unit: '°C',
         resolution: {
             spatial: i18n.t('~28 kilometers'),

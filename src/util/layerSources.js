@@ -355,9 +355,10 @@ export const getEarthEngineLayerIds = (entry) =>
 
 // The datasets of a group, by sub-group when it has some (Precipitation: CHIRPS, ERA5)
 export const getEarthEngineDatasetGroups = (entry) =>
-    entry.items.some((item) => item.items)
-        ? entry.items.map(({ id, name, items }) => ({ id, name, items }))
+    (entry.items.some((item) => item.items)
+        ? entry.items
         : [{ id: entry.id, items: entry.items }]
+    ).map(({ id, items }) => ({ id, name: items[0].sourceDataset, items }))
 
 // The link is typed by an admin: only web pages may open from it
 export const getLayerSourceLink = (entry) =>

@@ -24,6 +24,7 @@ export default function createConfig() {
         source: 'Google Research',
         sourceUrl:
             'https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings_v3_polygons',
+        sourceDataset: 'Open Buildings',
         unit: i18n.t('Number of buildings'),
         resolution: {
             spatial: i18n.t('~0.5 meter'),

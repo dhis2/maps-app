@@ -13,6 +13,7 @@ export default function createConfig() {
         source: 'NASA / USGS / JPL-Caltech / Google Earth Engine',
         sourceUrl:
             'https://developers.google.com/earth-engine/datasets/catalog/USGS_SRTMGL1_003',
+        sourceDataset: 'SRTM',
         unit: i18n.t('meters'),
         resolution: {
             spatial: i18n.t('~30 meters'),

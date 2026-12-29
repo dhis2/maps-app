@@ -13,6 +13,7 @@ import {
 } from '../constants/layers.js'
 import { EE_DAILY, EE_MONTHLY, EE_WEEKLY } from '../constants/periods.js'
 import {
+    getEarthEngineDatasetGroups,
     getLayerSourceOrigin,
     isWebLink,
     LAYER_SOURCE_ORIGIN_DHIS2,
@@ -170,18 +171,15 @@ const getDatasetProperties = (layers) =>
         layers.length > 1 ? getPeriodList(layers) : undefined
     ).filter(({ value }) => value)
 
-const getDatasets = (entry) =>
-    entry.items.some((item) => item.items)
-        ? entry.items
-        : [{ items: entry.items }]
-
-// One table per dataset of a group, named after its sub-group if it has one
+// One table per dataset, named after it (ERA5, CHIRPS)
 export const getLayerSourcePropertyTables = (entry) => {
     if (!entry?.items) {
         const properties = getLayerSourceProperties(entry)
-        return properties.length ? [{ properties }] : []
+        return properties.length
+            ? [{ name: entry.sourceDataset, properties }]
+            : []
     }
-    return getDatasets(entry).map(({ name, items }) => ({
+    return getEarthEngineDatasetGroups(entry).map(({ name, items }) => ({
         name,
         properties: getDatasetProperties(items),
     }))
@@ -200,11 +198,13 @@ export const getLayerSourcePropertyLines = (entry) => {
     let lines = []
     const origin = getLayerSourceOrigin(entry)
     if (entry?.items) {
-        lines = getDatasets(entry).map(({ name, items }) =>
+        lines = getEarthEngineDatasetGroups(entry).map(({ name, items }) =>
             joinValues([name, ...getDatasetValues(items)])
         )
     } else if (entry?.layer === EARTH_ENGINE_LAYER) {
-        lines = [joinValues(getDatasetValues([entry]))]
+        lines = [
+            joinValues([entry.sourceDataset, ...getDatasetValues([entry])]),
+        ]
     } else if (origin === LAYER_SOURCE_ORIGIN_EXTERNAL) {
         lines = [joinValues(getExternalProperties(entry).map((p) => p.value))]
     } else if (origin === LAYER_SOURCE_ORIGIN_DHIS2) {
