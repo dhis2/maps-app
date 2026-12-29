@@ -20,16 +20,20 @@ import { getLayerSourcePropertyLines } from '../../util/layerSourceProperties.js
 import {
     LAYER_SOURCE_FILTER_ALL,
     LAYER_SOURCE_ORIGIN_EARTH_ENGINE,
+    SORT_BY_TYPE,
     filterLayerSourceSections,
     getEarthEngineLayerIds,
+    getLayerSourceOrigin,
     getManagedLayerSourceId,
     getOriginLabel,
     groupLayerSources,
     groupLayerSourcesByOrigin,
+    sortLayerSources,
 } from '../../util/layerSources.js'
 import LayerSourceDetails from '../layers/overlays/LayerSourceDetails.jsx'
 import LayerSourceRow from '../layers/overlays/LayerSourceRow.jsx'
 import LayerSourceSearch from '../layers/overlays/LayerSourceSearch.jsx'
+import LayerSourceSort from '../layers/overlays/LayerSourceSort.jsx'
 import ManageEarthEngineLayer from './ManageEarthEngineLayer.jsx'
 import ManageLayerSourcesFilters from './ManageLayerSourcesFilters.jsx'
 import styles from './styles/ManageLayerSourcesModal.module.css'
@@ -47,6 +51,7 @@ const ManageLayerSourcesModal = ({ onClose }) => {
     const [search, setSearch] = useState('')
     const [origin, setOrigin] = useState(LAYER_SOURCE_FILTER_ALL)
     const [status, setStatus] = useState(LAYER_SOURCE_FILTER_ALL)
+    const [sortBy, setSortBy] = useState(SORT_BY_TYPE)
     const [info, setInfo] = useState(null)
     const [editing, setEditing] = useState(null)
     const sections = groupLayerSourcesByOrigin(
@@ -179,6 +184,26 @@ const ManageLayerSourcesModal = ({ onClose }) => {
         isEnabled,
     })
 
+    const renderLayerSource = (sectionOrigin, layerSource, showOrigin) => {
+        const id = getManagedLayerSourceId(layerSource)
+        const isPartly = isPartlyEnabled(sectionOrigin, layerSource)
+        return (
+            <LayerSourceRow
+                key={id}
+                layer={layerSource}
+                checked={isEnabled(sectionOrigin, layerSource) && !isPartly}
+                indeterminate={isPartly}
+                isInfoOpen={id === info?.id}
+                showOrigin={showOrigin}
+                propertyLines={getLayerSourcePropertyLines(layerSource)}
+                status={getStatus(layerSource)}
+                onCheck={() => toggle(sectionOrigin, layerSource)}
+                onClick={() => setInfo({ id, layer: layerSource })}
+                onEdit={layerSource.items ? onEdit : undefined}
+            />
+        )
+    }
+
     return (
         <Modal
             onClose={onClose}
@@ -208,6 +233,11 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                         onOriginChange={setOrigin}
                         onStatusChange={setStatus}
                     />
+                    <LayerSourceSort
+                        sortBy={sortBy}
+                        onChange={setSortBy}
+                        dataTest="managelayersources-sort"
+                    />
                 </div>
             </div>
             <div className={styles.body}>
@@ -220,57 +250,37 @@ const ManageLayerSourcesModal = ({ onClose }) => {
                             {i18n.t('No layers match the search and filters.')}
                         </div>
                     )}
-                    {shownSections.map((section) => (
-                        <section
-                            key={section.origin}
-                            className={styles.section}
-                            data-test={`managelayersources-section-${section.origin}`}
-                        >
-                            <h3 className={styles.sectionTitle}>
-                                {getOriginLabel(section.origin)}
-                            </h3>
-                            {section.layerSources.map((layerSource) => {
-                                const id = getManagedLayerSourceId(layerSource)
-                                return (
-                                    <LayerSourceRow
-                                        key={id}
-                                        layer={layerSource}
-                                        checked={
-                                            isEnabled(
-                                                section.origin,
-                                                layerSource
-                                            ) &&
-                                            !isPartlyEnabled(
-                                                section.origin,
-                                                layerSource
-                                            )
-                                        }
-                                        indeterminate={isPartlyEnabled(
-                                            section.origin,
-                                            layerSource
-                                        )}
-                                        isInfoOpen={id === info?.id}
-                                        showOrigin={false}
-                                        propertyLines={getLayerSourcePropertyLines(
-                                            layerSource
-                                        )}
-                                        status={getStatus(layerSource)}
-                                        onCheck={() =>
-                                            toggle(section.origin, layerSource)
-                                        }
-                                        onClick={() =>
-                                            setInfo({ id, layer: layerSource })
-                                        }
-                                        onEdit={
-                                            layerSource.items
-                                                ? onEdit
-                                                : undefined
-                                        }
-                                    />
-                                )
-                            })}
-                        </section>
-                    ))}
+                    {sortBy === SORT_BY_TYPE
+                        ? shownSections.map((section) => (
+                              <section
+                                  key={section.origin}
+                                  className={styles.section}
+                                  data-test={`managelayersources-section-${section.origin}`}
+                              >
+                                  <h3 className={styles.sectionTitle}>
+                                      {getOriginLabel(section.origin)}
+                                  </h3>
+                                  {section.layerSources.map((layerSource) =>
+                                      renderLayerSource(
+                                          section.origin,
+                                          layerSource,
+                                          false
+                                      )
+                                  )}
+                              </section>
+                          ))
+                        : sortLayerSources(
+                              shownSections.flatMap(
+                                  (section) => section.layerSources
+                              ),
+                              sortBy
+                          ).map((layerSource) =>
+                              renderLayerSource(
+                                  getLayerSourceOrigin(layerSource),
+                                  layerSource,
+                                  true
+                              )
+                          )}
                 </ModalContent>
                 {info ? (
                     <LayerSourceDetails
