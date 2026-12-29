@@ -88,7 +88,7 @@ const ManageLayerSourcesModal = ({ onClose }) => {
 
     const getStatus = (layerSource) =>
         layerSource.items
-            ? i18n.t('{{enabled}} of {{total}} datasets enabled', {
+            ? i18n.t('{{enabled}} of {{total}} layer sources enabled', {
                   enabled: getShownIds(layerSource).length,
                   total: getEarthEngineLayerIds(layerSource).length,
               })

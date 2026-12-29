@@ -22,7 +22,7 @@ const ManageEarthEngineLayer = ({ layer, selectedIds, onChange }) => {
         >
             <p className={styles.intro}>
                 {i18n.t(
-                    'Choose the {{name}} datasets users can add to maps. In the layer dialog, users switch between the datasets chosen here.',
+                    'Choose the {{name}} layer sources users can add to maps. In the layer dialog, users switch between the datasets chosen here.',
                     { name: layer.name }
                 )}
             </p>
@@ -32,7 +32,7 @@ const ManageEarthEngineLayer = ({ layer, selectedIds, onChange }) => {
                     <table className={styles.table}>
                         <thead>
                             <tr>
-                                <th>{i18n.t('Dataset')}</th>
+                                <th>{i18n.t('Layer source')}</th>
                                 <th>{i18n.t('Period')}</th>
                                 <th>{i18n.t('Spatial resolution')}</th>
                                 <th>{i18n.t('Temporal coverage')}</th>
