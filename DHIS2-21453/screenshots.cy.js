@@ -486,3 +486,169 @@ describe('DHIS2-21453 Add layer button', () => {
         }
     })
 })
+
+// preview=3896 gives the "before" of #3897, preview=3897 and 3898 the "after" of each
+describe('DHIS2-21453 Manage dialog', () => {
+    const preview = String(Cypress.env('preview'))
+    const dialog = () => cy.getByDataTest('managelayersourcesmodal')
+    const section = (origin) =>
+        cy.getByDataTest(`managelayersources-section-${origin}`)
+    const choose = (select, label) => {
+        cy.getByDataTest(`managelayersources-${select}`).click()
+        cy.getByDataTest('dhis2-uicore-singleselectoption')
+            .contains(label)
+            .click()
+    }
+
+    // A red rectangle around the elements, ending where the list stops showing
+    const markInList = (query) =>
+        query.then(($els) =>
+            cy.document().then((doc) => {
+                const list = doc
+                    .querySelector(
+                        '[data-test="managelayersourcesmodal-content"]'
+                    )
+                    .getBoundingClientRect()
+                const actions = doc
+                    .querySelector(
+                        '[data-test="managelayersourcesmodal-actions"]'
+                    )
+                    .getBoundingClientRect()
+                const r = unionRect([...$els])
+                const bottom = Math.min(r.bottom, list.bottom, actions.top - 12)
+                const pad = 4
+                const box = doc.createElement('div')
+                box.className = 'tmp-highlight'
+                Object.assign(box.style, {
+                    position: 'fixed',
+                    left: `${r.left - pad}px`,
+                    top: `${r.top - pad}px`,
+                    width: `${r.right - r.left + 2 * pad}px`,
+                    height: `${bottom - r.top + 2 * pad}px`,
+                    border: '3px solid #e5001c',
+                    borderRadius: '6px',
+                    boxShadow: '0 0 0 2px rgba(255,255,255,0.9)',
+                    zIndex: 2147483647,
+                    pointerEvents: 'none',
+                    boxSizing: 'border-box',
+                })
+                doc.body.appendChild(box)
+            })
+        )
+    // The menus of the selects leave the page scrolled
+    const scrollPageToTop = () =>
+        cy.document().then((doc) => {
+            doc.scrollingElement.scrollTop = 0
+            doc.querySelectorAll('#root, #root *').forEach((el) => {
+                if (el.scrollTop && !el.closest('[role="dialog"]')) {
+                    el.scrollTop = 0
+                }
+            })
+        })
+
+    beforeEach(() => {
+        // @dhis2/ui Select before 10.23.0 measures itself after it closes
+        cy.on(
+            'uncaught:exception',
+            (err) => !err.message.includes('offsetWidth')
+        )
+        // Default tiles, without touching the pins the test user saved
+        cy.intercept(
+            'GET',
+            '**/userDataStore/DHIS2_MAPS_APP_CORE/PINNED_LAYER_SOURCES',
+            { statusCode: 404, body: {} }
+        )
+        // The default Earth Engine layers, and Events turned off for all users.
+        // Answered here and never written: the lists apply to the whole instance.
+        cy.intercept(
+            'GET',
+            '**/dataStore/DHIS2_MAPS_APP_CORE/MANAGED_LAYER_SOURCES',
+            [
+                'projects/sat-io/open-datasets/WORLDPOP/pop',
+                'projects/wpgp-global2/assets/agesex_100m',
+                'GOOGLE/Research/open-buildings/v3/polygons',
+                'USGS/SRTMGL1_003',
+                'ECMWF/ERA5_LAND/MONTHLY_AGGR/total_precipitation_sum',
+                'ECMWF/ERA5_LAND/MONTHLY_AGGR/temperature_2m',
+                'MODIS/006/MCD12Q1',
+            ]
+        )
+        cy.intercept(
+            'GET',
+            '**/dataStore/DHIS2_MAPS_APP_CORE/DISABLED_LAYER_SOURCES',
+            ['event']
+        )
+        cy.intercept(
+            { method: /POST|PUT/, url: '**/dataStore/DHIS2_MAPS_APP_CORE/**' },
+            { statusCode: 200, body: {} }
+        )
+        openPopover()
+        // At 720 px, the screenshot shrinks the window and moves the centred dialog
+        cy.viewport(1280, 640)
+        cy.getByDataTest('managelayersources-button').click()
+        cy.getByDataTest('layersource-checkbox', EXTENDED_TIMEOUT).should(
+            'be.visible'
+        )
+        cy.wait(1000)
+    })
+
+    it('3897: before', () => {
+        if (preview !== '3896') {
+            return
+        }
+        markInList(
+            cy
+                .getByDataTest('managelayersourcesmodal-content')
+                .children()
+                .not(':first-child')
+        )
+        shoot('3897-before', dialog())
+    })
+
+    it('3897: sections', () => {
+        if (preview !== '3897') {
+            return
+        }
+        markInList(section('dhis2'))
+        shoot('3897-after', dialog())
+
+        section('external').scrollIntoView()
+        scrollPageToTop()
+        cy.wait(500)
+        markInList(section('external'))
+        shoot('3897-after-external', dialog())
+    })
+
+    it('3898: search and filters', () => {
+        if (preview !== '3898') {
+            return
+        }
+        mark(
+            cy.get(
+                '[data-test="managelayersources-search"], [data-test="managelayersources-type"], [data-test="managelayersources-status"]'
+            )
+        )
+        mark(
+            cy.get(
+                '[data-test="managelayersources-count"], [data-test="managelayersourcesmodal-button"]'
+            )
+        )
+        shoot('3898-after', dialog())
+
+        choose('type', 'DHIS2')
+        choose('status', 'Disabled')
+        section('dhis2')
+            .find('[data-test="layersource-checkbox"]')
+            .should('have.length', 1)
+        // Away from the selects, so neither shows its focus ring
+        cy.getByDataTest('managelayersourcesmodal-title').click()
+        scrollPageToTop()
+        cy.wait(500)
+        markInList(
+            cy.get(
+                '[data-test="managelayersources-type"], [data-test="managelayersources-status"], [data-test="managelayersourcesmodal-content"]'
+            )
+        )
+        shoot('3898-after-filters', dialog())
+    })
+})
